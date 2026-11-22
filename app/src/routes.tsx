@@ -7,6 +7,9 @@ import SettingsPage from './screens/visitor/SettingsPage';
 import StallPage from './screens/visitor/StallPage';
 import DishPage from './screens/visitor/DishPage';
 import SavedPage from './screens/visitor/SavedPage';
+import OrderPage from './screens/visitor/OrderPage';
+import VendorCardPage from './screens/visitor/VendorCardPage';
+import DietCardPage from './screens/visitor/DietCardPage';
 import NotFound from './screens/visitor/NotFound';
 
 function Placeholder({ name }: { name: string }) {
@@ -52,6 +55,9 @@ const screens: Record<string, ReactElement> = {
   '/stall/:stallId': <StallPage />,
   '/dish/:dishId': <DishPage />,
   '/saved': <SavedPage />,
+  '/order': <OrderPage />,
+  '/order/card': <VendorCardPage />,
+  '/diet-card/:dishId': <DietCardPage />,
 };
 
 export const routes: AppRoute[] = [...paths.map((path) => ({

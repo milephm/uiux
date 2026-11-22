@@ -15,9 +15,10 @@ import { DishArt } from '../../ui/DishArt';
 import { FitBadge } from '../../ui/FitBadge';
 import { formatDate, formatPrice } from '../../ui/format';
 import { ScreenHeader } from '../../ui/ScreenHeader';
-import { Sheet } from '../../ui/Sheet';
 import NotFound from './NotFound';
+import { ReplaceOrderSheet } from './ReplaceOrderSheet';
 import { ReportSheet } from './ReportSheet';
+import { ButtonLink } from '../../ui/ButtonLink';
 import './visitor.css';
 
 export default function DishPage() {
@@ -43,7 +44,6 @@ function DishDetail({ dish }: { dish: Dish }) {
   const [confirmNew, setConfirmNew] = useState(false);
   const [reporting, setReporting] = useState(false);
   const stall = stallById(dish.stallId);
-  const [titleBefore = '', titleAfter = ''] = tr('dish.newOrder.title', { stall: '' }).split('');
   const askFirst = dietFit(dish, profile).fit === 'ask_first';
 
   const onAdd = () => {
@@ -72,7 +72,7 @@ function DishDetail({ dish }: { dish: Dish }) {
           <p>{tr(isSoldToday(dish, now) ? 'dish.lunar.yes' : 'dish.lunar.no')}</p>
         )}
         {dish.availability === 'on_request' && <p>{tr('dish.onRequest')}</p>}
-        {askFirst && <Link to={`/diet-card/${dish.id}`} className="btn btn--secondary">{tr('dish.askVendor')}</Link>}
+        {askFirst && <ButtonLink to={`/diet-card/${dish.id}`} variant="secondary">{tr('dish.askVendor')}</ButtonLink>}
       </section>
 
       <section aria-labelledby="dish-ingredients">
@@ -106,14 +106,7 @@ function DishDetail({ dish }: { dish: Dish }) {
         <Button onClick={onAdd}>{tr('dish.add')}</Button>
       </div>
 
-      <Sheet open={confirmNew} onClose={() => setConfirmNew(false)}
-        title={<>{titleBefore}<span lang="vi">{stall?.name}</span>{titleAfter}</>}>
-        <p>{tr('dish.newOrder.body')}</p>
-        <div className="vis-actions">
-          <Button onClick={startNew}>{tr('dish.newOrder.confirm')}</Button>
-          <Button variant="secondary" onClick={() => setConfirmNew(false)}>{tr('dish.newOrder.keep')}</Button>
-        </div>
-      </Sheet>
+      <ReplaceOrderSheet open={confirmNew} dish={dish} onConfirm={startNew} onClose={() => setConfirmNew(false)} />
       <ReportSheet open={reporting} onClose={() => setReporting(false)} stallId={dish.stallId} dishId={dish.id} />
     </main>
   );

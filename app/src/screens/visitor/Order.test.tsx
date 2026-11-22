@@ -1,0 +1,129 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import css from './visitor.css?raw';
+import { beforeEach, expect, test } from 'vitest';
+import { dishById } from '../../data/dishes';
+import { resetAllStores, useOrder, useProfile, useSettings } from '../../state/stores';
+import { renderApp } from '../../test-utils';
+
+beforeEach(() => {
+  localStorage.clear();
+  resetAllStores();
+  useSettings.getState().setOnboarded(true);
+  useProfile.getState().setProfile({ avoid: [], allergies: ['peanut'] });
+});
+
+test('S3: build an order and show it to the vendor', async () => {
+  useOrder.getState().add(dishById('bun-cha')!);
+  renderApp('/order');
+  await userEvent.click(screen.getByRole('button', { name: 'Increase Bún chả' }));
+  await userEvent.click(screen.getByRole('button', { name: 'no onion' }));
+  expect(screen.getByText('70–80k')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('link', { name: 'Show to vendor' }));
+  expect(screen.getByText('Cô ơi, cho cháu:')).toBeInTheDocument();
+  expect(screen.getByText('2 × Bún chả')).toBeInTheDocument();
+  expect(screen.getByText('(không hành)')).toBeInTheDocument();
+  expect(screen.getByText('CHÁU BỊ DỊ ỨNG ĐẬU PHỘNG (LẠC)')).toBeInTheDocument();
+  expect(screen.getByText(/Translation helps you communicate/)).toBeInTheDocument();
+  expect(screen.queryByRole('navigation')).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'Hết món' }));
+  expect(screen.getByText('The vendor says: sold out')).toBeInTheDocument();
+});
+
+test('flip turns the vendor area only', async () => {
+  useOrder.getState().add(dishById('bun-cha')!);
+  renderApp('/order/card');
+  const area = screen.getByTestId('vendor-area');
+  expect(area).not.toHaveClass('flipped');
+  await userEvent.click(screen.getByRole('button', { name: 'Flip 180°' }));
+  expect(area).toHaveClass('flipped');
+});
+
+test.each(['/order', '/order/card'])('empty order on %s', (path) => {
+  renderApp(path);
+  expect(screen.getByText('Your order is empty')).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Show to vendor' })).toBeNull();
+});
+
+test('diet question card and its two outcomes', async () => {
+  renderApp('/diet-card/che-bon-mua');
+  expect(screen.getByText('Chị ơi, món Chè bốn mùa có đậu phộng (lạc) không ạ?')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Không' }));
+  expect(screen.getByRole('button', { name: 'Add to order' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Ask again' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Có' }));
+  expect(screen.getByRole('link', { name: 'Find another dish' })).toHaveAttribute('href', '/explore');
+});
+
+test('the nav badge counts items, and the stepper removes the last one', async () => {
+  useOrder.getState().add(dishById('bun-cha')!);
+  renderApp('/order');
+  expect(screen.getByRole('link', { name: 'Order, 1 item' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Decrease Bún chả' }));
+  expect(screen.getByText('Your order is empty')).toBeInTheDocument();
+});
+
+test('clear order asks first', async () => {
+  useOrder.getState().add(dishById('bun-cha')!);
+  renderApp('/order');
+  await userEvent.click(screen.getByRole('button', { name: 'Clear order' }));
+  expect(useOrder.getState().count()).toBe(1);
+  await userEvent.click(screen.getByRole('button', { name: 'Yes, clear it' }));
+  expect(useOrder.getState().count()).toBe(0);
+});
+
+test('diet card with an empty profile and unknown dish', () => {
+  useProfile.getState().setProfile({ avoid: [], allergies: [] });
+  renderApp('/diet-card/che-bon-mua');
+  expect(screen.getByText('Set your Safety Profile first')).toBeInTheDocument();
+});
+
+test('unknown dish id on the diet card is not found', () => {
+  renderApp('/diet-card/nope');
+  expect(screen.getByText('Not found')).toBeInTheDocument();
+});
+
+test('the nav count is singular for one item and plural for more', async () => {
+  useOrder.getState().add(dishById('bun-cha')!);
+  useOrder.getState().add(dishById('bun-cha')!);
+  renderApp('/order');
+  expect(screen.getByRole('link', { name: 'Order, 2 items' })).toBeInTheDocument();
+});
+
+test('links styled as buttons use the shared classes and never vis-link', () => {
+  useOrder.getState().add(dishById('bun-cha')!);
+  const { unmount } = renderApp('/order');
+  const show = screen.getByRole('link', { name: 'Show to vendor' });
+  expect(show).toHaveClass('btn', 'btn--primary');
+  expect(show).not.toHaveClass('vis-link');
+  unmount();
+  renderApp('/settings');
+  const profile = screen.getByRole('link', { name: 'Edit Safety Profile' });
+  expect(profile).toHaveClass('btn', 'btn--secondary');
+  expect(profile).not.toHaveClass('vis-link');
+});
+
+test('vis-link is scoped to plain text links', () => {
+  const selectors = [...css.matchAll(/([^{}]+)\{[^}]*\}/g)].map((m) => m[1]!.trim());
+  const bare = selectors.filter((sel) => /\.vis-link/.test(sel) && !sel.includes(':not(.btn)'));
+  expect(bare).toEqual([]);
+});
+
+test.each(['/order/card', '/diet-card/che-bon-mua'])('close on %s goes back to the order or dish', async (path) => {
+  useOrder.getState().add(dishById('bun-cha')!);
+  renderApp(path);
+  await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(path === '/order/card' ? 'Your order' : 'Chè bốn mùa');
+});
+
+test('empty order card has the top bar', () => {
+  renderApp('/order/card');
+  expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+});
+
+test('V7 status holds only the answer sentence', async () => {
+  renderApp('/diet-card/che-bon-mua');
+  await userEvent.click(screen.getByRole('button', { name: 'Không' }));
+  expect(screen.getByRole('status')).toHaveTextContent(/^The vendor says: no, it does not$/);
+  expect(screen.getByRole('status')).not.toContainElement(screen.getByRole('button', { name: 'Add to order' }));
+});

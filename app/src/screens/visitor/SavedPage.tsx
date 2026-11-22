@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { stallById } from '../../data/stalls';
 import type { Stall } from '../../domain/types';
 import { useT } from '../../i18n';
@@ -6,6 +5,7 @@ import { useSaved } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { StallRow } from '../../ui/StallRow';
+import { ButtonLink } from '../../ui/ButtonLink';
 import './visitor.css';
 
 export default function SavedPage() {
@@ -20,7 +20,7 @@ export default function SavedPage() {
       {stalls.length === 0 ? (
         <div className="vis-empty">
           <p className="vis-empty__title">{tr('saved.empty')}</p>
-          <Link to="/explore" className="btn btn--primary">{tr('saved.browse')}</Link>
+          <ButtonLink to="/explore">{tr('saved.browse')}</ButtonLink>
         </div>
       ) : (
         <>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { STALLS } from '../../data/stalls';
 import { vnDate, vnTime } from '../../domain/time';
 import { useT } from '../../i18n';
@@ -12,6 +12,7 @@ import { formatDate } from '../../ui/format';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Sheet } from '../../ui/Sheet';
 import { LanguageSwitch } from './LanguageSwitch';
+import { ButtonLink } from '../../ui/ButtonLink';
 import './visitor.css';
 
 const SIZES: TextSize[] = ['normal', 'large', 'larger'];
@@ -66,7 +67,7 @@ export default function SettingsPage() {
           <span className="vis-switch__knob" aria-hidden="true" />
         </button>
       </div>
-      <Link to="/welcome" className="btn btn--secondary vis-link">{tr('settings.profile')}</Link>
+      <ButtonLink to="/welcome" variant="secondary">{tr('settings.profile')}</ButtonLink>
 
       <section aria-labelledby="offline-title">
         <h2 id="offline-title" className="vis-section-title">{tr('settings.offline')}</h2>
@@ -76,8 +77,8 @@ export default function SettingsPage() {
 
       <section aria-labelledby="tools-title" className="vis-tools">
         <h2 id="tools-title" className="vis-section-title">{tr('settings.tools')}</h2>
-        <Link to="/sim/vendor" className="btn btn--secondary vis-link">{tr('settings.simulator')}</Link>
-        <Link to="/admin" className="btn btn--secondary vis-link">{tr('settings.admin')}</Link>
+        <ButtonLink to="/sim/vendor" variant="secondary">{tr('settings.simulator')}</ButtonLink>
+        <ButtonLink to="/admin" variant="secondary">{tr('settings.admin')}</ButtonLink>
         <label className="vis-clock">
           <span className="vis-row__label">{tr('settings.clock')}</span>
           <input type="datetime-local" value={toLocalInput(demoNow)} onChange={(e) => onClock(e.target.value)} />
