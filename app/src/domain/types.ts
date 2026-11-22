@@ -57,7 +57,7 @@ export interface Profile {
 export interface StatusUpdate { stallId: string; status: StallStatus; at: string; source: 'vendor' | 'association' }
 export interface OrderLine { dishId: string; qty: number; optionIds: string[] }
 export interface Correction {
-  id: string; stallId: string; dishId?: string; text: string;
+  id: string; stallId: string; dishId?: string; text: string; category?: 'price' | 'hours' | 'ingredients' | 'other';
   source: 'regular' | 'visitor'; status: 'pending' | 'approved' | 'rejected'; createdAt: string;
 }
 export interface BookingRequest {

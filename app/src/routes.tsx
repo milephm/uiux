@@ -4,6 +4,10 @@ import Welcome from './screens/visitor/Welcome';
 import Home from './screens/visitor/Home';
 import Explore from './screens/visitor/Explore';
 import SettingsPage from './screens/visitor/SettingsPage';
+import StallPage from './screens/visitor/StallPage';
+import DishPage from './screens/visitor/DishPage';
+import SavedPage from './screens/visitor/SavedPage';
+import NotFound from './screens/visitor/NotFound';
 
 function Placeholder({ name }: { name: string }) {
   const tr = useT();
@@ -45,11 +49,14 @@ const screens: Record<string, ReactElement> = {
   '/': <Home />,
   '/explore': <Explore />,
   '/settings': <SettingsPage />,
+  '/stall/:stallId': <StallPage />,
+  '/dish/:dishId': <DishPage />,
+  '/saved': <SavedPage />,
 };
 
-export const routes: AppRoute[] = paths.map((path) => ({
+export const routes: AppRoute[] = [...paths.map((path) => ({
   path,
   element: screens[path] ?? <Placeholder name={path} />,
-}));
+})), { path: '*', element: <NotFound /> }];
 
 export const TAB_PATHS = ['/', '/explore', '/order', '/tour', '/saved'];

@@ -68,3 +68,11 @@ test('storage that throws does not break the stores', () => {
   expect(readJson('streetbite.v1.saved', [], Array.isArray)).toEqual([]);
   set.mockRestore(); get.mockRestore();
 });
+
+test('corrections from vendor messages have no category; visitor reports keep theirs', () => {
+  useService.getState().receiveMessage('s01', 'Sửa: phở bò 50k', t);
+  useService.getState().reportWrongInfo('s01', undefined, 'wrong hours', t, 'hours');
+  const [vendor, visitor] = useService.getState().corrections;
+  expect(vendor).not.toHaveProperty('category');
+  expect(visitor).toMatchObject({ category: 'hours', text: 'wrong hours' });
+});

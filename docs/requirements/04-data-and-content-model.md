@@ -63,7 +63,7 @@ interface Profile {
 
 interface StatusUpdate { stallId: string; status: StallStatus; at: string /* ISO */; source: 'vendor' | 'association' }
 interface OrderLine { dishId: string; qty: number; optionIds: string[] }
-interface Correction { id: string; stallId: string; dishId?: string; text: string; source: 'regular' | 'visitor'; status: 'pending' | 'approved' | 'rejected'; createdAt: string }
+interface Correction { id: string; stallId: string; dishId?: string; text: string; category?: 'price' | 'hours' | 'ingredients' | 'other'; source: 'regular' | 'visitor'; status: 'pending' | 'approved' | 'rejected'; createdAt: string }
 interface BookingRequest { id: string; date: string; slot: '08:30' | '09:30'; groupSize: number; contactName: string; contact: string; dietNote: string; status: 'pending' | 'confirmed' | 'declined'; createdAt: string }
 ```
 

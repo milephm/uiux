@@ -5,7 +5,7 @@ import { useT } from '../i18n';
 import './ui.css';
 
 export function Sheet({ open, onClose, title, children }: {
-  open: boolean; onClose: () => void; title: string; children: ReactNode;
+  open: boolean; onClose: () => void; title: ReactNode; children: ReactNode;
 }) {
   const tr = useT();
   const titleId = useId();

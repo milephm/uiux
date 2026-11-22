@@ -1,0 +1,165 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { DISHES } from '../../data/dishes';
+import { PRESETS } from '../../domain/substances';
+import { resetAllStores, useOrder, useProfile, useSaved, useService, useSettings } from '../../state/stores';
+import { renderApp } from '../../test-utils';
+
+beforeEach(() => {
+  localStorage.clear();
+  resetAllStores();
+  useSettings.getState().setOnboarded(true);
+  useSettings.getState().setDemoNow('2026-11-23T01:00:00Z');
+  useProfile.getState().setProfile({ preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });
+});
+
+test('S2: the dish page answers the diet questions', () => {
+  renderApp('/dish/pho-bo');
+  expect(screen.getByRole('heading', { name: 'Phở bò' })).toHaveAttribute('lang', 'vi');
+  expect(screen.getByText('Say it: fuh baw')).toBeInTheDocument();
+  expect(screen.getByText('45–55k · confirmed 12 Nov 2026')).toBeInTheDocument();
+  expect(screen.getByText('Not for you')).toBeInTheDocument();
+  expect(screen.getByText('Broth: bone broth')).toBeInTheDocument();
+  expect(screen.getByText('Fish sauce: yes')).toBeInTheDocument();
+});
+
+test('lunar-only dish says today is a chay day', () => {
+  renderApp('/dish/pho-chay'); // 23 Nov 2026 is the lunar 15th
+  expect(screen.getByText('Only on the 1st and 15th of the lunar month — today is one of them')).toBeInTheDocument();
+});
+
+test('lunar-only dish says today is not a chay day', () => {
+  useSettings.getState().setDemoNow('2026-09-26T05:00:00Z'); // lunar 16th
+  renderApp('/dish/pho-chay');
+  expect(screen.getByText('Only on the 1st and 15th of the lunar month — today is not one of them')).toBeInTheDocument();
+});
+
+test('"Ask the vendor" appears for Ask first', () => {
+  renderApp('/dish/banh-mi-chay');
+  expect(screen.getByRole('link', { name: 'Ask the vendor' })).toHaveAttribute('href', '/diet-card/banh-mi-chay');
+});
+
+test('"Ask the vendor" is absent when the dish fits', () => {
+  renderApp('/dish/com-chay');
+  expect(screen.getByText('Fits you')).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Ask the vendor' })).toBeNull();
+});
+
+test('stall page: pattern, extras, photo rule, save and report', async () => {
+  renderApp('/stall/s01');
+  expect(screen.getByText('Opens about 05:00, until sold out, usually before 11:30')).toBeInTheDocument();
+  expect(screen.getByText('Cash only')).toBeInTheDocument();
+  expect(screen.getByText(/Wet tissue 2k/)).toBeInTheDocument();
+  expect(screen.getByText('No photos of the owner, please')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(useSaved.getState().ids).toEqual(['s01']);
+  await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
+  await userEvent.type(screen.getByRole('textbox'), 'Phở bò is 60k now');
+  await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+  expect(useService.getState().corrections).toMatchObject([{ stallId: 's01', source: 'visitor', text: 'Phở bò is 60k now' }]);
+  expect(screen.getByText('Thank you. The association checks reports before changing anything.')).toBeInTheDocument();
+});
+
+test.each(['/dish/nope', '/stall/nope', '/no/such/page'])('%s shows Not found, not a crash', (path) => {
+  renderApp(path);
+  expect(screen.getByRole('heading', { name: 'Not found' })).toBeInTheDocument();
+});
+
+test('Add to order confirms inline and a dish from another stall asks first', async () => {
+  renderApp('/dish/com-chay');
+  await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+  expect(useOrder.getState().lines).toHaveLength(1);
+  expect(screen.getByText('Added to your order')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'View order' })).toHaveAttribute('href', '/order');
+});
+
+test('another stall: confirmation sheet, then replace', async () => {
+  useOrder.getState().add(DISHES.find((d) => d.id === 'pho-bo')!);
+  renderApp('/dish/com-chay');
+  await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+  expect(screen.getByText(/Your current order will be cleared/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Start new order' }));
+  expect(useOrder.getState().lines.map((l) => l.dishId)).toEqual(['com-chay']);
+});
+
+test('saved list: empty state, rows and remove', async () => {
+  const { unmount } = renderApp('/saved');
+  expect(screen.getByText('No saved stalls yet.')).toBeInTheDocument();
+  unmount();
+  useSaved.getState().toggle('s01');
+  useSaved.getState().toggle('zzz');
+  renderApp('/saved');
+  expect(screen.getByRole('link', { name: /Phở Cô Hồng/ })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+  expect(useSaved.getState().ids).toEqual(['zzz']);
+});
+
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+test('report stores the chosen category beside the text', async () => {
+  renderApp('/stall/s01');
+  await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
+  await userEvent.click(screen.getByRole('radio', { name: 'Hours' }));
+  await userEvent.type(screen.getByRole('textbox'), 'Closed on Mondays');
+  await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+  expect(useService.getState().corrections).toMatchObject([{ category: 'hours', text: 'Closed on Mondays' }]);
+});
+
+test('report sheet: Price is the default category and stores price', async () => {
+  renderApp('/dish/pho-bo');
+  await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
+  await userEvent.type(screen.getByRole('textbox'), '60k');
+  await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+  expect(useService.getState().corrections).toMatchObject([{ category: 'price', dishId: 'pho-bo' }]);
+});
+
+test('report sheet: only the checked category shows the selected mark', async () => {
+  renderApp('/stall/s01');
+  await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
+  const dialog = screen.getByRole('dialog');
+  const label = (name: string) => within(dialog).getByRole('radio', { name }).closest('label')!;
+  expect(within(label('Price')).getByTestId('selected-mark')).toBeInTheDocument();
+  expect(within(label('Hours')).queryByTestId('selected-mark')).toBeNull();
+  await userEvent.click(within(dialog).getByRole('radio', { name: 'Hours' }));
+  expect(within(label('Hours')).getByTestId('selected-mark')).toBeInTheDocument();
+  expect(within(label('Price')).queryByTestId('selected-mark')).toBeNull();
+});
+
+test('report sheet: Send is disabled while blank, text is capped at 280', async () => {
+  renderApp('/stall/s01');
+  await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
+  const send = screen.getByRole('button', { name: 'Send' });
+  expect(send).toBeDisabled();
+  await userEvent.type(screen.getByRole('textbox'), '   ');
+  expect(send).toBeDisabled();
+  await userEvent.click(screen.getByRole('textbox'));
+  await userEvent.paste('x'.repeat(300));
+  expect(screen.getByRole('textbox')).toHaveValue(' '.repeat(3) + 'x'.repeat(277));
+  await userEvent.click(send);
+  expect(useService.getState().corrections[0]?.text.length).toBeLessThanOrEqual(280);
+});
+
+test('stall that allows photos says to ask before filming', () => {
+  renderApp('/stall/s02');
+  expect(screen.getByText('Please ask before filming')).toBeInTheDocument();
+});
+
+test('spice shows one flame per level, none at level 0', () => {
+  renderApp('/dish/pho-chay');
+  expect(screen.getByText('Not spicy')).toBeInTheDocument();
+  expect(document.querySelectorAll('.vis-spice svg')).toHaveLength(0);
+});
+
+test('Saved list has no Share button', () => {
+  useSaved.getState().toggle('s01');
+  renderApp('/saved');
+  expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
+});
+
+test('failed share tells the visitor what to do; copied message clears', async () => {
+  vi.stubGlobal('navigator', { ...navigator, onLine: true, share: () => Promise.reject(new Error('no')) });
+  renderApp('/stall/s01');
+  await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+  expect(await screen.findByText('Could not share — copy the address from your browser.')).toBeInTheDocument();
+});

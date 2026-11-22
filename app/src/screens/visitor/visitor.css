@@ -94,3 +94,43 @@
 }
 .vis-tab[aria-selected="true"] { background: var(--ink); color: var(--surface); }
 .vis-sort { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+/* Stall, Dish, Report, Saved, Not found */
+.vis-plain { list-style: none; margin: 0; padding: 0; }
+.vis-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.vis-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.vis-saved { display: flex; flex-direction: column; gap: var(--space-2); }
+.vis-dish-row {
+  display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); padding: var(--space-3);
+  border: var(--outline); border-radius: var(--radius-card); background: var(--surface); color: var(--ink); text-decoration: none;
+}
+.vis-dish-row__art { flex: none; width: 72px; height: 56px; }
+.vis-dish-row__body { display: flex; flex-direction: column; gap: var(--space-1); }
+.vis-dish-row__name { font-size: var(--t-heading); line-height: var(--t-heading-lh); font-weight: var(--w-bold); }
+.vis-facts { display: flex; flex-direction: column; gap: var(--space-2); }
+.vis-facts li { display: flex; align-items: center; gap: var(--space-2); }
+.vis-say { font-weight: var(--w-bold); }
+.vis-price { font-size: var(--t-heading); line-height: var(--t-heading-lh); font-weight: var(--w-bold); }
+.vis-spice { display: flex; align-items: center; gap: var(--space-2); }
+.vis-link { color: var(--ink); font-weight: var(--w-medium); min-height: var(--touch-min); display: inline-flex; align-items: center; }
+.vis-fit {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
+  padding: var(--space-4); border-radius: var(--radius-card); background: var(--primary-tint); border: var(--outline);
+}
+.vis-ingredients { display: flex; flex-direction: column; margin-bottom: var(--space-3); }
+.vis-ingredients li { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--line-soft); }
+.vis-soft { color: var(--ink-soft); text-align: right; }
+.vis-steps { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
+.vis-pinned {
+  position: sticky; bottom: 0; display: flex; flex-direction: column; gap: var(--space-2);
+  padding: var(--space-3) 0; background: var(--surface);
+}
+.vis-pinned .btn { width: 100%; }
+.vis-added { font-weight: var(--w-bold); color: var(--ok); }
+.vis-added a { color: var(--ink); }
+.vis-field { display: flex; flex-direction: column; gap: var(--space-2); }
+.vis-textarea {
+  width: 100%; padding: var(--space-3); border: var(--outline); border-radius: var(--radius-control);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: var(--t-body);
+}
+.vis-thanks { font-size: var(--t-heading); line-height: var(--t-heading-lh); font-weight: var(--w-bold); }

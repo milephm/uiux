@@ -21,6 +21,8 @@ const KEY = {
 
 const MAX_QTY = 9;
 const MAX_REPORT = 280;
+const REPORT_CATEGORIES = ['price', 'hours', 'ingredients', 'other'] as const;
+type ReportCategory = (typeof REPORT_CATEGORIES)[number];
 
 // --- guards ---
 
@@ -140,7 +142,7 @@ export const useOrder = create<OrderData & OrderActions>()((set, get) => ({
 interface ServiceData { updates: StatusUpdate[]; corrections: Correction[]; bookings: BookingRequest[] }
 interface ServiceActions {
   receiveMessage(stallId: string, text: string, at: Date): string;
-  reportWrongInfo(stallId: string, dishId: string | undefined, text: string, at: Date): void;
+  reportWrongInfo(stallId: string, dishId: string | undefined, text: string, at: Date, category?: ReportCategory): void;
   resolveCorrection(id: string, status: 'approved' | 'rejected'): void;
   submitBooking(input: BookingInput, at: Date): BookingRequest;
   resolveBooking(id: string, status: 'confirmed' | 'declined'): void;
@@ -152,6 +154,7 @@ const isUpdate = (v: unknown): v is StatusUpdate =>
   && oneOf(v.source, ['vendor', 'association']);
 const isCorrection = (v: unknown): v is Correction =>
   isRec(v) && isStr(v.id) && isStr(v.stallId) && (v.dishId === undefined || isStr(v.dishId)) && isStr(v.text)
+  && (v.category === undefined || oneOf(v.category, REPORT_CATEGORIES))
   && oneOf(v.source, ['regular', 'visitor']) && oneOf(v.status, ['pending', 'approved', 'rejected']) && isStr(v.createdAt);
 const isBooking = (v: unknown): v is BookingRequest =>
   isRec(v) && isStr(v.id) && isStr(v.date) && oneOf(v.slot, ['08:30', '09:30']) && typeof v.groupSize === 'number'
@@ -176,12 +179,12 @@ export const useService = create<ServiceData & ServiceActions>()((set, get) => (
     }
     return replyFor(parsed, at);
   },
-  reportWrongInfo: (stallId, dishId, text, at) => {
+  reportWrongInfo: (stallId, dishId, text, at, category) => {
     const trimmed = text.trim().slice(0, MAX_REPORT);
     if (trimmed === '') return;
     const correction: Correction = {
       id: crypto.randomUUID(), stallId, ...(dishId === undefined ? {} : { dishId }),
-      text: trimmed, source: 'visitor', status: 'pending', createdAt: at.toISOString(),
+      ...(category === undefined ? {} : { category }), text: trimmed, source: 'visitor', status: 'pending', createdAt: at.toISOString(),
     };
     set({ corrections: [...get().corrections, correction] });
   },

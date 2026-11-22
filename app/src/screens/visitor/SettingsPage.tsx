@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Check } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { STALLS } from '../../data/stalls';
 import { vnDate, vnTime } from '../../domain/time';
@@ -7,6 +6,7 @@ import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
 import { resetAllStores, useSettings } from '../../state/stores';
 import type { TextSize } from '../../state/stores';
+import { RadioPill } from '../../ui/RadioPill';
 import { Button } from '../../ui/Button';
 import { formatDate } from '../../ui/format';
 import { ScreenHeader } from '../../ui/ScreenHeader';
@@ -50,12 +50,9 @@ export default function SettingsPage() {
         <legend className="vis-group__legend">{tr('settings.textSize')}</legend>
         <div className="vis-options">
           {SIZES.map((size) => (
-            <label key={size} className={`vis-option${textSize === size ? ' vis-option--on' : ''}`}>
-              <input type="radio" name="text-size" className="sr-only" checked={textSize === size}
-                onChange={() => setTextSize(size)} />
-              {textSize === size && <Check size={16} aria-hidden="true" data-testid="selected-mark" />}
+            <RadioPill key={size} name="text-size" checked={textSize === size} onChange={() => setTextSize(size)}>
               {tr(`settings.text.${size}` as TKey)}
-            </label>
+            </RadioPill>
           ))}
         </div>
       </fieldset>
