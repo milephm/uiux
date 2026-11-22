@@ -109,7 +109,7 @@ export function isOpenCandidate(state: DisplayState): boolean {
 export function latestUpdate(updates: StatusUpdate[], stallId: string): StatusUpdate | undefined {
   let best: StatusUpdate | undefined;
   for (const u of updates) {
-    if (u.stallId === stallId && (!best || Date.parse(u.at) > Date.parse(best.at))) best = u;
+    if (u.stallId === stallId && (!best || Date.parse(u.at) >= Date.parse(best.at))) best = u;
   }
   return best;
 }

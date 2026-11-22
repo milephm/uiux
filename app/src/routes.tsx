@@ -13,6 +13,10 @@ import DietCardPage from './screens/visitor/DietCardPage';
 import TourPage from './screens/visitor/TourPage';
 import TourRequestPage from './screens/visitor/TourRequestPage';
 import GuidePage from './screens/visitor/GuidePage';
+import VendorSim from './screens/sim/VendorSim';
+import AdminStalls from './screens/admin/AdminStalls';
+import AdminCorrections from './screens/admin/AdminCorrections';
+import AdminBookings from './screens/admin/AdminBookings';
 import NotFound from './screens/visitor/NotFound';
 
 function Placeholder({ name }: { name: string }) {
@@ -64,6 +68,10 @@ const screens: Record<string, ReactElement> = {
   '/tour': <TourPage />,
   '/tour/requests/:requestId': <TourRequestPage />,
   '/guide': <GuidePage />,
+  '/sim/vendor': <VendorSim />,
+  '/admin': <AdminStalls />,
+  '/admin/corrections': <AdminCorrections />,
+  '/admin/bookings': <AdminBookings />,
 };
 
 export const routes: AppRoute[] = [...paths.map((path) => ({

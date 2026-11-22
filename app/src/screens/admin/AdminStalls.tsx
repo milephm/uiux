@@ -1,0 +1,56 @@
+import { STALLS } from '../../data/stalls';
+import { displayStatus, latestUpdate, statusLine } from '../../domain/status';
+import { vnDate, vnEpochDay, vnTime } from '../../domain/time';
+import { useService } from '../../state/stores';
+import { useNow } from '../../state/useNow';
+import { ScreenHeader } from '../../ui/ScreenHeader';
+import { AdminNav } from './AdminNav';
+import './admin.css';
+
+export default function AdminStalls() {
+  const now = useNow();
+  const updates = useService((s) => s.updates);
+  const rows = [...STALLS].sort((a, b) => (
+    a.dataConfirmedOn.localeCompare(b.dataConfirmedOn) || a.number - b.number
+  ));
+  const today = vnDate(now);
+
+  return (
+    <main className="screen adm" lang="vi">
+      <ScreenHeader title="Hội – Tổng quan các quán" back />
+      <AdminNav />
+      <div className="adm-table-wrap">
+        <table className="adm-table">
+          <thead>
+            <tr>
+              <th scope="col">Số</th>
+              <th scope="col">Quán</th>
+              <th scope="col">Trạng thái hiện tại</th>
+              <th scope="col">Tin nhắn gần nhất</th>
+              <th scope="col">Dữ liệu xác nhận</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((stall) => {
+              const latest = latestUpdate(updates, stall.id);
+              const lastToday = latest && vnDate(new Date(latest.at)) === today ? vnTime(new Date(latest.at)) : '—';
+              const days = vnEpochDay(now) - vnEpochDay(new Date(`${stall.dataConfirmedOn}T00:00:00+07:00`));
+              return (
+                <tr key={stall.id}>
+                  <td>{stall.number}</td>
+                  <td>{stall.name}</td>
+                  <td>{statusLine('vi', displayStatus(stall, latest, now))}</td>
+                  <td>{lastToday}</td>
+                  <td>
+                    {days} ngày trước
+                    {days > 30 && <span className="adm-flag"> Cần kiểm tra</span>}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  );
+}
