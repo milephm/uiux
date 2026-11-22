@@ -1,0 +1,86 @@
+import { stallById } from '../data/stalls';
+import { vnDate, vnTime, vnEpochDay } from './time';
+import { parseStatusMessage, replyFor, displayStatus, statusLine, patternSentence, isOpenCandidate } from './status';
+
+const s01 = stallById('s01')!;            // 05:00–11:30, until sold out
+const at = (iso: string) => new Date(iso); // Vietnam is UTC+7
+const upd = (status: 'open' | 'sold_out' | 'closed', iso: string) =>
+  ({ stallId: 's01', status, at: iso, source: 'vendor' as const });
+
+test('Vietnam time ignores the device zone', () => {
+  const d = at('2026-11-22T17:30:00Z');    // 00:30 on 23 Nov in Vietnam
+  expect(vnDate(d)).toBe('2026-11-23');
+  expect(vnTime(d)).toBe('00:30');
+  expect(vnEpochDay(at('2026-11-23T05:00:00Z'))).toBe(20780);
+});
+
+test.each([
+  ['1', 'open'], ['Mo hang', 'open'], ['MỞ CỬA', 'open'],
+  ['2', 'sold_out'], ['2.', 'sold_out'], ['  Hết hàng. ', 'sold_out'], ['HET', 'sold_out'],
+  ['3', 'closed'], ['nghỉ', 'closed'], ['Đóng  cửa', 'closed'],
+])('message %j means %s', (text, status) => {
+  expect(parseStatusMessage(text)).toEqual({ kind: 'status', status });
+});
+
+test('corrections and unknowns', () => {
+  expect(parseStatusMessage('Sửa: giá phở 50k')).toEqual({ kind: 'correction', text: 'giá phở 50k' });
+  expect(parseStatusMessage('sua gia pho 50k')).toEqual({ kind: 'correction', text: 'gia pho 50k' });
+  expect(parseStatusMessage('alo')).toEqual({ kind: 'unknown' });
+  expect(parseStatusMessage('')).toEqual({ kind: 'unknown' });
+  expect(parseStatusMessage('12')).toEqual({ kind: 'unknown' });
+});
+
+test('replies use the exact copy', () => {
+  const t = at('2026-11-23T00:40:00Z');    // 07:40
+  expect(replyFor({ kind: 'status', status: 'sold_out' }, t)).toBe('Đã ghi: HẾT HÀNG lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại.');
+  expect(replyFor({ kind: 'status', status: 'open' }, t)).toBe('Đã ghi: MỞ HÀNG lúc 07:40. Hết hàng nhắn 2, nghỉ nhắn 3.');
+  expect(replyFor({ kind: 'unknown' }, t)).toBe('Chưa hiểu tin nhắn. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.');
+  expect(replyFor({ kind: 'correction', text: 'x' }, t)).toBe('Cảm ơn. Hội sẽ kiểm tra trước khi sửa.');
+  expect(replyFor({ kind: 'status', status: 'closed' }, t)).toBe('Đã ghi: NGHỈ lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại.');
+});
+
+test('status confirmed today', () => {
+  const now = at('2026-11-23T01:00:00Z');  // 08:00
+  expect(displayStatus(s01, upd('sold_out', '2026-11-23T00:40:00Z'), now))
+    .toEqual({ state: 'sold_out', confirmed: true, updatedAt: '07:40' });
+  expect(displayStatus(s01, upd('open', '2026-11-22T22:00:00Z'), now))
+    .toEqual({ state: 'open', confirmed: true, updatedAt: '05:00' });
+});
+
+test('open but past the usual sell-out time', () => {
+  const now = at('2026-11-23T04:45:00Z');  // 11:45
+  expect(displayStatus(s01, upd('open', '2026-11-22T22:00:00Z'), now).state).toBe('may_be_sold_out');
+});
+
+test('no update today falls back to the pattern', () => {
+  expect(displayStatus(s01, undefined, at('2026-11-23T01:00:00Z'))).toEqual({ state: 'usually_open', confirmed: false });
+  expect(displayStatus(s01, undefined, at('2026-11-23T08:00:00Z')).state).toBe('usually_closed'); // 15:00
+  expect(displayStatus(s01, undefined, at('2026-11-23T04:30:00Z')).state).toBe('usually_closed'); // 11:30 exactly
+});
+
+test("yesterday's sold-out does not carry over", () => {
+  const yesterday = upd('sold_out', '2026-11-22T00:40:00Z');
+  expect(displayStatus(s01, yesterday, at('2026-11-23T01:00:00Z'))).toEqual({ state: 'usually_open', confirmed: false });
+});
+
+test('"today" is the Vietnamese day, not the UTC day', () => {
+  const lateLastNight = upd('closed', '2026-11-22T16:00:00Z'); // 23:00 on 22 Nov, Vietnam
+  const now = at('2026-11-22T17:30:00Z');                      // 00:30 on 23 Nov, Vietnam — same UTC day
+  expect(displayStatus(s01, lateLastNight, now)).toEqual({ state: 'usually_closed', confirmed: false });
+});
+
+test('wording', () => {
+  expect(statusLine('en', { state: 'open', confirmed: true, updatedAt: '07:40' })).toBe('Open · updated 07:40');
+  expect(statusLine('vi', { state: 'may_be_sold_out', confirmed: true, updatedAt: '05:00' })).toBe('Có thể đã hết · mở lúc 05:00');
+  expect(statusLine('en', { state: 'usually_open', confirmed: false })).toBe('Usually open now · not confirmed today');
+  expect(patternSentence('en', s01)).toBe('Opens about 05:00, until sold out, usually before 11:30');
+  expect(patternSentence('en', stallById('s11')!)).toBe('Usually 07:00–17:00');
+  expect(isOpenCandidate('may_be_sold_out')).toBe(false);
+});
+
+test.each(['constructor', 'toString', 'ValueOf', '__proto__', 'hasOwnProperty'])(
+  'inherited object keys are not statuses: %s',
+  (text) => {
+    expect(parseStatusMessage(text)).toEqual({ kind: 'unknown' });
+  },
+);

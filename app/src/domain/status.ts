@@ -1,0 +1,115 @@
+import type { Lang, Stall, StallStatus, StatusUpdate } from './types';
+import { foldChar, normalise } from './text';
+import { hmToMinutes, vnDate, vnMinutes, vnTime } from './time';
+
+export type ParsedMessage =
+  | { kind: 'status'; status: StallStatus }
+  | { kind: 'correction'; text: string }
+  | { kind: 'unknown' };
+
+export type DisplayState =
+  | 'open' | 'sold_out' | 'closed' | 'may_be_sold_out' | 'usually_open' | 'usually_closed';
+
+// --- vendor messages (doc 04 §4) ---
+
+function normaliseKeyword(text: string): string {
+  return normalise(text).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+}
+
+const KEYWORDS = new Map<string, StallStatus>(Object.entries({
+  '1': 'open', mo: 'open', 'mo hang': 'open', 'mo cua': 'open', open: 'open',
+  '2': 'sold_out', het: 'sold_out', 'het hang': 'sold_out', 'sold out': 'sold_out',
+  '3': 'closed', nghi: 'closed', dong: 'closed', 'dong cua': 'closed', closed: 'closed',
+}));
+
+function parseCorrection(text: string): string | undefined {
+  const chars = [...text.trim().normalize('NFC')];
+  let folded = '';
+  let i = 0;
+  while (i < chars.length && folded.length < 3) folded += foldChar(chars[i++]);
+  if (folded !== 'sua') return undefined;
+  if (chars[i] !== ' ' && chars[i] !== ':') return undefined;
+  return chars.slice(i).join('').replace(/^[:\s]+/, '');
+}
+
+export function parseStatusMessage(text: string): ParsedMessage {
+  const status = KEYWORDS.get(normaliseKeyword(text));
+  if (status) return { kind: 'status', status };
+  const correction = parseCorrection(text);
+  if (correction !== undefined) return { kind: 'correction', text: correction };
+  return { kind: 'unknown' };
+}
+
+export function replyFor(parsed: ParsedMessage, at: Date): string {
+  const t = vnTime(at);
+  switch (parsed.kind) {
+    case 'status':
+      if (parsed.status === 'open') return `Đã ghi: MỞ HÀNG lúc ${t}. Hết hàng nhắn 2, nghỉ nhắn 3.`;
+      if (parsed.status === 'sold_out') return `Đã ghi: HẾT HÀNG lúc ${t}. Nhắn nhầm? Nhắn 1 để mở lại.`;
+      return `Đã ghi: NGHỈ lúc ${t}. Nhắn nhầm? Nhắn 1 để mở lại.`;
+    case 'correction':
+      return 'Cảm ơn. Hội sẽ kiểm tra trước khi sửa.';
+    case 'unknown':
+      return 'Chưa hiểu tin nhắn. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.';
+  }
+}
+
+// --- status rules (doc 04 §3) ---
+
+export function displayStatus(
+  stall: Stall,
+  latest: StatusUpdate | undefined,
+  now: Date,
+): { state: DisplayState; confirmed: boolean; updatedAt?: string } {
+  const nowMin = vnMinutes(now);
+  const endsBy = hmToMinutes(stall.pattern.usuallyEndsBy);
+  if (latest) {
+    const at = new Date(latest.at);
+    if (vnDate(at) === vnDate(now)) {
+      const updatedAt = vnTime(at);
+      if (latest.status === 'sold_out') return { state: 'sold_out', confirmed: true, updatedAt };
+      if (latest.status === 'closed') return { state: 'closed', confirmed: true, updatedAt };
+      if (nowMin >= endsBy) return { state: 'may_be_sold_out', confirmed: true, updatedAt };
+      return { state: 'open', confirmed: true, updatedAt };
+    }
+  }
+  if (hmToMinutes(stall.pattern.opens) <= nowMin && nowMin < endsBy) {
+    return { state: 'usually_open', confirmed: false };
+  }
+  return { state: 'usually_closed', confirmed: false };
+}
+
+const LINES: Record<DisplayState, Record<Lang, string>> = {
+  open: { en: 'Open · updated {t}', vi: 'Đang mở · cập nhật {t}' },
+  sold_out: { en: 'Sold out · updated {t}', vi: 'Hết hàng · cập nhật {t}' },
+  closed: { en: 'Closed today · updated {t}', vi: 'Hôm nay nghỉ · cập nhật {t}' },
+  may_be_sold_out: { en: 'May be sold out · opened {t}', vi: 'Có thể đã hết · mở lúc {t}' },
+  usually_open: { en: 'Usually open now · not confirmed today', vi: 'Thường mở giờ này · hôm nay chưa xác nhận' },
+  usually_closed: { en: 'Usually closed now', vi: 'Thường nghỉ giờ này' },
+};
+
+export function statusLine(lang: Lang, d: ReturnType<typeof displayStatus>): string {
+  return LINES[d.state][lang].replace('{t}', d.updatedAt ?? '');
+}
+
+export function patternSentence(lang: Lang, stall: Stall): string {
+  const { opens, usuallyEndsBy, untilSoldOut } = stall.pattern;
+  if (untilSoldOut) {
+    return lang === 'en'
+      ? `Opens about ${opens}, until sold out, usually before ${usuallyEndsBy}`
+      : `Mở khoảng ${opens}, bán đến khi hết, thường trước ${usuallyEndsBy}`;
+  }
+  return lang === 'en' ? `Usually ${opens}–${usuallyEndsBy}` : `Thường ${opens}–${usuallyEndsBy}`;
+}
+
+export function isOpenCandidate(state: DisplayState): boolean {
+  return state === 'open' || state === 'usually_open';
+}
+
+export function latestUpdate(updates: StatusUpdate[], stallId: string): StatusUpdate | undefined {
+  let best: StatusUpdate | undefined;
+  for (const u of updates) {
+    if (u.stallId === stallId && (!best || Date.parse(u.at) > Date.parse(best.at))) best = u;
+  }
+  return best;
+}
