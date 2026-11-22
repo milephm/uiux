@@ -37,6 +37,12 @@
   --t-vendor-md: 1.5rem;
   --t-vendor-md-lh: 1.875rem;
 
+  /* Weights (doc 05 §2) */
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-bold: 700;
+  --w-heavy: 800;
+
   /* Shape and spacing (doc 05 §3) */
   --space-1: 4px;
   --space-2: 8px;

@@ -1,0 +1,158 @@
+import { useState } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { dishById } from '../data/dishes';
+import { stallById } from '../data/stalls';
+import { PRESETS } from '../domain/substances';
+import { resetAllStores, useProfile, useService, useSettings } from '../state/stores';
+import { FitBadge } from './FitBadge';
+import { StatusLine } from './StatusLine';
+import { BusyChart } from './BusyChart';
+import { ConfirmBadge } from './ConfirmBadge';
+import { DishCard } from './DishCard';
+import { StallRow } from './StallRow';
+import { Chip } from './Chip';
+import { Stepper } from './Stepper';
+import { Sheet } from './Sheet';
+import { Button } from './Button';
+
+const wrap = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>);
+beforeEach(() => {
+  localStorage.clear(); resetAllStores();
+  useSettings.getState().setDemoNow('2026-11-23T01:00:00Z'); // 08:00 Vietnam
+});
+
+test('fit badge is hidden without a profile', () => {
+  const { container } = wrap(<FitBadge dish={dishById('pho-bo')!} />);
+  expect(container).toBeEmptyDOMElement();
+});
+
+test('fit badge words the label and the reason', () => {
+  useProfile.getState().setProfile({ avoid: PRESETS.vegetarian, allergies: [] });
+  wrap(<><FitBadge dish={dishById('pho-bo')!} showReason /><FitBadge dish={dishById('xoi-xeo')!} showReason /></>);
+  expect(screen.getByText('Not for you')).toBeInTheDocument();
+  expect(screen.getByText('Contains meat, bone broth, fish sauce')).toBeInTheDocument();
+  expect(screen.getByText('Ask first')).toBeInTheDocument();
+  expect(screen.getByText('Not confirmed by the vendor yet')).toBeInTheDocument();
+});
+
+test('status line follows the stores and the demo clock', async () => {
+  wrap(<StatusLine stall={stallById('s01')!} />);
+  expect(screen.getByText('Usually open now · not confirmed today')).toBeInTheDocument();
+  act(() => { useService.getState().receiveMessage('s01', '2', new Date('2026-11-23T00:40:00Z')); });
+  expect(await screen.findByText('Sold out · updated 07:40')).toBeInTheDocument();
+});
+
+test('busy chart has a text alternative', () => {
+  wrap(<BusyChart stall={stallById('s01')!} />);
+  expect(screen.getByText('Usually busy 06:00–08:00 · quieter after 08:00')).toBeInTheDocument();
+});
+
+test('busy chart lists non-contiguous blocks', () => {
+  wrap(<BusyChart stall={stallById('s11')!} />);
+  expect(screen.getByText('Usually busy 08:00–09:00, 15:00–16:00 · quieter after 16:00')).toBeInTheDocument();
+});
+
+test('confirmation badge', () => {
+  wrap(<><ConfirmBadge dish={dishById('pho-bo')!} /><ConfirmBadge dish={dishById('xoi-xeo')!} /></>);
+  expect(screen.getByText(/Confirmed by vendor · verified by association · 12 Nov 2026/)).toBeInTheDocument();
+  expect(screen.getByText('Not confirmed yet')).toBeInTheDocument();
+});
+
+test('confirmation badge in Vietnamese uses dd/mm/yyyy', () => {
+  useSettings.getState().setLang('vi');
+  wrap(<ConfirmBadge dish={dishById('pho-bo')!} />);
+  expect(screen.getByText(/12\/11\/2026/)).toBeInTheDocument();
+});
+
+test('dish card is one link with name, description, price and stall', () => {
+  wrap(<DishCard dish={dishById('pho-bo')!} />);
+  const link = screen.getByRole('link');
+  expect(link).toHaveAttribute('href', '/dish/pho-bo');
+  expect(screen.getByText('Phở bò')).toHaveAttribute('lang', 'vi');
+  expect(screen.getByText('45–55k')).toBeInTheDocument();
+  expect(screen.getByText('Phở Cô Hồng')).toBeInTheDocument();
+});
+
+test('stall row links to the stall and shows its status', () => {
+  wrap(<StallRow stall={stallById('s01')!} />);
+  expect(screen.getByRole('link')).toHaveAttribute('href', '/stall/s01');
+  expect(screen.getByText('Phở Cô Hồng')).toHaveAttribute('lang', 'vi');
+  expect(screen.getByText('Stall #1 · Beef noodle soup')).toBeInTheDocument();
+  expect(screen.getByText('Usually open now · not confirmed today')).toBeInTheDocument();
+});
+
+test('chip toggles with aria-pressed', () => {
+  const onToggle = vi.fn();
+  wrap(<Chip pressed onToggle={onToggle}>Open now</Chip>);
+  const chip = screen.getByRole('button', { name: 'Open now' });
+  expect(chip).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(chip);
+  expect(onToggle).toHaveBeenCalledOnce();
+});
+
+test('stepper respects its bounds', () => {
+  const onChange = vi.fn();
+  wrap(<Stepper value={1} min={1} max={3} onChange={onChange} label="Quantity" />);
+  expect(screen.getByRole('button', { name: 'Decrease Quantity' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Increase Quantity' }));
+  expect(onChange).toHaveBeenCalledWith(2);
+});
+
+test('sheet is a modal dialog that closes on Escape', () => {
+  const onClose = vi.fn();
+  const { rerender } = wrap(<Sheet open={false} onClose={onClose} title="Pick">body</Sheet>);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  rerender(<MemoryRouter><Sheet open onClose={onClose} title="Pick">body</Sheet></MemoryRouter>);
+  const dialog = screen.getByRole('dialog', { name: 'Pick' });
+  expect(dialog).toHaveAttribute('aria-modal', 'true');
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(onClose).toHaveBeenCalled();
+});
+
+test('button variants', () => {
+  wrap(<Button variant="danger-outline">Hết món</Button>);
+  expect(screen.getByRole('button', { name: 'Hết món' })).toHaveClass('btn', 'btn--danger-outline');
+});
+
+function SheetHarness() {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>Report</button>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Report">
+        <input aria-label="Note" value={text} onChange={(e) => setText(e.target.value)} />
+      </Sheet>
+    </>
+  );
+}
+
+test('sheet keeps focus in its input while the parent re-renders', () => {
+  wrap(<SheetHarness />);
+  fireEvent.click(screen.getByRole('button', { name: 'Report' }));
+  const input = screen.getByLabelText('Note');
+  input.focus();
+  fireEvent.change(input, { target: { value: 'a' } });
+  fireEvent.change(input, { target: { value: 'ab' } });
+  expect(input).toHaveFocus();
+});
+
+test('sheet returns focus to the opener on close', () => {
+  wrap(<SheetHarness />);
+  const opener = screen.getByRole('button', { name: 'Report' });
+  opener.focus();
+  fireEvent.click(opener);
+  expect(screen.getByRole('dialog')).toHaveFocus();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(opener).toHaveFocus();
+});
+
+test('sheet has a visible close button', () => {
+  wrap(<SheetHarness />);
+  fireEvent.click(screen.getByRole('button', { name: 'Report' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
