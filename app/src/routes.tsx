@@ -1,6 +1,8 @@
 import type { ReactElement } from 'react';
 import { useT } from './i18n';
 import Welcome from './screens/visitor/Welcome';
+import Home from './screens/visitor/Home';
+import Explore from './screens/visitor/Explore';
 import SettingsPage from './screens/visitor/SettingsPage';
 
 function Placeholder({ name }: { name: string }) {
@@ -40,6 +42,8 @@ const paths = [
 
 const screens: Record<string, ReactElement> = {
   '/welcome': <Welcome />,
+  '/': <Home />,
+  '/explore': <Explore />,
   '/settings': <SettingsPage />,
 };
 

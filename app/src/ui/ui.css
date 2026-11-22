@@ -180,3 +180,26 @@
   border: 0; background: transparent; color: var(--ink); cursor: pointer;
 }
 .screen-header__title { font-size: var(--t-title); line-height: var(--t-title-lh); font-weight: var(--w-heavy); }
+
+/* FilterChips */
+.filter-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* DistrictMap */
+.map {
+  position: relative; width: 100%; aspect-ratio: 1 / 1;
+  background: var(--surface); border: var(--outline); border-radius: var(--radius-card); overflow: hidden;
+}
+.map__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map__street { fill: var(--surface-warm); }
+.map__street--thin { fill: var(--line-soft); opacity: 0.5; }
+.map__pin {
+  position: absolute; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  min-width: var(--touch-min); min-height: var(--touch-min);
+  padding: 0 var(--space-2);
+  border: var(--outline); border-radius: var(--radius-pill);
+  background: var(--surface); color: var(--ink);
+  font-size: var(--t-label); line-height: var(--t-label-lh); font-weight: var(--w-bold);
+  cursor: pointer;
+}
+.map__pin--on { background: var(--ink); color: var(--surface); }

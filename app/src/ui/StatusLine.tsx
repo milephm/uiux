@@ -7,7 +7,7 @@ import { useService, useSettings } from '../state/stores';
 import { useNow } from '../state/useNow';
 import './ui.css';
 
-const LOOK: Record<DisplayState, { Icon: LucideIcon; tone: 'ok' | 'ink' | 'muted'; filled?: boolean }> = {
+export const STATUS_LOOK: Record<DisplayState, { Icon: LucideIcon; tone: 'ok' | 'ink' | 'muted'; filled?: boolean }> = {
   open: { Icon: Circle, tone: 'ok', filled: true },
   usually_open: { Icon: Circle, tone: 'ink' },
   may_be_sold_out: { Icon: Clock, tone: 'muted' },
@@ -21,7 +21,7 @@ export function StatusLine({ stall }: { stall: Stall }) {
   const updates = useService((s) => s.updates);
   const now = useNow();
   const d = displayStatus(stall, latestUpdate(updates, stall.id), now);
-  const { Icon, tone, filled } = LOOK[d.state];
+  const { Icon, tone, filled } = STATUS_LOOK[d.state];
   return (
     <span className={`status status--${tone}`}>
       <Icon size={16} aria-hidden="true" fill={filled ? 'currentColor' : 'none'} />
