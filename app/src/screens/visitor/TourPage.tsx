@@ -1,0 +1,137 @@
+import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { validateBooking } from '../../domain/booking';
+import type { BookingField } from '../../domain/booking';
+import type { BookingRequest } from '../../domain/types';
+import { useT } from '../../i18n';
+import type { TKey } from '../../i18n';
+import { useService, useSettings } from '../../state/stores';
+import { useNow } from '../../state/useNow';
+import { Button } from '../../ui/Button';
+import { formatDate } from '../../ui/format';
+import { RadioPill } from '../../ui/RadioPill';
+import { ScreenHeader } from '../../ui/ScreenHeader';
+import { Stepper } from '../../ui/Stepper';
+import { StatusChip } from './TourRequestPage';
+import './visitor.css';
+
+const SLOTS: BookingRequest['slot'][] = ['08:30', '09:30'];
+
+export default function TourPage() {
+  const tr = useT();
+  const lang = useSettings((s) => s.lang);
+  const navigate = useNavigate();
+  const now = useNow();
+  const bookings = useService((s) => s.bookings);
+  const submitBooking = useService((s) => s.submitBooking);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const [date, setDate] = useState('');
+  const [slot, setSlot] = useState<BookingRequest['slot'] | undefined>(undefined);
+  const [groupSize, setGroupSize] = useState(2);
+  const [contactName, setContactName] = useState('');
+  const [contact, setContact] = useState('');
+  const [dietNote, setDietNote] = useState('');
+  const [errors, setErrors] = useState<Partial<Record<BookingField, string>>>({});
+
+  // After a failed submit, move focus to the first invalid field.
+  useEffect(() => {
+    if (Object.keys(errors).length === 0) return;
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]')?.focus();
+  }, [errors]);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const found = validateBooking({ date, slot, groupSize, contactName, contact, dietNote }, now);
+    setErrors(found);
+    if (Object.keys(found).length > 0 || slot === undefined) return;
+    const booking = submitBooking({ date, slot, groupSize, contactName, contact, dietNote }, now);
+    navigate(`/tour/requests/${booking.id}`);
+  };
+
+  const invalid = (field: BookingField) => (errors[field] === undefined ? {} : {
+    'aria-invalid': true as const, 'aria-describedby': `tour-err-${field}`,
+  });
+  const errorText = (field: BookingField) => {
+    const key = errors[field];
+    return key === undefined ? null : <p id={`tour-err-${field}`} className="vis-error">{tr(key as TKey)}</p>;
+  };
+
+  const mine = [...bookings].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  return (
+    <main className="screen vis">
+      <ScreenHeader title={tr('tour.title')} />
+      <section className="vis-about">
+        <p>{tr('tour.what')}</p>
+        <p>{tr('tour.when')}</p>
+        <p>{tr('tour.limits')}</p>
+      </section>
+
+      <form ref={formRef} className="vis" noValidate onSubmit={submit}>
+        <div className="vis-field">
+          <label htmlFor="tour-date">{tr('tour.date')}</label>
+          <input id="tour-date" type="date" className="vis-input" value={date}
+            onChange={(e) => setDate(e.target.value)} {...invalid('date')} />
+          {errorText('date')}
+        </div>
+
+        <fieldset className="vis-group" tabIndex={-1}
+          {...(errors.slot === undefined ? {} : { 'data-invalid': 'true', 'aria-describedby': 'tour-err-slot' })}>
+          <legend className="vis-group__legend">{tr('tour.slot')}</legend>
+          <div className="vis-options">
+            {SLOTS.map((s) => (
+              <RadioPill key={s} name="tour-slot" checked={slot === s} onChange={() => setSlot(s)}>{s}</RadioPill>
+            ))}
+          </div>
+          {errorText('slot')}
+        </fieldset>
+
+        <div className="vis-field">
+          <span className="vis-group__legend">{tr('tour.groupHeading')}</span>
+          <Stepper value={groupSize} min={1} max={12} onChange={setGroupSize} label={tr('tour.groupLabel')} />
+          {errorText('groupSize')}
+        </div>
+
+        <div className="vis-field">
+          <label htmlFor="tour-name">{tr('tour.contactName')}</label>
+          <input id="tour-name" type="text" className="vis-input" autoComplete="name" value={contactName}
+            onChange={(e) => setContactName(e.target.value)} {...invalid('contactName')} />
+          {errorText('contactName')}
+        </div>
+
+        <div className="vis-field">
+          <label htmlFor="tour-contact">{tr('tour.contact')}</label>
+          <input id="tour-contact" type="text" className="vis-input" autoComplete="email" value={contact}
+            onChange={(e) => setContact(e.target.value)} {...invalid('contact')} />
+          {errorText('contact')}
+        </div>
+
+        <div className="vis-field">
+          <label htmlFor="tour-diet">{tr('tour.diet')}</label>
+          <textarea id="tour-diet" className="vis-textarea" rows={3} value={dietNote}
+            onChange={(e) => setDietNote(e.target.value)} />
+        </div>
+
+        <Button type="submit">{tr('tour.send')}</Button>
+      </form>
+
+      {mine.length > 0 && (
+        <section aria-labelledby="tour-mine">
+          <h2 id="tour-mine" className="vis-section-title">{tr('tour.mine')}</h2>
+          <ul className="vis-list vis-plain">
+            {mine.map((b) => (
+              <li key={b.id}>
+                <Link className="vis-request" to={`/tour/requests/${b.id}`}>
+                  <span>{formatDate(lang, b.date)} · {b.slot} · {tr('tour.request.people', { n: b.groupSize })}</span>
+                  <StatusChip status={b.status} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </main>
+  );
+}

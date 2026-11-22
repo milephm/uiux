@@ -1,0 +1,49 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, expect, test } from 'vitest';
+import { resetAllStores, useService, useSettings } from '../../state/stores';
+import { renderApp } from '../../test-utils';
+
+beforeEach(() => {
+  localStorage.clear();
+  resetAllStores();
+  useSettings.getState().setOnboarded(true);
+  useSettings.getState().setDemoNow('2026-11-23T01:00:00Z');
+});
+
+test('S8: book for six', async () => {
+  renderApp('/tour');
+  await userEvent.type(screen.getByLabelText('Date'), '2026-11-28');
+  await userEvent.click(screen.getByRole('radio', { name: '08:30' }));
+  for (let i = 0; i < 4; i++) await userEvent.click(screen.getByRole('button', { name: 'Increase group size' })); // starts at 2
+  await userEvent.type(screen.getByLabelText('Contact name'), 'Linh');
+  await userEvent.type(screen.getByLabelText('Phone or e-mail'), '0901234567');
+  await userEvent.click(screen.getByRole('button', { name: 'Send request' }));
+  expect(useService.getState().bookings).toMatchObject([{ date: '2026-11-28', slot: '08:30', groupSize: 6, status: 'pending' }]);
+  expect(screen.getByText('Pending')).toBeInTheDocument();
+  expect(screen.getByText('The association will confirm by phone or e-mail.')).toBeInTheDocument();
+});
+
+test('errors appear next to the fields and nothing is sent', async () => {
+  renderApp('/tour');
+  await userEvent.click(screen.getByRole('button', { name: 'Send request' }));
+  expect(screen.getByText('Choose a date from tomorrow up to 60 days ahead.')).toBeInTheDocument();
+  expect(screen.getByText('Enter a phone number or e-mail.')).toBeInTheDocument();
+  expect(screen.getByLabelText('Date')).toHaveAttribute('aria-invalid', 'true');
+  expect(useService.getState().bookings).toEqual([]);
+});
+
+test('the request page follows the association’s decision', () => {
+  const b = useService.getState().submitBooking({ date: '2026-11-28', slot: '09:30', groupSize: 4, contactName: 'Linh', contact: 'l@x.vn', dietNote: '' }, new Date('2026-11-23T01:00:00Z'));
+  useService.getState().resolveBooking(b.id, 'declined');
+  renderApp(`/tour/requests/${b.id}`);
+  expect(screen.getByText('Declined')).toBeInTheDocument();
+});
+
+test('guide lists the five stall steps in order', () => {
+  renderApp('/guide');
+  const steps = within(screen.getByRole('list', { name: 'At the stall' })).getAllByRole('listitem');
+  expect(steps).toHaveLength(5);
+  expect(steps[0]).toHaveTextContent('Find a free stool and sit down');
+  expect(steps[2]).toHaveTextContent('Taste first');
+});
