@@ -1,0 +1,254 @@
+# StreetBite — Data and Content Model
+
+Version 0.2 · 2026-11-22. This document fixes the data shapes, the business rules and the exact wording that carry meaning. All stalls, people and prices in the seed data are fictional.
+
+## 1. Entities
+
+```ts
+type Lang = 'en' | 'vi';
+type Bilingual = { en: string; vi: string };
+
+type Substance =
+  | 'meat' | 'pork' | 'fish' | 'shellfish' | 'bone_broth' | 'fish_sauce'
+  | 'egg' | 'dairy' | 'peanut' | 'tree_nut' | 'gluten' | 'soy' | 'sesame';
+
+type OwnerTerm = 'cô' | 'chú' | 'bác' | 'bà' | 'anh' | 'chị';
+type StallStatus = 'open' | 'sold_out' | 'closed';
+
+interface Stall {
+  id: string;                 // 's01'
+  number: number;             // 1 — the number painted on the association's sign
+  name: string;               // 'Phở Cô Hồng' — as on the stall sign, never translated
+  ownerTerm: OwnerTerm;       // how a customer addresses the owner
+  kind: Bilingual;            // 'Beef noodle soup' / 'Phở bò'
+  landmark: Bilingual;
+  pos: { x: number; y: number };      // 0–100, position on the district map
+  geo: { lat: number; lng: number };
+  pattern: { opens: string; usuallyEndsBy: string; untilSoldOut: boolean }; // 'HH:mm'
+  busyHours: number[];        // hours of the day, e.g. [6, 7] means 06:00–08:00
+  cashOnly: boolean;
+  extras: Bilingual[];        // known extra charges
+  allowOwnerPhotos: boolean;
+  listed: boolean;            // vendor opted in
+  dataConfirmedOn: string;    // 'YYYY-MM-DD'
+}
+
+interface Ingredient { vi: string; en: string }
+interface OrderOption { id: string; vi: string; en: string }
+
+interface Dish {
+  id: string;                 // 'pho-bo'
+  stallId: string;
+  nameVi: string;
+  sayIt: string;              // 'fuh baw'
+  desc: Bilingual;
+  price: { min: number; max: number; confirmedOn: string };   // thousands of đồng
+  spice: 0 | 1 | 2 | 3;
+  ingredients: Ingredient[];  // never quantities
+  contains: Substance[];
+  mayContain: Substance[];
+  removable: Substance[];     // subset of `contains` the stall will leave out on request
+  options: OrderOption[];
+  availability: 'daily' | 'lunar_1_15' | 'on_request';
+  vendorConfirmedOn?: string;
+  associationVerifiedOn?: string;
+  howToEat: Bilingual[];
+}
+
+interface Profile {
+  preset?: 'vegetarian' | 'vegan' | 'no_pork';
+  avoid: Substance[];
+  allergies: Substance[];
+}
+
+interface StatusUpdate { stallId: string; status: StallStatus; at: string /* ISO */; source: 'vendor' | 'association' }
+interface OrderLine { dishId: string; qty: number; optionIds: string[] }
+interface Correction { id: string; stallId: string; dishId?: string; text: string; source: 'regular' | 'visitor'; status: 'pending' | 'approved' | 'rejected'; createdAt: string }
+interface BookingRequest { id: string; date: string; slot: '08:30' | '09:30'; groupSize: number; contactName: string; contact: string; dietNote: string; status: 'pending' | 'confirmed' | 'declined'; createdAt: string }
+```
+
+Data invariants: every `dish.stallId` exists; `price.min ≤ price.max`; `removable ⊆ contains`; `pork ∈ contains ⇒ meat ∈ contains`; `contains ∩ mayContain = ∅`; option ids are unique within a dish.
+
+## 2. Substances
+
+| Key | English | Vietnamese (as printed on cards) | Offered under |
+|---|---|---|---|
+| meat | meat | thịt | I avoid |
+| pork | pork | thịt lợn | I avoid |
+| fish | fish | cá | I avoid |
+| shellfish | shellfish | tôm cua | I avoid, Allergies |
+| bone_broth | bone broth | nước xương | I avoid |
+| fish_sauce | fish sauce | nước mắm | I avoid |
+| egg | egg | trứng | I avoid, Allergies |
+| dairy | milk | sữa | I avoid, Allergies |
+| peanut | peanuts | đậu phộng (lạc) | Allergies |
+| tree_nut | tree nuts | các loại hạt | Allergies |
+| gluten | gluten | bột mì | Allergies |
+| soy | soy | đậu nành | Allergies |
+| sesame | sesame | vừng (mè) | Allergies |
+
+Presets (set `avoid`; the user may then untick any item):
+
+| Preset | Avoids |
+|---|---|
+| vegetarian | meat, pork, fish, shellfish, bone_broth, fish_sauce |
+| vegan | vegetarian + egg, dairy |
+| no_pork | pork |
+
+## 3. Status rules
+
+All clock and calendar arithmetic uses `Asia/Ho_Chi_Minh`. "Today" is the Vietnamese calendar day.
+
+Given a stall, its latest `StatusUpdate` (if any) and `now`:
+
+| Condition (first match wins) | State | Confirmed |
+|---|---|---|
+| Latest update is from today and is `sold_out` | `sold_out` | yes |
+| Latest update is from today and is `closed` | `closed` | yes |
+| Latest update is from today and is `open`, and `now ≥ usuallyEndsBy` | `may_be_sold_out` | yes |
+| Latest update is from today and is `open` | `open` | yes |
+| No update today and `opens ≤ now < usuallyEndsBy` | `usually_open` | no |
+| Otherwise | `usually_closed` | no |
+
+"Open now" filter keeps `open` and `usually_open` only.
+
+Status line wording (`{t}` = time of the update, `HH:mm`):
+
+| State | English | Vietnamese |
+|---|---|---|
+| open | Open · updated {t} | Đang mở · cập nhật {t} |
+| sold_out | Sold out · updated {t} | Hết hàng · cập nhật {t} |
+| closed | Closed today · updated {t} | Hôm nay nghỉ · cập nhật {t} |
+| may_be_sold_out | May be sold out · opened {t} | Có thể đã hết · mở lúc {t} |
+| usually_open | Usually open now · not confirmed today | Thường mở giờ này · hôm nay chưa xác nhận |
+| usually_closed | Usually closed now | Thường nghỉ giờ này |
+
+Usual-pattern sentence: if `untilSoldOut`, "Opens about {opens}, until sold out, usually before {usuallyEndsBy}" / "Mở khoảng {opens}, bán đến khi hết, thường trước {usuallyEndsBy}"; otherwise "Usually {opens}–{usuallyEndsBy}" / "Thường {opens}–{usuallyEndsBy}".
+
+## 4. Vendor messages
+
+Normalise the message before matching: trim, lower-case, remove Vietnamese diacritics (including `đ → d`), drop leading/trailing punctuation, collapse inner spaces.
+
+| Normalised text | Meaning |
+|---|---|
+| `1`, `mo`, `mo hang`, `mo cua`, `open` | status `open` |
+| `2`, `het`, `het hang`, `sold out` | status `sold_out` |
+| `3`, `nghi`, `dong`, `dong cua`, `closed` | status `closed` |
+| starts with `sua` followed by a space or `:` | correction; the text is everything after the keyword, with its original diacritics |
+| anything else, or empty | unknown |
+
+Replies (`{t}` = `HH:mm`):
+
+| Case | Reply |
+|---|---|
+| open | `Đã ghi: MỞ HÀNG lúc {t}. Hết hàng nhắn 2, nghỉ nhắn 3.` |
+| sold_out | `Đã ghi: HẾT HÀNG lúc {t}. Nhắn nhầm? Nhắn 1 để mở lại.` |
+| closed | `Đã ghi: NGHỈ lúc {t}. Nhắn nhầm? Nhắn 1 để mở lại.` |
+| correction | `Cảm ơn. Hội sẽ kiểm tra trước khi sửa.` |
+| unknown | `Chưa hiểu tin nhắn. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.` |
+
+## 5. Diet rules
+
+`avoided = profile.avoid ∪ profile.allergies`. For a dish (first match wins):
+
+| # | Condition | Fit | Reason shown |
+|---|---|---|---|
+| 1 | `avoided ∩ contains` has an item not in `removable` | `not_for_you` | "Contains {items}" |
+| 2 | `avoided ∩ contains` is non-empty (all removable) | `ask_first` | "Can be made without {items} — ask" |
+| 3 | `avoided ∩ mayContain` is non-empty | `ask_first` | "May contain {items}" |
+| 4 | `vendorConfirmedOn` or `associationVerifiedOn` is missing | `ask_first` | "Not confirmed by the vendor yet" |
+| 5 | otherwise | `fits` | — |
+
+When the profile is empty the interface shows no fit label at all. Labels: **Fits you** / Hợp với bạn (green, tick icon) · **Ask first** / Hỏi trước (amber, question icon) · **Not for you** / Không hợp (red, cross icon).
+
+Lunar days: a dish with `availability: 'lunar_1_15'` is sold only when the lunar day of month is 1 or 15. Note text: "Only on the 1st and 15th of the lunar month — today is / is not one of them" / "Chỉ bán mùng 1 và rằm — hôm nay có / không bán". `on_request` shows "Made on request — ask the vendor" / "Làm theo yêu cầu — hỏi chủ quán".
+
+## 6. Order card and diet question
+
+Self-reference term from `ownerTerm`: `cô`, `chú`, `bác`, `bà` → `cháu`; `anh`, `chị` → `em`. Below, `{Term}`/`{Self}` are capitalised, `{term}`/`{self}` lower-case, `{SELF}` upper-case.
+
+| Part | Text |
+|---|---|
+| Greeting | `{Term} ơi, cho {self}:` |
+| Line | `{qty} × {nameVi}` |
+| Line note (if options ticked) | `({option vi, joined with ", "})` |
+| Allergy block, one per allergy | Title `{SELF} BỊ DỊ ỨNG {SUBSTANCE VI IN UPPER CASE}` · Body `Xin đừng cho {substance vi} vào món của {self}.` |
+| Diet line (if `avoid` is non-empty) | `{Self} không ăn: {substance vi, joined with ", "}.` |
+| Thanks | `{Self} cảm ơn {term} ạ` |
+| Vendor buttons | `Có` · `Hết món` |
+| English mirror | `Excuse me, I'd like {qty nameVi (options en), …}. {I'm allergic to {en list}. }{I don't eat {en list}. }Thank you!` |
+
+Diet question (V7): `{Term} ơi, món {nameVi} có {list} không ạ?` — `{list}` is the Vietnamese substance names joined with ", " and "hoặc" before the last. The list is `avoided ∩ (mayContain ∪ removable)`; if that is empty (the dish is merely unconfirmed) it is all of `avoided`. Vendor buttons: `Có` · `Không`.
+
+Tour request validation:
+
+| Field | Rule | Error (en) |
+|---|---|---|
+| date | from tomorrow to 60 days ahead (Vietnam date) | "Choose a date from tomorrow up to 60 days ahead." |
+| slot | `08:30` or `09:30` | "Choose a start time." |
+| groupSize | whole number 1–12 | "Groups are 1 to 12 people. For more, send two requests." |
+| contactName | not blank | "Tell us who to ask for." |
+| contact | a phone number (8–15 digits, may start with +) or an e-mail address | "Enter a phone number or e-mail." |
+
+## 7. Fixed copy
+
+- Disclaimer (V0, V6, V7): "Translation helps you communicate but does not guarantee safety. With a severe allergy, always confirm with the seller."
+- Confirmation badge: "Confirmed by vendor · verified by association · {date}" / unconfirmed: "Not confirmed yet".
+- Price: "{min}–{max}k · confirmed {date}"; when `min = max`, "{min}k".
+- Offline line: "Saved offline · {n} stalls ready without data".
+- Guide — At the stall: 1 Find a free stool and sit down; there is no queue and no waiter. 2 Say the dish name, or show your card. 3 Taste first, then add herbs, lime, chili or sauce. 4 Pay cash when you finish; ask "Bao nhiêu tiền?" 5 At busy times, free the seat when you are done.
+- Guide — Being a good guest: Greet the owner. Ask before filming ("Cho em quay được không ạ?"). Do not ask the stall to change its recipe. Wet tissues on the table may cost a little extra.
+
+## 8. Seed data (prototype)
+
+Stalls:
+
+| id | # | Name | Term | Kind (en) | Opens | Usually ends | Until sold out | Busy hours | Landmark (en) | Extras / notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| s01 | 1 | Phở Cô Hồng | cô | Beef noodle soup | 05:00 | 11:30 | yes | 6, 7 | Opposite the market gate | Wet tissue 2k; no owner photos |
+| s02 | 2 | Bánh mì Anh Phúc | anh | Baguette sandwiches | 05:30 | 12:00 | yes | 6, 7 | Corner by the primary school | — |
+| s03 | 3 | Xôi Bà Lan | bà | Sticky rice | 06:00 | 09:30 | yes | 6, 7 | Under the banyan tree | — |
+| s04 | 4 | Bánh cuốn Cô Thảo | cô | Steamed rice rolls | 06:00 | 10:30 | yes | 7, 8 | Alley 12, first house | Wet tissue 2k |
+| s05 | 5 | Cơm chay Chị Mai | chị | Vegetarian rice plates | 10:30 | 14:00 | yes | 11, 12 | Next to the pagoda gate | — |
+| s07 | 7 | Bún chả Cô Hằng | cô | Grilled pork with noodles | 10:30 | 14:00 | yes | 11, 12 | Opposite the post office | Wet tissue 2k |
+| s11 | 11 | Cà phê trứng Chú Tư | chú | Egg coffee | 07:00 | 17:00 | no | 8, 15 | Upstairs, above the tailor | — |
+| s15 | 15 | Chè Bốn Mùa | chị | Sweet dessert soups | 14:00 | 22:00 | no | 19, 20 | Corner of the night market | — |
+
+All stalls: `cashOnly: true`, `listed: true`, `dataConfirmedOn: '2026-11-12'` except s03 (`'2026-10-01'`, to show a stale row in A1). `allowOwnerPhotos` is false for s01 only.
+
+Dishes (prices in thousand đồng; "conf." = both confirmation dates set to `2026-11-12`):
+
+| id | Stall | Name | Say it | Price | Spice | contains | mayContain | removable | Options (vi / en) | Availability | Conf. |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| pho-bo | s01 | Phở bò | fuh baw | 45–55 | 0 | meat, bone_broth, fish_sauce | — | — | không hành / no spring onion; ít bánh / fewer noodles | daily | yes |
+| pho-ga | s01 | Phở gà | fuh gah | 40–50 | 0 | meat, bone_broth, fish_sauce | — | — | không hành / no spring onion | daily | yes |
+| banh-mi-thap-cam | s02 | Bánh mì thập cẩm | bahn mee tup gum | 20–25 | 1 | meat, pork, egg, gluten, soy | — | — | ít cay / less chili; không cay / no chili; không pate / no pâté; nhiều rau / more herbs | daily | yes |
+| banh-mi-chay | s02 | Bánh mì chay | bahn mee chai | 15–20 | 1 | gluten, soy | meat, egg | — | ít cay / less chili; không cay / no chili; nhiều rau / more herbs | on_request | yes |
+| xoi-xeo | s03 | Xôi xéo | soy seh-oh | 15–20 | 0 | — | — | — | — | daily | **no** |
+| banh-cuon | s04 | Bánh cuốn nhân thịt | bahn kwon | 30–35 | 0 | meat, pork, fish_sauce | shellfish | fish_sauce | không hành phi / no fried shallots | daily | yes |
+| com-chay | s05 | Cơm chay | gum chai | 30–40 | 0 | soy | peanut, sesame | — | ít cơm / less rice | daily | yes |
+| pho-chay | s05 | Phở chay | fuh chai | 35–40 | 0 | soy, gluten | — | — | không hành / no spring onion | lunar_1_15 | yes |
+| bun-cha | s07 | Bún chả | boon chah | 35–40 | 1 | meat, pork, fish_sauce | — | — | không hành / no onion; ít cay / less chili | daily | yes |
+| ca-phe-trung | s11 | Cà phê trứng | gah feh chung | 25–30 | 0 | egg, dairy | — | — | ít ngọt / less sweet | daily | yes |
+| che-bon-mua | s15 | Chè bốn mùa | cheh bon moo-ah | 15–25 | 0 | — | peanut | — | ít đá / less ice; không đá / no ice; ít ngọt / less sweet | daily | yes |
+| che-dau-den | s15 | Chè đậu đen | cheh dow den | 15–20 | 0 | — | — | — | ít đá / less ice; ít ngọt / less sweet | daily | yes |
+
+Each dish also needs `desc`, 3–6 `ingredients` and 2–4 `howToEat` steps, written by the implementer in the tone of §7; ingredients must agree with `contains`.
+
+Expected fits, used as acceptance checks:
+
+| Profile | Dish | Fit |
+|---|---|---|
+| vegetarian | pho-bo | not_for_you (contains meat, bone broth, fish sauce) |
+| vegetarian | com-chay | fits |
+| vegetarian | banh-mi-chay | ask_first (may contain meat) |
+| vegetarian | xoi-xeo | ask_first (not confirmed) |
+| allergy: peanut | bun-cha | fits |
+| allergy: peanut | che-bon-mua | ask_first (may contain peanuts) |
+| avoid: fish_sauce | banh-cuon | ask_first (can be made without fish sauce) |
+
+## 9. Device storage (prototype)
+
+Keys in `localStorage`, each holding JSON: `streetbite.v1.profile`, `.settings`, `.saved`, `.order`, `.statusUpdates`, `.corrections`, `.bookings`. Missing, unreadable or malformed values fall back to defaults; storage being unavailable must not stop the app.
+
+Settings: `{ lang: 'en' | 'vi'; textSize: 'normal' | 'large' | 'larger'; sunMode: boolean; onboarded: boolean; demoNow: string | null }`.
