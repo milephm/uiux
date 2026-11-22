@@ -1,0 +1,90 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, expect, test } from 'vitest';
+import { resetAllStores, useProfile, useSaved, useSettings } from '../../state/stores';
+import { renderApp } from '../../test-utils';
+
+beforeEach(() => { localStorage.clear(); resetAllStores(); });
+
+test('first launch goes to the Safety Profile; skip does not ask again', async () => {
+  renderApp('/');
+  expect(screen.getByRole('heading', { name: 'Your Safety Profile' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Skip for now' }));
+  expect(useSettings.getState().onboarded).toBe(true);
+  expect(useProfile.getState().profile).toEqual({ avoid: [], allergies: [] });
+  expect(screen.queryByRole('heading', { name: 'Your Safety Profile' })).toBeNull();
+});
+
+test('vegetarian preset ticks bone broth and fish sauce, and fish sauce can be unticked', async () => {
+  renderApp('/welcome');
+  await userEvent.click(screen.getByRole('button', { name: 'Vegetarian' }));
+  expect(screen.getByRole('checkbox', { name: 'bone broth' })).toBeChecked();
+  expect(screen.getByRole('checkbox', { name: 'fish sauce' })).toBeChecked();
+  await userEvent.click(screen.getByRole('checkbox', { name: 'fish sauce' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'peanuts' }));
+  expect(screen.getByText('CHÁU BỊ DỊ ỨNG ĐẬU PHỘNG (LẠC)')).toBeInTheDocument(); // live preview
+  await userEvent.click(screen.getByRole('button', { name: 'Save my profile' }));
+  expect(useProfile.getState().profile).toEqual({
+    preset: 'vegetarian', avoid: ['meat', 'pork', 'fish', 'shellfish', 'bone_broth'], allergies: ['peanut'],
+  });
+});
+
+test('settings switch language, text size and sun mode on the document', async () => {
+  useSettings.getState().setOnboarded(true);
+  renderApp('/settings');
+  await userEvent.click(screen.getByRole('radio', { name: 'Tiếng Việt' }));
+  expect(document.documentElement.lang).toBe('vi');
+  await userEvent.click(screen.getByRole('radio', { name: 'Lớn hơn' }));
+  expect(document.documentElement.dataset.text).toBe('larger');
+  await userEvent.click(screen.getByRole('switch', { name: 'Chế độ nắng' }));
+  expect(document.documentElement.dataset.sun).toBe('true');
+});
+
+test('the selected language radio shows a non-colour cue and Vietnamese text is marked lang="vi"', () => {
+  useSettings.getState().setOnboarded(true);
+  renderApp('/settings');
+  const en = screen.getByRole('radio', { name: 'English' }).closest('label')!;
+  const vi = screen.getByRole('radio', { name: 'Tiếng Việt' }).closest('label')!;
+  expect(within(en).getByTestId('selected-mark')).toHaveAttribute('aria-hidden', 'true');
+  expect(within(vi).queryByTestId('selected-mark')).toBeNull();
+  expect(screen.getByText('Tiếng Việt')).toHaveAttribute('lang', 'vi');
+});
+
+test('pressing an active preset again keeps hand-ticked items', async () => {
+  renderApp('/welcome');
+  await userEvent.click(screen.getByRole('button', { name: 'Vegetarian' }));
+  const avoid = within(screen.getByRole('group', { name: 'I avoid' }));
+  await userEvent.click(avoid.getByRole('checkbox', { name: 'egg' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Vegetarian' }));
+  expect(avoid.getByRole('checkbox', { name: 'egg' })).toBeChecked();
+  expect(avoid.getByRole('checkbox', { name: 'meat' })).not.toBeChecked();
+});
+
+test('edit mode with no history entry saves and goes home', async () => {
+  useSettings.getState().setOnboarded(true);
+  renderApp('/welcome');
+  expect(screen.queryByRole('button', { name: 'Skip for now' })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'Save my profile' }));
+  expect(screen.queryByRole('heading', { name: 'Your Safety Profile' })).toBeNull();
+});
+
+test('demo clock is read as Vietnam time and can return to real time', async () => {
+  useSettings.getState().setOnboarded(true);
+  renderApp('/settings');
+  fireEvent.change(screen.getByLabelText('Demo clock (Vietnam time)'), { target: { value: '2026-11-23T08:00' } });
+  expect(useSettings.getState().demoNow).toBe('2026-11-23T01:00:00.000Z');
+  await userEvent.click(screen.getByRole('button', { name: 'Use real time' }));
+  expect(useSettings.getState().demoNow).toBeNull();
+});
+
+test('confirmed reset clears the stores and lands on the Safety Profile', async () => {
+  useSettings.getState().setOnboarded(true);
+  useProfile.getState().setProfile({ avoid: ['pork'], allergies: [] });
+  useSaved.getState().toggle('s01');
+  renderApp('/settings');
+  await userEvent.click(screen.getByRole('button', { name: 'Reset demo data' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Yes, reset everything' }));
+  expect(useProfile.getState().profile).toEqual({ avoid: [], allergies: [] });
+  expect(useSaved.getState().ids).toEqual([]);
+  expect(screen.getByRole('heading', { name: 'Your Safety Profile' })).toBeInTheDocument();
+});

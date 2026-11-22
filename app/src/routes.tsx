@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
 import { useT } from './i18n';
+import Welcome from './screens/visitor/Welcome';
+import SettingsPage from './screens/visitor/SettingsPage';
 
 function Placeholder({ name }: { name: string }) {
   const tr = useT();
@@ -36,9 +38,14 @@ const paths = [
   '/admin/bookings',
 ];
 
+const screens: Record<string, ReactElement> = {
+  '/welcome': <Welcome />,
+  '/settings': <SettingsPage />,
+};
+
 export const routes: AppRoute[] = paths.map((path) => ({
   path,
-  element: <Placeholder name={path} />,
+  element: screens[path] ?? <Placeholder name={path} />,
 }));
 
 export const TAB_PATHS = ['/', '/explore', '/order', '/tour', '/saved'];
