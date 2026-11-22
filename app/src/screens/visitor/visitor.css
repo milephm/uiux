@@ -112,18 +112,21 @@
 .vis-say { font-weight: var(--w-bold); }
 .vis-price { font-size: var(--t-heading); line-height: var(--t-heading-lh); font-weight: var(--w-bold); }
 .vis-spice { display: flex; align-items: center; gap: var(--space-2); }
-.vis-link:not(.btn) { color: var(--ink); font-weight: var(--w-medium); min-height: var(--touch-min); display: inline-flex; align-items: center; }
+.vis-link:not(.btn) { color: var(--ink); font-weight: var(--w-medium); min-height: var(--touch-min); display: inline-flex; align-items: center; justify-content: flex-start; text-decoration: underline; text-align: left; }
 .vis-fit {
   display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
-  padding: var(--space-4); border-radius: var(--radius-card); background: var(--primary-tint); border: var(--outline);
+  padding: var(--space-4); border-radius: var(--radius-card); background: var(--surface-warm); border: var(--outline);
 }
+.vis-fit--fits { background: var(--ok-tint); }
+.vis-fit--ask_first { background: var(--warn-tint); }
+.vis-fit--not_for_you { background: var(--primary-tint); }
 .vis-ingredients { display: flex; flex-direction: column; margin-bottom: var(--space-3); }
 .vis-ingredients li { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--line-soft); }
 .vis-soft { color: var(--ink-soft); text-align: right; }
 .vis-steps { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
 .vis-pinned {
   position: sticky; bottom: 0; display: flex; flex-direction: column; gap: var(--space-2);
-  padding: var(--space-3) 0; background: var(--surface);
+  margin: 0 calc(-1 * var(--screen-pad)); padding: var(--space-3) var(--screen-pad); background: var(--bg);
 }
 .vis-pinned .btn { width: 100%; }
 .vis-added { font-weight: var(--w-bold); color: var(--ok); }

@@ -163,3 +163,11 @@ test('failed share tells the visitor what to do; copied message clears', async (
   await userEvent.click(screen.getByRole('button', { name: 'Share' }));
   expect(await screen.findByText('Could not share — copy the address from your browser.')).toBeInTheDocument();
 });
+
+test('the dish fit panel is tinted by the diet fit: amber for ask first, green for fits', () => {
+  const { unmount } = renderApp('/dish/banh-mi-chay');
+  expect(screen.getByText('Ask first').closest('section')).toHaveClass('vis-fit--ask_first');
+  unmount();
+  renderApp('/dish/com-chay');
+  expect(screen.getByText('Fits you').closest('section')).toHaveClass('vis-fit--fits');
+});

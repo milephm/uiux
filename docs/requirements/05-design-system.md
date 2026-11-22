@@ -13,7 +13,7 @@ Version 0.2 · 2026-11-22. The look is taken from *STREETBITE — First Draft*: 
 | `--ink` | `#1A1A14` | Text, outlines |
 | `--ink-soft` | `#5E5D58` | Secondary text (5.9:1 on `--bg`) |
 | `--line-soft` | `#D8D8D2` | Dividers |
-| `--primary` | `#D4241C` | Primary button, active tab, "Not for you" (white text 5.0:1) |
+| `--primary` | `#CE221B` | Primary button, active tab, "Not for you" (white text 5.4:1; 4.6:1 on `--primary-tint`) |
 | `--primary-press` | `#B01C15` | Pressed state |
 | `--primary-tint` | `#FBE9E7` | Red tint background |
 | `--ok` | `#2A7A33` | Open, "Fits you", vendor "Có" (white text 5.4:1) |

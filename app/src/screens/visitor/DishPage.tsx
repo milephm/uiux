@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Flame, Flag } from 'lucide-react';
 import { dishById } from '../../data/dishes';
 import { stallById } from '../../data/stalls';
-import { dietFit, isSoldToday } from '../../domain/diet';
+import { dietFit, isProfileEmpty, isSoldToday } from '../../domain/diet';
 import type { Dish } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
@@ -44,7 +44,8 @@ function DishDetail({ dish }: { dish: Dish }) {
   const [confirmNew, setConfirmNew] = useState(false);
   const [reporting, setReporting] = useState(false);
   const stall = stallById(dish.stallId);
-  const askFirst = dietFit(dish, profile).fit === 'ask_first';
+  const fit = isProfileEmpty(profile) ? 'none' : dietFit(dish, profile).fit;
+  const askFirst = fit === 'ask_first';
 
   const onAdd = () => {
     if (add(dish) === 'added') setAdded(true);
@@ -65,7 +66,7 @@ function DishDetail({ dish }: { dish: Dish }) {
       </p>
       {stall && <Link to={`/stall/${stall.id}`} lang="vi" className="vis-link">{stall.name}</Link>}
 
-      <section className="vis-fit">
+      <section className={`vis-fit vis-fit--${fit}`}>
         <FitBadge dish={dish} showReason />
         <ConfirmBadge dish={dish} />
         {dish.availability === 'lunar_1_15' && (

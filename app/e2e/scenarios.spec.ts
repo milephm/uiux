@@ -1,0 +1,273 @@
+import { fileURLToPath } from 'node:url';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+const SHOTS = fileURLToPath(new URL('./screenshots/', import.meta.url));
+const CLOCK = '2026-11-23T08:00';
+
+/** First launch: either pick a diet preset and save, or skip. Ends on Home. */
+async function onboard(page: Page, opts: { preset?: 'Vegetarian' | 'Vegan' | 'No pork' } = {}) {
+  await page.goto('/');
+  if (opts.preset) {
+    await page.getByRole('button', { name: opts.preset }).click();
+    await page.getByRole('button', { name: 'Save my profile' }).click();
+  } else {
+    await page.getByRole('button', { name: 'Skip for now' }).click();
+  }
+  await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
+}
+
+/** Settings → Prototype tools → demo clock (Vietnam time), then back to Home. */
+async function setDemoClock(page: Page, local: string) {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByLabel('Demo clock (Vietnam time)').fill(local);
+  await expect(page.getByLabel('Demo clock (Vietnam time)')).toHaveValue(local);
+  await page.goto('/');
+}
+
+async function addToOrder(page: Page, dishId: string) {
+  await page.goto(`/dish/${dishId}`);
+  await page.getByRole('button', { name: 'Add to order' }).click();
+  await expect(page.getByRole('link', { name: 'View order' })).toBeVisible();
+}
+
+async function sunModeOn(page: Page) {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('switch', { name: 'Sun mode' }).click();
+  await expect(page.getByRole('switch', { name: 'Sun mode' })).toBeChecked();
+}
+
+async function expectNoViolations(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  const summary = results.violations.map((v) => ({
+    id: v.id,
+    nodes: v.nodes.map((n) => `${n.html.slice(0, 140)} :: ${n.any[0]?.message ?? n.all[0]?.message ?? ''}`),
+  }));
+  expect(summary).toEqual([]);
+}
+
+test('S1→S3: vegetarian finds an open dish and shows the card', async ({ page }) => {
+  await onboard(page, { preset: 'Vegetarian' });
+  await setDemoClock(page, CLOCK);
+  await page.getByRole('button', { name: 'Fits my diet' }).click();
+  await page.getByRole('button', { name: 'Open now' }).click();
+  await page.getByRole('link', { name: /Bánh mì chay/ }).click();
+  await expect(page.getByRole('heading', { name: 'Bánh mì chay' })).toBeVisible();
+  await expect(page.getByText('Ask first').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Add to order' }).click();
+  await page.getByRole('link', { name: 'View order' }).click();
+  await page.getByRole('link', { name: 'Show to vendor' }).click();
+  await expect(page.getByText('Anh ơi, cho em:')).toBeVisible();
+  await expect(page.getByText('Em không ăn: thịt, thịt lợn, cá, tôm cua, nước xương, nước mắm.')).toBeVisible();
+});
+
+test('S5: a vendor message changes what the visitor sees', async ({ page }) => {
+  await onboard(page);
+  await setDemoClock(page, CLOCK);
+  await page.goto('/sim/vendor');
+  await page.getByLabel('Quán').selectOption('s01');
+  await page.getByRole('button', { name: '2', exact: true }).click();
+  await page.goto('/stall/s01');
+  await expect(page.getByText('Sold out · updated 08:00').first()).toBeVisible();
+});
+
+test('S8: tour request reaches the back office and comes back confirmed', async ({ page }) => {
+  await onboard(page);
+  await setDemoClock(page, CLOCK);
+  await page.getByRole('link', { name: 'Tour', exact: true }).click();
+  await page.getByLabel('Date').fill('2026-11-25');
+  await page.getByText('08:30', { exact: true }).click();
+  await expect(page.getByRole('radio', { name: '08:30' })).toBeChecked();
+  await page.getByRole('button', { name: 'Increase group size' }).click();
+  await page.getByLabel('Contact name').fill('Anna Becker');
+  await page.getByLabel('Phone or e-mail').fill('anna@example.com');
+  await page.getByRole('button', { name: 'Send request' }).click();
+  await expect(page.getByText('Pending').first()).toBeVisible();
+  const requestUrl = page.url();
+  expect(requestUrl).toContain('/tour/requests/');
+
+  await page.goto('/admin/bookings');
+  await expect(page.getByRole('link', { name: 'Đặt tour (1)' })).toBeVisible();
+  await page.getByRole('button', { name: 'Xác nhận' }).click();
+  await expect(page.getByRole('link', { name: 'Đặt tour (0)' })).toBeVisible();
+
+  await page.goto(requestUrl);
+  await expect(page.getByText('Confirmed').first()).toBeVisible();
+});
+
+test('S6: after one visit the app works offline', async ({ page, context }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise<void>((resolve) => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true }));
+    }
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByText('Saved offline · 8 stalls ready without data')).toBeVisible();
+  await page.goto('/dish/pho-bo');
+  await expect(page.getByRole('heading', { name: 'Phở bò' })).toBeVisible();
+});
+
+const AXE_PATHS = [
+  '/', '/explore', '/stall/s01', '/dish/pho-bo', '/order/card', '/tour', '/guide', '/settings', '/admin',
+  '/order', '/saved', '/sim/vendor', '/admin/corrections', '/admin/bookings',
+];
+
+for (const path of AXE_PATHS) {
+  test(`no accessibility violations on ${path}`, async ({ page }) => {
+    await onboard(page);
+    await setDemoClock(page, CLOCK);
+    await addToOrder(page, 'bun-cha');
+    await page.goto(path);
+    await expect(page.locator('main')).toBeVisible();
+    await expectNoViolations(page);
+  });
+}
+
+test('no accessibility violations on /welcome', async ({ page }) => {
+  await page.goto('/welcome');
+  await expect(page.getByRole('heading', { name: 'Your Safety Profile' })).toBeVisible();
+  await expectNoViolations(page);
+});
+
+test('no accessibility violations on /diet-card/banh-mi-chay with a vegetarian profile', async ({ page }) => {
+  await onboard(page, { preset: 'Vegetarian' });
+  await setDemoClock(page, CLOCK);
+  await page.goto('/diet-card/banh-mi-chay');
+  await expect(page.locator('main')).toBeVisible();
+  await expectNoViolations(page);
+});
+
+test('no accessibility violations on a tour request page', async ({ page }) => {
+  await onboard(page);
+  await setDemoClock(page, CLOCK);
+  await page.getByRole('link', { name: 'Tour', exact: true }).click();
+  await page.getByLabel('Date').fill('2026-11-25');
+  await page.getByText('09:30', { exact: true }).click();
+  await expect(page.getByRole('radio', { name: '09:30' })).toBeChecked();
+  await page.getByLabel('Contact name').fill('Anna Becker');
+  await page.getByLabel('Phone or e-mail').fill('anna@example.com');
+  await page.getByRole('button', { name: 'Send request' }).click();
+  await expect(page).toHaveURL(/\/tour\/requests\//);
+  await expectNoViolations(page);
+});
+
+for (const path of ['/', '/explore', '/stall/s02', '/dish/pho-bo', '/dish/banh-mi-chay', '/order/card']) {
+  test(`no accessibility violations on ${path} with a vegetarian profile`, async ({ page }) => {
+    await onboard(page, { preset: 'Vegetarian' });
+    await setDemoClock(page, CLOCK);
+    await addToOrder(page, 'banh-mi-chay');
+    await page.goto(path);
+    await expect(page.locator('main')).toBeVisible();
+    await expectNoViolations(page);
+  });
+}
+
+test('sun mode keeps contrast', async ({ page }) => {
+  await onboard(page);
+  await setDemoClock(page, CLOCK);
+  await sunModeOn(page);
+  await addToOrder(page, 'bun-cha');
+  for (const path of ['/', '/dish/pho-bo', '/order/card']) {
+    await page.goto(path);
+    await expect(page.locator('main')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-sun', 'true');
+    await expectNoViolations(page);
+  }
+});
+
+test.describe('layout at 390 × 844', () => {
+  for (const path of ['/', '/explore', '/stall/s01', '/dish/pho-bo', '/order', '/order/card', '/tour', '/admin']) {
+    test(`no horizontal overflow on ${path}`, async ({ page }) => {
+      await onboard(page);
+      await setDemoClock(page, CLOCK);
+      await addToOrder(page, 'bun-cha');
+      await page.goto(path);
+      await expect(page.locator('main')).toBeVisible();
+      const width = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth }));
+      expect(width.scroll).toBeLessThanOrEqual(width.inner);
+    });
+  }
+
+  for (const [path, role, name] of [
+    ['/dish/pho-bo', 'button', 'Add to order'],
+    ['/order', 'link', 'Show to vendor'],
+  ] as const) {
+    test(`bottom bar does not cover "${name}" on ${path}`, async ({ page }) => {
+      await onboard(page);
+      await setDemoClock(page, CLOCK);
+      await addToOrder(page, 'bun-cha');
+      await page.goto(path);
+      const action = page.getByRole(role, { name }).first();
+      await action.scrollIntoViewIfNeeded();
+      const box = await action.boundingBox();
+      expect(box).not.toBeNull();
+      const viewportH = page.viewportSize()!.height;
+      const bar = page.getByRole('navigation', { name: 'Main' });
+      const barTop = (await bar.count()) > 0 ? (await bar.boundingBox())!.y : viewportH;
+      expect(box!.y).toBeGreaterThanOrEqual(0);
+      expect(box!.y + box!.height).toBeLessThanOrEqual(barTop);
+      // Nothing sits on top of the control's centre.
+      const covered = await action.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return !(top === el || el.contains(top));
+      });
+      expect(covered).toBe(false);
+    });
+  }
+
+  test('vendor card text is not clipped on /order/card', async ({ page }) => {
+    await onboard(page, { preset: 'Vegetarian' });
+    await setDemoClock(page, CLOCK);
+    await addToOrder(page, 'bun-cha');
+    await page.goto('/order/card');
+    const area = page.getByTestId('vendor-area');
+    await expect(area).toBeVisible();
+    const sizes = await area.evaluate((el) => {
+      const clipped = [...el.querySelectorAll<HTMLElement>('*')]
+        .filter((c) => c.scrollWidth > c.clientWidth + 1)
+        .map((c) => c.className || c.tagName);
+      return { scroll: el.scrollWidth, client: el.clientWidth, clipped };
+    });
+    expect(sizes.scroll).toBeLessThanOrEqual(sizes.client);
+    expect(sizes.clipped).toEqual([]);
+  });
+});
+
+test('screenshots of the main screens', async ({ page }) => {
+  await onboard(page, { preset: 'Vegetarian' });
+  await setDemoClock(page, CLOCK);
+  const shot = async (path: string, name: string, fullPage = true) => {
+    await page.goto(path);
+    await expect(page.locator('main')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `${SHOTS}${name}.png`, fullPage });
+  };
+  await shot('/', '01-home');
+  await shot('/explore', '02-explore-list');
+  await page.getByRole('tab', { name: 'Map' }).click();
+  await page.screenshot({ path: `${SHOTS}03-explore-map.png`, fullPage: true });
+  await shot('/stall/s01', '04-stall');
+  await shot('/dish/banh-mi-chay', '05-dish');
+  await addToOrder(page, 'banh-mi-chay');
+  await shot('/order', '06-order');
+  await shot('/order/card', '07-vendor-card', false);
+  await shot('/diet-card/banh-mi-chay', '08-diet-card');
+  await shot('/tour', '09-tour');
+  await shot('/guide', '10-guide');
+  await shot('/settings', '11-settings');
+  await shot('/sim/vendor', '12-vendor-simulator');
+  await shot('/admin', '13-back-office');
+  await shot('/admin/bookings', '14-back-office-bookings');
+  await sunModeOn(page);
+  await shot('/', '15-home-sun', false);
+  await shot('/dish/banh-mi-chay', '16-dish-sun');
+  await shot('/order/card', '17-vendor-card-sun', false);
+});

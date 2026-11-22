@@ -19,7 +19,7 @@ export default function AdminStalls() {
     <main className="screen adm" lang="vi">
       <ScreenHeader title="Hội – Tổng quan các quán" back />
       <AdminNav />
-      <div className="adm-table-wrap">
+      <div className="adm-table-wrap" role="region" aria-label="Danh sách các quán" tabIndex={0}>
         <table className="adm-table">
           <thead>
             <tr>
