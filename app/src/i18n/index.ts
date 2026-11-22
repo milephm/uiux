@@ -1,5 +1,6 @@
 import { en } from './en';
 import { vi } from './vi';
+import { useSettings } from '../state/stores';
 
 export type Lang = 'en' | 'vi';
 export type TKey = keyof typeof en;
@@ -15,8 +16,7 @@ export function t(lang: Lang, key: TKey, vars?: TVars): string {
   );
 }
 
-// Reads the language from the settings store once it exists; English until then.
 export function useT(): (key: TKey, vars?: TVars) => string {
-  const lang: Lang = 'en';
+  const lang = useSettings((s) => s.lang);
   return (key, vars) => t(lang, key, vars);
 }
