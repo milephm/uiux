@@ -1,0 +1,67 @@
+export type Lang = 'en' | 'vi';
+export type Bilingual = { en: string; vi: string };
+
+export type Substance =
+  | 'meat' | 'pork' | 'fish' | 'shellfish' | 'bone_broth' | 'fish_sauce'
+  | 'egg' | 'dairy' | 'peanut' | 'tree_nut' | 'gluten' | 'soy' | 'sesame';
+
+export type OwnerTerm = 'cô' | 'chú' | 'bác' | 'bà' | 'anh' | 'chị';
+export type StallStatus = 'open' | 'sold_out' | 'closed';
+
+export interface Stall {
+  id: string;
+  number: number;
+  name: string;
+  ownerTerm: OwnerTerm;
+  kind: Bilingual;
+  landmark: Bilingual;
+  pos: { x: number; y: number };
+  geo: { lat: number; lng: number };
+  pattern: { opens: string; usuallyEndsBy: string; untilSoldOut: boolean };
+  busyHours: number[];
+  cashOnly: boolean;
+  extras: Bilingual[];
+  allowOwnerPhotos: boolean;
+  listed: boolean;
+  dataConfirmedOn: string;
+}
+
+export interface Ingredient { vi: string; en: string }
+export interface OrderOption { id: string; vi: string; en: string }
+
+export interface Dish {
+  id: string;
+  stallId: string;
+  nameVi: string;
+  sayIt: string;
+  desc: Bilingual;
+  price: { min: number; max: number; confirmedOn: string };
+  spice: 0 | 1 | 2 | 3;
+  ingredients: Ingredient[];
+  contains: Substance[];
+  mayContain: Substance[];
+  removable: Substance[];
+  options: OrderOption[];
+  availability: 'daily' | 'lunar_1_15' | 'on_request';
+  vendorConfirmedOn?: string;
+  associationVerifiedOn?: string;
+  howToEat: Bilingual[];
+}
+
+export interface Profile {
+  preset?: 'vegetarian' | 'vegan' | 'no_pork';
+  avoid: Substance[];
+  allergies: Substance[];
+}
+
+export interface StatusUpdate { stallId: string; status: StallStatus; at: string; source: 'vendor' | 'association' }
+export interface OrderLine { dishId: string; qty: number; optionIds: string[] }
+export interface Correction {
+  id: string; stallId: string; dishId?: string; text: string;
+  source: 'regular' | 'visitor'; status: 'pending' | 'approved' | 'rejected'; createdAt: string;
+}
+export interface BookingRequest {
+  id: string; date: string; slot: '08:30' | '09:30'; groupSize: number;
+  contactName: string; contact: string; dietNote: string;
+  status: 'pending' | 'confirmed' | 'declined'; createdAt: string;
+}
