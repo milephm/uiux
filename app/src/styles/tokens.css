@@ -1,0 +1,74 @@
+:root {
+  /* Colour (doc 05 §1) */
+  --bg: #F5F4EF;
+  --surface: #FFFFFF;
+  --surface-warm: #F2EBDD;
+  --illustration: #F9E3C4;
+  --ink: #1A1A14;
+  --ink-soft: #5E5D58;
+  --line-soft: #D8D8D2;
+  --primary: #D4241C;
+  --primary-press: #B01C15;
+  --primary-tint: #FBE9E7;
+  --ok: #2A7A33;
+  --ok-tint: #E3F0E4;
+  --warn: #F0A800;
+  --warn-tint: #FBEFD0;
+  --muted: #6B6A68;
+
+  /* Type (doc 05 §2): font-size / line-height, rem on a 16px base */
+  --font: 'Be Vietnam Pro', system-ui, sans-serif;
+  --t-display: 2rem;
+  --t-display-lh: 2.25rem;
+  --t-title: 1.5rem;
+  --t-title-lh: 1.75rem;
+  --t-heading: 1.25rem;
+  --t-heading-lh: 1.5rem;
+  --t-body: 1rem;
+  --t-body-lh: 1.5rem;
+  --t-label: 0.875rem;
+  --t-label-lh: 1.25rem;
+  --t-small: 0.75rem;
+  --t-small-lh: 1rem;
+  --t-vendor-xl: 3.5rem;
+  --t-vendor-xl-lh: 3.75rem;
+  --t-vendor-lg: 2.25rem;
+  --t-vendor-lg-lh: 2.625rem;
+  --t-vendor-md: 1.5rem;
+  --t-vendor-md-lh: 1.875rem;
+
+  /* Shape and spacing (doc 05 §3) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-card: 16px;
+  --radius-control: 14px;
+  --radius-pill: 999px;
+  --outline-w: 1.5px;
+  --outline: var(--outline-w) solid var(--ink);
+  --screen-pad: 16px;
+  --bar-h: 64px;
+  --touch-min: 44px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+[data-sun="true"] {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --ink: #000000;
+  --ink-soft: #333333;
+  --primary: #B01C15;
+  --ok: #1F5F27;
+  --line-soft: #000000;
+  --outline-w: 2px;
+  /* Tint backgrounds become white; the outline carries the shape. */
+  --primary-tint: #FFFFFF;
+  --ok-tint: #FFFFFF;
+  --warn-tint: #FFFFFF;
+}
+
+[data-text="large"] { font-size: 115%; }
+[data-text="larger"] { font-size: 130%; }

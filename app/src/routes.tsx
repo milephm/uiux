@@ -1,0 +1,44 @@
+import type { ReactElement } from 'react';
+import { useT } from './i18n';
+
+function Placeholder({ name }: { name: string }) {
+  const tr = useT();
+  return (
+    <main className="screen">
+      <h1>{tr('placeholder.title', { name })}</h1>
+    </main>
+  );
+}
+
+export interface AppRoute {
+  path: string;
+  element: ReactElement;
+}
+
+// Every path of doc 03 §1 (V13 is a sheet, not a route).
+const paths = [
+  '/welcome',
+  '/',
+  '/explore',
+  '/stall/:stallId',
+  '/dish/:dishId',
+  '/order',
+  '/order/card',
+  '/diet-card/:dishId',
+  '/tour',
+  '/tour/requests/:requestId',
+  '/saved',
+  '/guide',
+  '/settings',
+  '/sim/vendor',
+  '/admin',
+  '/admin/corrections',
+  '/admin/bookings',
+];
+
+export const routes: AppRoute[] = paths.map((path) => ({
+  path,
+  element: <Placeholder name={path} />,
+}));
+
+export const TAB_PATHS = ['/', '/explore', '/order', '/tour', '/saved'];
