@@ -9,6 +9,7 @@ Everything needed to plan, run and report the team's formative usability test (H
 | `03-forms.md` | Everything to print: consent forms (EN/VI), screening questions, observer data sheets, rating cards, SUS (EN/VI) with scoring, the vendor card-comprehension sheet, debrief notes |
 | `04-vendor-keyword-card.md` | The printable Vietnamese keyword card (1 / 2 / 3, replies, corrections with "Sửa: …") and the one-minute spoken explanation |
 | `05-report-template.md` | The report skeleton in the L12 s34 structure, with result tables, SUS formula, findings table and chart suggestions |
+| `06-dry-run-report.md` | Expert review done before the pilot (no participants): what passed, the app and test-material problems found, and the order to fix them in |
 | `results-template.csv` | One row per participant × task (98 rows, pre-filled with codes, order, demo clock, limits and targets). `position` counts rows within the session, so S6 and S3b are positions 7 and 8 here, although plan §5.1 numbers them as one block (7) |
 | `sus-template.csv` | One row per SUS respondent. The score formula is in `05-report-template.md` §3.4 |
 
