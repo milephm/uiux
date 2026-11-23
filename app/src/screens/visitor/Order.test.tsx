@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import css from './visitor.css?raw';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { dishById } from '../../data/dishes';
-import { resetAllStores, useOrder, useProfile, useSettings } from '../../state/stores';
+import { resetAllStores, useOrder, useProfile, useService, useSettings } from '../../state/stores';
 import { renderApp } from '../../test-utils';
 
 beforeEach(() => {
@@ -185,4 +185,30 @@ describe('diet card asks two kinds of question', () => {
     expect(screen.getByText('Nothing to ask for this dish — its information is confirmed.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to the dish' })).toHaveAttribute('href', '/dish/com-chay');
   });
+});
+
+test('order page marks a line that is not for you and one not sold today', () => {
+  useProfile.getState().setProfile({ avoid: ['meat'], allergies: [] });
+  useOrder.getState().add(dishById('pho-bo')!);
+  renderApp('/order');
+  expect(screen.getByText('Not for you')).toBeInTheDocument();
+});
+
+test('order page says a lunar-only dish is not sold today', () => {
+  useSettings.getState().setDemoNow('2026-09-26T05:00:00Z');
+  useOrder.getState().add(dishById('pho-chay')!);
+  renderApp('/order');
+  expect(screen.getByText('Not sold today')).toBeInTheDocument();
+});
+
+test('the diet card also warns before adding', async () => {
+  useProfile.getState().setProfile({ avoid: ['fish_sauce'], allergies: [] });
+  useSettings.getState().setDemoNow('2026-11-23T01:00:00Z');
+  useService.getState().receiveMessage('s04', '2', new Date('2026-11-23T00:40:00Z'));
+  renderApp('/diet-card/banh-cuon');
+  await userEvent.click(screen.getByRole('button', { name: 'Được' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+  expect(screen.getByText('The stall reported sold out at 07:40.')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
+  expect(useOrder.getState().lines.map((l) => l.dishId)).toEqual(['banh-cuon']);
 });

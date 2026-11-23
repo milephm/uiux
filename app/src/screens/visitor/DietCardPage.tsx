@@ -7,11 +7,11 @@ import { isProfileEmpty } from '../../domain/diet';
 import { buildDietQuestions } from '../../domain/orderCard';
 import type { Dish, Stall } from '../../domain/types';
 import { useT } from '../../i18n';
-import { useOrder, useProfile } from '../../state/stores';
+import { useProfile } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { CardTopBar, VendorCard } from '../../ui/VendorCard';
 import NotFound from './NotFound';
-import { ReplaceOrderSheet } from './ReplaceOrderSheet';
+import { useAddToOrder } from './AddWarningSheet';
 import { ButtonLink } from '../../ui/ButtonLink';
 import './visitor.css';
 
@@ -34,13 +34,11 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
   const tr = useT();
   const navigate = useNavigate();
   const profile = useProfile((s) => s.profile);
-  const add = useOrder((s) => s.add);
-  const replaceWith = useOrder((s) => s.replaceWith);
   const [flipped, setFlipped] = useState(false);
   const [step, setStep] = useState(0);
   const [outcome, setOutcome] = useState<Outcome>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
-  const [confirmNew, setConfirmNew] = useState(false);
+  const { start: onAdd, sheets } = useAddToOrder(dish, () => navigate('/order'));
 
   if (isProfileEmpty(profile)) {
     return (
@@ -74,11 +72,6 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
   };
   const restart = () => { setStep(0); setOutcome(null); setFeedback(null); };
 
-  const onAdd = () => {
-    if (add(dish) === 'added') navigate('/order');
-    else setConfirmNew(true);
-  };
-
   return (
     <main className="screen card-page">
       <CardTopBar stallName={stall.name} fallback={`/dish/${dish.id}`} />
@@ -108,8 +101,7 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
       </Button>
       <p className="vis-disclaimer">{tr('welcome.disclaimer')}</p>
 
-      <ReplaceOrderSheet open={confirmNew} dish={dish} onClose={() => setConfirmNew(false)}
-        onConfirm={() => { replaceWith(dish); navigate('/order'); }} />
+      {sheets}
     </main>
   );
 }

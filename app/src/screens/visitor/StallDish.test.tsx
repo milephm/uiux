@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { DISHES } from '../../data/dishes';
 import { PRESETS } from '../../domain/substances';
 import { resetAllStores, useOrder, useProfile, useSaved, useService, useSettings } from '../../state/stores';
@@ -81,6 +81,61 @@ test('another stall: confirmation sheet, then replace', async () => {
   expect(screen.getByText(/Your current order will be cleared/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Start new order' }));
   expect(useOrder.getState().lines.map((l) => l.dishId)).toEqual(['com-chay']);
+});
+
+describe('Add to order warns first', () => {
+  test('a dish that is not for you: Cancel adds nothing, Add anyway adds', async () => {
+    renderApp('/dish/pho-bo');
+    await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+    const sheet = screen.getByRole('dialog', { name: 'Add this dish anyway?' });
+    expect(within(sheet).getByText('It contains meat, bone broth, fish sauce, which you avoid.')).toBeInTheDocument();
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Cancel' }));
+    expect(useOrder.getState().lines).toHaveLength(0);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
+    expect(useOrder.getState().lines.map((l) => l.dishId)).toEqual(['pho-bo']);
+    expect(screen.getByText('Added to your order')).toBeInTheDocument();
+  });
+
+  test('a dish that is not sold today', async () => {
+    useSettings.getState().setDemoNow('2026-09-26T05:00:00Z'); // lunar 16th
+    renderApp('/dish/pho-chay');
+    await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+    expect(screen.getByText('It is only sold on the 1st and 15th of the lunar month, and today is not one of them.')).toBeInTheDocument();
+    expect(useOrder.getState().lines).toHaveLength(0);
+  });
+
+  test('a stall that reported sold out', async () => {
+    useService.getState().receiveMessage('s05', '2', new Date('2026-11-23T00:40:00Z'));
+    renderApp('/dish/com-chay');
+    await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+    expect(screen.getByText('The stall reported sold out at 07:40.')).toBeInTheDocument();
+  });
+
+  test('a stall that is closed today', async () => {
+    useService.getState().receiveMessage('s05', '3', new Date('2026-11-23T00:10:00Z'));
+    renderApp('/dish/com-chay');
+    await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+    expect(screen.getByText('The stall is closed today (reported at 07:10).')).toBeInTheDocument();
+  });
+
+  test('a dish that fits on an ordinary day adds without a sheet', async () => {
+    renderApp('/dish/com-chay');
+    await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(useOrder.getState().lines).toHaveLength(1);
+  });
+
+  test('Add anyway still asks before replacing an order from another stall', async () => {
+    useOrder.getState().add(DISHES.find((d) => d.id === 'com-chay')!);
+    renderApp('/dish/pho-bo');
+    await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
+    expect(screen.getByText(/Your current order will be cleared/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Start new order' }));
+    expect(useOrder.getState().lines.map((l) => l.dishId)).toEqual(['pho-bo']);
+  });
 });
 
 test('saved list: empty state, rows and remove', async () => {

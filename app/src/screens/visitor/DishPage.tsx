@@ -8,7 +8,7 @@ import { SUBSTANCES, inOrder } from '../../domain/substances';
 import type { Dish, Substance } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
-import { useOrder, useProfile, useSettings } from '../../state/stores';
+import { useProfile, useSettings } from '../../state/stores';
 import { useNow } from '../../state/useNow';
 import { ConfirmBadge } from '../../ui/ConfirmBadge';
 import { Button } from '../../ui/Button';
@@ -17,7 +17,7 @@ import { FitBadge } from '../../ui/FitBadge';
 import { formatDate, formatPrice } from '../../ui/format';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import NotFound from './NotFound';
-import { ReplaceOrderSheet } from './ReplaceOrderSheet';
+import { useAddToOrder } from './AddWarningSheet';
 import { ReportSheet } from './ReportSheet';
 import { ButtonLink } from '../../ui/ButtonLink';
 import './visitor.css';
@@ -63,20 +63,13 @@ function DishDetail({ dish }: { dish: Dish }) {
   const lang = useSettings((s) => s.lang);
   const profile = useProfile((s) => s.profile);
   const now = useNow();
-  const add = useOrder((s) => s.add);
-  const replaceWith = useOrder((s) => s.replaceWith);
   const [added, setAdded] = useState(false);
-  const [confirmNew, setConfirmNew] = useState(false);
   const [reporting, setReporting] = useState(false);
   const stall = stallById(dish.stallId);
   const fit = isProfileEmpty(profile) ? 'none' : dietFit(dish, profile).fit;
   const askFirst = fit === 'ask_first';
 
-  const onAdd = () => {
-    if (add(dish) === 'added') setAdded(true);
-    else setConfirmNew(true);
-  };
-  const startNew = () => { replaceWith(dish); setConfirmNew(false); setAdded(true); };
+  const { start: onAdd, sheets } = useAddToOrder(dish, () => setAdded(true));
 
   return (
     <main className="screen vis vis-dish">
@@ -133,7 +126,7 @@ function DishDetail({ dish }: { dish: Dish }) {
         <Button onClick={onAdd}>{tr('dish.add')}</Button>
       </div>
 
-      <ReplaceOrderSheet open={confirmNew} dish={dish} onConfirm={startNew} onClose={() => setConfirmNew(false)} />
+      {sheets}
       <ReportSheet open={reporting} onClose={() => setReporting(false)} stallId={dish.stallId} dishId={dish.id} />
     </main>
   );

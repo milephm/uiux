@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { CalendarX } from 'lucide-react';
+import { isSoldToday } from '../../domain/diet';
+import { useNow } from '../../state/useNow';
+import { FitBadge } from '../../ui/FitBadge';
 import { DISHES, dishById } from '../../data/dishes';
 import { stallById } from '../../data/stalls';
 import { orderTotal } from '../../domain/orderCard';
@@ -33,6 +37,7 @@ export default function OrderPage() {
   const setQty = useOrder((s) => s.setQty);
   const toggleOption = useOrder((s) => s.toggleOption);
   const clear = useOrder((s) => s.clear);
+  const now = useNow();
   const [confirmClear, setConfirmClear] = useState(false);
   const stall = stallId ? stallById(stallId) : undefined;
 
@@ -64,6 +69,12 @@ export default function OrderPage() {
                 <strong lang="vi">{dish.nameVi}</strong>
                 <Stepper value={line.qty} min={0} max={9} label={dish.nameVi}
                   onChange={(qty) => setQty(dish.id, qty)} />
+              </div>
+              <div className="vis-order-flags">
+                <FitBadge dish={dish} />
+                {!isSoldToday(dish, now) && (
+                  <span className="vis-status"><CalendarX size={16} aria-hidden="true" />{tr('order.notSoldToday')}</span>
+                )}
               </div>
               {dish.options.length > 0 && (
                 <div className="vis-options">
