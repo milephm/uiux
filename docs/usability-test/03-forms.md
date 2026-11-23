@@ -320,7 +320,7 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 |---|---|---|---|---|
 | | | | | |
 
-- "Works offline" visible: ☐ yes · Order had to be re-added by the moderator: ☐ yes
+- Order had to be re-added by the moderator: ☐ yes
 - Rating "I am satisfied with how the app worked without mobile data.": __
 - Quotes / observations:
 
@@ -338,6 +338,7 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 | Start time | 09:30 | | ☐ |
 | Group size | 6 people | | ☐ |
 | Contact name | Sam Tran | | ☐ (not scored) |
+| Contact | 0912 345 678 | | ☐ (not scored) |
 
 - Validation messages seen: ☐ date ☐ start time ☐ name ☐ phone · Entry: ☐ **Tour** tab ☐ **Walking food tour** card
 - Errors: ____________ · Rating "I am satisfied with how easy it was to request the tour.": __

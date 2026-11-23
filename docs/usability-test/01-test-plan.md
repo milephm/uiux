@@ -11,6 +11,8 @@ This plan follows the test-plan contents in Lecture 12, slide 35 (L12 s35), in t
 
 Anything marked **(team decision)** is the team's choice. The lecture and the committed doc do not prescribe it. The lecture gives no questionnaire, no severity scale, no consent procedure and no rule for small samples. The "Annex C" that the committed doc points to was never supplied by the course. For those gaps this plan uses outside sources and names them: SUS (Brooke 1996) and Nielsen's 0–4 severity scale.
 
+**Team decisions confirmed (23 Nov 2026).** The product owner confirmed all ten team decisions that this plan had left open: (1) demo times, visitors 23 Nov 2026 10:40 and vendors 07:40; (2) S2 ↔ S3 as the counterbalanced pair; (3) the S6 target dish (Cà phê trứng Chú Tư, #11); (4) the reading of "diet filter" in S7 as an item in the Safety Profile; (5) the success rules for each task; (6) SUS and ratings compared with the median; (7) participant codes VIS / VEN / ASC; (8) the moderator playing the owner in the diet-question task; (9) vendors typing their message instead of tapping the quick keys; (10) the budget, set to 800,000 đ to cover the pilot sessions.
+
 Companion files: `02-moderator-script.md` (word-for-word scripts and setup taps), `03-forms.md` (everything to print), `04-vendor-keyword-card.md`, `05-report-template.md`, `results-template.csv`, `sus-template.csv`.
 
 ---
@@ -118,7 +120,7 @@ Codes use three letters so they cannot be confused with scenario ids (S1–S10) 
 - Vendors: test after the rush and buy from the stall (at least two portions).
 - Association / guide: a drink, and a copy of the results.
 
-The thank-you is given whether or not the participant finishes. Estimated budget: about 600,000 đ.
+The thank-you is given whether or not the participant finishes. Budget: 800,000 đ, which covers the pilot sessions (confirmed 23 Nov 2026).
 
 ### 3.5 Ethics and consent (team decision; the course gives no procedure)
 
@@ -244,7 +246,7 @@ Each block follows the lecture's "approximately 1 page per scenario" (L12 s34). 
   - (d) **Explore** → **Map** → pin 5.
 - **Clock:** starts when the reading ends; stops when the participant names the place. Time limit 3 min.
 - **Taps:** counted from start to stop (§8.1).
-- **Untimed follow-up (part of the committed scenario):** "Show me how you would find your way there." Observe the landmark ("Next to the pagoda gate"), the map, and **Open in Maps**. If they tap **Open in Maps**, stop them before they follow the route: the location is fictional. It opens Google Maps in a new browser tab, so the moderator closes that tab (Back does not return). Not scored.
+- **Untimed follow-up (part of the committed scenario):** "Show me how you would find your way there." Observe the landmark ("Next to the pagoda gate"), the map, and **Open in Maps**. If they tap **Open in Maps**, stop them before they follow the route: the location is fictional. It opens Google Maps in the same browser tab, so the moderator taps the browser's Back to return to the app. Not scored.
 - **Target:** "≥ 90% complete without help" → 6 of 6; "≤ 60 s and ≤ 4 taps" → medians; "≥ 4 / 5".
 - **Rating:** "I am satisfied with how easy it was to find a place that is serving now."
 - **Follow-up:** "How did you decide that this place was serving right now?" "What did 'Fits my diet' leave in the list?" Ask the second only if the chip was used. It keeps "Ask first" dishes, which is a known risk.
@@ -256,7 +258,7 @@ Each block follows the lecture's "approximately 1 page per scenario" (L12 s34). 
 
 - **Goal:** committed S2.
 - **Participant:** visitors.
-- **Start state:** Home, filter chips off (the moderator turns off any that are on, and gets the participant back to Home: the bottom bar exists only on Home, Explore, Order, Tour and Saved). Order A: straight after S1. Order B: after S3.
+- **Start state:** Home, filter chips off (the moderator turns off any that are on, and gets the participant back to Home with **Home** in the bottom bar, which is on stall and dish pages too; on a vendor card, **X** first). Order A: straight after S1. Order B: after S3.
 - **Task as read:** "Before you go, you want to be sure about the vegetarian phở sold at Cơm chay Chị Mai. Find out four things: Is the soup made with meat bones? Is there fish sauce in it? About how much will it cost? Has anyone checked this information? Tell me the four answers."
 - **Expected answers (from the Phở chay dish page, English):**
   1. "Broth: no bone broth". The ingredients list "vegetable broth".
@@ -285,7 +287,7 @@ Each block follows the lecture's "approximately 1 page per scenario" (L12 s34). 
 - **Correct paths (all count):**
   - (a) Home card "Bánh mì chay" (4th in "Good right now"), or **Explore** → type "banh mi", or stall #2 → "Dishes" → **Add to order** → **View order** (or **Order** in the bottom bar) → tick **less chili** and **more herbs** → **Show to vendor**. About 6 taps.
   - (b) As (a), but through **Ask the vendor** first: the card asks "Anh ơi, món Bánh mì chay có thịt không ạ?". If the participant shows it to the moderator, the moderator acts as owner and taps **Không** → "The vendor says: no, it does not" → **Add to order** (goes to "Your order") → options → **Show to vendor**.
-- **Expected stumble (record, do not prevent):** searching "sandwich" or "Phúc" returns "No dishes found. Try another word or clear the filters." Search looks at dish names, descriptions and ingredients (English and Vietnamese, accents ignored) and never at stall names or a stall's kind of food, although the field says "Search dishes or stalls". "banh mi", "baguette" and "chay" do find the dishes.
+- **Search (record the words typed):** "sandwich", "Phúc", "Anh Phúc", "banh mi", "baguette" and "chay" all find the dishes. Search looks at dish names first, then the dish's stall (its name and its kind of food, English and Vietnamese, accents ignored), then descriptions and ingredients, as the field says: "Search dishes or stalls". No search word known to the team returns "No dishes found." here, so none is expected.
 - **Clock:** starts when the reading ends; stops when the card is on screen with the right content and the participant says it is ready. Time limit 3 min.
 - **Untimed follow-up:** "Now show it to me as if I were Anh Phúc." Observe whether they turn the phone or use **Flip 180°**.
 - **Critical error:** the card's diet line does not match the profile, or the participant says the sandwich is safe "because the card says so" (the dish is "Ask first").
@@ -296,7 +298,7 @@ Each block follows the lecture's "approximately 1 page per scenario" (L12 s34). 
 
 - **Task as read:** "You are back at the sandwich cart, still with no internet. Get the app ready again so that Anh Phúc can see exactly what you want."
 - **Start state:** Home, airplane mode on; the order holds the Bánh mì chay from S3. If S3 failed, the moderator puts it there before S6 and records this.
-- **Correct path:** **Order** (bottom bar) → **Show to vendor** (2 taps). The card's top bar shows "Works offline".
+- **Correct path:** **Order** (bottom bar) → **Show to vendor** (2 taps).
 - **Target:** "card for a saved dish opens in ≤ 3 taps, offline" → median taps ≤ 3. The app saves *stalls*, not dishes, so "saved dish" is read as "dish already in the order" (team decision).
 
 **S3c1–c3 — vendor understands the card at first showing** (vendor sessions, before any explanation)
@@ -372,12 +374,12 @@ Each block follows the lecture's "approximately 1 page per scenario" (L12 s34). 
 - **Start state (moderator pre-step, out of the participant's view):** tap the profile chip on Home → tick **egg** under "I avoid" → **Save my profile**. The chip now reads "Vegetarian · No egg". In "Good right now", swipe to the **Cà phê trứng** card (with egg avoided it has moved down to the 8th card) and open it from Home, so that **Back** returns to Home. The dish page shows "Not for you · Contains egg". Hand the phone over on this page.
 - **Task as read:** "While you were away, someone used your phone and changed something by mistake. Now the app says this egg coffee is not for you. But you do eat eggs. Put the app right. Tell me when it is fixed."
 - **Success:** "egg" unticked, the Vegetarian preset still on, saved. The chip reads "Vegetarian" and Cà phê trứng is "Fits you" again.
-- **Correct paths:** **Back** → profile chip "Vegetarian · No egg" → untick **egg** → **Save my profile** (4 taps); or **Back** → gear icon (Settings) → **Edit Safety Profile** → untick → **Save my profile** (5 taps; **Save my profile** then returns to Settings, not Home).
-- **Trap to watch:** tapping the **Vegetarian** chip while it is on clears all six of its items (code E-PRESET). If saved like that, record a **critical error**: the profile no longer excludes meat.
+- **Correct paths:** **Back** (or **Home** in the bottom bar) → profile chip "Vegetarian · No egg" → untick **egg** → **Save my profile** (4 taps); or **Back** (or **Home**) → gear icon (Settings) → **Edit Safety Profile** → untick → **Save my profile** (5 taps; **Save my profile** then returns to Settings, not Home).
+- **Trap to watch:** tapping the **Vegetarian** chip while it is on clears all six of its items (code E-PRESET); anything else ticked by hand, such as egg, stays ticked. If saved like that, record a **critical error**: the profile no longer excludes meat. The screen now has the bottom bar (edit mode): a tap on a tab leaves without saving, so the profile stays "Vegetarian · No egg"; record it as an error.
 - **Clock:** starts when the reading ends; stops when **Save my profile** has been tapped with the correct state. Time limit 90 s.
 - **Target:** "≥ 90% corrected" → 6 of 6; "≤ 20 s" → median; "≥ 4 / 5 for error handling".
 - **Rating:** "It was easy to put the mistake right."
-- **Interpretation note:** the committed doc says "a visitor removes a wrong diet filter". This plan reads "diet filter" as an item in the Safety Profile. A filter chip (FR-04) comes off in one tap and would be a weaker test (team decision; see Report back).
+- **Interpretation note:** the committed doc says "a visitor removes a wrong diet filter". This plan reads "diet filter" as an item in the Safety Profile. A filter chip (FR-04) comes off in one tap and would be a weaker test (team decision, confirmed 23 Nov 2026).
 
 **S7n — vendor corrects a wrong status**
 
@@ -398,7 +400,7 @@ Each block follows the lecture's "approximately 1 page per scenario" (L12 s34). 
 - **Participant:** visitors, playing a tour guide; plus ASC1/ASC2 as S8g if they are tour guides (Vietnamese interface).
 - **Start state:** Home, online again. A printed card on the table: "Name: Sam Tran · Phone: 0912 345 678" (fictional).
 - **Task as read:** "Now imagine you are a tour guide. Your group of six visitors would like the guided food walk that the stall owners' association runs, on Saturday 12 December, starting at half past nine in the morning. Ask for a place on it, using the name and phone number on this card. Tell me when you have finished."
-- **Expected result:** a request page "Tour request" with "Pending", "The association will confirm by phone or email.", Date "12 Dec 2026", Start time "09:30", Group size "6 people", Contact name "Sam Tran". 12 Dec 2026 is within "from tomorrow up to 60 days ahead" of the demo date 23 Nov 2026.
+- **Expected result:** a request page "Tour request" with "Pending", "The association will confirm by phone or email.", Date "12 Dec 2026", Start time "09:30", Group size "6 people", Contact name "Sam Tran", Contact "0912 345 678" (and no "Diet notes" row, because none is entered). 12 Dec 2026 is within "from tomorrow up to 60 days ahead" of the demo date 23 Nov 2026.
 - **Correct paths:** **Tour** (bottom bar) or the **Walking food tour** card on Home → **Date** → **09:30** → **Increase group size** ×4 (2 → 6) → **Contact name** → **Phone or email** → **Send request**.
 - **Success:** date, start time and group size all correct in the sent request. A validation error that the participant then fixes still counts; it is recorded as error E-INPUT.
 - **Clock:** starts when the reading ends; stops when the request page appears. Time limit 5 min.
@@ -515,7 +517,7 @@ The full setup taps for each device are in `02-moderator-script.md` §1.3.2, §2
 | Vendor keyword cards, A6, laminated if possible | 4 | `04-vendor-keyword-card.md` |
 | Paper fallback: printed screenshots of Cards 1–3 | 1 set | Only if both N phones fail; lower validity (no screen, no glare); flagged |
 | Clipboard, pens, envelope for consent forms | 2 | Consent forms kept apart from data sheets |
-| Cash for thank-you | about 600,000 đ | §3.4 |
+| Cash for thank-you | 800,000 đ (budget confirmed 23 Nov 2026; includes the pilots) | §3.4 |
 
 ### 6.5 Targets checked without users
 

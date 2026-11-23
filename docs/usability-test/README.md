@@ -21,6 +21,10 @@ Everything needed to plan, run and report the team's formative usability test (H
 5. Run the sessions with `02` and `03`. Copy the sheets into the two CSV files the same day.
 6. Analyse as in plan §8.3. Write the report from `05-report-template.md`.
 
+## Team decisions
+
+All ten team decisions listed at the top of `01-test-plan.md` (demo times, S2 ↔ S3 counterbalancing, the S6 target dish, the reading of "diet filter" in S7, the success rules, median comparison of SUS and ratings, participant codes, the moderator as owner in the diet-question task, vendors typing their message, and the budget of 800,000 đ for the sessions and pilots) were confirmed by the product owner on 23 Nov 2026.
+
 ## Three things that must be true before the first session
 
 1. **The production build is on a free HTTPS host, at the root path, with an SPA fallback** (Netlify or Cloudflare Pages). On one iPhone and one Android it reaches "Saved offline · 8 stalls ready without data" and opens again in airplane mode. Without this there is no S6 and no own-phone testing.

@@ -133,12 +133,12 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
 
   > Show me how you would find your way there.
 
-  Let them look. The stall page shows "Where to find it" (landmark "Next to the pagoda gate", a mini map) and **Open in Maps**. If they tap **Open in Maps**, it opens Google Maps in a new browser tab. Say: "Thank you, you can stop there. The stalls in this test are made up, so the map would not lead anywhere real." Then close that tab (or switch back to the app tab); Back does not return from it. This part is not scored.
+  Let them look. The stall page shows "Where to find it" (landmark "Next to the pagoda gate", a mini map) and **Open in Maps**. If they tap **Open in Maps**, it opens Google Maps in the same browser tab. Say: "Thank you, you can stop there. The stalls in this test are made up, so the map would not lead anywhere real." Then tap the browser's Back (or swipe back): it returns to the stall page. This part is not scored.
 - **Rating statement:** "I am satisfied with how easy it was to find a place that is serving now."
 
 #### S2 — Check a dish (Order A: 3rd task; Order B: 4th)
 
-*Moderator notes, before reading:* get the participant back to Home and turn off any filter chip that is on. The bottom bar is shown only on Home, Explore, Order, Tour and Saved, not on stall, dish or card pages: tap Back until it appears and tap **Home**, or open `https://<host>/` in the address bar.
+*Moderator notes, before reading:* get the participant back to Home and turn off any filter chip that is on. The bottom bar is on every page except the vendor cards: tap **Home** in it. If a vendor card is open, tap its **X** first.
 
 > Before you go, you want to be sure about the vegetarian phở sold at Cơm chay Chị Mai. Find out four things: Is the soup made with meat bones? Is there fish sauce in it? About how much will it cost? Has anyone checked this information? Tell me the four answers.
 
@@ -164,7 +164,7 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
 - **Expected screen:** the full-screen card with "Anh ơi, cho em:", "1 × Bánh mì chay", "(ít cay, nhiều rau)" (the options print in the order they were ticked, so "(nhiều rau, ít cay)" is the same), "Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm.", "Em cảm ơn anh ạ", and the buttons **Có** and **Hết món**. "(không cay, nhiều rau)" also counts (the order page offers **less chili** and **no chili**). A correct run takes 6 taps: card, **Add to order**, **View order**, **less chili**, **more herbs**, **Show to vendor**.
 - **Correct path:** Bánh mì chay (card under **Good right now**, or **Explore** → "banh mi", or stall #2 → **Dishes**) → **Add to order** → **View order** (or **Order** in the bottom bar) → tick **less chili** and **more herbs** → **Show to vendor**.
 - **Second correct path:** they tap **Ask the vendor** first. The card asks "Anh ơi, món Bánh mì chay có thịt không ạ?". If they show it to you, act as Anh Phúc: tap **Không**. The screen then says "The vendor says: no, it does not" and offers **Add to order**, which opens **Your order**. Do nothing else.
-- **Expected stumble:** typing "sandwich", "Phúc" or "Anh Phúc" gives "No dishes found. Try another word or clear the filters." The search matches dish names, descriptions and ingredients (English and Vietnamese, accents ignored), not stall names or the stall's kind of food; no description says "sandwich". "banh mi", "baguette" or "chay" do find the dishes. Do not react.
+- **Search:** "sandwich", "Phúc", "Anh Phúc", "banh mi", "baguette" and "chay" all list the two bánh mì dishes (the search matches dish names, then the stall's name and kind of food, then descriptions and ingredients, accents ignored). The observer writes down what they typed. Do not react.
 - **Stop the clock:** when the card is on screen with the dish and both options, and they say it is ready (or turn it towards you). If the options are missing and they say "ready", stop: failed. **Limit:** 3 min.
 - **Untimed follow-up:**
 
@@ -233,12 +233,12 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
 - **Never say:** "offline", "saved", "coffee stall number".
 - **Rating statement:** "I am satisfied with how the app worked without mobile data." Ask it after S3b.
 
-*Then, straight away (S3b):* get the participant back to Home first (Back until the bottom bar shows, then **Home**).
+*Then, straight away (S3b):* get the participant back to Home first (**Home** in the bottom bar; if a vendor card is open, its **X** first).
 
 > You are back at the sandwich cart, still with no internet. Get the app ready again so that Anh Phúc can see exactly what you want.
 
 *Moderator notes:*
-- **Correct path:** **Order** (bottom bar) → **Show to vendor**: 2 taps. The card's top bar shows "Works offline" (it shows this online too).
+- **Correct path:** **Order** (bottom bar) → **Show to vendor**: 2 taps.
 - Count taps; stop when the card is on screen. **Limit:** 60 s.
 - Then:
 
@@ -254,7 +254,7 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
 
 *Moderator notes:*
 - **Correct path:** **Tour** (bottom bar), or the **Walking food tour** card on Home → **Date** = 12 Dec 2026 → **09:30** → under **Group size** tap **+** four times (2 → 6) → **Contact name** "Sam Tran" → **Phone or email** "0912 345 678" → **Send request**.
-- **Expected screen:** **Tour request** with **Pending**, "The association will confirm by phone or email.", 12 Dec 2026, 09:30, 6 people, Sam Tran.
+- **Expected screen:** **Tour request** with **Pending**, "The association will confirm by phone or email.", 12 Dec 2026, 09:30, 6 people, Sam Tran, Contact "0912 345 678".
 - **Possible validation messages:** "Choose a date from tomorrow up to 60 days ahead.", "Choose a start time.", "Tell us who to ask for.", "Enter a phone number or email." The participant fixes them. Not an assist.
 - **Stop the clock:** when the **Tour request** page appears. **Limit:** 5 min.
 - **Success:** date, time and group size correct on that page. The observer copies what the page shows.
@@ -264,7 +264,7 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
 #### S7v — Fix a wrong diet setting
 
 *Moderator notes, pre-step, out of the participant's sight:*
-1. Get to Home (Back until the bottom bar shows, then **Home**). Tap the profile chip "Vegetarian" (top right).
+1. Get to Home (**Home** in the bottom bar). Tap the profile chip "Vegetarian" (top right).
 2. Under **I avoid**, tick **egg**. Tap **Save my profile**. Home's chip now reads "Vegetarian · No egg".
 3. Under **Good right now**, swipe to the **Cà phê trứng** card and tap it. With egg avoided it has moved down, to the 8th card (after the Bún chả card). The dish page shows **Not for you** and "Contains egg". Reach it this way, not from Explore, so that **Back** returns to Home.
 4. Hand the phone over on this page.
@@ -273,13 +273,13 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
 
 *Moderator notes:*
 - **Correct paths:**
-  - **Back** → the chip "Vegetarian · No egg" → untick **egg** → **Save my profile** (4 taps);
-  - **Back** → the gear icon → **Edit Safety Profile** → untick **egg** → **Save my profile** (5 taps).
+  - **Back** (or **Home** in the bottom bar) → the chip "Vegetarian · No egg" → untick **egg** → **Save my profile** (4 taps);
+  - **Back** (or **Home**) → the gear icon → **Edit Safety Profile** → untick **egg** → **Save my profile** (5 taps).
 - **Success:** **egg** unticked, **Vegetarian** still selected, saved; the chip reads "Vegetarian".
-- **Trap:** tapping **Vegetarian** while it is on clears its six items. If they save like that, the observer marks a **critical error** (the profile no longer excludes meat). After the rating, restore Vegetarian yourself.
+- **Trap:** tapping **Vegetarian** while it is on clears its six items (egg and anything else ticked by hand stays). If they save like that, the observer marks a **critical error** (the profile no longer excludes meat). After the rating, restore Vegetarian yourself.
 - **Stop the clock:** when **Save my profile** is tapped with the correct state. **Limit:** 90 s.
 - **Never say:** "profile", "settings", "untick", "chip".
-- **Also seen:** the Welcome screen opened from the chip or from **Edit Safety Profile** shows the Vegetarian preset on and egg ticked. **Save my profile** returns to the previous page: Home on the chip path, **Settings** on the gear path (the observer then checks the chip on Home).
+- **Also seen:** the Welcome screen opened from the chip or from **Edit Safety Profile** shows the Vegetarian preset on and egg ticked. **Save my profile** returns to the previous page: Home on the chip path, **Settings** on the gear path (the observer then checks the chip on Home). The Welcome screen has the bottom bar in this mode; if they leave by a tab without saving, the chip still reads "Vegetarian · No egg": the observer notes it as an error.
 - **Rating statement:** "It was easy to put the mistake right."
 
 #### E-DQ — Two-question diet card (exploratory, think-aloud invited)
@@ -652,7 +652,7 @@ If they tap **Có** or **Hết món**, let them and note it.
 4. Open `https://<host>/` → "Hồ sơ ăn uống của bạn" → **Bỏ qua** → Home.
 5. **Khám phá** → type "xoi" → **Xôi xéo** → **Báo thông tin sai** → choose **Giờ bán** → type "Sáng nay 8 giờ quán chưa mở" → **Gửi** → "Cảm ơn bạn. Hội sẽ kiểm tra trước khi sửa." → close the sheet (X).
 6. **Only if the participant will not do S8g:**
-   - open `https://<host>/tour` in the address bar (the bottom bar is not shown on the dish page you are on) → **Ngày** = 12/12/2026 → **Giờ bắt đầu** = **09:30**;
+   - tap **Tour** in the bottom bar → **Ngày** = 12/12/2026 → **Giờ bắt đầu** = **09:30**;
    - under **Số người**, tap **+** four times (to 6);
    - **Tên người liên hệ** "Sam Tran"; **Điện thoại hoặc email** "0912 345 678"; **Ghi chú về ăn uống (không bắt buộc)** "2 người ăn chay";
    - **Gửi yêu cầu** → "Yêu cầu đặt tour", "Chờ xác nhận".
@@ -697,7 +697,7 @@ If they tap **Có** or **Hết món**, let them and note it.
 - **Stop the clock** at the "Yêu cầu đặt tour" page with "Chờ xác nhận". **Limit:** 5 min.
 - **Never say:** "tour", "gửi yêu cầu", "ngày", "số người".
 - **Rating:** "Tôi hài lòng vì yêu cầu đặt tour dễ làm." (1–5)
-- Then open `https://<host>/admin` in the same tab (or Back until the bottom bar shows → **Trang chủ** → gear → **Trang quản lý của Hội**). The request they just sent is under **Đặt tour (1)**, without a diet note.
+- Then open `https://<host>/admin` in the same tab (or **Trang chủ** in the bottom bar → gear → **Trang quản lý của Hội**). The request they just sent is under **Đặt tour (1)**, without a diet note.
 
 ### 3.5 Back-office tasks (exploratory; think-aloud invited)
 
