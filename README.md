@@ -33,6 +33,28 @@ npm run dev -- --host
 
 Open the "Network" address Vite prints (for example `http://192.168.1.20:5173`). Offline mode needs the production build (`npm run build`, then `npm run preview`), and the service worker behind it only runs on `localhost` or HTTPS. To try "Add to Home Screen" and offline use on a phone, serve the production build over HTTPS or use a tunnel; on the computer itself, `http://localhost:4173` is enough.
 
+## Put it on Cloudflare Pages
+
+The usability test needs the production build on HTTPS, at the root of a domain. Cloudflare Pages does this for free. You need a Cloudflare account; run the commands from `app/`.
+
+```bash
+npm run build
+npx wrangler login                                            # opens the browser, once
+npx wrangler pages deploy dist --project-name streetbite     # creates the project the first time
+```
+
+Wrangler prints the address (`https://streetbite.pages.dev`, or a similar name if that one is taken). Run the two last lines again after every change.
+
+To check the build the way Pages serves it before you upload, run `npx wrangler pages dev dist` and open `http://127.0.0.1:8788`.
+
+If you connect a Git repository in the Cloudflare dashboard instead, use these build settings: root directory `app`, build command `npm run build`, output directory `dist`. The Node version comes from `app/.node-version`.
+
+How the pieces fit:
+
+- **Deep links.** Pages serves `index.html` for any path that is not a file, as long as the build has no `404.html`. Do not add one.
+- **Updates.** `app/public/_headers` tells browsers to check `sw.js` and the manifest on every visit, so a phone picks up a new build the next time the app is opened online, and to keep the hashed files in `assets/` for a year.
+- **Before a test session.** Open the address once on each test phone while online and wait for "Saved offline" on Home.
+
 ## The demo clock
 
 Opening status, the **Open now** filter and the greeting depend on the time. To demo at a fixed moment, open **Settings** (the gear icon at the top of Home), go to **Prototype tools → Demo clock (Vietnam time)** and pick a date and time, for example 23 Nov 2026, 08:00. The clock then stays at that moment until you change it; **Use real time** switches it off. **Reset demo data** clears the profile, order, saved stalls, reports and requests and returns to the welcome screen. The prototype tools also link to the vendor simulator (`/sim/vendor`) and the association back office (`/admin`).
