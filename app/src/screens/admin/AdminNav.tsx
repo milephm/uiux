@@ -12,7 +12,7 @@ export function AdminNav() {
     { to: '/admin/bookings', label: `Đặt tour (${bookings})`, end: false },
   ];
   return (
-    <nav className="adm-nav">
+    <nav className="adm-nav" aria-label="Hội">
       {items.map((i) => (
         <NavLink key={i.to} to={i.to} end={i.end} className="adm-nav__link">{i.label}</NavLink>
       ))}

@@ -8,7 +8,6 @@ import { validateBooking } from '../domain/booking';
 import type { BookingInput } from '../domain/booking';
 import type { Lang } from '../i18n';
 import { readJson, writeJson } from './storage';
-import { useFilters } from './useFilters';
 
 const KEY = {
   profile: 'streetbite.v1.profile',
@@ -60,7 +59,7 @@ interface SettingsActions {
   setDemoNow(iso: string | null): void;
 }
 
-const defaultSettings: SettingsData = { lang: 'en', textSize: 'normal', sunMode: false, onboarded: false, demoNow: null };
+export const defaultSettings: SettingsData = { lang: 'en', textSize: 'normal', sunMode: false, onboarded: false, demoNow: null };
 const isSettings = (v: unknown): v is SettingsData =>
   isRec(v) && oneOf(v.lang, ['en', 'vi']) && oneOf(v.textSize, ['normal', 'large', 'larger'])
   && typeof v.sunMode === 'boolean' && typeof v.onboarded === 'boolean'
@@ -77,7 +76,7 @@ export const useSettings = create<SettingsData & SettingsActions>()((set) => ({
 
 // --- profile ---
 
-const defaultProfile: Profile = { avoid: [], allergies: [] };
+export const defaultProfile: Profile = { avoid: [], allergies: [] };
 const isProfile = (v: unknown): v is Profile =>
   isRec(v) && isStrArray(v.avoid) && isStrArray(v.allergies)
   && (v.preset === undefined || oneOf(v.preset, ['vegetarian', 'vegan', 'no_pork']));
@@ -109,11 +108,14 @@ interface OrderActions {
   count(): number;
 }
 
-const emptyOrder: OrderData = { stallId: null, lines: [] };
+export const emptyOrder: OrderData = { stallId: null, lines: [] };
 const isOrderLine = (v: unknown): v is OrderLine =>
-  isRec(v) && isStr(v.dishId) && typeof v.qty === 'number' && isStrArray(v.optionIds);
+  isRec(v) && isStr(v.dishId) && Number.isInteger(v.qty) && (v.qty as number) >= 1 && (v.qty as number) <= MAX_QTY
+  && isStrArray(v.optionIds);
+// An order belongs to one stall: the stall is set if and only if there are lines.
 const isOrder = (v: unknown): v is OrderData =>
-  isRec(v) && (v.stallId === null || isStr(v.stallId)) && arrayOf(isOrderLine)(v.lines);
+  isRec(v) && (v.stallId === null || isStr(v.stallId)) && arrayOf(isOrderLine)(v.lines)
+  && (v.stallId !== null) === (v.lines.length > 0);
 
 const newLine = (dish: Dish): OrderLine => ({ dishId: dish.id, qty: 1, optionIds: [] });
 
@@ -237,12 +239,3 @@ persist(useService, [
   [KEY.corrections, (s) => s.corrections],
   [KEY.bookings, (s) => s.bookings],
 ]);
-
-export function resetAllStores(): void {
-  useSettings.setState(defaultSettings);
-  useProfile.setState({ profile: defaultProfile });
-  useSaved.setState({ ids: [] });
-  useOrder.setState(emptyOrder);
-  useService.getState().reset();
-  useFilters.getState().clear();
-}

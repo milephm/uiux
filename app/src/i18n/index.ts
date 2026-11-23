@@ -16,6 +16,19 @@ export function t(lang: Lang, key: TKey, vars?: TVars): string {
   );
 }
 
+/** The text before and after `{name}` in a dictionary entry, so a component can put its own element in between. */
+export function tParts(lang: Lang, key: TKey, name: string): [string, string] {
+  const text = dictionaries[lang][key];
+  const at = text.indexOf(`{${name}}`);
+  if (at < 0) return [text, ''];
+  return [text.slice(0, at), text.slice(at + name.length + 2)];
+}
+
+export function useTParts(): (key: TKey, name: string) => [string, string] {
+  const lang = useSettings((s) => s.lang);
+  return (key, name) => tParts(lang, key, name);
+}
+
 export function useT(): (key: TKey, vars?: TVars) => string {
   const lang = useSettings((s) => s.lang);
   return (key, vars) => t(lang, key, vars);

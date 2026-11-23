@@ -1,7 +1,8 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test } from 'vitest';
-import { resetAllStores, useProfile, useSaved, useSettings } from '../../state/stores';
+import { useProfile, useSaved, useSettings } from '../../state/stores';
+import { resetAllStores } from '../../state/reset';
 import { renderApp } from '../../test-utils';
 
 beforeEach(() => { localStorage.clear(); resetAllStores(); });
@@ -87,4 +88,34 @@ test('confirmed reset clears the stores and lands on the Safety Profile', async 
   expect(useProfile.getState().profile).toEqual({ avoid: [], allergies: [] });
   expect(useSaved.getState().ids).toEqual([]);
   expect(screen.getByRole('heading', { name: 'Your Safety Profile' })).toBeInTheDocument();
+});
+
+test('C14: a preset adds to what is already ticked', async () => {
+  renderApp('/welcome');
+  const avoid = within(screen.getByRole('group', { name: 'I avoid' }));
+  await userEvent.click(avoid.getByRole('checkbox', { name: 'egg' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Vegetarian' }));
+  expect(avoid.getByRole('checkbox', { name: 'egg' })).toBeChecked();
+  expect(avoid.getByRole('checkbox', { name: 'meat' })).toBeChecked();
+});
+
+test('C14: editing has a Cancel button that leaves without saving; first launch has none', async () => {
+  useSettings.getState().setOnboarded(true);
+  useProfile.getState().setProfile({ avoid: ['pork'], allergies: [] });
+  renderApp('/welcome');
+  await userEvent.click(within(screen.getByRole('group', { name: 'I avoid' })).getByRole('checkbox', { name: 'egg' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(screen.queryByRole('heading', { name: 'Your Safety Profile' })).toBeNull();
+  expect(useProfile.getState().profile).toEqual({ avoid: ['pork'], allergies: [] });
+});
+
+test('C14: no Cancel on first launch', () => {
+  renderApp('/welcome');
+  expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+});
+
+test('C17: the preview diet line is the one the order card prints', async () => {
+  renderApp('/welcome');
+  await userEvent.click(screen.getByRole('button', { name: 'Vegetarian' }));
+  expect(screen.getByText('Cháu không ăn: thịt, thịt lợn, cá, tôm cua, nước xương, nước mắm.')).toBeInTheDocument();
 });

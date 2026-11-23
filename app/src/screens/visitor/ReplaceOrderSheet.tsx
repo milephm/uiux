@@ -1,6 +1,6 @@
 import type { Dish } from '../../domain/types';
 import { stallById } from '../../data/stalls';
-import { useT } from '../../i18n';
+import { useT, useTParts } from '../../i18n';
 import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
 import './visitor.css';
@@ -11,7 +11,7 @@ export function ReplaceOrderSheet({ open, dish, onConfirm, onClose }: {
 }) {
   const tr = useT();
   const stall = stallById(dish.stallId);
-  const [titleBefore = '', titleAfter = ''] = tr('dish.newOrder.title', { stall: '' }).split('');
+  const [titleBefore, titleAfter] = useTParts()('dish.newOrder.title', 'stall');
   return (
     <Sheet open={open} onClose={onClose}
       title={<>{titleBefore}<span lang="vi">{stall?.name}</span>{titleAfter}</>}>

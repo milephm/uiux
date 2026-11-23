@@ -33,5 +33,5 @@ a { color: inherit; }
   max-width: 480px;
   margin: 0 auto;
   padding: var(--screen-pad);
-  padding-bottom: calc(var(--bar-h) + var(--safe-bottom) + var(--screen-pad));
+  padding-bottom: calc(var(--bar-h) + var(--safe-bottom) + var(--disc-rise) + var(--screen-pad));
 }

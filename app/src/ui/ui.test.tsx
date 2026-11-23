@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { dishById } from '../data/dishes';
 import { stallById } from '../data/stalls';
 import { PRESETS } from '../domain/substances';
-import { resetAllStores, useProfile, useService, useSettings } from '../state/stores';
+import { useProfile, useService, useSettings } from '../state/stores';
+import { resetAllStores } from '../state/reset';
 import { FitBadge } from './FitBadge';
 import { StatusLine } from './StatusLine';
 import { BusyChart } from './BusyChart';
@@ -172,4 +174,28 @@ test('F7: every dish is drawn with its stall art; bánh cuốn is a plate, not a
       unmount();
     }
   }
+});
+
+test('C11: Tab wraps inside an open sheet, in both directions', async () => {
+  const user = userEvent.setup();
+  wrap(
+    <Sheet open onClose={() => undefined} title="Trap">
+      <button type="button">First</button>
+      <button type="button">Last</button>
+    </Sheet>,
+  );
+  const close = screen.getByRole('button', { name: 'Close' });
+  const last = screen.getByRole('button', { name: 'Last' });
+  last.focus();
+  await user.tab();
+  expect(close).toHaveFocus();
+  await user.tab({ shift: true });
+  expect(last).toHaveFocus();
+  // From the dialog itself, Shift+Tab goes to the last control and Tab to the first.
+  screen.getByRole('dialog').focus();
+  await user.tab({ shift: true });
+  expect(last).toHaveFocus();
+  screen.getByRole('dialog').focus();
+  await user.tab();
+  expect(close).toHaveFocus();
 });

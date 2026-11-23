@@ -1,7 +1,8 @@
-import { beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { dishById } from '../data/dishes';
 import { readJson } from './storage';
-import { useOrder, useService, useSaved, resetAllStores } from './stores';
+import { useOrder, useService, useSaved } from './stores';
+import { resetAllStores } from './reset';
 
 beforeEach(() => { localStorage.clear(); resetAllStores(); });
 const t = new Date('2026-11-23T00:40:00Z');
@@ -110,4 +111,31 @@ test('resetAllStores also clears the filter chips', async () => {
   useFilters.getState().toggle('openNow');
   resetAllStores();
   expect(useFilters.getState().filters).toEqual({ openNow: false, fitsMe: false, under50: false });
+});
+
+describe('C15: a stored order that does not make sense falls back to the empty order', () => {
+  const load = async (stored: unknown) => {
+    localStorage.setItem('streetbite.v1.order', JSON.stringify(stored));
+    vi.resetModules();
+    const mod = await import('./stores');
+    return mod.useOrder.getState();
+  };
+  const line = { dishId: 'pho-bo', qty: 2, optionIds: [] };
+
+  test('a well-formed order is kept', async () => {
+    expect(await load({ stallId: 's01', lines: [line] })).toMatchObject({ stallId: 's01', lines: [line] });
+    expect(await load({ stallId: null, lines: [] })).toMatchObject({ stallId: null, lines: [] });
+  });
+
+  test.each([
+    ['quantity 0', { stallId: 's01', lines: [{ ...line, qty: 0 }] }],
+    ['quantity 10', { stallId: 's01', lines: [{ ...line, qty: 10 }] }],
+    ['fractional quantity', { stallId: 's01', lines: [{ ...line, qty: 1.5 }] }],
+    ['negative quantity', { stallId: 's01', lines: [{ ...line, qty: -1 }] }],
+    ['NaN quantity', { stallId: 's01', lines: [{ ...line, qty: null }] }],
+    ['lines without a stall', { stallId: null, lines: [line] }],
+    ['a stall without lines', { stallId: 's01', lines: [] }],
+  ])('%s', async (_name, stored) => {
+    expect(await load(stored)).toMatchObject({ stallId: null, lines: [] });
+  });
 });

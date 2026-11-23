@@ -1,7 +1,7 @@
 import { stallById } from '../data/stalls';
 import { DISHES, dishById } from '../data/dishes';
 import { PRESETS } from './substances';
-import { buildOrderCard, buildDietQuestions, orderTotal, selfTerm } from './orderCard';
+import { buildOrderCard, buildDietQuestions, dietLine, orderTotal, selfTerm } from './orderCard';
 
 test('card for an older vendor, with an allergy', () => {
   const card = buildOrderCard(stallById('s07')!, [{ dishId: 'bun-cha', qty: 2, optionIds: ['khong-hanh'] }], DISHES,
@@ -82,4 +82,11 @@ test('total and unknown ids', () => {
   expect(orderTotal([{ dishId: 'bun-cha', qty: 2, optionIds: [] }], DISHES)).toEqual({ min: 70, max: 80 });
   const card = buildOrderCard(stallById('s07')!, [{ dishId: 'gone', qty: 1, optionIds: [] }, { dishId: 'bun-cha', qty: 1, optionIds: ['gone'] }], DISHES, { avoid: [], allergies: [] });
   expect(card.items).toEqual([{ text: '1 × Bún chả' }]);
+});
+
+test('dietLine is what the card and the profile preview both print', () => {
+  expect(dietLine('cháu', ['pork', 'meat'])).toBe('Cháu không ăn: thịt, thịt lợn.');
+  expect(dietLine('em', [])).toBeUndefined();
+  const card = buildOrderCard(stallById('s07')!, [{ dishId: 'bun-cha', qty: 1, optionIds: [] }], DISHES, { avoid: ['pork'], allergies: [] });
+  expect(card.dietLine).toBe(dietLine('cháu', ['pork']));
 });

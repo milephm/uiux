@@ -1,4 +1,4 @@
-import { ChevronRight, Settings, WifiOff } from 'lucide-react';
+import { ChevronRight, Info, Settings, WifiOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { rotateStalls } from '../../domain/catalog';
 import { avoided, isProfileEmpty } from '../../domain/diet';
@@ -63,8 +63,8 @@ export default function Home() {
           </Link>
         </div>
       </header>
-      <p className="vis-offline">
-        {offlineReady && <WifiOff size={16} aria-hidden="true" />}
+      <p className={`vis-offline${offlineReady ? '' : ' vis-offline--pending'}`}>
+        {offlineReady ? <WifiOff size={16} aria-hidden="true" /> : <Info size={16} aria-hidden="true" />}
         <span>{tr(offlineReady ? 'settings.offlineLine' : 'home.loaded', { n: LISTED_STALLS.length })}</span>
       </p>
       <input

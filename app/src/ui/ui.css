@@ -51,6 +51,8 @@
 .fit__pill--ask_first { background: var(--warn-tint); color: var(--ink); }
 .fit__pill--not_for_you { background: var(--primary-tint); color: var(--primary); }
 [data-sun="true"] .fit__pill { border-color: currentColor; }
+[data-sun="true"] .chip--on { background: var(--surface); color: var(--ok); border-color: currentColor; }
+[data-sun="true"] .confirm { border-color: currentColor; }
 .fit__disc {
   display: inline-grid; place-items: center;
   width: 16px; height: 16px; border-radius: var(--radius-pill);
@@ -201,3 +203,17 @@
 }
 .map__pin--on { background: var(--ink); color: var(--surface); }
 .btn--link { display: flex; align-items: center; justify-content: center; gap: var(--space-2); text-decoration: none; text-align: center; }
+
+/* PillOption: a pill-shaped radio or checkbox; the real input fills the pill so the whole pill is the target. */
+.pill-option {
+  position: relative;
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  min-height: var(--touch-min); padding: 0 var(--space-4);
+  border: var(--outline); border-radius: var(--radius-pill);
+  background: var(--surface); color: var(--ink);
+  font-size: var(--t-label); line-height: var(--t-label-lh); font-weight: var(--w-medium);
+  cursor: pointer;
+}
+.pill-option--on { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.pill-option:focus-within { outline: var(--focus-w) solid var(--ink); outline-offset: 2px; }
+.pill-option__input { position: absolute; inset: calc(-1 * var(--outline-w)); width: calc(100% + 2 * var(--outline-w)); height: calc(100% + 2 * var(--outline-w)); margin: 0; opacity: 0; cursor: pointer; }

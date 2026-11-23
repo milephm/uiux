@@ -11,7 +11,7 @@ import { useProfile } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { CardTopBar, VendorCard } from '../../ui/VendorCard';
 import NotFound from './NotFound';
-import { useAddToOrder } from './AddWarningSheet';
+import { useAddToOrder } from './useAddToOrder';
 import { ButtonLink } from '../../ui/ButtonLink';
 import './visitor.css';
 

@@ -30,6 +30,9 @@ async function setDemoClock(page: Page, local: string) {
 async function addToOrder(page: Page, dishId: string) {
   await page.goto(`/dish/${dishId}`);
   await page.getByRole('button', { name: 'Add to order' }).click();
+  // A dish that does not fit the profile asks first; these setups only need it in the order.
+  const anyway = page.getByRole('button', { name: 'Add anyway' });
+  if (await anyway.isVisible()) await anyway.click();
   await expect(page.getByRole('link', { name: 'View order' })).toBeVisible();
 }
 
@@ -249,6 +252,31 @@ test.describe('layout at 390 × 844', () => {
     });
   }
 
+  for (const path of ['/order', '/dish/pho-bo']) {
+    test(`at text size Larger the last control does not touch the Order disc on ${path}`, async ({ page }) => {
+      await onboard(page);
+      await setDemoClock(page, CLOCK);
+      await addToOrder(page, 'bun-cha');
+      await page.goto('/settings');
+      await page.getByText('Larger', { exact: true }).click();
+      await page.goto(path);
+      await expect(page.locator('main')).toBeVisible();
+      // Make the screen taller than the viewport, so that "full scroll" is real on every screen.
+      await page.locator('main').evaluate((el) => { el.style.minHeight = '2400px'; });
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const edges = await page.evaluate(() => {
+        // The bottom bar (and its disc) exists only on the tab screens; elsewhere the viewport edge is the limit.
+        const found = document.querySelector('.bottom-nav__disc')?.getBoundingClientRect();
+        const ring = 4; // the disc's box-shadow ring, which is part of what the eye sees
+        const discTop = found ? found.top - ring : window.innerHeight;
+        const main = document.querySelector('main')!;
+        const contentEnd = main.getBoundingClientRect().bottom - parseFloat(getComputedStyle(main).paddingBottom);
+        return { discTop, contentEnd };
+      });
+      expect(edges.contentEnd).toBeLessThanOrEqual(edges.discTop);
+    });
+  }
+
   test('vendor card text is not clipped on /order/card', async ({ page }) => {
     await onboard(page, { preset: 'Vegetarian' });
     await setDemoClock(page, CLOCK);
@@ -265,6 +293,31 @@ test.describe('layout at 390 × 844', () => {
     expect(sizes.scroll).toBeLessThanOrEqual(sizes.client);
     expect(sizes.clipped).toEqual([]);
   });
+});
+
+test.describe('touch targets', () => {
+  for (const path of ['/', '/explore', '/dish/pho-bo', '/order', '/tour', '/settings']) {
+    test(`every visible control on ${path} is at least 44 px high`, async ({ page }) => {
+      await onboard(page);
+      await setDemoClock(page, CLOCK);
+      await addToOrder(page, 'bun-cha');
+      await page.goto(path);
+      await expect(page.locator('main')).toBeVisible();
+      const small = await page.evaluate(() => {
+        // Exclusions: only an inline text link inside a sentence (a link whose parent is a <p> or <li> with other text).
+        const inlineLink = (el: Element) => el.tagName === 'A'
+          && ['P', 'LI'].includes(el.parentElement?.tagName ?? '')
+          && (el.parentElement?.textContent ?? '').trim() !== (el.textContent ?? '').trim()
+          && getComputedStyle(el).display === 'inline';
+        return [...document.querySelectorAll('button, a, input, select')]
+          .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')
+          .filter((el) => !inlineLink(el))
+          .map((el) => ({ el: `${el.tagName.toLowerCase()}.${el.className} ${(el.textContent ?? '').trim().slice(0, 30)}`, h: el.getBoundingClientRect().height }))
+          .filter((x) => x.h < 43.5);
+      });
+      expect(small).toEqual([]);
+    });
+  }
 });
 
 test('screenshots of the main screens', async ({ page }) => {
@@ -287,6 +340,16 @@ test('screenshots of the main screens', async ({ page }) => {
   await shot('/order', '06-order');
   await shot('/order/card', '07-vendor-card', false);
   await shot('/diet-card/banh-mi-chay', '08-diet-card');
+  await shot('/diet-card/banh-cuon', '08b-diet-card-contains');
+  await page.getByRole('button', { name: 'Không', exact: true }).click();
+  await expect(page.getByText('Question 2 of 2')).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}08c-diet-card-can-omit.png`, fullPage: true });
+  await page.goto('/dish/pho-bo');
+  await page.getByRole('button', { name: 'Add to order' }).click();
+  await expect(page.getByRole('dialog', { name: 'Add this dish anyway?' })).toBeVisible();
+  await page.waitForTimeout(400); // let the sheet finish sliding in
+  await page.screenshot({ path: `${SHOTS}05b-add-warning-sheet.png` });
+  await page.getByRole('button', { name: 'Cancel' }).click();
   await shot('/tour', '09-tour');
   await shot('/guide', '10-guide');
   await shot('/settings', '11-settings');

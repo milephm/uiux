@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { useLocation } from 'react-router-dom';
-import { rotateStalls, searchDishes } from '../../domain/catalog';
-import type { Stall } from '../../domain/types';
+import { rotateStalls, searchDishes, sortByDistance } from '../../domain/catalog';
 import { useT } from '../../i18n';
 import { LISTED_DISHES, LISTED_STALLS, useFilteredDishes, useFilteredStalls, useFilters } from '../../state/useFilters';
 import { useNow } from '../../state/useNow';
@@ -15,10 +15,11 @@ import { Chip } from '../../ui/Chip';
 import './visitor.css';
 
 type View = 'list' | 'map';
+const VIEWS: View[] = ['list', 'map'];
 type Sort = 'fair' | 'nearest';
 type Here = { lat: number; lng: number };
 
-const distance = (a: Here, s: Stall): number => (a.lat - s.geo.lat) ** 2 + (a.lng - s.geo.lng) ** 2;
+const LOCATION_TIMEOUT_MS = 8000;
 
 function NoStalls({ clear }: { clear: () => void }) {
   const tr = useT();
@@ -41,6 +42,7 @@ export default function Explore() {
   const [sort, setSort] = useState<Sort>('fair');
   const [here, setHere] = useState<Here | null>(null);
   const [locationOff, setLocationOff] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
   const dishes = useFilteredDishes(searchDishes(query, LISTED_DISHES));
   const matching = useFilteredDishes();
@@ -49,19 +51,29 @@ export default function Explore() {
     if ((location.state as { focus?: boolean } | null)?.focus) inputRef.current?.focus();
   }, [location.state]);
 
-  const chooseFair = () => { setSort('fair'); setLocationOff(false); };
+  const chooseFair = () => { setSort('fair'); setLocationOff(false); setLocating(false); };
   const chooseNearest = () => {
     if (!('geolocation' in navigator)) { setLocationOff(true); return; }
+    setLocating(true);
+    setLocationOff(false);
     navigator.geolocation.getCurrentPosition(
-      (p) => { setHere({ lat: p.coords.latitude, lng: p.coords.longitude }); setSort('nearest'); setLocationOff(false); },
-      () => { setSort('fair'); setLocationOff(true); },
+      (p) => { setHere({ lat: p.coords.latitude, lng: p.coords.longitude }); setSort('nearest'); setLocating(false); },
+      () => { setSort('fair'); setLocating(false); setLocationOff(true); },
+      { timeout: LOCATION_TIMEOUT_MS },
     );
   };
 
   const fair = useFilteredStalls(rotateStalls(LISTED_STALLS, now), matching);
-  const stalls = sort === 'nearest' && here ? [...fair].sort((a, b) => distance(here, a) - distance(here, b)) : fair;
+  const stalls = sort === 'nearest' && here ? sortByDistance(fair, here) : fair;
   const pins = useFilteredStalls(LISTED_STALLS, matching);
   const selected = pins.find((s) => s.id === selectedId);
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const next = VIEWS[(VIEWS.indexOf(view) + (e.key === 'ArrowRight' ? 1 : VIEWS.length - 1)) % VIEWS.length]!;
+    setView(next);
+    document.getElementById(`explore-tab-${next}`)?.focus();
+  };
   const searching = query.trim() !== '';
 
   return (
@@ -73,16 +85,17 @@ export default function Explore() {
         onChange={(e) => setQuery(e.target.value)}
       />
       <FilterChips />
-      <div className="vis-tabs" role="tablist" aria-label={tr('explore.view')}>
-        {(['list', 'map'] as const).map((v) => (
-          <button key={v} type="button" role="tab" className="vis-tab" aria-selected={view === v}
+      <div className="vis-tabs" role="tablist" aria-label={tr('explore.view')} onKeyDown={onTabKey}>
+        {VIEWS.map((v) => (
+          <button key={v} id={`explore-tab-${v}`} type="button" role="tab" className="vis-tab"
+            aria-selected={view === v} aria-controls="explore-panel" tabIndex={view === v ? 0 : -1}
             onClick={() => setView(v)}>
             {tr(v === 'list' ? 'explore.list' : 'explore.map')}
           </button>
         ))}
       </div>
 
-      <div role="tabpanel">
+      <div role="tabpanel" id="explore-panel" aria-labelledby={`explore-tab-${view}`}>
         {view === 'list' && (
           searching ? (
             dishes.length > 0 ? (
@@ -99,7 +112,9 @@ export default function Explore() {
                 <Chip pressed={sort === 'fair'} onToggle={chooseFair}>{tr('explore.sort.fair')}</Chip>
                 <Chip pressed={sort === 'nearest'} onToggle={chooseNearest}>{tr('explore.sort.nearest')}</Chip>
               </div>
-              {locationOff && <p className="vis-hint" role="status">{tr('explore.locationOff')}</p>}
+              {(locationOff || locating) && (
+                <p className="vis-hint" role="status">{tr(locating ? 'explore.locating' : 'explore.locationOff')}</p>
+              )}
               {stalls.length > 0
                 ? <div className="vis-list">{stalls.map((s) => <StallRow key={s.id} stall={s} />)}</div>
                 : <NoStalls clear={clear} />}

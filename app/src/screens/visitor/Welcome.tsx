@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { allergyWarnings } from '../../domain/orderCard';
+import { allergyWarnings, dietLine } from '../../domain/orderCard';
 import { ALLERGY_OPTIONS, AVOID_OPTIONS, PRESETS, SUBSTANCES, inOrder } from '../../domain/substances';
 import type { Profile, Substance } from '../../domain/types';
 import { useT } from '../../i18n';
@@ -25,8 +25,8 @@ function Checklist({ legend, options, checked, onToggle }: {
       <legend className="vis-group__legend">{legend}</legend>
       <div className="vis-options">
         {options.map((s) => (
-          <label key={s} className={`vis-option${checked.includes(s) ? ' vis-option--on' : ''}`}>
-            <input type="checkbox" className="sr-only" checked={checked.includes(s)} onChange={() => onToggle(s)} />
+          <label key={s} className={`pill-option${checked.includes(s) ? ' pill-option--on' : ''}`}>
+            <input type="checkbox" className="pill-option__input" checked={checked.includes(s)} onChange={() => onToggle(s)} />
             {checked.includes(s) && <Check size={16} aria-hidden="true" />}
             {SUBSTANCES[s][lang]}
           </label>
@@ -39,11 +39,11 @@ function Checklist({ legend, options, checked, onToggle }: {
 function Preview({ avoid, allergies }: { avoid: Substance[]; allergies: Substance[] }) {
   const tr = useT();
   const warnings = allergyWarnings('cháu', allergies);
-  const diet = inOrder(avoid.filter((s) => !allergies.includes(s)));
+  const diet = dietLine('cháu', avoid.filter((s) => !allergies.includes(s)));
   return (
     <section className="vis-preview" aria-labelledby="preview-title">
       <h2 id="preview-title" className="vis-section-title">{tr('welcome.preview')}</h2>
-      {warnings.length === 0 && diet.length === 0 && <p className="vis-hint">{tr('welcome.preview.empty')}</p>}
+      {warnings.length === 0 && diet === undefined && <p className="vis-hint">{tr('welcome.preview.empty')}</p>}
       <div lang="vi">
         {warnings.map((w) => (
           <div key={w.title} className="vis-warning">
@@ -51,7 +51,7 @@ function Preview({ avoid, allergies }: { avoid: Substance[]; allergies: Substanc
             <p>{w.body}</p>
           </div>
         ))}
-        {diet.length > 0 && <p className="vis-diet">{`Cháu không ăn: ${diet.map((s) => SUBSTANCES[s].vi).join(', ')}.`}</p>}
+        {diet !== undefined && <p className="vis-diet">{diet}</p>}
       </div>
     </section>
   );
@@ -98,7 +98,7 @@ export default function Welcome() {
       setAvoid((a) => a.filter((s) => !PRESETS[p].includes(s)));
     } else {
       setPreset(p);
-      setAvoid([...PRESETS[p]]);
+      setAvoid((a) => inOrder([...a, ...PRESETS[p]]));
     }
   };
 
@@ -106,16 +106,14 @@ export default function Welcome() {
     setOnboarded(true);
     navigate('/', { replace: true });
   };
+  const leave = () => (key === 'default' ? navigate('/') : navigate(-1));
   const save = () => {
     setProfile({
       ...(preset !== undefined ? { preset } : {}),
       avoid: inOrder(avoid.filter((s) => !allergies.includes(s))),
       allergies: inOrder(allergies),
     });
-    if (onboarded) {
-      if (key === 'default') navigate('/');
-      else navigate(-1);
-    }
+    if (onboarded) leave();
     else finishOnboarding();
   };
 
@@ -141,6 +139,7 @@ export default function Welcome() {
       <p className="vis-disclaimer">{tr('welcome.disclaimer')}</p>
       <div className="vis-actions">
         <Button className="vis-full" onClick={save}>{tr('welcome.save')}</Button>
+        {onboarded && <Button variant="secondary" className="vis-full" onClick={leave}>{tr('welcome.cancel')}</Button>}
         {!onboarded && <button type="button" className="vis-quiet" onClick={finishOnboarding}>{tr('welcome.skip')}</button>}
       </div>
     </main>

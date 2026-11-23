@@ -91,3 +91,53 @@ test('latestUpdate: two updates with the same instant, the later array entry win
   expect(latestUpdate([upd('sold_out', same), upd('open', same)], 's01')?.status).toBe('open');
   expect(latestUpdate([upd('open', same)], 's02')).toBeUndefined();
 });
+
+// Doc 04 §3: every status line and usual-pattern sentence, word for word.
+test.each([
+  ['open', 'Open · updated 07:40', 'Đang mở · cập nhật 07:40'],
+  ['sold_out', 'Sold out · updated 07:40', 'Hết hàng · cập nhật 07:40'],
+  ['closed', 'Closed today · updated 07:40', 'Hôm nay nghỉ · cập nhật 07:40'],
+  ['may_be_sold_out', 'May be sold out · opened 07:40', 'Có thể đã hết · mở lúc 07:40'],
+  ['usually_open', 'Usually open now · not confirmed today', 'Thường mở giờ này · hôm nay chưa xác nhận'],
+  ['usually_closed', 'Usually closed now', 'Thường nghỉ giờ này'],
+] as const)('status line for %s in both languages', (state, en, vi) => {
+  const d = { state, confirmed: state !== 'usually_open' && state !== 'usually_closed', updatedAt: '07:40' };
+  expect(statusLine('en', d)).toBe(en);
+  expect(statusLine('vi', d)).toBe(vi);
+});
+
+test.each([
+  ['s01', 'en', 'Opens about 05:00, until sold out, usually before 11:30'],
+  ['s01', 'vi', 'Mở khoảng 05:00, bán đến khi hết, thường trước 11:30'],
+  ['s11', 'en', 'Usually 07:00–17:00'],
+  ['s11', 'vi', 'Thường 07:00–17:00'],
+] as const)('pattern sentence for %s in %s', (id, lang, text) => {
+  expect(patternSentence(lang, stallById(id)!)).toBe(text);
+});
+
+test('boundaries: the minute a stall opens it is usually open; the minute it usually ends it is not', () => {
+  expect(displayStatus(s01, undefined, at('2026-11-22T21:59:00Z')).state).toBe('usually_closed'); // 04:59
+  expect(displayStatus(s01, undefined, at('2026-11-22T22:00:00Z')).state).toBe('usually_open');   // 05:00 = opens
+  expect(displayStatus(s01, undefined, at('2026-11-23T04:29:00Z')).state).toBe('usually_open');   // 11:29
+  expect(displayStatus(s01, undefined, at('2026-11-23T04:30:00Z')).state).toBe('usually_closed'); // 11:30 = usuallyEndsBy
+});
+
+test('boundaries: an open update turns into "may be sold out" exactly at usuallyEndsBy', () => {
+  const open = upd('open', '2026-11-22T22:00:00Z');
+  expect(displayStatus(s01, open, at('2026-11-23T04:29:00Z')).state).toBe('open');            // 11:29
+  expect(displayStatus(s01, open, at('2026-11-23T04:30:00Z')).state).toBe('may_be_sold_out'); // 11:30
+});
+
+test('a confirmed closed update stays closed all day, even outside the usual hours', () => {
+  const closed = upd('closed', '2026-11-22T22:30:00Z');
+  expect(displayStatus(s01, closed, at('2026-11-23T01:00:00Z'))).toEqual({ state: 'closed', confirmed: true, updatedAt: '05:30' });
+  expect(displayStatus(s01, closed, at('2026-11-23T08:00:00Z')).state).toBe('closed');
+});
+
+test('a correction keyword with no text after it is unknown, not an empty correction', () => {
+  expect(parseStatusMessage('sua')).toEqual({ kind: 'unknown' });
+  expect(parseStatusMessage('Sửa')).toEqual({ kind: 'unknown' });
+  expect(parseStatusMessage('sua:')).toEqual({ kind: 'unknown' });
+  expect(parseStatusMessage('Sửa: ')).toEqual({ kind: 'unknown' });
+  expect(parseStatusMessage('sua :x')).toEqual({ kind: 'correction', text: 'x' });
+});

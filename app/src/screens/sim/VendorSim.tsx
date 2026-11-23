@@ -55,19 +55,21 @@ export default function VendorSim() {
           {STALLS.map((s) => <option key={s.id} value={s.id}>#{s.number} {s.name}</option>)}
         </select>
       </div>
-      <ul className="adm-thread">
-        {thread.map((m, i) => (
-          <li key={i} className={`adm-msg adm-msg--${m.from}`}>
-            <span>{m.text}</span>
-            <span className="adm-msg__time">{m.at}</span>
-          </li>
-        ))}
-      </ul>
+      <div role="log" aria-label="Tin nhắn trao đổi">
+        <ul className="adm-thread">
+          {thread.map((m, i) => (
+            <li key={i} className={`adm-msg adm-msg--${m.from}`}>
+              <span>{m.text}</span>
+              <span className="adm-msg__time">{m.at}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
       <div className="adm-quick">
         {QUICK.map((q) => (
           <div key={q.key} className="adm-quick__item">
-            <Button variant="secondary" aria-label={q.key} onClick={() => send(q.key)}>{q.key}</Button>
-            <span className="adm-quick__caption" aria-hidden="true">{q.caption}</span>
+            <Button variant="secondary" aria-describedby={`sim-key-${q.key}`} onClick={() => send(q.key)}>{q.key}</Button>
+            <span id={`sim-key-${q.key}`} className="adm-quick__caption">{q.caption}</span>
           </div>
         ))}
       </div>

@@ -28,10 +28,9 @@ export default function SavedPage() {
             {stalls.map((stall) => (
               <li key={stall.id} className="vis-saved">
                 <StallRow stall={stall} />
-                <Button variant="secondary" aria-describedby={`saved-${stall.id}`} onClick={() => toggle(stall.id)}>
-                  {tr('saved.remove')}
+                <Button variant="secondary" onClick={() => toggle(stall.id)}>
+                  {tr('saved.remove')}{' '}<span className="sr-only" lang="vi">{stall.name}</span>
                 </Button>
-                <span id={`saved-${stall.id}`} className="sr-only" lang="vi">{stall.name}</span>
               </li>
             ))}
           </ul>

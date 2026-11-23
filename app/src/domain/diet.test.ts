@@ -41,3 +41,13 @@ test('lunar days', () => {
   expect(isSoldToday(dish('pho-chay'), new Date('2026-09-25T05:00:00Z'))).toBe(true);
   expect(isSoldToday(dish('pho-bo'), new Date('2026-09-26T05:00:00Z'))).toBe(true);
 });
+
+test('the lunar day follows the Vietnam day, not the UTC day', () => {
+  const justAfterMidnight = new Date('2026-09-24T17:30:00Z'); // 00:30 on 25 Sep in Vietnam, still 24 Sep in UTC
+  const justBeforeMidnight = new Date('2026-09-24T16:30:00Z'); // 23:30 on 24 Sep in Vietnam
+  expect(lunarDay(justAfterMidnight)).toBe(15);
+  expect(isChayDay(justAfterMidnight)).toBe(true);
+  expect(lunarDay(justBeforeMidnight)).toBe(14);
+  expect(isChayDay(justBeforeMidnight)).toBe(false);
+  expect(isSoldToday(dish('pho-chay'), justAfterMidnight)).toBe(true);
+});

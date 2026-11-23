@@ -1,5 +1,5 @@
 /* Welcome / Safety Profile and Settings (doc 05). Tokens only. */
-.vis { display: flex; flex-direction: column; gap: var(--space-4); padding-bottom: var(--space-6); }
+.vis { display: flex; flex-direction: column; gap: var(--space-4); }
 .vis-title { font-size: var(--t-display); line-height: var(--t-display-lh); font-weight: var(--w-heavy); }
 .vis-intro, .vis-hint { color: var(--ink-soft); font-size: var(--t-label); line-height: var(--t-label-lh); }
 .vis-section-title { font-size: var(--t-heading); line-height: var(--t-heading-lh); font-weight: var(--w-heavy); margin-bottom: var(--space-2); }
@@ -10,16 +10,6 @@
   font-size: var(--t-heading); line-height: var(--t-heading-lh); font-weight: var(--w-heavy);
 }
 .vis-options { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.vis-option {
-  display: inline-flex; align-items: center; gap: var(--space-1);
-  min-height: var(--touch-min); padding: 0 var(--space-4);
-  border: var(--outline); border-radius: var(--radius-pill);
-  background: var(--surface); color: var(--ink);
-  font-size: var(--t-label); line-height: var(--t-label-lh); font-weight: var(--w-medium);
-  cursor: pointer; position: relative;
-}
-.vis-option--on { background: var(--ok); border-color: var(--ok); color: var(--surface); }
-.vis-option:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 .vis-preview { background: var(--primary-tint); border: var(--outline); border-radius: var(--radius-card); padding: var(--space-4); }
 .vis-warning { border: var(--outline-w) solid var(--primary); border-radius: var(--radius-control); background: var(--surface); padding: var(--space-3); margin-bottom: var(--space-2); }
@@ -40,12 +30,12 @@
 .vis-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .vis-row__label { font-weight: var(--w-bold); }
 .vis-switch {
-  flex: none; width: 56px; min-height: var(--touch-min); padding: 0 var(--space-1);
+  flex: none; width: calc(var(--touch-min) + var(--space-3)); min-height: var(--touch-min); padding: 0 var(--space-1);
   border: var(--outline); border-radius: var(--radius-pill); background: var(--surface);
   display: flex; align-items: center; cursor: pointer;
 }
 .vis-switch--on { background: var(--ok); border-color: var(--ok); justify-content: flex-end; }
-.vis-switch__knob { width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--ink); }
+.vis-switch__knob { width: calc(var(--touch-min) - var(--space-4)); height: calc(var(--touch-min) - var(--space-4)); border-radius: var(--radius-pill); background: var(--ink); }
 .vis-switch--on .vis-switch__knob { background: var(--surface); }
 .vis-tools { display: flex; flex-direction: column; gap: var(--space-3); }
 .vis-clock { display: flex; flex-direction: column; gap: var(--space-1); }
@@ -65,8 +55,10 @@
   border: var(--outline); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink);
 }
 .vis-offline { display: flex; align-items: center; gap: var(--space-2); color: var(--ok); font-weight: var(--w-bold); }
+/* Not saved offline yet: nothing to celebrate, so no success green. */
+.vis-offline--pending { color: var(--ink-soft); font-weight: var(--w-regular); }
 .vis-search {
-  width: 100%; min-height: 56px; padding: 0 var(--space-4);
+  width: 100%; min-height: calc(var(--touch-min) + var(--space-3)); padding: 0 var(--space-4);
   border: var(--outline); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink);
   font: inherit; font-size: var(--t-body);
 }
@@ -100,7 +92,7 @@
   display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); padding: var(--space-3);
   border: var(--outline); border-radius: var(--radius-card); background: var(--surface); color: var(--ink); text-decoration: none;
 }
-.vis-dish-row__art { flex: none; width: 72px; height: 56px; }
+.vis-dish-row__art { flex: none; width: calc(var(--touch-min) + var(--space-4) + var(--space-3)); height: calc(var(--touch-min) + var(--space-3)); }
 .vis-dish-row__body { display: flex; flex-direction: column; gap: var(--space-1); }
 .vis-dish-row__name { font-size: var(--t-heading); line-height: var(--t-heading-lh); font-weight: var(--w-bold); }
 .vis-facts { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -149,7 +141,7 @@
 .vis-error { color: var(--primary); font-weight: var(--w-bold); font-size: var(--t-label); line-height: var(--t-label-lh); }
 .vis-status {
   display: inline-flex; align-items: center; gap: var(--space-1); align-self: flex-start;
-  min-height: 32px; padding: 0 var(--space-3); border: var(--outline); border-radius: var(--radius-pill);
+  min-height: var(--space-6); padding: 0 var(--space-3); border: var(--outline); border-radius: var(--radius-pill);
   background: var(--surface); color: var(--ink); font-size: var(--t-label); line-height: var(--t-label-lh); font-weight: var(--w-bold);
 }
 .vis-status--confirmed { color: var(--ok); border-color: var(--ok); }
@@ -168,7 +160,7 @@
   border: var(--outline); border-radius: var(--radius-card); background: var(--surface);
 }
 .vis-step__n {
-  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--space-6); height: var(--space-6);
   border-radius: var(--radius-pill); background: var(--ink); color: var(--surface); font-weight: var(--w-heavy);
 }
 .vis-tips { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }

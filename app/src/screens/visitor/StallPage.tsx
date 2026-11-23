@@ -18,6 +18,7 @@ import { StatusLine } from '../../ui/StatusLine';
 import NotFound from './NotFound';
 import { ReportSheet } from './ReportSheet';
 import { useShare } from './share';
+import { useOnline } from '../../state/useOnline';
 import './visitor.css';
 
 const noop = () => undefined;
@@ -30,6 +31,7 @@ export default function StallPage() {
 }
 
 function StallDetail({ stall }: { stall: Stall }) {
+  const online = useOnline();
   const tr = useT();
   const lang = useSettings((s) => s.lang);
   const saved = useSaved((s) => s.ids.includes(stall.id));
@@ -81,7 +83,7 @@ function StallDetail({ stall }: { stall: Stall }) {
         <h2 id="stall-where" className="vis-section-title">{tr('stall.where')}</h2>
         <p><MapPin size={20} aria-hidden="true" /> {stall.landmark[lang]}</p>
         <DistrictMap stalls={[stall]} selectedId={stall.id} onSelect={noop} />
-        {navigator.onLine && (
+        {online && (
           <a className="btn btn--secondary btn--link" target="_blank" rel="noreferrer"
             href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`}>
             {tr('stall.maps')}

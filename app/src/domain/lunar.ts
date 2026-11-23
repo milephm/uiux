@@ -13,7 +13,11 @@ const LUNAR_DAY = new Intl.DateTimeFormat('en-u-ca-chinese', {
  */
 export function lunarDay(d: Date): number {
   const part = LUNAR_DAY.formatToParts(d).find((p) => p.type === 'day');
-  return Number(part?.value);
+  const day = Number(part?.value);
+  if (!Number.isInteger(day) || day < 1 || day > 30) {
+    throw new Error(`This browser gave no usable lunar day (got "${part?.value ?? ''}"); its Chinese calendar support is needed.`);
+  }
+  return day;
 }
 
 /** Lunar day 1 or 15 (mùng 1 and rằm), when vegetarian dishes are sold. */

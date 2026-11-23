@@ -1,7 +1,8 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test } from 'vitest';
-import { resetAllStores, useService, useSettings } from '../../state/stores';
+import { useService, useSettings } from '../../state/stores';
+import { resetAllStores } from '../../state/reset';
 import { renderApp } from '../../test-utils';
 
 beforeEach(() => {
@@ -52,7 +53,7 @@ test('decided items show the outcome without buttons; empty list text', async ()
   s.resolveCorrection(useService.getState().corrections[0].id, 'rejected');
   renderApp('/admin/corrections');
   expect(screen.getByText('Không có mục nào đang chờ.')).toBeInTheDocument();
-  expect(screen.getByText('Đã từ chối')).toBeInTheDocument();
+  expect(screen.getByText('Đã từ chối')).toHaveClass('adm-outcome--no');
   expect(screen.getByText('Khách quen')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Duyệt' })).toBeNull();
   expect(screen.getByRole('link', { name: 'Góp ý sửa (0)' })).toHaveAttribute('aria-current', 'page');
@@ -74,4 +75,27 @@ test('F13: A1 shows the data-confirmation column third, and Vietnamese-only scre
   expect(headers).toEqual(['Số', 'Quán', 'Dữ liệu xác nhận', 'Trạng thái hiện tại', 'Tin nhắn gần nhất']);
   expect(screen.getByRole('button', { name: 'Quay lại' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+});
+
+test('C10: quick-key captions are announced and the thread is a labelled log', async () => {
+  renderApp('/sim/vendor');
+  for (const [key, caption] of [['1', 'Mở hàng'], ['2', 'Hết hàng'], ['3', 'Nghỉ']] as const) {
+    const button = screen.getByRole('button', { name: key });
+    expect(button).toHaveAccessibleDescription(caption);
+  }
+  const log = screen.getByRole('log', { name: 'Tin nhắn trao đổi' });
+  expect(log).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: '1' }));
+  expect(log).toHaveTextContent('Đã ghi: MỞ HÀNG');
+});
+
+test('C10: the admin sub-navigation is labelled', () => {
+  renderApp('/admin/corrections');
+  expect(screen.getByRole('navigation', { name: 'Hội' })).toBeInTheDocument();
+});
+
+test('C10: the corrections list shows the date as well as the time', () => {
+  useService.getState().receiveMessage('s01', 'Sửa: phở bò 50k', new Date('2026-11-22T00:00:00Z'));
+  renderApp('/admin/corrections');
+  expect(screen.getByText(/22\/11\/2026 07:00/)).toBeInTheDocument();
 });

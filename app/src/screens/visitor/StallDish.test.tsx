@@ -1,9 +1,10 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { DISHES } from '../../data/dishes';
 import { PRESETS } from '../../domain/substances';
-import { resetAllStores, useOrder, useProfile, useSaved, useService, useSettings } from '../../state/stores';
+import { useOrder, useProfile, useSaved, useService, useSettings } from '../../state/stores';
+import { resetAllStores } from '../../state/reset';
 import { renderApp } from '../../test-utils';
 
 beforeEach(() => {
@@ -79,6 +80,8 @@ test('another stall: confirmation sheet, then replace', async () => {
   renderApp('/dish/com-chay');
   await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
   expect(screen.getByText(/Your current order will be cleared/)).toBeInTheDocument();
+  const title = screen.getByRole('heading', { name: 'Start a new order at Cơm chay Chị Mai?' });
+  expect(within(title).getByText('Cơm chay Chị Mai')).toHaveAttribute('lang', 'vi');
   await userEvent.click(screen.getByRole('button', { name: 'Start new order' }));
   expect(useOrder.getState().lines.map((l) => l.dishId)).toEqual(['com-chay']);
 });
@@ -146,7 +149,7 @@ test('saved list: empty state, rows and remove', async () => {
   useSaved.getState().toggle('zzz');
   renderApp('/saved');
   expect(screen.getByRole('link', { name: /Phở Cô Hồng/ })).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Remove Phở Cô Hồng' }));
   expect(useSaved.getState().ids).toEqual(['zzz']);
 });
 
@@ -259,4 +262,26 @@ test('F13: "Open in Maps" is styled like the other link buttons and extra charge
   const maps = screen.getByRole('link', { name: 'Open in Maps' });
   expect(maps).toHaveClass('btn', 'btn--secondary', 'btn--link');
   expect(screen.getByText(/Wet tissue 2k/).closest('li')!.querySelector('.lucide-star')).toBeNull();
+});
+
+test('C12: "Open in Maps" follows the online and offline events', () => {
+  vi.stubGlobal('navigator', { ...navigator, onLine: true });
+  renderApp('/stall/s01');
+  expect(screen.getByRole('link', { name: 'Open in Maps' })).toBeInTheDocument();
+  act(() => {
+    vi.stubGlobal('navigator', { ...navigator, onLine: false });
+    window.dispatchEvent(new Event('offline'));
+  });
+  expect(screen.queryByRole('link', { name: 'Open in Maps' })).toBeNull();
+  act(() => {
+    vi.stubGlobal('navigator', { ...navigator, onLine: true });
+    window.dispatchEvent(new Event('online'));
+  });
+  expect(screen.getByRole('link', { name: 'Open in Maps' })).toBeInTheDocument();
+});
+
+test('C12: starting offline shows no Maps link', () => {
+  vi.stubGlobal('navigator', { ...navigator, onLine: false });
+  renderApp('/stall/s01');
+  expect(screen.queryByRole('link', { name: 'Open in Maps' })).toBeNull();
 });

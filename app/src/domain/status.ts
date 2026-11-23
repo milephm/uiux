@@ -36,7 +36,7 @@ export function parseStatusMessage(text: string): ParsedMessage {
   const status = KEYWORDS.get(normaliseKeyword(text));
   if (status) return { kind: 'status', status };
   const correction = parseCorrection(text);
-  if (correction !== undefined) return { kind: 'correction', text: correction };
+  if (correction !== undefined && correction !== '') return { kind: 'correction', text: correction };
   return { kind: 'unknown' };
 }
 

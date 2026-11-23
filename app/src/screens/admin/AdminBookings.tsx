@@ -31,7 +31,7 @@ export default function AdminBookings() {
                 <Button variant="danger-outline" onClick={() => resolve(b.id, 'declined')}>Từ chối</Button>
               </div>
             ) : (
-              <p className="adm-outcome">{OUTCOME[b.status]}</p>
+              <p className={`adm-outcome${b.status === 'declined' ? ' adm-outcome--no' : ''}`}>{OUTCOME[b.status]}</p>
             )}
           </li>
         ))}

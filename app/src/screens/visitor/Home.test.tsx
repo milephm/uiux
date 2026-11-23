@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { dishById } from '../../data/dishes';
 import { PRESETS } from '../../domain/substances';
-import { resetAllStores, useOrder, useProfile, useService, useSettings } from '../../state/stores';
+import { useOrder, useProfile, useService, useSettings } from '../../state/stores';
+import { resetAllStores } from '../../state/reset';
 import { useFilters } from '../../state/useFilters';
 import { renderApp } from '../../test-utils';
 
@@ -152,6 +153,7 @@ test('F8: no offline claim before a service worker controls the page', () => {
   renderApp('/');
   expect(screen.queryByText(/Saved offline/)).toBeNull();
   expect(screen.getByText('8 stalls loaded')).toBeInTheDocument();
+  expect(screen.getByText('8 stalls loaded').closest('p')).toHaveClass('vis-offline--pending');
 });
 
 test('F8: Settings says the offline copy is not ready yet', () => {

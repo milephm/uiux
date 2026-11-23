@@ -77,8 +77,8 @@ export default function TourPage() {
           {errorText('date')}
         </div>
 
-        <fieldset className="vis-group" tabIndex={-1}
-          {...(errors.slot === undefined ? {} : { 'data-invalid': 'true', 'aria-describedby': 'tour-err-slot' })}>
+        <fieldset className="vis-group" role="radiogroup" tabIndex={-1}
+          {...(errors.slot === undefined ? {} : { 'data-invalid': 'true', 'aria-invalid': true, 'aria-describedby': 'tour-err-slot' })}>
           <legend className="vis-group__legend">{tr('tour.slot')}</legend>
           <div className="vis-options">
             {SLOTS.map((s) => (
@@ -103,7 +103,7 @@ export default function TourPage() {
 
         <div className="vis-field">
           <label htmlFor="tour-contact">{tr('tour.contact')}</label>
-          <input id="tour-contact" type="text" className="vis-input" autoComplete="email" value={contact}
+          <input id="tour-contact" type="text" className="vis-input" value={contact}
             onChange={(e) => setContact(e.target.value)} {...invalid('contact')} />
           {errorText('contact')}
         </div>

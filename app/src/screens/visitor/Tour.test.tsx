@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test } from 'vitest';
-import { resetAllStores, useService, useSettings } from '../../state/stores';
+import { useService, useSettings } from '../../state/stores';
+import { resetAllStores } from '../../state/reset';
 import { renderApp } from '../../test-utils';
 
 beforeEach(() => {
@@ -52,4 +53,13 @@ test('F13: one person is "1 person", not "1 people"', () => {
   const b = useService.getState().submitBooking({ date: '2026-11-28', slot: '09:30', groupSize: 1, contactName: 'Linh', contact: 'l@x.vn', dietNote: '' }, new Date('2026-11-23T01:00:00Z'));
   renderApp(`/tour/requests/${b.id}`);
   expect(screen.getByText('1 person')).toBeInTheDocument();
+});
+
+test('C8: the Start time group is marked invalid after a failed send, and the contact field has no e-mail autofill', async () => {
+  renderApp('/tour');
+  const group = screen.getByRole('radiogroup', { name: 'Start time' });
+  expect(group).not.toHaveAttribute('aria-invalid');
+  expect(screen.getByLabelText('Phone or e-mail')).not.toHaveAttribute('autocomplete', 'email');
+  await userEvent.click(screen.getByRole('button', { name: 'Send request' }));
+  expect(group).toHaveAttribute('aria-invalid', 'true');
 });

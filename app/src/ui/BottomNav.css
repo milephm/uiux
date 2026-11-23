@@ -43,9 +43,10 @@
   font-weight: var(--w-bold);
 }
 .bottom-nav__disc {
-  position: relative;
+  position: absolute; left: 50%; transform: translateX(-50%);
+  top: calc(var(--space-1) - var(--disc-rise));
   display: grid; place-items: center;
-  width: 52px; height: 52px; margin-top: -22px;
+  width: 52px; height: 52px;
   border-radius: var(--radius-pill);
   background: var(--primary); color: var(--surface);
   box-shadow: 0 0 0 4px var(--surface);

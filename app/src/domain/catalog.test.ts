@@ -2,7 +2,7 @@ import { STALLS } from '../data/stalls';
 import { DISHES } from '../data/dishes';
 import { PRESETS } from './substances';
 import { dietFit } from './diet';
-import { normalise, searchDishes, rotateStalls, filterDishes, sortForNow, stallsOfDishes } from './catalog';
+import { normalise, searchDishes, rotateStalls, filterDishes, sortForNow, sortByDistance, stallsOfDishes } from './catalog';
 
 const ids = (ds: { id: string }[]) => ds.map((d) => d.id);
 const now = new Date('2026-11-23T01:00:00Z'); // 08:00 Vietnam
@@ -88,4 +88,13 @@ test('stallsOfDishes keeps stall order and drops stalls with no dish', () => {
   const some = DISHES.filter((d) => d.id === 'com-chay' || d.id === 'pho-bo');
   expect(stallsOfDishes([...STALLS].reverse(), some).map((s) => s.id)).toEqual(['s05', 's01']);
   expect(stallsOfDishes(STALLS, [])).toEqual([]);
+});
+
+test('sortByDistance orders stalls from nearest to farthest and leaves the input alone', () => {
+  const s01 = STALLS.find((s) => s.id === 's01')!; // lat 21.0345, lng 105.8495
+  const s03 = STALLS.find((s) => s.id === 's03')!; // lat 21.0348, lng 105.8523
+  const list = [s03, s01];
+  expect(ids(sortByDistance(list, { lat: 21.0345, lng: 105.8495 }))).toEqual(['s01', 's03']);
+  expect(ids(sortByDistance(list, { lat: 21.0348, lng: 105.8523 }))).toEqual(['s03', 's01']);
+  expect(ids(list)).toEqual(['s03', 's01']);
 });

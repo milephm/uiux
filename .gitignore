@@ -3,6 +3,3 @@ dist
 test-results
 playwright-report
 .superpowers
-.claude/agents/
-
-e2e/screenshots/

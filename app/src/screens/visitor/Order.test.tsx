@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import css from './visitor.css?raw';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { dishById } from '../../data/dishes';
-import { resetAllStores, useOrder, useProfile, useService, useSettings } from '../../state/stores';
+import { useOrder, useProfile, useService, useSettings } from '../../state/stores';
+import { resetAllStores } from '../../state/reset';
 import { renderApp } from '../../test-utils';
 
 beforeEach(() => {

@@ -24,6 +24,12 @@ export function allergyWarnings(self: 'cháu' | 'em', allergies: Substance[]): {
   }));
 }
 
+/** "Cháu không ăn: thịt, thịt lợn." (doc 04 §6); undefined when there is nothing to avoid. */
+export function dietLine(self: 'cháu' | 'em', avoid: Substance[]): string | undefined {
+  const items = inOrder(avoid);
+  return items.length > 0 ? `${capitalise(self)} không ăn: ${items.map((s) => SUBSTANCES[s].vi).join(', ')}.` : undefined;
+}
+
 export interface OrderCard {
   greeting: string;
   items: { text: string; note?: string }[];
@@ -52,9 +58,7 @@ export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[],
   const warnings = allergyWarnings(self, allergies);
 
   const avoid = inOrder(profile.avoid);
-  const dietLine = avoid.length > 0
-    ? `${capitalise(self)} không ăn: ${avoid.map((s) => SUBSTANCES[s].vi).join(', ')}.`
-    : undefined;
+  const diet = dietLine(self, avoid);
 
   const orderEn = resolved
     .map(({ qty, dish, options }) =>
@@ -71,7 +75,7 @@ export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[],
     greeting: `${capitalise(term)} ơi, cho ${self}:`,
     items,
     warnings,
-    ...(dietLine !== undefined ? { dietLine } : {}),
+    ...(diet !== undefined ? { dietLine: diet } : {}),
     thanks: `${capitalise(self)} cảm ơn ${term} ạ`,
     english,
   };

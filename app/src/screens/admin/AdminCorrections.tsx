@@ -1,7 +1,8 @@
 import { dishById } from '../../data/dishes';
 import { stallById } from '../../data/stalls';
 import type { Correction } from '../../domain/types';
-import { vnTime } from '../../domain/time';
+import { vnDate, vnTime } from '../../domain/time';
+import { formatDate } from '../../ui/format';
 import { useService } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { ScreenHeader } from '../../ui/ScreenHeader';
@@ -36,7 +37,7 @@ export default function AdminCorrections() {
             <p className="adm-item__meta">
               <span>{c.source === 'regular' ? 'Khách quen' : 'Du khách'}</span>
               {c.category && <span> · {CATEGORY[c.category]}</span>}
-              <span> · {vnTime(new Date(c.createdAt))}</span>
+              <span> · {formatDate('vi', vnDate(new Date(c.createdAt)))} {vnTime(new Date(c.createdAt))}</span>
             </p>
             {c.status === 'pending' ? (
               <div className="adm-actions">
@@ -44,7 +45,7 @@ export default function AdminCorrections() {
                 <Button variant="danger-outline" onClick={() => resolve(c.id, 'rejected')}>Từ chối</Button>
               </div>
             ) : (
-              <p className="adm-outcome">{OUTCOME[c.status]}</p>
+              <p className={`adm-outcome${c.status === 'rejected' ? ' adm-outcome--no' : ''}`}>{OUTCOME[c.status]}</p>
             )}
           </li>
         ))}

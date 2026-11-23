@@ -1,4 +1,5 @@
-// Draws the StreetBite icon (a white bowl on the brand red) and writes
+// Draws the StreetBite icon (a white bowl on a full-bleed brand-red square, so it also works as a
+// maskable icon: everything that matters sits inside the central 80% circle) and writes
 // public/favicon.svg, public/icon-192.png and public/icon-512.png.
 // Rasterised with Playwright's Chromium, which the e2e suite already needs.
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -7,7 +8,7 @@ import { chromium } from '@playwright/test';
 
 const RED = '#D4241C';
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="112" fill="${RED}"/>
+  <rect width="512" height="512" fill="${RED}"/>
   <g fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round">
     <path d="M192 168c-22-24 22-40 0-64"/>
     <path d="M256 168c-22-24 22-40 0-64"/>

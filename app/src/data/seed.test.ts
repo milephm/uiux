@@ -35,3 +35,10 @@ test('presets and names', () => {
   expect(PRESETS.vegan).toEqual([...PRESETS.vegetarian, 'egg', 'dairy']);
   expect(SUBSTANCES.peanut.vi).toBe('đậu phộng (lạc)');
 });
+
+test('the substance order is pinned (cards, lists and sorting all follow it)', () => {
+  expect(Object.keys(SUBSTANCES)).toEqual([
+    'meat', 'pork', 'fish', 'shellfish', 'bone_broth', 'fish_sauce',
+    'egg', 'dairy', 'peanut', 'tree_nut', 'gluten', 'soy', 'sesame',
+  ]);
+});

@@ -55,8 +55,11 @@
   --radius-pill: 999px;
   --outline-w: 1.5px;
   --outline: var(--outline-w) solid var(--ink);
+  --focus-w: 3px;
   --screen-pad: 16px;
   --bar-h: 64px;
+  /* How far the raised Order disc (with its ring) stands above the bottom bar. */
+  --disc-rise: 20px;
   --touch-min: 44px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }

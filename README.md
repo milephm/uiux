@@ -15,10 +15,10 @@ npm run dev          # http://localhost:5173
 npm test             # unit and component tests (Vitest)
 npm run typecheck
 npm run build        # production build with the offline service worker
-npm run e2e          # end-to-end and accessibility tests (Playwright; run npm run build first)
+npm run e2e          # builds, then runs the end-to-end and accessibility tests (Playwright)
 ```
 
-The first time you run the end-to-end tests, install the browser with `npx playwright install chromium`. `npm run e2e` serves the built app with `vite preview` on port 4173, so run `npm run build` before it. Screenshots of the main screens are only taken when you ask for them: `SHOTS=1 npm run e2e` (PowerShell: `$env:SHOTS=1; npm run e2e`) writes them to `app/e2e/screenshots/` (not committed).
+The first time you run the end-to-end tests, install the browser with `npx playwright install chromium`. `npm run e2e` builds the app first and then serves it with `vite preview` on port 4173. Screenshots of the main screens are only taken when you ask for them: `SHOTS=1 npm run e2e` (PowerShell: `$env:SHOTS=1; npm run e2e`) writes them to `app/e2e/screenshots/` (not committed).
 
 To regenerate the app icons, run `npm run icons`.
 

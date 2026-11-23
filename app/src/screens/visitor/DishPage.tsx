@@ -17,7 +17,7 @@ import { FitBadge } from '../../ui/FitBadge';
 import { formatDate, formatPrice } from '../../ui/format';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import NotFound from './NotFound';
-import { useAddToOrder } from './AddWarningSheet';
+import { useAddToOrder } from './useAddToOrder';
 import { ReportSheet } from './ReportSheet';
 import { ButtonLink } from '../../ui/ButtonLink';
 import './visitor.css';

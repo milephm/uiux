@@ -82,3 +82,9 @@ export function sortForNow(
 export function stallsOfDishes(stalls: Stall[], dishes: Dish[]): Stall[] {
   return stalls.filter((s) => dishes.some((d) => d.stallId === s.id));
 }
+
+/** Stalls ordered from nearest to farthest from `here` (a flat approximation is enough at district scale). */
+export function sortByDistance(stalls: Stall[], here: { lat: number; lng: number }): Stall[] {
+  const d = (s: Stall) => (here.lat - s.geo.lat) ** 2 + (here.lng - s.geo.lng) ** 2;
+  return [...stalls].sort((a, b) => d(a) - d(b));
+}
