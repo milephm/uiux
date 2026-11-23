@@ -26,7 +26,7 @@ test('S7: a wrong message is fixed by the next one; free text works', async () =
   await userEvent.type(screen.getByLabelText('Tin nhắn'), 'mở hàng{Enter}');
   expect(screen.getByText('Đang mở · cập nhật 07:40')).toBeInTheDocument();
   await userEvent.type(screen.getByLabelText('Tin nhắn'), 'alo{Enter}');
-  expect(screen.getByText('Chưa hiểu tin nhắn. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.')).toBeInTheDocument();
+  expect(screen.getByText('Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.')).toBeInTheDocument();
 });
 
 test('S10: overview flags stale data; corrections and bookings are decided', async () => {
@@ -72,7 +72,7 @@ test('free text input ignores blank messages and clears after sending', async ()
 test('F13: A1 shows the data-confirmation column third, and Vietnamese-only screens announce a Vietnamese back control', () => {
   renderApp('/admin');
   const headers = screen.getAllByRole('columnheader').map((h) => h.textContent);
-  expect(headers).toEqual(['Số', 'Quán', 'Xác nhận lần cuối', 'Trạng thái hiện tại', 'Tin nhắn gần nhất']);
+  expect(headers).toEqual(['Số', 'Quán', 'Xác nhận lần cuối', 'Trạng thái hiện tại', 'Báo trạng thái hôm nay']);
   expect(screen.getByRole('button', { name: 'Quay lại' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
 });

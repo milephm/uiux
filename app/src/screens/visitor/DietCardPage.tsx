@@ -40,7 +40,8 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
   const [step, setStep] = useState(0);
   const [outcome, setOutcome] = useState<Outcome>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
-  const { start: onAdd, sheets } = useAddToOrder(dish, () => navigate('/order'));
+  const [earlier, setEarlier] = useState<Exclude<Feedback, null>[]>([]);
+  const { start: onAdd, sheets, kept } = useAddToOrder(dish, () => navigate('/order'));
 
   if (isProfileEmpty(profile)) {
     return (
@@ -80,7 +81,8 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
     // "Contains: yes" and "can be left out: no" are the unsafe answers.
     const unsafe = contains ? yes : !yes;
     if (!unsafe && step + 1 < questions.length) {
-      // On to the next question: its progress line replaces the old answer.
+      // On to the next question. The answer just given is shown again with the outcome, not under the next question.
+      setEarlier((e) => [...e, contains ? 'contains_no' : 'omit_yes']);
       setFeedback(null);
       setStep(step + 1);
       return;
@@ -88,7 +90,7 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
     setFeedback(contains ? (yes ? 'contains_yes' : 'contains_no') : (yes ? 'omit_yes' : 'omit_no'));
     setOutcome(unsafe ? 'unsafe' : 'safe');
   };
-  const restart = () => { setStep(0); setOutcome(null); setFeedback(null); };
+  const restart = () => { setStep(0); setOutcome(null); setFeedback(null); setEarlier([]); };
 
   return (
     <main className="screen card-page">
@@ -99,13 +101,15 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
       <VendorCard flipped={flipped}>
         <p className="vendor-card__item">{current.question}</p>
         <div className="vendor-card__answers">
-          <Button variant="ok" disabled={outcome !== null} onClick={() => answer(true)}>{current.kind === 'contains' ? 'Có' : 'Được'}</Button>
-          <Button variant="danger-outline" disabled={outcome !== null} onClick={() => answer(false)}>{current.kind === 'contains' ? 'Không' : 'Không được'}</Button>
+          <Button variant="secondary" disabled={outcome !== null} onClick={() => answer(true)}>{current.kind === 'contains' ? 'Có' : 'Được'}</Button>
+          <Button variant="secondary" disabled={outcome !== null} onClick={() => answer(false)}>{current.kind === 'contains' ? 'Không' : 'Không được'}</Button>
         </div>
       </VendorCard>
 
       <div className="card-feedback">
+        {outcome !== null && earlier.map((f, i) => <p key={i} className="card-step">{tr('diet.step', { n: i + 1, total: questions.length })}: {tr(FEEDBACK_KEY[f])}</p>)}
         <p role="status">{feedback !== null && tr(FEEDBACK_KEY[feedback])}</p>
+        {kept && <p role="status">{tr('dish.kept')}</p>}
         {outcome === 'safe' && <Button onClick={onAdd}>{tr('dish.add')}</Button>}
         {outcome === 'unsafe' && <ButtonLink to="/explore" variant="secondary">{tr('card.findAnother')}</ButtonLink>}
         {feedback !== null && <Button variant="secondary" onClick={restart}>{tr('diet.askAgain')}</Button>}

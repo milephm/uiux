@@ -5,6 +5,7 @@ import { hmToMinutes, vnDate, vnMinutes, vnTime } from './time';
 export type ParsedMessage =
   | { kind: 'status'; status: StallStatus }
   | { kind: 'correction'; text: string }
+  | { kind: 'correction_empty' }
   | { kind: 'unknown' };
 
 export type DisplayState =
@@ -46,7 +47,7 @@ function parseCorrection(text: string): string | undefined {
   let i = 0;
   while (i < chars.length && folded.length < 3) folded += foldChar(chars[i++]);
   if (folded !== 'sua') return undefined;
-  if (chars[i] !== ' ' && chars[i] !== ':') return undefined;
+  if (i < chars.length && chars[i] !== ' ' && chars[i] !== ':') return undefined;
   return chars.slice(i).join('').replace(/^[:\s]+/, '');
 }
 
@@ -54,7 +55,8 @@ export function parseStatusMessage(text: string): ParsedMessage {
   const status = keywordStatus(text);
   if (status) return { kind: 'status', status };
   const correction = parseCorrection(text);
-  if (correction !== undefined && correction !== '') return { kind: 'correction', text: correction };
+  if (correction === '') return { kind: 'correction_empty' };
+  if (correction !== undefined) return { kind: 'correction', text: correction };
   return { kind: 'unknown' };
 }
 
@@ -67,8 +69,10 @@ export function replyFor(parsed: ParsedMessage, at: Date): string {
       return `Đã ghi: NGHỈ lúc ${t}. Nhắn nhầm? Nhắn 1 để mở lại.`;
     case 'correction':
       return 'Cảm ơn. Hội sẽ kiểm tra trước khi sửa.';
+    case 'correction_empty':
+      return 'Chưa có điều cần sửa. Viết ngay sau chữ Sửa, trong cùng một tin. Ví dụ: Sửa: phở bò giá 50 nghìn.';
     case 'unknown':
-      return 'Chưa hiểu tin nhắn. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.';
+      return 'Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.';
   }
 }
 
@@ -83,7 +87,7 @@ export function displayStatus(
   const endsBy = hmToMinutes(stall.pattern.usuallyEndsBy);
   if (latest) {
     const at = new Date(latest.at);
-    if (vnDate(at) === vnDate(now)) {
+    if (at.getTime() <= now.getTime() && vnDate(at) === vnDate(now)) {
       const updatedAt = vnTime(at);
       if (latest.status === 'sold_out') return { state: 'sold_out', confirmed: true, updatedAt };
       if (latest.status === 'closed') return { state: 'closed', confirmed: true, updatedAt };

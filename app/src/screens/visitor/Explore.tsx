@@ -3,7 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { rotateStalls, searchDishes, sortByDistance } from '../../domain/catalog';
 import { useT } from '../../i18n';
-import { LISTED_DISHES, LISTED_STALLS, useFilteredDishes, useFilteredStalls, useFilters } from '../../state/useFilters';
+import { LISTED_DISHES, LISTED_STALLS, useAnyFilter, useFilteredDishes, useFilteredStalls, useFilters } from '../../state/useFilters';
 import { useNow } from '../../state/useNow';
 import { Button } from '../../ui/Button';
 import { DishCard } from '../../ui/DishCard';
@@ -36,6 +36,7 @@ export default function Explore() {
   const location = useLocation();
   const now = useNow();
   const clear = useFilters((s) => s.clear);
+  const anyFilter = useAnyFilter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [view, setView] = useState<View>('list');
@@ -99,11 +100,13 @@ export default function Explore() {
         {view === 'list' && (
           searching ? (
             dishes.length > 0 ? (
-              <div className="vis-list">{dishes.map((d) => <DishCard key={d.id} dish={d} />)}</div>
+              <div className="vis-list">{dishes.map((d) => <DishCard key={d.id} dish={d} row />)}</div>
             ) : (
               <div className="vis-empty">
-                <p className="vis-empty__title">{tr('explore.noDishes')}</p>
-                <Button variant="secondary" onClick={clear}>{tr('filter.clear')}</Button>
+                <p className="vis-empty__title">{tr(anyFilter ? 'explore.noDishes' : 'explore.noDishesWord')}</p>
+                {anyFilter
+                  ? <Button variant="secondary" onClick={clear}>{tr('filter.clear')}</Button>
+                  : <Button variant="secondary" onClick={() => { setQuery(''); inputRef.current?.focus(); }}>{tr('explore.clearSearch')}</Button>}
               </div>
             )
           ) : (

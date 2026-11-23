@@ -281,5 +281,5 @@ export const DISHES: Dish[] = [
   },
 ];
 
-export const dishById = (id: string): Dish | undefined => DISHES.find((d) => d.id === id);
+export const dishById = (id: string): Dish | undefined => DISHES.find((d) => d.id === id.toLowerCase());
 export const dishesOfStall = (stallId: string): Dish[] => DISHES.filter((d) => d.stallId === stallId);

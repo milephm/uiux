@@ -41,7 +41,7 @@ test('replies use the exact copy', () => {
   const t = at('2026-11-23T00:40:00Z');    // 07:40
   expect(replyFor({ kind: 'status', status: 'sold_out' }, t)).toBe('Đã ghi: HẾT HÀNG lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại.');
   expect(replyFor({ kind: 'status', status: 'open' }, t)).toBe('Đã ghi: MỞ HÀNG lúc 07:40. Hết hàng nhắn 2, nghỉ nhắn 3.');
-  expect(replyFor({ kind: 'unknown' }, t)).toBe('Chưa hiểu tin nhắn. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.');
+  expect(replyFor({ kind: 'unknown' }, t)).toBe('Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.');
   expect(replyFor({ kind: 'correction', text: 'x' }, t)).toBe('Cảm ơn. Hội sẽ kiểm tra trước khi sửa.');
   expect(replyFor({ kind: 'status', status: 'closed' }, t)).toBe('Đã ghi: NGHỈ lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại.');
 });
@@ -142,9 +142,17 @@ test('a confirmed closed update stays closed all day, even outside the usual hou
 });
 
 test('a correction keyword with no text after it is unknown, not an empty correction', () => {
-  expect(parseStatusMessage('sua')).toEqual({ kind: 'unknown' });
-  expect(parseStatusMessage('Sửa')).toEqual({ kind: 'unknown' });
-  expect(parseStatusMessage('sua:')).toEqual({ kind: 'unknown' });
-  expect(parseStatusMessage('Sửa: ')).toEqual({ kind: 'unknown' });
+  expect(parseStatusMessage('sua')).toEqual({ kind: 'correction_empty' });
+  expect(parseStatusMessage('Sửa')).toEqual({ kind: 'correction_empty' });
+  expect(parseStatusMessage('sua:')).toEqual({ kind: 'correction_empty' });
+  expect(parseStatusMessage('Sửa: ')).toEqual({ kind: 'correction_empty' });
+  expect(parseStatusMessage('suat')).toEqual({ kind: 'unknown' });
+  expect(replyFor({ kind: 'correction_empty' }, new Date())).toContain('Viết ngay sau chữ Sửa');
   expect(parseStatusMessage('sua :x')).toEqual({ kind: 'correction', text: 'x' });
+});
+
+test('an update stamped later than now is not shown (the demo clock was moved back)', () => {
+  const later = upd('open', '2026-11-23T03:40:00Z');           // 10:40
+  const d = displayStatus(s01, later, at('2026-11-23T00:40:00Z')); // now 07:40
+  expect(d).toEqual({ state: 'usually_open', confirmed: false });
 });

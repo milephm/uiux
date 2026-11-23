@@ -159,9 +159,9 @@ interface ServiceData { updates: StatusUpdate[]; corrections: Correction[]; book
 interface ServiceActions {
   receiveMessage(stallId: string, text: string, at: Date): string;
   reportWrongInfo(stallId: string, dishId: string | undefined, text: string, at: Date, category?: ReportCategory): void;
-  resolveCorrection(id: string, status: 'approved' | 'rejected'): void;
+  resolveCorrection(id: string, status: 'approved' | 'rejected' | 'pending'): void;
   submitBooking(input: BookingInput, at: Date): BookingRequest;
-  resolveBooking(id: string, status: 'confirmed' | 'declined'): void;
+  resolveBooking(id: string, status: 'confirmed' | 'declined' | 'pending'): void;
   reset(): void;
 }
 

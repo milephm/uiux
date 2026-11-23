@@ -8,7 +8,7 @@ import { SUBSTANCES, inOrder } from '../../domain/substances';
 import type { Dish, Substance } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
-import { useProfile, useSettings } from '../../state/stores';
+import { useOrder, useProfile, useSettings } from '../../state/stores';
 import { useNow } from '../../state/useNow';
 import { ConfirmBadge } from '../../ui/ConfirmBadge';
 import { Button } from '../../ui/Button';
@@ -69,7 +69,8 @@ function DishDetail({ dish }: { dish: Dish }) {
   const fit = isProfileEmpty(profile) ? 'none' : dietFit(dish, profile).fit;
   const askFirst = fit === 'ask_first';
 
-  const { start: onAdd, sheets } = useAddToOrder(dish, () => setAdded(true));
+  const { start: onAdd, sheets, kept } = useAddToOrder(dish, () => setAdded(true));
+  const qty = useOrder((s) => s.lines.find((l) => l.dishId === dish.id)?.qty ?? 0);
 
   return (
     <main className="screen vis vis-dish">
@@ -119,12 +120,16 @@ function DishDetail({ dish }: { dish: Dish }) {
       </Button>
 
       <div className="vis-pinned">
-        {added && (
-          <p role="status" className="vis-added">
-            {tr('dish.added')} <Link to="/order">{tr('dish.viewOrder')}</Link>
-          </p>
+        <p role="status" className="vis-added">{added ? tr('dish.added') : kept ? tr('dish.kept') : ''}</p>
+        {qty > 0 && <p className="vis-in-order">{tr('dish.inOrder', { n: qty })}</p>}
+        {qty > 0 ? (
+          <div className="vis-pinned__row">
+            <ButtonLink to="/order">{tr('dish.viewOrder')}</ButtonLink>
+            <Button variant="secondary" onClick={onAdd}>{tr('dish.addMore')}</Button>
+          </div>
+        ) : (
+          <Button onClick={onAdd}>{tr('dish.add')}</Button>
         )}
-        <Button onClick={onAdd}>{tr('dish.add')}</Button>
       </div>
 
       {sheets}

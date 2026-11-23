@@ -103,6 +103,9 @@
   text-decoration: none;
 }
 .dish-card__art { position: relative; height: 120px; }
+.dish-card--row { flex-direction: row; width: 100%; }
+.dish-card--row .dish-card__art { flex: none; width: 136px; height: auto; min-height: 112px; }
+.dish-card--row .dish-card__body { flex: 1; min-width: 0; }
 .dish-card__fit { position: absolute; top: var(--space-2); left: var(--space-2); }
 .dish-card__body { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); }
 .dish-card__name { font-size: var(--t-heading); line-height: var(--t-heading-lh); font-weight: var(--w-bold); }
@@ -201,7 +204,10 @@
   font-size: var(--t-label); line-height: var(--t-label-lh); font-weight: var(--w-bold);
   cursor: pointer;
 }
+.map__pin--open { border-color: var(--ok); }
+.map__pin--open svg { color: var(--ok); }
 .map__pin--on { background: var(--ink); color: var(--surface); }
+.map__pin--on svg { color: inherit; }
 .btn--link { display: flex; align-items: center; justify-content: center; gap: var(--space-2); text-decoration: none; text-align: center; }
 
 /* PillOption: a pill-shaped radio or checkbox; the real input fills the pill so the whole pill is the target. */

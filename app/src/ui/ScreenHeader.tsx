@@ -1,5 +1,5 @@
 import { ChevronLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useT } from '../i18n';
 import './ui.css';
 
@@ -9,10 +9,12 @@ export function ScreenHeader({ title, back = false, titleLang, backLabel }: {
 }) {
   const tr = useT();
   const navigate = useNavigate();
+  // A page opened directly (new tab, typed address) has nothing to go back to: go Home, not out of the app.
+  const first = useLocation().key === 'default';
   return (
     <header className="screen-header">
       {back && (
-        <button type="button" className="screen-header__back" aria-label={backLabel ?? tr('ui.back')} onClick={() => navigate(-1)}>
+        <button type="button" className="screen-header__back" aria-label={backLabel ?? tr('ui.back')} onClick={() => (first ? navigate('/') : navigate(-1))}>
           <ChevronLeft size={24} aria-hidden="true" />
         </button>
       )}

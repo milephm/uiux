@@ -1,8 +1,9 @@
-import { dishById } from '../../data/dishes';
+import { dishById, dishesOfStall } from '../../data/dishes';
 import { stallById } from '../../data/stalls';
 import type { Correction } from '../../domain/types';
 import { vnDate, vnTime } from '../../domain/time';
-import { formatDate } from '../../ui/format';
+import { patternSentence } from '../../domain/status';
+import { formatDate, formatPrice } from '../../ui/format';
 import { useService } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { ScreenHeader } from '../../ui/ScreenHeader';
@@ -14,6 +15,17 @@ const CATEGORY: Record<NonNullable<Correction['category']>, string> = {
   price: 'Giá', hours: 'Giờ bán', ingredients: 'Nguyên liệu', other: 'Khác',
 };
 const OUTCOME = { approved: 'Đã duyệt', rejected: 'Đã từ chối' } as const;
+
+/** What visitors see now, so the person deciding has something to compare the message with. */
+function currentValues(c: Correction): string {
+  const stall = stallById(c.stallId);
+  const one = c.dishId ? dishById(c.dishId) : undefined;
+  const dishes = one ? [one] : dishesOfStall(c.stallId);
+  const parts: string[] = [];
+  if (c.category !== 'hours') parts.push(...dishes.map((d) => `${d.nameVi} ${formatPrice(d.price)}`));
+  if (stall && (c.category === 'hours' || c.category === undefined)) parts.push(patternSentence('vi', stall));
+  return parts.join(' · ');
+}
 
 export default function AdminCorrections() {
   const corrections = useService((s) => s.corrections);
@@ -40,12 +52,18 @@ export default function AdminCorrections() {
               <span> · {formatDate('vi', vnDate(new Date(c.createdAt)))} {vnTime(new Date(c.createdAt))}</span>
             </p>
             {c.status === 'pending' ? (
-              <div className="adm-actions">
-                <Button variant="ok" onClick={() => resolve(c.id, 'approved')}>Duyệt</Button>
-                <Button variant="danger-outline" onClick={() => resolve(c.id, 'rejected')}>Từ chối</Button>
-              </div>
+              <>
+                <p className="adm-item__meta">Khách đang thấy: {currentValues(c)}</p>
+                <div className="adm-actions">
+                  <Button variant="ok" onClick={() => resolve(c.id, 'approved')}>Duyệt</Button>
+                  <Button variant="danger-outline" onClick={() => resolve(c.id, 'rejected')}>Từ chối</Button>
+                </div>
+              </>
             ) : (
-              <p className={`adm-outcome${c.status === 'rejected' ? ' adm-outcome--no' : ''}`}>{OUTCOME[c.status]}</p>
+              <div className="adm-decided">
+                <p className={`adm-outcome${c.status === 'rejected' ? ' adm-outcome--no' : ''}`}>{OUTCOME[c.status]}</p>
+                <Button variant="secondary" onClick={() => resolve(c.id, 'pending')}>Hoàn tác</Button>
+              </div>
             )}
           </li>
         ))}

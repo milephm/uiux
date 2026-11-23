@@ -122,6 +122,10 @@ main.vis > section.vis, main.vis > form.vis { margin-top: var(--space-3); }
   margin: 0 calc(-1 * var(--screen-pad)); padding: var(--space-3) var(--screen-pad) calc(var(--space-3) + var(--disc-rise)); background: var(--bg);
 }
 .vis-pinned .btn { width: 100%; }
+.vis-pinned__row { display: flex; gap: var(--space-2); }
+.vis-pinned__row .btn { flex: 1 1 0; width: auto; }
+.vis-added:empty { display: none; }
+.vis-in-order { font-weight: var(--w-bold); }
 .vis-added { font-weight: var(--w-bold); color: var(--ok); }
 .vis-added a { color: var(--ink); }
 .vis-field { display: flex; flex-direction: column; gap: var(--space-2); }

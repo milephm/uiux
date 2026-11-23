@@ -141,6 +141,45 @@ test('S7: a dish that is not for the visitor links to the Safety Profile', async
   await expect(page.getByRole('link', { name: 'Change what I avoid' })).toHaveCount(0);
 });
 
+test('after adding, the dish page offers the order and one more; /stall/5 opens the stall', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/dish/banh-mi-chay');
+  await page.getByRole('button', { name: 'Add to order' }).click();
+  await expect(page.getByText('In your order: 1 ×')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add to order' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Add one more' }).click();
+  await expect(page.getByText('In your order: 2 ×')).toBeVisible();
+  await page.getByRole('link', { name: 'View order' }).click();
+  await expect(page).toHaveURL(/\/order$/);
+  await page.goto('/stall/5');
+  await expect(page.getByRole('heading', { level: 1, name: 'Cơm chay Chị Mai' })).toBeVisible();
+});
+
+test('the tour form keeps what was typed when the visitor leaves and comes back', async ({ page }) => {
+  await onboard(page);
+  await page.getByRole('link', { name: 'Tour', exact: true }).click();
+  await page.getByLabel('Contact name').fill('Sam Tran');
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await page.getByRole('link', { name: 'Tour', exact: true }).click();
+  await expect(page.getByLabel('Contact name')).toHaveValue('Sam Tran');
+});
+
+test('back office: a decision can be undone; a bare "Sửa" gets its own reply', async ({ page }) => {
+  await page.goto('/sim/vendor');
+  await page.getByRole('textbox', { name: 'Tin nhắn' }).fill('Sửa');
+  await page.getByRole('button', { name: 'Gửi' }).click();
+  await expect(page.getByText(/Chưa có điều cần sửa/)).toBeVisible();
+  await page.getByRole('textbox', { name: 'Tin nhắn' }).fill('Sửa: giá phở bò 50 nghìn');
+  await page.getByRole('button', { name: 'Gửi' }).click();
+  await page.goto('/admin/corrections');
+  await expect(page.getByText(/Khách đang thấy: Phở bò/)).toBeVisible();
+  await page.getByRole('button', { name: 'Từ chối' }).click();
+  await expect(page.getByText('Đã từ chối')).toBeVisible();
+  await expect(page.getByText(/Khách đang thấy/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Hoàn tác' }).click();
+  await expect(page.getByRole('button', { name: 'Duyệt' })).toBeVisible();
+});
+
 test('S8: tour request reaches the back office and comes back confirmed', async ({ page }) => {
   await onboard(page);
   await setDemoClock(page, CLOCK);

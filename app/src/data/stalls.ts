@@ -78,4 +78,8 @@ export const STALLS: Stall[] = [
   },
 ];
 
-export const stallById = (id: string): Stall | undefined => STALLS.find((s) => s.id === id);
+/** By id (`s05`, any letter case) or by the stall's number (`5`). */
+export const stallById = (id: string): Stall | undefined => {
+  const key = id.toLowerCase();
+  return STALLS.find((s) => s.id === key || String(s.number) === key);
+};

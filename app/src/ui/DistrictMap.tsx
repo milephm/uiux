@@ -25,19 +25,19 @@ export function DistrictMap({ stalls, selectedId, onSelect }: {
       </svg>
       {stalls.map((stall) => {
         const d = displayStatus(stall, latestUpdate(updates, stall.id), now);
-        const { Icon } = STATUS_LOOK[d.state];
+        const { Icon, filled } = STATUS_LOOK[d.state];
         return (
           <button
             key={stall.id}
             type="button"
-            className={`map__pin${stall.id === selectedId ? ' map__pin--on' : ''}`}
+            className={`map__pin${d.state === 'open' ? ' map__pin--open' : ''}${stall.id === selectedId ? ' map__pin--on' : ''}`}
             style={{ left: `${stall.pos.x}%`, top: `${stall.pos.y}%` }}
             aria-label={`${stall.name}, ${statusLine(lang, d)}`}
             aria-pressed={stall.id === selectedId}
             onClick={() => onSelect(stall.id)}
           >
             <span aria-hidden="true">{stall.number}</span>
-            <Icon size={14} aria-hidden="true" />
+            <Icon size={14} aria-hidden="true" fill={filled ? 'currentColor' : 'none'} />
           </button>
         );
       })}

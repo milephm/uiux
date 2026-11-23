@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { validateBooking } from '../../domain/booking';
+import { vnDate } from '../../domain/time';
 import type { BookingField } from '../../domain/booking';
 import type { BookingRequest } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
 import { useService, useSettings } from '../../state/stores';
 import { useNow } from '../../state/useNow';
+import { useTourDraft } from '../../state/useTourDraft';
 import { Button } from '../../ui/Button';
 import { formatDate, peopleKey } from '../../ui/format';
 import { RadioPill } from '../../ui/RadioPill';
@@ -17,6 +19,7 @@ import { StatusChip } from './TourRequestPage';
 import './visitor.css';
 
 const SLOTS: BookingRequest['slot'][] = ['08:30', '09:30'];
+const DAY_MS = 86_400_000;
 
 export default function TourPage() {
   const tr = useT();
@@ -27,12 +30,14 @@ export default function TourPage() {
   const submitBooking = useService((s) => s.submitBooking);
   const formRef = useRef<HTMLFormElement>(null);
 
-  const [date, setDate] = useState('');
-  const [slot, setSlot] = useState<BookingRequest['slot'] | undefined>(undefined);
-  const [groupSize, setGroupSize] = useState(2);
-  const [contactName, setContactName] = useState('');
-  const [contact, setContact] = useState('');
-  const [dietNote, setDietNote] = useState('');
+  const { date, slot, groupSize, contactName, contact, dietNote } = useTourDraft((s) => s.draft);
+  const patch = useTourDraft((s) => s.patch);
+  const setDate = (v: string) => patch({ date: v });
+  const setSlot = (v: BookingRequest['slot']) => patch({ slot: v });
+  const setGroupSize = (v: number) => patch({ groupSize: v });
+  const setContactName = (v: string) => patch({ contactName: v });
+  const setContact = (v: string) => patch({ contact: v });
+  const setDietNote = (v: string) => patch({ dietNote: v });
   const [errors, setErrors] = useState<Partial<Record<BookingField, string>>>({});
 
   // After a failed submit, move focus to the first invalid field.
@@ -47,6 +52,7 @@ export default function TourPage() {
     setErrors(found);
     if (Object.keys(found).length > 0 || slot === undefined) return;
     const booking = submitBooking({ date, slot, groupSize, contactName, contact, dietNote }, now);
+    useTourDraft.getState().clear();
     navigate(`/tour/requests/${booking.id}`);
   };
 
@@ -69,10 +75,27 @@ export default function TourPage() {
         <p>{tr('tour.limits')}</p>
       </section>
 
+      {mine.length > 0 && (
+        <section aria-labelledby="tour-mine">
+          <h2 id="tour-mine" className="vis-section-title">{tr('tour.mine')}</h2>
+          <ul className="vis-list vis-plain">
+            {mine.map((b) => (
+              <li key={b.id}>
+                <Link className="vis-request" to={`/tour/requests/${b.id}`}>
+                  <span>{formatDate(lang, b.date)} · {b.slot} · {tr(peopleKey(b.groupSize), { n: b.groupSize })}</span>
+                  <StatusChip status={b.status} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <form ref={formRef} className="vis" noValidate onSubmit={submit}>
         <div className="vis-field">
           <label htmlFor="tour-date">{tr('tour.date')}</label>
           <input id="tour-date" type="date" className="vis-input" value={date}
+            min={vnDate(new Date(now.getTime() + DAY_MS))} max={vnDate(new Date(now.getTime() + 60 * DAY_MS))}
             onChange={(e) => setDate(e.target.value)} {...invalid('date')} />
           {errorText('date')}
         </div>
@@ -117,21 +140,6 @@ export default function TourPage() {
         <Button type="submit">{tr('tour.send')}</Button>
       </form>
 
-      {mine.length > 0 && (
-        <section aria-labelledby="tour-mine">
-          <h2 id="tour-mine" className="vis-section-title">{tr('tour.mine')}</h2>
-          <ul className="vis-list vis-plain">
-            {mine.map((b) => (
-              <li key={b.id}>
-                <Link className="vis-request" to={`/tour/requests/${b.id}`}>
-                  <span>{formatDate(lang, b.date)} · {b.slot} · {tr(peopleKey(b.groupSize), { n: b.groupSize })}</span>
-                  <StatusChip status={b.status} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </main>
   );
 }

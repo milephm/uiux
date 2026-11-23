@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { STALLS, stallById } from '../../data/stalls';
 import { displayStatus, latestUpdate, statusLine } from '../../domain/status';
@@ -32,6 +32,12 @@ export default function VendorSim() {
     const at = vnTime(now);
     setThread((t) => [...t, { from: 'vendor', text: trimmed, at }, { from: 'service', text: reply, at }]);
   };
+  // Keep the newest reply in view inside the thread, so the field below never moves off screen.
+  const threadRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const el = threadRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [thread]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     send(draft);
@@ -56,7 +62,7 @@ export default function VendorSim() {
         </select>
       </div>
       <div role="log" aria-label="Tin nhắn trao đổi">
-        <ul className="adm-thread">
+        <ul className="adm-thread" ref={threadRef}>
           {thread.map((m, i) => (
             <li key={i} className={`adm-msg adm-msg--${m.from}`}>
               <span>{m.text}</span>
@@ -75,7 +81,7 @@ export default function VendorSim() {
       </div>
       <form className="adm-compose" onSubmit={submit}>
         <label htmlFor="sim-msg" className="sr-only">Tin nhắn</label>
-        <input id="sim-msg" className="adm-input" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" />
+        <input id="sim-msg" className="adm-input" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" placeholder="Soạn tin nhắn" />
         <Button type="submit">Gửi</Button>
       </form>
       <section className="adm-seen">

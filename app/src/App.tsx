@@ -1,6 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { bottomBarFor, normalizePath, routes } from './routes';
+
+/** Tabs that list dishes and stalls: a dish or stall page opened from one keeps it marked. */
+const LIST_TABS = ['/', '/explore', '/saved'];
 import BottomNav from './ui/BottomNav';
 import { useSettings } from './state/stores';
 
@@ -20,8 +23,11 @@ export default function App() {
   useEffect(() => {
     if (navType !== 'POP') window.scrollTo(0, 0);
   }, [pathname, navType]);
-  if (normalizePath(pathname) === '/' && !onboarded) return <Navigate to="/welcome" replace />;
-  const bar = bottomBarFor(pathname, onboarded);
+  const here = normalizePath(pathname);
+  const [cameFrom, setCameFrom] = useState('/explore');
+  if (LIST_TABS.includes(here) && here !== cameFrom) setCameFrom(here);
+  if (here === '/' && !onboarded) return <Navigate to="/welcome" replace />;
+  const bar = bottomBarFor(pathname, onboarded, cameFrom);
   return (
     <>
       <Routes>

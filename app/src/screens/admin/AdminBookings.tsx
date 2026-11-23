@@ -24,14 +24,17 @@ export default function AdminBookings() {
           <li key={b.id} className="adm-item">
             <p className="adm-item__title">{formatDate('vi', b.date)} · {b.slot} · {b.groupSize} người</p>
             <p>{b.contactName} · {b.contact}</p>
-            {b.dietNote !== '' && <p className="adm-item__meta">{b.dietNote}</p>}
+            {b.dietNote !== '' && <p className="adm-item__meta">Ghi chú về ăn uống: {b.dietNote}</p>}
             {b.status === 'pending' ? (
               <div className="adm-actions">
                 <Button variant="ok" onClick={() => resolve(b.id, 'confirmed')}>Xác nhận</Button>
                 <Button variant="danger-outline" onClick={() => resolve(b.id, 'declined')}>Từ chối</Button>
               </div>
             ) : (
-              <p className={`adm-outcome${b.status === 'declined' ? ' adm-outcome--no' : ''}`}>{OUTCOME[b.status]}</p>
+              <div className="adm-decided">
+                <p className={`adm-outcome${b.status === 'declined' ? ' adm-outcome--no' : ''}`}>{OUTCOME[b.status]}</p>
+                <Button variant="secondary" onClick={() => resolve(b.id, 'pending')}>Hoàn tác</Button>
+              </div>
             )}
           </li>
         ))}
