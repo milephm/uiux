@@ -347,7 +347,7 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 | Contact | 0912 345 678 | | ☐ (not scored) |
 
 - Validation messages seen: ☐ date ☐ start time ☐ name ☐ phone · Entry: ☐ **Tour** tab ☐ **Walking food tour** card
-- Taps: count the date as 2, whatever is tapped inside the picker · Left the form and lost the input: ☐
+- Taps: count the date as 2, whatever is tapped inside the picker
 - Errors: ____________ · Rating "I am satisfied with how easy it was to request the tour.": __
 - Quotes / observations:
 
@@ -456,7 +456,7 @@ Rating "Tôi hài lòng vì việc gửi yêu cầu đặt tour dễ dàng.": __
 
 **E-S10a — Stale stall:** found "Xôi Bà Lan · 53 ngày trước · Cần kiểm tra": ☐ yes ☐ no · What they would do: ____________
 
-**E-S10b — Correction:** ☐ **Duyệt** ☐ **Từ chối** · Also dealt with the Xôi xéo item: ☐ yes ☐ no · Expected price after approving: ________ (app: still 45–55k) · Said they tapped the wrong button (MIS): ☐ · Debrief sentence read in 3.7: ☐ · Notes: ____________
+**E-S10b — Correction:** ☐ **Duyệt** ☐ **Từ chối** · Also dealt with the Xôi xéo item: ☐ yes ☐ no · Expected price after approving: ________ (app: still 45–55k) · Used **Hoàn tác** (MIS): ☐ · Debrief sentence read in 3.7: ☐ · Notes: ____________
 
 **E-S10c — Tour request:** ☐ **Xác nhận** ☐ **Từ chối** · time __ s · Reaction to the guide's view ("Đã xác nhận…"): ____________
 
@@ -582,7 +582,6 @@ Code: VEN__ · Shown before any explanation of the app: ☐ yes · Held by: ☐ 
 | | | | |
 
 - Says the customer asks whether it contains meat: ☐ · Shows an answer: ☐ **Có** ☐ **Không** ☐ spoke only · Understood: ☐ yes ☐ no
-- Said anything about the button colours (green **Có**): ____________
 - Critical (reverses the question): ☐ no ☐ yes: ____________
 
 **Card 3: diet question, Can omit** (N2). Text: "Cô ơi, món Bánh cuốn nhân thịt không cho nước mắm được không ạ?"

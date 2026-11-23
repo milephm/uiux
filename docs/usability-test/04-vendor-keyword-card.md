@@ -58,7 +58,8 @@ On the line "Nhắn đến", print the association's real number in the MVP. For
 | 2, hai, hết, het, hết hàng, hết món, đã hết, sold out | Đã ghi: HẾT HÀNG lúc {giờ}. Nhắn nhầm? Nhắn 1 để mở lại. |
 | 3, ba, nghỉ, nghi, nghỉ bán, không bán, đóng, đóng cửa, closed | Đã ghi: NGHỈ lúc {giờ}. Nhắn nhầm? Nhắn 1 để mở lại. |
 | Sửa: … / sua … (with text after the keyword) | Cảm ơn. Hội sẽ kiểm tra trước khi sửa. |
-| Anything else, or "Sửa:" with nothing after it | Chưa hiểu tin nhắn. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ. |
+| "Sửa" or "Sửa:" with nothing after it | Chưa có điều cần sửa. Viết ngay sau chữ Sửa, trong cùng một tin. Ví dụ: Sửa: phở bò giá 50 nghìn. |
+| Anything else | Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ. |
 | An empty message | No reply; nothing is sent |
 
 Messages are matched in any letter case, with or without diacritics, and with stray spaces or punctuation at either end (doc 04 §4). The words "nhắn", "số", "quán" and "hôm nay" in front, and "rồi", "hôm nay", "ạ", "nhé" at the end, are ignored: "nhắn số 1", "hết rồi" and "hôm nay nghỉ" are accepted. A longer sentence is not: "hôm nay hết hàng sớm vì đông khách" gets the "Chưa hiểu tin nhắn" reply.
@@ -109,7 +110,7 @@ The script uses **cô** and **cháu**. Change them to fit the vendor's age and s
 | Example reply "Đã ghi: HẾT HÀNG lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại." | doc 04 §4 | Yes |
 | Only the last message is used | FR-32; `latestUpdate()` takes the newest | Yes |
 | No message → "Thường mở giờ này · hôm nay chưa xác nhận" | doc 04 §3 (state usually_open, Vietnamese) | Yes, during the stall's usual hours; outside them customers see "Thường nghỉ giờ này" |
-| "Sửa:" followed by text → "Cảm ơn. Hội sẽ kiểm tra trước khi sửa." | doc 04 §4 | Yes. "Sửa:" with nothing after it gets the "Chưa hiểu tin nhắn…" reply |
+| "Sửa:" followed by text → "Cảm ơn. Hội sẽ kiểm tra trước khi sửa." | doc 04 §4 | Yes. "Sửa:" with nothing after it gets the reply "Chưa có điều cần sửa…" |
 | "Chưa hiểu tin nhắn" → send 1, 2 or 3 | doc 04 §4 unknown reply | Yes |
 
 The spec gives the "Sửa" correction to regular customers (FR-50). Any sender's "Sửa:" message is queued, so the card offers it to vendors too.

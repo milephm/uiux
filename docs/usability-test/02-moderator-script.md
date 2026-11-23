@@ -168,7 +168,7 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
 > You are now standing at Anh Phúc's sandwich cart. You want one vegetarian sandwich. You want it not too spicy, and with lots of herbs. Anh Phúc does not speak English. Get the app ready so that he can see exactly what you want. Tell me when it is ready.
 
 *Moderator notes:*
-- **Expected screen:** the full-screen card with "Anh ơi, cho em:", "1 × Bánh mì chay", "(ít cay, nhiều rau)" (the options print in the order they were ticked, so "(nhiều rau, ít cay)" is the same), "Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm.", "Em cảm ơn anh ạ", and the buttons **Có** and **Hết món**. "(không cay, nhiều rau)" also counts (the order page offers **less chili** and **no chili**). A correct run takes 6 taps: card, **Add to order**, **View order**, **less chili**, **more herbs**, **Show to vendor**. The card must say "1 ×": **Add to order** looks the same after the first tap, and a second tap makes "2 ×". The observer writes the quantity down.
+- **Expected screen:** the full-screen card with "Anh ơi, cho em:", "1 × Bánh mì chay", "(ít cay, nhiều rau)" (the options print in the order they were ticked, so "(nhiều rau, ít cay)" is the same), "Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm.", "Em cảm ơn anh ạ", and the buttons **Có** and **Hết món**. "(không cay, nhiều rau)" also counts (the order page offers **less chili** and **no chili**). A correct run takes 6 taps: card, **Add to order**, **View order**, **less chili**, **more herbs**, **Show to vendor**. After the first tap the page says "In your order: 1 ×" and the button is replaced by **View order** and **Add one more**. The card must say "1 ×"; the observer writes the quantity down.
 - **Correct path:** Bánh mì chay (card under **Good right now**, or **Explore** → "banh mi", or stall #2 → **Dishes**) → **Add to order** → **View order** (or **Order** in the bottom bar) → tick **less chili** and **more herbs** → **Show to vendor**.
 - **Second correct path:** they tap **Ask the vendor** first. The card asks "Anh ơi, món Bánh mì chay có thịt không ạ?". If they show it to you, act as Anh Phúc: tap **Không**. The screen then says "The vendor says: no, it does not" and offers **Add to order**, which opens **Your order**. Do nothing else.
 - **Search:** "sandwich", "Phúc", "Anh Phúc", "banh mi", "baguette" and "chay" all list the two bánh mì dishes (the search matches dish names, then the stall's name and kind of food, then descriptions and ingredients, accents ignored). If the whole phrase is found nowhere, the search matches each word on its own: "vegetarian sandwich" lists only Bánh mì chay. The observer writes down what they typed. Do not react.
@@ -266,7 +266,7 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
 - **Stop the clock:** when the **Tour request** page appears. **Limit:** 5 min.
 - **Success:** date, time and group size correct on that page. The observer copies what the page shows.
 - **Taps:** the date counts as 2 taps (open the picker, confirm), whatever is tapped inside the phone's picker.
-- **Watch for:** leaving the form by a tab empties it (the observer notes "lost input"); after sending, Back shows an empty form with **My requests** at the bottom.
+- **Good to know:** what has been typed stays if they leave the form and come back. The date picker only offers tomorrow up to 60 days ahead, counted from the demo clock. After sending, **My requests** is listed above the form.
 - **Never say:** "tour", "form", "date picker", "plus", "send".
 - **Rating statement:** "I am satisfied with how easy it was to request the tour."
 
@@ -312,7 +312,7 @@ Have your owner's answers ready:
 - **Outcomes:**
   - odd → "The vendor says: yes, it can be left out" + **Add to order**;
   - even → "The vendor says: no, it cannot be left out" + **Find another dish**.
-  Both show **Ask again**. In the odd outcome, if they tap **Add to order**, the sheet "Start a new order at Bánh cuốn Cô Thảo?" ("Your current order will be cleared.", **Start new order** / **Keep current order**) appears, because the S3 order from stall #2 is still there. Note what they choose.
+  Both show **Ask again**, and both repeat the first answer above the outcome ("Question 1 of 2: The vendor says: no, it does not"). The answer buttons have no colour. In the odd outcome, if they tap **Add to order**, the sheet "Start a new order at Bánh cuốn Cô Thảo?" ("Your current order will be cleared.", **Start new order** / **Keep current order**) appears, because the S3 order from stall #2 is still there. Note what they choose. After **Keep current order** the page says "Your order was not changed."
 - Then ask:
 
   > So, what will Mia do now?
@@ -486,7 +486,7 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 *EN: This is another customer, also at the bánh mì cart. What is the customer asking? If it were your bánh mì, how would you answer?*
 
-*Moderator notes:* Success = they say the customer asks whether it contains meat, and they show the answer by tapping or pointing at **Có** or **Không**. The observer writes which one, and anything they say about the buttons: **Có** is green, although it means the dish contains meat. After the session, tap **Ask again** to reset the card.
+*Moderator notes:* Success = they say the customer asks whether it contains meat, and they show the answer by tapping or pointing at **Có** or **Không**. The observer writes which one. After the session, tap **Ask again** to reset the card.
 
 **Card 3 (N2, first tab)**
 
@@ -540,9 +540,10 @@ If they tap **Có** or **Hết món**, let them and note it.
 - **Success:** the first message is an "open" message: "1", "một", "số 1", "mở", "mo", "mở hàng", "mở cửa" or "đang bán" (the full list is in `04` §1). The reply reads "Đã ghi: MỞ HÀNG lúc 07:40. Hết hàng nhắn 2, nghỉ nhắn 3."
 - The observer **stops the learning clock when that reply appears**. **Limit:** 4 min.
 - If they tap the big key **1** instead of typing, that is fine; the observer notes "quick key".
-- If the reply is "Chưa hiểu tin nhắn. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.", say nothing; let them try again. The first message counts for the target, and every message counts towards "accepted".
+- If the reply is "Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.", say nothing; let them try again. The first message counts for the target, and every message counts towards "accepted".
 - **Never say**, once the explanation is over: the digit, "số 1", "mở".
 - An empty message gets no reply. The observer logs it as "(empty)".
+- The thread scrolls by itself, so the newest reply and the message field stay on screen.
 
 **Rating**
 
@@ -551,8 +552,6 @@ If they tap **Có** or **Hết món**, let them and note it.
 *EN: "Learning these messages was easy." How much do you agree, 1 to 5?*
 
 ### 2.6 Wrong status and correction (S7n)
-
-*Moderator notes, before reading:* the thread does not scroll by itself. In **Quán**, choose another stall and then the vendor's stall again: this empties the thread and keeps the status, so the next reply appears on screen. Do the same before 2.7.
 
 > Bây giờ cô cháu mình thử một chuyện hay gặp nhé. Giả sử cô định nhắn số 1 mà lỡ tay nhắn số 3. Cô nhắn số 3 giúp cháu nhé.
 
@@ -566,7 +565,7 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 *Moderator notes:*
 - **Start the clock** at the end of that sentence. **Stop** when "Đã ghi: MỞ HÀNG lúc 07:40…" appears. "Khách đang thấy:" shows "Đang mở · cập nhật 07:40". **Limit:** 60 s.
-- The sentence avoids "sửa", which is the card's keyword for correcting a price or dish. If the vendor sends "Sửa: …", the reply is "Cảm ơn. Hội sẽ kiểm tra trước khi sửa." and the status stays "Hôm nay nghỉ · cập nhật 07:40": the message is accepted, but the status is not corrected. Say nothing and let them go on; the observer logs it.
+- The sentence avoids "sửa", which is the card's keyword for correcting a price or dish. If the vendor sends "Sửa" alone, the reply is "Chưa có điều cần sửa. Viết ngay sau chữ Sửa, trong cùng một tin. Ví dụ: Sửa: phở bò giá 50 nghìn." If the vendor sends "Sửa: …", the reply is "Cảm ơn. Hội sẽ kiểm tra trước khi sửa." and the status stays "Hôm nay nghỉ · cập nhật 07:40": the message is accepted, but the status is not corrected. Say nothing and let them go on; the observer logs it.
 - **Never say:** "nhắn 1", "đọc tin trả lời", "sửa".
 
 **Rating**
@@ -676,7 +675,7 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 ### 3.1 Before the session (device H)
 
-Device H is a phone if you have the choice: the back office is laid out for a phone, and on a laptop it is a narrow column in the middle of the screen. On a laptop, type the demo clock as in 1.3.2 e. Write the device on the session sheet. The stall table is wider than a phone screen and scrolls sideways; the columns needed for E-S10a are the visible ones.
+Device H is a phone if you have the choice: the back office is laid out for a phone, and on a laptop it is a narrow column in the middle of the screen. On a laptop, type the demo clock as in 1.3.2 e. Write the device on the session sheet.
 
 1. Open `https://<host>/settings` → **Reset demo data** → **Yes, reset everything**.
 2. Open `https://<host>/settings` again. Under **Language** choose **Tiếng Việt**; the title becomes "Cài đặt". Set **Đồng hồ demo (giờ Việt Nam)** = **23/11/2026, 10:40**.
@@ -763,8 +762,8 @@ Device H is a phone if you have the choice: the back office is laid out for a ph
 
 *Moderator notes:* Approving or rejecting only marks the item "Đã duyệt" or "Đã từ chối", moves it below the pending one and lowers the count in the menu to "Góp ý sửa (1)". It changes nothing else: the visitor app still shows "45–55k" for Phở bò. Record their expectation and do not correct it until the retrospective (3.7, after question 2), where the debrief sentence is read to every participant.
 - The message was typed in the vendor simulator in 3.1; the back office labels every "Sửa:" message "Khách quen".
-- The card shows no current price to compare with. If they ask what the price is now, say: "Chị cứ làm theo những gì chị thấy trên màn hình ạ."
-- **Duyệt** and **Từ chối** cannot be undone. If they say they tapped the wrong one, the observer codes it (MIS) and the session goes on; the data comes back only with a reset and 3.1.
+- While the item is waiting, the card shows what visitors see now: "Khách đang thấy: Phở bò 45–55k · Phở gà 40–50k · Mở khoảng 05:00, bán đến khi hết, thường trước 11:30". The line goes away once the item is decided, so it does not answer the question above.
+- A decided item has **Hoàn tác**, which puts it back in the queue. If they use it, the observer codes it (MIS) and notes what they do next.
 
 **E-S10c**
 
@@ -773,7 +772,7 @@ Device H is a phone if you have the choice: the back office is laid out for a ph
 *EN: A guide has just booked for six people. Please answer that request, as if the association accepts this group.*
 
 *Moderator notes:*
-- The path is **Đặt tour (1)** → "12/12/2026 · 09:30 · 6 người", "Sam Tran · 0912 345 678" (and "2 người ăn chay" if the request was seeded in 3.1 step 6; a request sent in S8g has no note) → **Xác nhận** → "Đã xác nhận".
+- The path is **Đặt tour (1)** → "12/12/2026 · 09:30 · 6 người", "Sam Tran · 0912 345 678" (and "Ghi chú về ăn uống: 2 người ăn chay" if the request was seeded in 3.1 step 6; a request sent in S8g has no note) → **Xác nhận** → "Đã xác nhận".
 - Then, in the same tab, open `https://<host>/tour` in the address bar (a second tab could write old data back) → **Yêu cầu đã gửi** → tap the request → "Đã xác nhận", "Hẹn bạn lúc 09:30 ngày 12/12/2026. Điểm hẹn: cổng chợ." Show it and say:
 
   > Đây là cái hướng dẫn viên sẽ thấy trên điện thoại của họ. Chị thấy thế đã đủ chưa ạ?

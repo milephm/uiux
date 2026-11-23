@@ -343,7 +343,7 @@ Each block follows the lecture's "approximately 1 page per scenario" (L12 s34). 
 - **Task as read (Vietnamese, in 02):** "Bây giờ là 7 giờ 40, đang lúc đông khách, và hàng của [cô] vừa hết. [Cô] báo cho khách biết giúp [cháu] ạ." (It is 7:40, the rush, and your food has just run out. Let the customers know.)
 - **Expected:** the vendor types "2" (or "hai", "hết", "het", "hết hàng", "hết rồi", "đã hết") and taps **Gửi**. Reply: "Đã ghi: HẾT HÀNG lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại." "Khách đang thấy:" changes to "Hết hàng · cập nhật 07:40".
 - **Clock:** starts when the sentence ends; stops when the reply appears. Time limit 60 s.
-- **Accepted messages:** every message the vendor types in TRN, S7n and S5 is logged. "Accepted" means it was not answered with "Chưa hiểu tin nhắn. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ."
+- **Accepted messages:** every message the vendor types in TRN, S7n and S5 is logged. "Accepted" means it was not answered with "Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ."
 - **Reply understood:** after S5 the moderator asks "Tin trả lời nói gì ạ?". Success = the vendor says the stall is now recorded as sold out.
 - **Target:** "≥ 95% of messages accepted" → all (about 12 of 12); "100% get a confirmation reply" → true by construction in the simulator for every message that is not empty (an empty send gets no reply and is not counted), so the test checks only that the reply is *understood* (3 of 3); "≤ 10 s" → median; "≥ 4 / 5 agree 'this adds no extra work for me'".
 - **Rating:** "Việc nhắn một tin như thế này không làm [cô] mất thêm công." (This adds no extra work for me.)

@@ -138,7 +138,7 @@ Normalise the message before matching: trim, lower-case, remove Vietnamese diacr
 | `2`, `hai`, `het`, `het hang`, `het mon`, `da het`, `da het hang`, `sold out` | status `sold_out` |
 | `3`, `ba`, `nghi`, `nghi ban`, `khong ban`, `dong`, `dong cua`, `closed` | status `closed` |
 | one of the above with `nhan`, `so`, `quan` or `hom nay` in front, or `roi`, `hom nay`, `a`, `nhe`, `nha` at the end (repeated as needed) | the same status: `nhan so 1`, `het roi a`, `hom nay nghi` |
-| starts with `sua` followed by a space or `:` | correction; the text is everything after the keyword, with its original diacritics. If nothing is left after the keyword (`sua`, `sua:`, `Sửa: `), the message is unknown: nothing is queued and the vendor gets the unknown reply |
+| starts with `sua` followed by a space or `:` | correction; the text is everything after the keyword, with its original diacritics. If nothing is left after the keyword (`sua`, `sua:`, `Sửa: `), nothing is queued and the vendor gets the reply `Chưa có điều cần sửa. Viết ngay sau chữ Sửa, trong cùng một tin. Ví dụ: Sửa: phở bò giá 50 nghìn.` |
 | anything else, or empty | unknown |
 
 Replies (`{t}` = `HH:mm`):
@@ -149,7 +149,7 @@ Replies (`{t}` = `HH:mm`):
 | sold_out | `Đã ghi: HẾT HÀNG lúc {t}. Nhắn nhầm? Nhắn 1 để mở lại.` |
 | closed | `Đã ghi: NGHỈ lúc {t}. Nhắn nhầm? Nhắn 1 để mở lại.` |
 | correction | `Cảm ơn. Hội sẽ kiểm tra trước khi sửa.` |
-| unknown | `Chưa hiểu tin nhắn. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.` |
+| unknown | `Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.` |
 
 ## 5. Diet rules
 
