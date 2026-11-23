@@ -62,6 +62,13 @@
   --disc-rise: 20px;
   --touch-min: 44px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Bottom-bar tab labels grow with the text-size setting, but never below the floor and never past
+     what five labels fit in one line: a tab is a fifth of the width, and the widest word (Vietnamese
+     "Trang chủ", bold) is about 5.3 times its font size wide. */
+  --tab-label-min: 11px;
+  --tab-label-vw: 3.5vw;
+  /* Stacking: a sheet and its backdrop sit above the bottom bar and its raised Order disc. */
+  --z-sheet: 10;
 }
 
 [data-sun="true"] {

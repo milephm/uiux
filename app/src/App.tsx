@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { bottomBarFor, routes } from './routes';
+import { bottomBarFor, normalizePath, routes } from './routes';
 import BottomNav from './ui/BottomNav';
 import { useSettings } from './state/stores';
 
@@ -15,7 +15,7 @@ export default function App() {
     if (textSize === 'normal') delete root.dataset.text;
     else root.dataset.text = textSize;
   }, [lang, sunMode, textSize]);
-  if (pathname === '/' && !onboarded) return <Navigate to="/welcome" replace />;
+  if (normalizePath(pathname) === '/' && !onboarded) return <Navigate to="/welcome" replace />;
   const bar = bottomBarFor(pathname, onboarded);
   return (
     <>

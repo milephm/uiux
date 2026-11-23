@@ -421,6 +421,145 @@ for (const lang of ['en', 'vi'] as const) {
   });
 }
 
+type TextSize = 'Normal' | 'Large' | 'Larger';
+
+/** Onboarded, one dish in the order (so the Order disc carries its badge), text size and language chosen. */
+async function textSizeSetup(page: Page, lang: UiLang, size: TextSize, opts: { preset?: 'Vegetarian' } = {}) {
+  await onboard(page, opts.preset ? { preset: opts.preset } : {});
+  await setDemoClock(page, CLOCK);
+  await addToOrder(page, 'bun-cha');
+  await page.goto('/settings');
+  await page.getByText(size, { exact: true }).click();
+  await setLanguage(page, lang);
+}
+
+const BAR_CASES: { lang: UiLang; size: TextSize; width: number }[] = [
+  ...(['en', 'vi'] as const).flatMap((lang) =>
+    (['Normal', 'Large', 'Larger'] as const).map((size) => ({ lang, size, width: 390 }))),
+  { lang: 'vi', size: 'Larger', width: 360 },
+];
+
+test.describe('bottom bar labels', () => {
+  for (const { lang, size, width } of BAR_CASES) {
+    test(`every tab label is one line, fully visible and clear of its neighbours (${lang}, ${size}, ${width} px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await textSizeSetup(page, lang, size);
+      await page.goto('/');
+      await expect(page.locator('main')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const m = await page.evaluate(() => {
+        const tabs = [...document.querySelectorAll<HTMLElement>('.bottom-nav__tab')];
+        const rect = (r: DOMRect) => ({ l: r.left, r: r.right, t: r.top, b: r.bottom });
+        return {
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+          tabs: tabs.map((tab) => {
+            const label = tab.querySelector<HTMLElement>(':scope > span:last-child')!;
+            const cs = getComputedStyle(label);
+            const range = document.createRange();
+            range.selectNodeContents(label);
+            return {
+              text: label.textContent ?? '',
+              fontSize: parseFloat(cs.fontSize),
+              lineHeight: parseFloat(cs.lineHeight),
+              height: label.getBoundingClientRect().height,
+              scrollWidth: label.scrollWidth, clientWidth: label.clientWidth,
+              tab: rect(tab.getBoundingClientRect()),
+              box: rect(label.getBoundingClientRect()),
+              text_box: rect(range.getBoundingClientRect()),
+            };
+          }),
+        };
+      });
+      console.log(`LABELS ${lang} ${size} ${width}: ${m.tabs.map((t) => `${t.text}=${t.fontSize.toFixed(1)}px/${(t.text_box.r - t.text_box.l).toFixed(1)}w/${(t.tab.r - t.tab.l).toFixed(1)}tab`).join(' ')}`);
+      expect(m.overflow, 'the page must not scroll sideways').toBeLessThanOrEqual(0);
+      expect(m.tabs).toHaveLength(5);
+      m.tabs.forEach((t, i) => {
+        const what = `label "${t.text}"`;
+        expect(t.height, `${what} is on one line`).toBeLessThanOrEqual(t.lineHeight * 1.5);
+        expect(t.scrollWidth, `${what} is not clipped`).toBeLessThanOrEqual(t.clientWidth);
+        // The text itself, not just the label box, lies inside the tab.
+        expect(t.text_box.l, `${what} inside its tab (left)`).toBeGreaterThanOrEqual(t.tab.l - 0.5);
+        expect(t.text_box.r, `${what} inside its tab (right)`).toBeLessThanOrEqual(t.tab.r + 0.5);
+        expect(t.box.l, `${what} box inside its tab (left)`).toBeGreaterThanOrEqual(t.tab.l - 0.5);
+        expect(t.box.r, `${what} box inside its tab (right)`).toBeLessThanOrEqual(t.tab.r + 0.5);
+        expect(t.box.t).toBeGreaterThanOrEqual(t.tab.t - 0.5);
+        expect(t.box.b).toBeLessThanOrEqual(t.tab.b + 0.5);
+        expect(t.fontSize, `${what} is at least 11 px`).toBeGreaterThanOrEqual(11);
+        const next = m.tabs[i + 1];
+        if (next) expect(t.text_box.r, `"${t.text}" must not touch "${next.text}"`).toBeLessThanOrEqual(next.text_box.l);
+      });
+    });
+  }
+});
+
+/** The sheets that can open on a page with the bottom bar, each with how to open it. */
+const SHEETS: { name: string; open: (page: Page) => Promise<void>; dialog: string }[] = [
+  {
+    name: 'Report wrong information (stall)', dialog: 'Report wrong information',
+    open: async (page) => { await page.goto('/stall/s01'); await page.getByRole('button', { name: 'Report wrong information' }).click(); },
+  },
+  {
+    name: 'Add this dish anyway? (dish)', dialog: 'Add this dish anyway?',
+    open: async (page) => { await page.goto('/dish/pho-bo'); await page.getByRole('button', { name: 'Add to order' }).click(); },
+  },
+  {
+    name: 'Start a new order (dish)', dialog: 'Start a new order at',
+    open: async (page) => { await page.goto('/dish/banh-mi-chay'); await page.getByRole('button', { name: 'Add to order' }).click(); },
+  },
+  {
+    name: 'Clear order (order)', dialog: 'Clear your order?',
+    open: async (page) => { await page.goto('/order'); await page.getByRole('button', { name: 'Clear order' }).click(); },
+  },
+  {
+    name: 'Reset demo data (settings)', dialog: 'Reset demo data?',
+    open: async (page) => { await page.goto('/settings'); await page.getByRole('button', { name: 'Reset demo data' }).click(); },
+  },
+];
+
+/** With a sheet open: every sheet button is topmost at its centre, and no bar link is. */
+async function expectSheetAboveBar(page: Page, dialogName: string | RegExp) {
+  const dialog = page.getByRole('dialog', { name: dialogName });
+  await expect(dialog).toBeVisible();
+  await page.waitForTimeout(400); // let the sheet finish sliding in
+  const m = await page.evaluate(() => {
+    const sheet = document.querySelector('.sheet')!;
+    const hit = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    };
+    const buttons = [...sheet.querySelectorAll('button')].map((b) => ({
+      label: (b.textContent ?? '').trim() || b.getAttribute('aria-label') || 'button',
+      topmost: (() => { const t = hit(b); return t === b || b.contains(t); })(),
+    }));
+    const links = [...document.querySelectorAll('.bottom-nav__tab')].map((a) => ({
+      label: (a.textContent ?? '').trim() || 'tab',
+      hittable: (() => { const t = hit(a); return t === a || a.contains(t); })(),
+    }));
+    return { buttons, links, bar: document.querySelector('.bottom-nav') !== null };
+  });
+  expect(m.bar, 'the bottom bar is present').toBe(true);
+  expect(m.buttons.length).toBeGreaterThan(0);
+  expect(m.buttons.filter((b) => !b.topmost).map((b) => b.label), 'sheet buttons covered by something').toEqual([]);
+  expect(m.links.filter((l) => l.hittable).map((l) => l.label), 'bottom bar links reachable through the sheet').toEqual([]);
+}
+
+test.describe('a sheet sits above the bottom bar', () => {
+  for (const sheet of SHEETS) {
+    test(`${sheet.name}`, async ({ page }) => {
+      await textSizeSetup(page, 'en', 'Normal', { preset: 'Vegetarian' });
+      await sheet.open(page);
+      await expectSheetAboveBar(page, new RegExp(sheet.dialog));
+    });
+  }
+
+  test('Add this dish anyway? in Vietnamese at text size Larger', async ({ page }) => {
+    await textSizeSetup(page, 'vi', 'Larger', { preset: 'Vegetarian' });
+    await page.goto('/dish/pho-bo');
+    await page.getByRole('button', { name: 'Thêm vào đơn' }).click();
+    await expectSheetAboveBar(page, 'Vẫn thêm món này vào đơn?');
+  });
+});
+
 test('screenshots of the main screens', async ({ page }) => {
   test.skip(!process.env['SHOTS'], 'set SHOTS=1 to regenerate the screenshots');
   test.setTimeout(120_000);
@@ -504,6 +643,13 @@ test('screenshots of the main screens', async ({ page }) => {
   await shot('/guide', 'vi-10-guide');
   await shot('/settings', 'vi-11-settings');
   await shot('/admin', 'vi-12-back-office');
+
+  // Text size Larger in Vietnamese: the bottom-bar labels must still sit on one line each.
+  await page.goto('/settings');
+  await page.getByText('Rất lớn', { exact: true }).click();
+  await shot('/', 'vi-01b-home-larger', false);
+  await page.goto('/settings');
+  await page.getByText('Bình thường', { exact: true }).click();
 
   // Back to English for the sun-mode shots.
   await page.goto('/settings');

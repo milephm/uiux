@@ -37,7 +37,7 @@ export default function BottomNav({ active }: { active: string | null }) {
           ) : (
             <Icon size={22} aria-hidden="true" />
           )}
-          <span>{tr(key)}</span>
+          <span className="bottom-nav__label">{tr(key)}</span>
         </Link>
         );
       })}

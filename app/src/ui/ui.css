@@ -146,7 +146,7 @@
 
 /* Sheet: above the bottom bar and its raised Order disc, which come later in the page. */
 .sheet-backdrop {
-  position: fixed; inset: 0; z-index: 10;
+  position: fixed; inset: 0; z-index: var(--z-sheet);
   display: flex; align-items: flex-end; justify-content: center;
   background: color-mix(in srgb, var(--ink) 50%, transparent);
 }

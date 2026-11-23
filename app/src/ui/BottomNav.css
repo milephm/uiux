@@ -30,6 +30,12 @@
 
 .bottom-nav__tab { position: relative; }
 
+/* A label never wraps; it stops growing with the text-size setting once five of them would not fit. */
+.bottom-nav__label {
+  white-space: nowrap;
+  font-size: max(var(--tab-label-min), min(var(--t-small), var(--tab-label-vw)));
+}
+
 .bottom-nav__tab[aria-current='page'] {
   color: var(--primary);
   font-weight: var(--w-bold);

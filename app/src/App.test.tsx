@@ -53,6 +53,28 @@ describe('where the bottom bar shows and which tab is current (doc 03 §2)', () 
       expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
     });
 
+  test.each([
+    ['/explore/', ['Explore']],
+    ['/Explore', ['Explore']],
+    ['/stall/s01/', ['Explore']],
+    ['/Order', ['Order']],
+  ])('%s is matched like its canonical path, current tab %j', (path, tabs) => {
+    renderApp(path);
+    expect(current()).toEqual(tabs);
+  });
+
+  test.each(['/ORDER/CARD', '/order/card/', '/Admin', '/admin/', '/SIM/vendor', '/Diet-Card/pho-bo'])(
+    '%s has no bottom bar however it is spelled', (path) => {
+      renderApp(path);
+      expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+    });
+
+  test.each(['/welcome/', '/WELCOME'])('first-launch %s has no bottom bar', (path) => {
+    useSettings.getState().setOnboarded(false);
+    renderApp(path);
+    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+  });
+
   test('first-launch Safety Profile has no bottom bar', () => {
     useSettings.getState().setOnboarded(false);
     renderApp('/welcome');
