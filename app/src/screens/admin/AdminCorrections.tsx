@@ -5,7 +5,8 @@ import { vnTime } from '../../domain/time';
 import { useService } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { ScreenHeader } from '../../ui/ScreenHeader';
-import { AdminNav, pendingFirst } from './AdminNav';
+import { AdminNav } from './AdminNav';
+import { pendingFirst } from './pendingFirst';
 import './admin.css';
 
 const CATEGORY: Record<NonNullable<Correction['category']>, string> = {
@@ -21,7 +22,7 @@ export default function AdminCorrections() {
 
   return (
     <main className="screen adm" lang="vi">
-      <ScreenHeader title="Góp ý sửa thông tin" back />
+      <ScreenHeader title="Góp ý sửa thông tin" back backLabel="Quay lại" />
       <AdminNav />
       {!hasPending && <p className="adm-empty">Không có mục nào đang chờ.</p>}
       <ul className="adm-list">

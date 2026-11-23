@@ -18,19 +18,28 @@ export default function BottomNav() {
   const count = useOrder((s) => s.count());
   return (
     <nav className="bottom-nav" aria-label={tr('nav.label')}>
-      {tabs.map(({ to, key, Icon }) => (
+      {tabs.map(({ to, key, Icon }) => {
+        const isOrder = to === '/order';
+        return (
         <NavLink
           key={to}
           to={to}
           end
-          className={`bottom-nav__tab${to === '/order' ? ' bottom-nav__tab--order' : ''}`}
-          {...(to === '/order' && count > 0 ? { 'aria-label': count === 1 ? tr('nav.orderCount.one') : tr('nav.orderCount', { n: count }) } : {})}
+          className={`bottom-nav__tab${isOrder ? ' bottom-nav__tab--order' : ''}`}
+          {...(isOrder && count > 0 ? { 'aria-label': count === 1 ? tr('nav.orderCount.one') : tr('nav.orderCount', { n: count }) } : {})}
         >
-          <Icon size={22} aria-hidden="true" />
+          {isOrder ? (
+            <span className="bottom-nav__disc">
+              <Icon size={24} aria-hidden="true" />
+              {count > 0 && <span className="bottom-nav__badge" aria-hidden="true">{count}</span>}
+            </span>
+          ) : (
+            <Icon size={22} aria-hidden="true" />
+          )}
           <span>{tr(key)}</span>
-          {to === '/order' && count > 0 && <span className="bottom-nav__badge" aria-hidden="true">{count}</span>}
         </NavLink>
-      ))}
+        );
+      })}
     </nav>
   );
 }

@@ -2,7 +2,8 @@ import { useService } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { formatDate } from '../../ui/format';
 import { ScreenHeader } from '../../ui/ScreenHeader';
-import { AdminNav, pendingFirst } from './AdminNav';
+import { AdminNav } from './AdminNav';
+import { pendingFirst } from './pendingFirst';
 import './admin.css';
 
 const OUTCOME = { confirmed: 'Đã xác nhận', declined: 'Đã từ chối' } as const;
@@ -15,7 +16,7 @@ export default function AdminBookings() {
 
   return (
     <main className="screen adm" lang="vi">
-      <ScreenHeader title="Yêu cầu đặt tour" back />
+      <ScreenHeader title="Yêu cầu đặt tour" back backLabel="Quay lại" />
       <AdminNav />
       {!hasPending && <p className="adm-empty">Không có mục nào đang chờ.</p>}
       <ul className="adm-list">

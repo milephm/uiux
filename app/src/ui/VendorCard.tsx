@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { TriangleAlert, WifiOff, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useT } from '../i18n';
+import { useOfflineReady } from '../state/useOfflineReady';
 import './VendorCard.css';
 
 /** The part of V6/V7 the vendor reads: Vietnamese only, white ground, rotates 180° when flipped. */
@@ -30,13 +31,14 @@ export function CardTopBar({ stallName, fallback }: { stallName?: string; fallba
   const tr = useT();
   const navigate = useNavigate();
   const location = useLocation();
+  const offlineReady = useOfflineReady();
   return (
     <header className="card-bar">
       <button type="button" className="card-bar__back" aria-label={tr('ui.close')} onClick={() => (location.key !== 'default' ? navigate(-1) : navigate(fallback, { replace: true }))}>
         <X size={24} aria-hidden="true" />
       </button>
       <span className="card-bar__name" lang="vi">{stallName ?? ''}</span>
-      <span className="card-bar__offline"><WifiOff size={16} aria-hidden="true" />{tr('card.offline')}</span>
+      {offlineReady && <span className="card-bar__offline"><WifiOff size={16} aria-hidden="true" />{tr('card.offline')}</span>}
     </header>
   );
 }

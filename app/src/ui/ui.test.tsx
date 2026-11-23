@@ -11,6 +11,9 @@ import { StatusLine } from './StatusLine';
 import { BusyChart } from './BusyChart';
 import { ConfirmBadge } from './ConfirmBadge';
 import { DishCard } from './DishCard';
+import { DishArt } from './DishArt';
+import { STALLS } from '../data/stalls';
+import { DISHES } from '../data/dishes';
 import { StallRow } from './StallRow';
 import { Chip } from './Chip';
 import { Stepper } from './Stepper';
@@ -155,4 +158,18 @@ test('sheet has a visible close button', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Report' }));
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('F7: every dish is drawn with its stall art; bánh cuốn is a plate, not a mug', () => {
+  const expected: Record<string, string> = {
+    s01: 'bowl', s02: 'baguette', s03: 'bowl', s04: 'plate', s05: 'plate', s07: 'bowl', s11: 'glass', s15: 'bowl',
+  };
+  for (const stall of STALLS) {
+    expect(stall.art).toBe(expected[stall.id]);
+    for (const dish of DISHES.filter((d) => d.stallId === stall.id)) {
+      const { container, unmount } = render(<DishArt dish={dish} />);
+      expect(container.querySelector(`.art--${expected[stall.id]}`)).not.toBeNull();
+      unmount();
+    }
+  }
 });

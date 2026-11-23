@@ -8,6 +8,7 @@ import { validateBooking } from '../domain/booking';
 import type { BookingInput } from '../domain/booking';
 import type { Lang } from '../i18n';
 import { readJson, writeJson } from './storage';
+import { useFilters } from './useFilters';
 
 const KEY = {
   profile: 'streetbite.v1.profile',
@@ -23,6 +24,19 @@ const MAX_QTY = 9;
 const MAX_REPORT = 280;
 const REPORT_CATEGORIES = ['price', 'hours', 'ingredients', 'other'] as const;
 type ReportCategory = (typeof REPORT_CATEGORIES)[number];
+
+// crypto.randomUUID exists only in secure contexts; a phone on http://192.168.x.x is not one.
+let idCounter = 0;
+function newId(): string {
+  const c = globalThis.crypto as Crypto | undefined;
+  if (typeof c?.randomUUID === 'function') return c.randomUUID();
+  const bytes = new Uint8Array(8);
+  if (typeof c?.getRandomValues === 'function') c.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  const rand = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  idCounter += 1;
+  return `${Date.now().toString(36)}-${idCounter.toString(36)}-${rand}`;
+}
 
 // --- guards ---
 
@@ -172,7 +186,7 @@ export const useService = create<ServiceData & ServiceActions>()((set, get) => (
       set({ updates: [...get().updates, update] });
     } else if (parsed.kind === 'correction') {
       const correction: Correction = {
-        id: crypto.randomUUID(), stallId, text: parsed.text, source: 'regular',
+        id: newId(), stallId, text: parsed.text, source: 'regular',
         status: 'pending', createdAt: at.toISOString(),
       };
       set({ corrections: [...get().corrections, correction] });
@@ -183,7 +197,7 @@ export const useService = create<ServiceData & ServiceActions>()((set, get) => (
     const trimmed = text.trim().slice(0, MAX_REPORT);
     if (trimmed === '') return;
     const correction: Correction = {
-      id: crypto.randomUUID(), stallId, ...(dishId === undefined ? {} : { dishId }),
+      id: newId(), stallId, ...(dishId === undefined ? {} : { dishId }),
       ...(category === undefined ? {} : { category }), text: trimmed, source: 'visitor', status: 'pending', createdAt: at.toISOString(),
     };
     set({ corrections: [...get().corrections, correction] });
@@ -194,7 +208,7 @@ export const useService = create<ServiceData & ServiceActions>()((set, get) => (
   submitBooking: (input, at) => {
     // Screens validate first; this guards against being called with invalid input.
     if (Object.keys(validateBooking(input, at)).length > 0) throw new Error('Invalid booking request');
-    const booking: BookingRequest = { ...input, id: crypto.randomUUID(), status: 'pending', createdAt: at.toISOString() };
+    const booking: BookingRequest = { ...input, id: newId(), status: 'pending', createdAt: at.toISOString() };
     set({ bookings: [...get().bookings, booking] });
     return booking;
   },
@@ -230,4 +244,5 @@ export function resetAllStores(): void {
   useSaved.setState({ ids: [] });
   useOrder.setState(emptyOrder);
   useService.getState().reset();
+  useFilters.getState().clear();
 }

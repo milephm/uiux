@@ -1,12 +1,6 @@
 import type { Dish, OrderLine, OwnerTerm, Profile, Stall, Substance } from './types';
-import { SUBSTANCES } from './substances';
+import { SUBSTANCES, inOrder } from './substances';
 import { avoided } from './diet';
-
-const ORDER = Object.keys(SUBSTANCES) as Substance[];
-
-function inOrder(items: Substance[]): Substance[] {
-  return ORDER.filter((s) => items.includes(s));
-}
 
 const upper = (s: string) => s.toLocaleUpperCase('vi');
 const capitalise = (s: string) => upper(s.charAt(0)) + s.slice(1);
@@ -20,6 +14,14 @@ export function selfTerm(ownerTerm: OwnerTerm): 'cháu' | 'em' {
 function joinWith(items: string[], conj: string): string {
   if (items.length <= 1) return items.join('');
   return `${items.slice(0, -1).join(', ')} ${conj} ${items[items.length - 1]}`;
+}
+
+/** The loud allergy lines the vendor reads, one per allergen (doc 04 §6). */
+export function allergyWarnings(self: 'cháu' | 'em', allergies: Substance[]): { title: string; body: string }[] {
+  return inOrder(allergies).map((s) => ({
+    title: `${upper(self)} BỊ DỊ ỨNG ${upper(SUBSTANCES[s].vi)}`,
+    body: `Xin đừng cho ${SUBSTANCES[s].vi} vào món của ${self}.`,
+  }));
 }
 
 export interface OrderCard {
@@ -47,10 +49,7 @@ export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[],
   }));
 
   const allergies = inOrder(profile.allergies);
-  const warnings = allergies.map((s) => ({
-    title: `${upper(self)} BỊ DỊ ỨNG ${upper(SUBSTANCES[s].vi)}`,
-    body: `Xin đừng cho ${SUBSTANCES[s].vi} vào món của ${self}.`,
-  }));
+  const warnings = allergyWarnings(self, allergies);
 
   const avoid = inOrder(profile.avoid);
   const dietLine = avoid.length > 0

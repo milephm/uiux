@@ -9,7 +9,7 @@ import type { TKey } from '../../i18n';
 import { useService, useSettings } from '../../state/stores';
 import { useNow } from '../../state/useNow';
 import { Button } from '../../ui/Button';
-import { formatDate } from '../../ui/format';
+import { formatDate, peopleKey } from '../../ui/format';
 import { RadioPill } from '../../ui/RadioPill';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Stepper } from '../../ui/Stepper';
@@ -124,7 +124,7 @@ export default function TourPage() {
             {mine.map((b) => (
               <li key={b.id}>
                 <Link className="vis-request" to={`/tour/requests/${b.id}`}>
-                  <span>{formatDate(lang, b.date)} · {b.slot} · {tr('tour.request.people', { n: b.groupSize })}</span>
+                  <span>{formatDate(lang, b.date)} · {b.slot} · {tr(peopleKey(b.groupSize), { n: b.groupSize })}</span>
                   <StatusChip status={b.status} />
                 </Link>
               </li>

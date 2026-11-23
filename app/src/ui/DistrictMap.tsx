@@ -2,7 +2,7 @@ import { displayStatus, latestUpdate, statusLine } from '../domain/status';
 import type { Stall } from '../domain/types';
 import { useService, useSettings } from '../state/stores';
 import { useNow } from '../state/useNow';
-import { STATUS_LOOK } from './StatusLine';
+import { STATUS_LOOK } from './statusLook';
 import './ui.css';
 
 export function DistrictMap({ stalls, selectedId, onSelect }: {

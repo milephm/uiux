@@ -76,3 +76,38 @@ test('corrections from vendor messages have no category; visitor reports keep th
   expect(vendor).not.toHaveProperty('category');
   expect(visitor).toMatchObject({ category: 'hours', text: 'wrong hours' });
 });
+
+test('ids work where crypto.randomUUID is unavailable (insecure origins)', () => {
+  vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) });
+  try {
+    const s = useService.getState();
+    s.receiveMessage('s01', 'Sửa: phở bò 50k', t);
+    s.reportWrongInfo('s01', 'pho-bo', 'wrong price', t);
+    s.submitBooking({ date: '2026-11-24', slot: '08:30', groupSize: 6, contactName: 'Mai', contact: 'a@b.co', dietNote: '' }, t);
+    const { corrections, bookings } = useService.getState();
+    const ids = [...corrections.map((c) => c.id), ...bookings.map((b) => b.id)];
+    expect(ids).toHaveLength(3);
+    expect(new Set(ids).size).toBe(3);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test('ids still work with no crypto at all', () => {
+  vi.stubGlobal('crypto', undefined);
+  try {
+    useService.getState().reportWrongInfo('s01', undefined, 'a', t);
+    useService.getState().reportWrongInfo('s01', undefined, 'b', t);
+    const [a, b] = useService.getState().corrections;
+    expect(a.id).not.toBe(b.id);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test('resetAllStores also clears the filter chips', async () => {
+  const { useFilters } = await import('./useFilters');
+  useFilters.getState().toggle('openNow');
+  resetAllStores();
+  expect(useFilters.getState().filters).toEqual({ openNow: false, fitsMe: false, under50: false });
+});

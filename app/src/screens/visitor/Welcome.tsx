@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ALLERGY_OPTIONS, AVOID_OPTIONS, PRESETS, SUBSTANCES } from '../../domain/substances';
+import { allergyWarnings } from '../../domain/orderCard';
+import { ALLERGY_OPTIONS, AVOID_OPTIONS, PRESETS, SUBSTANCES, inOrder } from '../../domain/substances';
 import type { Profile, Substance } from '../../domain/types';
 import { useT } from '../../i18n';
 import { useProfile, useSettings } from '../../state/stores';
@@ -12,9 +13,6 @@ import './visitor.css';
 
 type Preset = NonNullable<Profile['preset']>;
 const PRESET_KEYS: Preset[] = ['vegetarian', 'vegan', 'no_pork'];
-const SUBSTANCE_ORDER = Object.keys(SUBSTANCES) as Substance[];
-const inOrder = (items: Substance[]) => SUBSTANCE_ORDER.filter((s) => items.includes(s));
-const upper = (s: string) => s.toLocaleUpperCase('vi');
 const toggled = (items: Substance[], s: Substance) =>
   items.includes(s) ? items.filter((x) => x !== s) : [...items, s];
 
@@ -40,17 +38,17 @@ function Checklist({ legend, options, checked, onToggle }: {
 
 function Preview({ avoid, allergies }: { avoid: Substance[]; allergies: Substance[] }) {
   const tr = useT();
-  const blocked = inOrder(allergies);
+  const warnings = allergyWarnings('cháu', allergies);
   const diet = inOrder(avoid.filter((s) => !allergies.includes(s)));
   return (
     <section className="vis-preview" aria-labelledby="preview-title">
       <h2 id="preview-title" className="vis-section-title">{tr('welcome.preview')}</h2>
-      {blocked.length === 0 && diet.length === 0 && <p className="vis-hint">{tr('welcome.preview.empty')}</p>}
+      {warnings.length === 0 && diet.length === 0 && <p className="vis-hint">{tr('welcome.preview.empty')}</p>}
       <div lang="vi">
-        {blocked.map((s) => (
-          <div key={s} className="vis-warning">
-            <p className="vis-warning__title">{`CHÁU BỊ DỊ ỨNG ${upper(SUBSTANCES[s].vi)}`}</p>
-            <p>{`Xin đừng cho ${SUBSTANCES[s].vi} vào món của cháu.`}</p>
+        {warnings.map((w) => (
+          <div key={w.title} className="vis-warning">
+            <p className="vis-warning__title">{w.title}</p>
+            <p>{w.body}</p>
           </div>
         ))}
         {diet.length > 0 && <p className="vis-diet">{`Cháu không ăn: ${diet.map((s) => SUBSTANCES[s].vi).join(', ')}.`}</p>}

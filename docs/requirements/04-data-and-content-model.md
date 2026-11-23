@@ -21,6 +21,7 @@ interface Stall {
   name: string;               // 'Phở Cô Hồng' — as on the stall sign, never translated
   ownerTerm: OwnerTerm;       // how a customer addresses the owner
   kind: Bilingual;            // 'Beef noodle soup' / 'Phở bò'
+  art: 'bowl' | 'baguette' | 'glass' | 'plate'; // which flat illustration its dishes get
   landmark: Bilingual;
   pos: { x: number; y: number };      // 0–100, position on the district map
   geo: { lat: number; lng: number };

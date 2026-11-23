@@ -54,3 +54,31 @@ export function filterDishes(
     return true;
   });
 }
+
+const FIT_RANK = { fits: 0, ask_first: 1, not_for_you: 2 } as const;
+
+/**
+ * "Right for now": dishes of stalls that are open candidates and sold today first, then by diet
+ * fit (not with an empty profile), then seed order. Sorts only; nothing is removed.
+ */
+export function sortForNow(
+  dishes: Dish[],
+  ctx: { profile: Profile; stalls: Stall[]; updates: StatusUpdate[]; now: Date },
+): Dish[] {
+  const { profile, stalls, updates, now } = ctx;
+  const byFit = !isProfileEmpty(profile);
+  const keyed = dishes.map((dish, index) => {
+    const stall = stalls.find((s) => s.id === dish.stallId);
+    const open = stall !== undefined
+      && isOpenCandidate(displayStatus(stall, latestUpdate(updates, stall.id), now).state)
+      && isSoldToday(dish, now);
+    return { dish, index, open: open ? 0 : 1, fit: byFit ? FIT_RANK[dietFit(dish, profile).fit] : 0 };
+  });
+  keyed.sort((a, b) => a.open - b.open || a.fit - b.fit || a.index - b.index);
+  return keyed.map((k) => k.dish);
+}
+
+/** The stalls that have at least one of the given dishes, in the order given. */
+export function stallsOfDishes(stalls: Stall[], dishes: Dish[]): Stall[] {
+  return stalls.filter((s) => dishes.some((d) => d.stallId === s.id));
+}

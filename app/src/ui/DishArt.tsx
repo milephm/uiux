@@ -2,18 +2,9 @@ import { stallById } from '../data/stalls';
 import type { Dish } from '../domain/types';
 import './ui.css';
 
-type Shape = 'bowl' | 'baguette' | 'glass';
-
-function shapeFor(kind: string): Shape {
-  const k = kind.toLowerCase();
-  if (k.includes('baguette')) return 'baguette';
-  if (k.includes('coffee') || k.includes('drink') || k.includes('tea')) return 'glass';
-  return 'bowl';
-}
-
 /** Flat placeholder drawing on the illustration colour (doc 05 §4). Decorative. */
 export function DishArt({ dish }: { dish: Dish }) {
-  const shape = shapeFor(stallById(dish.stallId)?.kind.en ?? '');
+  const shape = stallById(dish.stallId)?.art ?? 'bowl';
   return (
     <div className={`art art--${shape}`} aria-hidden="true">
       <svg viewBox="0 0 64 48" className="art__svg" focusable="false">
@@ -27,6 +18,13 @@ export function DishArt({ dish }: { dish: Dish }) {
           <>
             <rect x="6" y="16" width="52" height="16" rx="8" transform="rotate(-12 32 24)" className="art__fill" />
             <path d="M18 22l4 8M28 20l4 8M38 18l4 8" className="art__line" />
+          </>
+        )}
+        {shape === 'plate' && (
+          <>
+            <ellipse cx="32" cy="30" rx="24" ry="9" className="art__fill" />
+            <ellipse cx="32" cy="29" rx="14" ry="4.5" className="art__line" />
+            <path d="M24 28c3-4 7-4 10 0M33 28c3-4 7-4 9 0" className="art__line" />
           </>
         )}
         {shape === 'glass' && (

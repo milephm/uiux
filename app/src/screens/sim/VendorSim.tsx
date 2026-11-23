@@ -43,7 +43,7 @@ export default function VendorSim() {
 
   return (
     <main className="screen adm" lang="vi">
-      <ScreenHeader title="Giả lập tin nhắn chủ quán" back />
+      <ScreenHeader title="Giả lập tin nhắn chủ quán" back backLabel="Quay lại" />
       <div className="adm-field">
         <label htmlFor="sim-stall">Quán</label>
         <select
@@ -72,7 +72,7 @@ export default function VendorSim() {
         ))}
       </div>
       <form className="adm-compose" onSubmit={submit}>
-        <label htmlFor="sim-msg" className="adm-sr">Tin nhắn</label>
+        <label htmlFor="sim-msg" className="sr-only">Tin nhắn</label>
         <input id="sim-msg" className="adm-input" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" />
         <Button type="submit">Gửi</Button>
       </form>

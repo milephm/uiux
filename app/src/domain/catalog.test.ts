@@ -1,7 +1,8 @@
 import { STALLS } from '../data/stalls';
 import { DISHES } from '../data/dishes';
 import { PRESETS } from './substances';
-import { normalise, searchDishes, rotateStalls, filterDishes } from './catalog';
+import { dietFit } from './diet';
+import { normalise, searchDishes, rotateStalls, filterDishes, sortForNow, stallsOfDishes } from './catalog';
 
 const ids = (ds: { id: string }[]) => ds.map((d) => d.id);
 const now = new Date('2026-11-23T01:00:00Z'); // 08:00 Vietnam
@@ -38,4 +39,53 @@ test('filters', () => {
   expect(ids(filterDishes(DISHES, { ...none, openNow: true }, { ...ctx, updates: soldOut }))).not.toContain('pho-bo');
   // empty profile: "fits me" changes nothing
   expect(filterDishes(DISHES, { ...none, fitsMe: true }, { ...ctx, profile: { avoid: [], allergies: [] } })).toHaveLength(12);
+});
+
+describe('sortForNow', () => {
+  const ctx = { profile: veg, stalls: STALLS, updates: [], now };
+  const openAt8 = ['s01', 's02', 's03', 's04', 's11'];
+  const rank = { fits: 0, ask_first: 1, not_for_you: 2 } as const;
+
+  test('open stalls first, then fit, then seed order; nothing is removed', () => {
+    const sorted = sortForNow(DISHES, ctx);
+    expect(sorted).toHaveLength(DISHES.length);
+    const open = sorted.filter((d) => openAt8.includes(d.stallId));
+    expect(sorted.slice(0, open.length)).toEqual(open);
+    const ranks = open.map((d) => rank[dietFit(d, veg).fit]);
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+    expect(dietFit(sorted[0], veg).fit).toBe('fits');
+    // ties keep seed order
+    const ties = open.filter((d) => dietFit(d, veg).fit === 'not_for_you').map((d) => d.id);
+    expect(ties).toEqual(['pho-bo', 'pho-ga', 'banh-mi-thap-cam', 'banh-cuon']);
+  });
+
+  test('an empty profile does not reorder by fit', () => {
+    const sorted = sortForNow(DISHES, { ...ctx, profile: { avoid: [], allergies: [] } });
+    expect(ids(sorted)).toEqual([
+      'pho-bo', 'pho-ga', 'banh-mi-thap-cam', 'banh-mi-chay', 'xoi-xeo', 'banh-cuon', 'ca-phe-trung',
+      'com-chay', 'pho-chay', 'bun-cha', 'che-bon-mua', 'che-dau-den',
+    ]);
+  });
+
+  test('a sold-out stall and a dish not sold today drop behind', () => {
+    const empty = { avoid: [], allergies: [] };
+    const noon = new Date('2026-09-26T05:00:00Z'); // 12:00, lunar 16th: no chay-day phở chay
+    const sorted = ids(sortForNow(DISHES, { profile: empty, stalls: STALLS, updates: [], now: noon }));
+    expect(sorted.indexOf('pho-chay')).toBeGreaterThan(sorted.indexOf('ca-phe-trung'));
+    const soldOut = [{ stallId: 's11', status: 'sold_out' as const, at: '2026-09-26T04:00:00Z', source: 'vendor' as const }];
+    const after = ids(sortForNow(DISHES, { profile: empty, stalls: STALLS, updates: soldOut, now: noon }));
+    expect(after.indexOf('ca-phe-trung')).toBeGreaterThan(after.indexOf('bun-cha'));
+  });
+
+  test('does not change its input', () => {
+    const copy = [...DISHES];
+    sortForNow(DISHES, ctx);
+    expect(DISHES).toEqual(copy);
+  });
+});
+
+test('stallsOfDishes keeps stall order and drops stalls with no dish', () => {
+  const some = DISHES.filter((d) => d.id === 'com-chay' || d.id === 'pho-bo');
+  expect(stallsOfDishes([...STALLS].reverse(), some).map((s) => s.id)).toEqual(['s05', 's01']);
+  expect(stallsOfDishes(STALLS, [])).toEqual([]);
 });

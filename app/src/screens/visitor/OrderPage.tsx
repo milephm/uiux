@@ -4,7 +4,7 @@ import { DISHES, dishById } from '../../data/dishes';
 import { stallById } from '../../data/stalls';
 import { orderTotal } from '../../domain/orderCard';
 import { useT } from '../../i18n';
-import { useOrder } from '../../state/stores';
+import { useOrder, useSettings } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { Chip } from '../../ui/Chip';
 import { formatPrice } from '../../ui/format';
@@ -27,6 +27,7 @@ export function EmptyOrder() {
 
 export default function OrderPage() {
   const tr = useT();
+  const lang = useSettings((s) => s.lang);
   const stallId = useOrder((s) => s.stallId);
   const lines = useOrder((s) => s.lines);
   const setQty = useOrder((s) => s.setQty);
@@ -68,7 +69,7 @@ export default function OrderPage() {
                 <div className="vis-options">
                   {dish.options.map((o) => (
                     <Chip key={o.id} pressed={line.optionIds.includes(o.id)}
-                      onToggle={() => toggleOption(dish.id, o.id)}>{o.en}</Chip>
+                      onToggle={() => toggleOption(dish.id, o.id)}>{o[lang]}</Chip>
                   ))}
                 </div>
               )}

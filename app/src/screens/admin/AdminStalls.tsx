@@ -17,7 +17,7 @@ export default function AdminStalls() {
 
   return (
     <main className="screen adm" lang="vi">
-      <ScreenHeader title="Hội – Tổng quan các quán" back />
+      <ScreenHeader title="Hội – Tổng quan các quán" back backLabel="Quay lại" />
       <AdminNav />
       <div className="adm-table-wrap" role="region" aria-label="Danh sách các quán" tabIndex={0}>
         <table className="adm-table">
@@ -25,9 +25,9 @@ export default function AdminStalls() {
             <tr>
               <th scope="col">Số</th>
               <th scope="col">Quán</th>
+              <th scope="col">Dữ liệu xác nhận</th>
               <th scope="col">Trạng thái hiện tại</th>
               <th scope="col">Tin nhắn gần nhất</th>
-              <th scope="col">Dữ liệu xác nhận</th>
             </tr>
           </thead>
           <tbody>
@@ -39,12 +39,12 @@ export default function AdminStalls() {
                 <tr key={stall.id}>
                   <td>{stall.number}</td>
                   <td>{stall.name}</td>
-                  <td>{statusLine('vi', displayStatus(stall, latest, now))}</td>
-                  <td>{lastToday}</td>
                   <td>
                     {days} ngày trước
                     {days > 30 && <span className="adm-flag"> Cần kiểm tra</span>}
                   </td>
+                  <td>{statusLine('vi', displayStatus(stall, latest, now))}</td>
+                  <td>{lastToday}</td>
                 </tr>
               );
             })}

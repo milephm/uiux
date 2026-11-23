@@ -31,3 +31,10 @@ export const PRESETS: Record<NonNullable<Profile['preset']>, Substance[]> = {
   vegan: [...VEGETARIAN, 'egg', 'dairy'],
   no_pork: ['pork'],
 };
+
+const ORDER = Object.keys(SUBSTANCES) as Substance[];
+
+/** The given substances, in the order SUBSTANCES declares them. */
+export function inOrder(items: Substance[]): Substance[] {
+  return ORDER.filter((s) => items.includes(s));
+}

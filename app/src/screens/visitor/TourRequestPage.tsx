@@ -6,7 +6,7 @@ import type { TKey } from '../../i18n';
 import type { BookingRequest } from '../../domain/types';
 import { useService, useSettings } from '../../state/stores';
 import { ButtonLink } from '../../ui/ButtonLink';
-import { formatDate } from '../../ui/format';
+import { formatDate, peopleKey } from '../../ui/format';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import NotFound from './NotFound';
 import './visitor.css';
@@ -50,7 +50,7 @@ export default function TourRequestPage() {
         <dl className="vis-summary">
           <div><dt>{tr('tour.date')}</dt><dd>{formatDate(lang, booking.date)}</dd></div>
           <div><dt>{tr('tour.slot')}</dt><dd>{booking.slot}</dd></div>
-          <div><dt>{tr('tour.groupHeading')}</dt><dd>{tr('tour.request.people', { n: booking.groupSize })}</dd></div>
+          <div><dt>{tr('tour.groupHeading')}</dt><dd>{tr(peopleKey(booking.groupSize), { n: booking.groupSize })}</dd></div>
           <div><dt>{tr('tour.contactName')}</dt><dd>{booking.contactName}</dd></div>
         </dl>
       </section>

@@ -74,6 +74,21 @@ test('S5: a vendor message changes what the visitor sees', async ({ page }) => {
   await expect(page.getByText('Sold out · updated 08:00').first()).toBeVisible();
 });
 
+test.describe('in another time zone', () => {
+  test.use({ timezoneId: 'America/New_York' });
+
+  test('S5: the vendor message is stamped in Vietnam time, whatever the device clock says', async ({ page }) => {
+    await onboard(page);
+    await setDemoClock(page, CLOCK);
+    await page.goto('/sim/vendor');
+    await page.getByLabel('Quán').selectOption('s01');
+    await page.getByRole('button', { name: '2', exact: true }).click();
+    await expect(page.getByText('Đã ghi: HẾT HÀNG lúc 08:00. Nhắn nhầm? Nhắn 1 để mở lại.')).toBeVisible();
+    await page.goto('/stall/s01');
+    await expect(page.getByText('Sold out · updated 08:00').first()).toBeVisible();
+  });
+});
+
 test('S8: tour request reaches the back office and comes back confirmed', async ({ page }) => {
   await onboard(page);
   await setDemoClock(page, CLOCK);
@@ -158,7 +173,7 @@ test('no accessibility violations on a tour request page', async ({ page }) => {
   await expectNoViolations(page);
 });
 
-for (const path of ['/', '/explore', '/stall/s02', '/dish/pho-bo', '/dish/banh-mi-chay', '/order/card']) {
+for (const path of ['/', '/explore', '/stall/s02', '/dish/pho-bo', '/dish/banh-mi-chay', '/dish/com-chay', '/order/card']) {
   test(`no accessibility violations on ${path} with a vegetarian profile`, async ({ page }) => {
     await onboard(page, { preset: 'Vegetarian' });
     await setDemoClock(page, CLOCK);
@@ -242,6 +257,7 @@ test.describe('layout at 390 × 844', () => {
 });
 
 test('screenshots of the main screens', async ({ page }) => {
+  test.skip(!process.env['SHOTS'], 'set SHOTS=1 to regenerate the screenshots');
   await onboard(page, { preset: 'Vegetarian' });
   await setDemoClock(page, CLOCK);
   const shot = async (path: string, name: string, fullPage = true) => {

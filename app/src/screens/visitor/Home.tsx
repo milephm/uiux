@@ -7,8 +7,9 @@ import type { Lang, Profile } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
 import { useProfile, useSettings } from '../../state/stores';
-import { LISTED_STALLS, useFilteredDishes, useFilters } from '../../state/useFilters';
+import { LISTED_STALLS, useFilteredDishes, useFilteredStalls, useFilters, useSortedForNow } from '../../state/useFilters';
 import { useNow } from '../../state/useNow';
+import { useOfflineReady } from '../../state/useOfflineReady';
 import { vnMinutes } from '../../domain/time';
 import { DishCard } from '../../ui/DishCard';
 import { FilterChips } from '../../ui/FilterChips';
@@ -42,8 +43,10 @@ export default function Home() {
   const profile = useProfile((s) => s.profile);
   const clear = useFilters((s) => s.clear);
   const now = useNow();
-  const dishes = useFilteredDishes();
-  const stalls = rotateStalls(LISTED_STALLS, now);
+  const offlineReady = useOfflineReady();
+  const filtered = useFilteredDishes();
+  const dishes = useSortedForNow(filtered);
+  const stalls = useFilteredStalls(rotateStalls(LISTED_STALLS, now), filtered);
 
   return (
     <main className="screen vis">
@@ -61,8 +64,8 @@ export default function Home() {
         </div>
       </header>
       <p className="vis-offline">
-        <WifiOff size={16} aria-hidden="true" />
-        <span>{tr('settings.offlineLine', { n: LISTED_STALLS.length })}</span>
+        {offlineReady && <WifiOff size={16} aria-hidden="true" />}
+        <span>{tr(offlineReady ? 'settings.offlineLine' : 'home.loaded', { n: LISTED_STALLS.length })}</span>
       </p>
       <input
         type="search" className="vis-search" readOnly
@@ -91,9 +94,13 @@ export default function Home() {
 
       <section aria-labelledby="home-stalls">
         <h2 id="home-stalls" className="vis-section-title">{tr('home.stalls')}</h2>
-        <div className="vis-list">
-          {stalls.map((s) => <StallRow key={s.id} stall={s} />)}
-        </div>
+        {stalls.length > 0 ? (
+          <div className="vis-list">
+            {stalls.map((s) => <StallRow key={s.id} stall={s} />)}
+          </div>
+        ) : (
+          <p className="vis-empty__title">{tr('home.noStalls')}</p>
+        )}
       </section>
 
       <div className="vis-promos">

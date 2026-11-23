@@ -3,8 +3,9 @@ import { Link, useParams } from 'react-router-dom';
 import { Flame, Flag } from 'lucide-react';
 import { dishById } from '../../data/dishes';
 import { stallById } from '../../data/stalls';
-import { dietFit, isProfileEmpty, isSoldToday } from '../../domain/diet';
-import type { Dish } from '../../domain/types';
+import { dietFit, isConfirmed, isProfileEmpty, isSoldToday } from '../../domain/diet';
+import { SUBSTANCES, inOrder } from '../../domain/substances';
+import type { Dish, Substance } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
 import { useOrder, useProfile, useSettings } from '../../state/stores';
@@ -28,9 +29,33 @@ export default function DishPage() {
   return <DishDetail dish={dish} />;
 }
 
+function brothKey(dish: Dish): TKey {
+  if (!isConfirmed(dish)) return 'dish.broth.unknown';
+  return dish.contains.includes('bone_broth') ? 'dish.broth.yes' : 'dish.broth.no';
+}
+
 function fishSauceKey(dish: Dish): TKey {
+  if (!isConfirmed(dish)) return 'dish.fishSauce.unknown';
   if (!dish.contains.includes('fish_sauce')) return 'dish.fishSauce.no';
   return dish.removable.includes('fish_sauce') ? 'dish.fishSauce.removable' : 'dish.fishSauce.yes';
+}
+
+/** FR-07: what the dish contains, whatever the visitor's profile. */
+function Allergens({ dish }: { dish: Dish }) {
+  const tr = useT();
+  const lang = useSettings((s) => s.lang);
+  const confirmed = isConfirmed(dish);
+  const names = (items: Substance[]) => inOrder(items).map((s) => SUBSTANCES[s][lang]).join(', ');
+  const suffix = confirmed ? '' : ` ${tr('dish.notConfirmed')}`;
+  if (!confirmed && dish.contains.length === 0 && dish.mayContain.length === 0) {
+    return <p>{tr('dish.contains.unknown')}</p>;
+  }
+  return (
+    <>
+      {dish.contains.length > 0 && <p>{tr('dish.contains', { list: names(dish.contains) })}{suffix}</p>}
+      {dish.mayContain.length > 0 && <p>{tr('dish.mayContain', { list: names(dish.mayContain) })}{suffix}</p>}
+    </>
+  );
 }
 
 function DishDetail({ dish }: { dish: Dish }) {
@@ -80,11 +105,12 @@ function DishDetail({ dish }: { dish: Dish }) {
         <h2 id="dish-ingredients" className="vis-section-title">{tr('dish.ingredients')}</h2>
         <ul className="vis-ingredients vis-plain">
           {dish.ingredients.map((i) => (
-            <li key={i.vi}><strong lang="vi">{i.vi}</strong><span className="vis-soft">{i.en}</span></li>
+            <li key={i.vi}><strong lang="vi">{i.vi}</strong>{lang === 'en' && <span className="vis-soft">{i.en}</span>}</li>
           ))}
         </ul>
-        <p>{tr(dish.contains.includes('bone_broth') ? 'dish.broth.yes' : 'dish.broth.no')}</p>
+        <p>{tr(brothKey(dish))}</p>
         <p>{tr(fishSauceKey(dish))}</p>
+        <Allergens dish={dish} />
       </section>
 
       <section aria-labelledby="dish-how">

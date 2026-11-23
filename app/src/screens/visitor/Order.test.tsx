@@ -127,3 +127,11 @@ test('V7 status holds only the answer sentence', async () => {
   expect(screen.getByRole('status')).toHaveTextContent(/^The vendor says: no, it does not$/);
   expect(screen.getByRole('status')).not.toContainElement(screen.getByRole('button', { name: 'Add to order' }));
 });
+
+test('F6: option chips follow the language setting', () => {
+  useSettings.getState().setLang('vi');
+  useOrder.getState().add(dishById('bun-cha')!);
+  renderApp('/order');
+  expect(screen.getByRole('button', { name: 'không hành' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'no onion' })).toBeNull();
+});

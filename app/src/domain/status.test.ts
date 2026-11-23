@@ -1,6 +1,6 @@
 import { stallById } from '../data/stalls';
 import { vnDate, vnTime, vnEpochDay } from './time';
-import { parseStatusMessage, replyFor, displayStatus, statusLine, patternSentence, isOpenCandidate } from './status';
+import { parseStatusMessage, replyFor, displayStatus, statusLine, patternSentence, isOpenCandidate, latestUpdate } from './status';
 
 const s01 = stallById('s01')!;            // 05:00–11:30, until sold out
 const at = (iso: string) => new Date(iso); // Vietnam is UTC+7
@@ -84,3 +84,10 @@ test.each(['constructor', 'toString', 'ValueOf', '__proto__', 'hasOwnProperty'])
     expect(parseStatusMessage(text)).toEqual({ kind: 'unknown' });
   },
 );
+
+test('latestUpdate: two updates with the same instant, the later array entry wins', () => {
+  const same = '2026-11-23T00:40:00Z';
+  expect(latestUpdate([upd('open', same), upd('sold_out', same)], 's01')?.status).toBe('sold_out');
+  expect(latestUpdate([upd('sold_out', same), upd('open', same)], 's01')?.status).toBe('open');
+  expect(latestUpdate([upd('open', same)], 's02')).toBeUndefined();
+});

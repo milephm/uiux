@@ -15,9 +15,9 @@ function withVi(text: string, lang: 'en' | 'vi'): ReactNode {
 }
 
 const TIP_GROUPS: { heading: TKey; tips: TKey[] }[] = [
-  { heading: 'guide.ordering', tips: ['guide.ordering.1', 'guide.ordering.2', 'guide.ordering.3'] },
-  { heading: 'guide.eating', tips: ['guide.eating.1', 'guide.eating.2'] },
-  { heading: 'guide.paying', tips: ['guide.paying.1', 'guide.paying.2', 'guide.paying.3'] },
+  { heading: 'guide.ordering', tips: ['guide.ordering.1', 'guide.ordering.2'] },
+  { heading: 'guide.eating', tips: ['guide.eating.1'] },
+  { heading: 'guide.paying', tips: ['guide.paying.1', 'guide.paying.2'] },
 ];
 
 export default function GuidePage() {

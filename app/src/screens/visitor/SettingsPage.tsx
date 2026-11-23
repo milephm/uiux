@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { STALLS } from '../../data/stalls';
 import { vnDate, vnTime } from '../../domain/time';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
 import { resetAllStores, useSettings } from '../../state/stores';
 import type { TextSize } from '../../state/stores';
+import { LISTED_STALLS } from '../../state/useFilters';
+import { useOfflineReady } from '../../state/useOfflineReady';
 import { RadioPill } from '../../ui/RadioPill';
 import { Button } from '../../ui/Button';
 import { formatDate } from '../../ui/format';
@@ -16,8 +17,7 @@ import { ButtonLink } from '../../ui/ButtonLink';
 import './visitor.css';
 
 const SIZES: TextSize[] = ['normal', 'large', 'larger'];
-const listed = STALLS.filter((s) => s.listed);
-const dataDate = listed.map((s) => s.dataConfirmedOn).sort().at(-1) ?? '';
+const dataDate = LISTED_STALLS.map((s) => s.dataConfirmedOn).sort().at(-1) ?? '';
 
 /** ISO instant to the 'YYYY-MM-DDTHH:mm' a datetime-local input wants, in Vietnam time. */
 function toLocalInput(iso: string | null): string {
@@ -28,6 +28,7 @@ function toLocalInput(iso: string | null): string {
 
 export default function SettingsPage() {
   const tr = useT();
+  const offlineReady = useOfflineReady();
   const navigate = useNavigate();
   const { lang, textSize, sunMode, demoNow, setTextSize, setSunMode, setDemoNow } = useSettings();
   const [confirming, setConfirming] = useState(false);
@@ -71,7 +72,7 @@ export default function SettingsPage() {
 
       <section aria-labelledby="offline-title">
         <h2 id="offline-title" className="vis-section-title">{tr('settings.offline')}</h2>
-        <p>{tr('settings.offlineLine', { n: listed.length })}</p>
+        <p>{tr(offlineReady ? 'settings.offlineLine' : 'settings.offlineNotReady', { n: LISTED_STALLS.length })}</p>
         <p className="vis-hint">{tr('settings.dataDate', { date: formatDate(lang, dataDate) })}</p>
       </section>
 

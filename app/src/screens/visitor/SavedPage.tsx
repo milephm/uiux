@@ -31,7 +31,7 @@ export default function SavedPage() {
                 <Button variant="secondary" aria-describedby={`saved-${stall.id}`} onClick={() => toggle(stall.id)}>
                   {tr('saved.remove')}
                 </Button>
-                <span id={`saved-${stall.id}`} className="vis-sr" lang="vi">{stall.name}</span>
+                <span id={`saved-${stall.id}`} className="sr-only" lang="vi">{stall.name}</span>
               </li>
             ))}
           </ul>

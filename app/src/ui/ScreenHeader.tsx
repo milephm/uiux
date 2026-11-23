@@ -3,13 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { useT } from '../i18n';
 import './ui.css';
 
-export function ScreenHeader({ title, back = false, titleLang }: { title: string; back?: boolean; titleLang?: 'vi' }) {
+/** `backLabel` overrides the announced back control, for the Vietnamese-only screens. */
+export function ScreenHeader({ title, back = false, titleLang, backLabel }: {
+  title: string; back?: boolean; titleLang?: 'vi'; backLabel?: string;
+}) {
   const tr = useT();
   const navigate = useNavigate();
   return (
     <header className="screen-header">
       {back && (
-        <button type="button" className="screen-header__back" aria-label={tr('ui.back')} onClick={() => navigate(-1)}>
+        <button type="button" className="screen-header__back" aria-label={backLabel ?? tr('ui.back')} onClick={() => navigate(-1)}>
           <ChevronLeft size={24} aria-hidden="true" />
         </button>
       )}

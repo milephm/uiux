@@ -1,23 +1,22 @@
 import type { Dish, Profile, Substance } from './types';
-import { SUBSTANCES } from './substances';
+import { inOrder } from './substances';
 import { isChayDay } from './lunar';
 
 export type Fit = 'fits' | 'ask_first' | 'not_for_you';
 export type FitReason = 'contains' | 'removable' | 'may_contain' | 'unconfirmed';
 
-const ORDER = Object.keys(SUBSTANCES) as Substance[];
-
 /** Sorted by Substance declaration order, without duplicates. */
-function inOrder(items: Substance[]): Substance[] {
-  return ORDER.filter((s) => items.includes(s));
-}
-
 export function avoided(profile: Profile): Substance[] {
   return inOrder([...profile.avoid, ...profile.allergies]);
 }
 
 export function isProfileEmpty(profile: Profile): boolean {
   return avoided(profile).length === 0;
+}
+
+/** Both the vendor and the association have confirmed the dish's contents. */
+export function isConfirmed(dish: Dish): boolean {
+  return Boolean(dish.vendorConfirmedOn && dish.associationVerifiedOn);
 }
 
 /** Doc 04 §5; first matching rule wins. */
@@ -34,7 +33,7 @@ export function dietFit(dish: Dish, profile: Profile): { fit: Fit; reason?: FitR
   if (maybe.length > 0) {
     return { fit: 'ask_first', reason: 'may_contain', substances: maybe };
   }
-  if (!dish.vendorConfirmedOn || !dish.associationVerifiedOn) {
+  if (!isConfirmed(dish)) {
     return { fit: 'ask_first', reason: 'unconfirmed', substances: [] };
   }
   return { fit: 'fits', substances: [] };

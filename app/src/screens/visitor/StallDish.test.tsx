@@ -171,3 +171,37 @@ test('the dish fit panel is tinted by the diet fit: amber for ask first, green f
   renderApp('/dish/com-chay');
   expect(screen.getByText('Fits you').closest('section')).toHaveClass('vis-fit--fits');
 });
+
+test('F2: an unconfirmed dish does not claim broth or fish sauce are absent', () => {
+  renderApp('/dish/xoi-xeo');
+  expect(screen.getByText('Broth: not confirmed')).toBeInTheDocument();
+  expect(screen.getByText('Fish sauce: not confirmed')).toBeInTheDocument();
+  expect(screen.queryByText('Broth: no bone broth')).toBeNull();
+  expect(screen.queryByText('Fish sauce: no')).toBeNull();
+});
+
+test('F4: the dish page lists allergens whatever the profile', () => {
+  useProfile.getState().setProfile({ avoid: [], allergies: [] });
+  renderApp('/dish/che-bon-mua');
+  expect(screen.getByText('May contain: peanuts')).toBeInTheDocument();
+  expect(screen.queryByText(/^Contains:/)).toBeNull();
+});
+
+test('F4: contains and may-contain use the language and declaration order', () => {
+  useProfile.getState().setProfile({ avoid: [], allergies: [] });
+  renderApp('/dish/pho-bo');
+  expect(screen.getByText(/^Contains: .*meat.*bone broth.*fish sauce/)).toBeInTheDocument();
+});
+
+test('F4: an unconfirmed dish says its lists are not confirmed', () => {
+  useProfile.getState().setProfile({ avoid: [], allergies: [] });
+  renderApp('/dish/xoi-xeo');
+  expect(screen.getByText('Contains: not confirmed')).toBeInTheDocument();
+});
+
+test('F13: "Open in Maps" is styled like the other link buttons and extra charges carry no star', () => {
+  renderApp('/stall/s01');
+  const maps = screen.getByRole('link', { name: 'Open in Maps' });
+  expect(maps).toHaveClass('btn', 'btn--secondary', 'btn--link');
+  expect(screen.getByText(/Wet tissue 2k/).closest('li')!.querySelector('.lucide-star')).toBeNull();
+});

@@ -19,7 +19,7 @@ export default defineConfig({
         description: 'Find and order Vietnamese street food, with your diet written in Vietnamese.',
         display: 'standalone',
         start_url: '/',
-        theme_color: '#D4241C',
+        theme_color: '#CE221B',
         background_color: '#F5F4EF',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },

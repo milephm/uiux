@@ -1,4 +1,5 @@
 import type { Lang } from '../domain/types';
+import type { TKey } from '../i18n';
 
 export function formatPrice(price: { min: number; max: number }): string {
   return price.min === price.max ? `${price.min}k` : `${price.min}–${price.max}k`;
@@ -12,3 +13,6 @@ export function formatDate(lang: Lang, ymd: string): string {
   if (lang === 'vi') return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
+
+/** "1 person" / "{n} people". */
+export const peopleKey = (n: number): TKey => (n === 1 ? 'tour.request.person' : 'tour.request.people');

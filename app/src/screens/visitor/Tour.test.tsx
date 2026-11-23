@@ -47,3 +47,9 @@ test('guide lists the five stall steps in order', () => {
   expect(steps[0]).toHaveTextContent('Find a free stool and sit down');
   expect(steps[2]).toHaveTextContent('Taste first');
 });
+
+test('F13: one person is "1 person", not "1 people"', () => {
+  const b = useService.getState().submitBooking({ date: '2026-11-28', slot: '09:30', groupSize: 1, contactName: 'Linh', contact: 'l@x.vn', dietNote: '' }, new Date('2026-11-23T01:00:00Z'));
+  renderApp(`/tour/requests/${b.id}`);
+  expect(screen.getByText('1 person')).toBeInTheDocument();
+});

@@ -8,12 +8,15 @@ export type Substance =
 export type OwnerTerm = 'cô' | 'chú' | 'bác' | 'bà' | 'anh' | 'chị';
 export type StallStatus = 'open' | 'sold_out' | 'closed';
 
+export type StallArt = 'bowl' | 'baguette' | 'glass' | 'plate';
+
 export interface Stall {
   id: string;
   number: number;
   name: string;
   ownerTerm: OwnerTerm;
   kind: Bilingual;
+  art: StallArt;
   landmark: Bilingual;
   pos: { x: number; y: number };
   geo: { lat: number; lng: number };

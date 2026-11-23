@@ -30,7 +30,7 @@
 .vis-legend li { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); font-size: var(--t-label); }
 
 .vis-disclaimer { background: var(--surface-warm); border-radius: var(--radius-control); padding: var(--space-3); font-size: var(--t-label); line-height: var(--t-label-lh); }
-.vis-actions { display: flex; flex-direction: column; gap: var(--space-2); }
+.vis-actions { display: flex; flex-direction: column; flex-wrap: wrap; gap: var(--space-2); }
 .vis-full { width: 100%; }
 .vis-quiet {
   min-height: var(--touch-min); background: none; border: 0; cursor: pointer;
@@ -47,7 +47,6 @@
 .vis-switch--on { background: var(--ok); border-color: var(--ok); justify-content: flex-end; }
 .vis-switch__knob { width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--ink); }
 .vis-switch--on .vis-switch__knob { background: var(--surface); }
-.vis-link:not(.btn) { display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; }
 .vis-tools { display: flex; flex-direction: column; gap: var(--space-3); }
 .vis-clock { display: flex; flex-direction: column; gap: var(--space-1); }
 .vis-clock input { min-height: var(--touch-min); border: var(--outline); border-radius: var(--radius-control); padding: 0 var(--space-3); background: var(--surface); }
@@ -71,7 +70,6 @@
   border: var(--outline); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink);
   font: inherit; font-size: var(--t-body);
 }
-.vis-search-wrap { position: relative; }
 .vis-cards {
   display: flex; gap: var(--space-3); overflow-x: auto; padding-bottom: var(--space-2);
   scroll-snap-type: x proximity;
@@ -97,8 +95,6 @@
 
 /* Stall, Dish, Report, Saved, Not found */
 .vis-plain { list-style: none; margin: 0; padding: 0; }
-.vis-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.vis-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .vis-saved { display: flex; flex-direction: column; gap: var(--space-2); }
 .vis-dish-row {
   display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); padding: var(--space-3);

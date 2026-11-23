@@ -24,23 +24,36 @@
   color: var(--ink-soft);
   font-size: var(--t-small);
   line-height: var(--t-small-lh);
-  font-weight: 500;
+  font-weight: var(--w-medium);
   text-decoration: none;
 }
 
+.bottom-nav__tab { position: relative; }
+
 .bottom-nav__tab[aria-current='page'] {
   color: var(--primary);
-  font-weight: 700;
+  font-weight: var(--w-bold);
 }
 
+/* Doc 05 §4: the centre Order item is a raised red disc with a white icon and a count badge. */
 .bottom-nav__tab--order {
-  font-weight: 700;
+  justify-content: flex-end;
+  padding-bottom: var(--space-1);
+  color: var(--ink);
+  font-weight: var(--w-bold);
 }
-
-.bottom-nav__tab { position: relative; }
-.bottom-nav__badge {
-  position: absolute; top: 2px; left: calc(50% + 6px);
-  min-width: 20px; padding: 0 var(--space-1); border-radius: var(--radius-pill);
+.bottom-nav__disc {
+  position: relative;
+  display: grid; place-items: center;
+  width: 52px; height: 52px; margin-top: -22px;
+  border-radius: var(--radius-pill);
   background: var(--primary); color: var(--surface);
+  box-shadow: 0 0 0 4px var(--surface);
+}
+.bottom-nav__tab--order[aria-current='page'] { color: var(--primary); }
+.bottom-nav__badge {
+  position: absolute; top: -6px; right: -8px;
+  min-width: 22px; padding: 0 var(--space-1); border-radius: var(--radius-pill);
+  background: var(--ink); color: var(--surface); border: 2px solid var(--surface);
   font-size: var(--t-small); line-height: var(--t-small-lh); font-weight: var(--w-bold); text-align: center;
 }

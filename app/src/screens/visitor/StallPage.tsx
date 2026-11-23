@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Banknote, Camera, Flag, MapPin, Share2, Star } from 'lucide-react';
+import { Banknote, Camera, Flag, HandCoins, MapPin, Share2 } from 'lucide-react';
 import { dishesOfStall } from '../../data/dishes';
 import { stallById } from '../../data/stalls';
 import type { Stall } from '../../domain/types';
@@ -69,7 +69,7 @@ function StallDetail({ stall }: { stall: Stall }) {
         <h2 id="stall-know" className="vis-section-title">{tr('stall.goodToKnow')}</h2>
         <ul className="vis-facts vis-plain">
           {stall.cashOnly && <li><Banknote size={20} aria-hidden="true" /><span>{tr('stall.cashOnly')}</span></li>}
-          {stall.extras.map((x) => <li key={x.en}><Star size={20} aria-hidden="true" /><span>{x[lang]}</span></li>)}
+          {stall.extras.map((x) => <li key={x.en}><HandCoins size={20} aria-hidden="true" /><span>{x[lang]}</span></li>)}
           <li>
             <Camera size={20} aria-hidden="true" />
             <span>{tr(stall.allowOwnerPhotos ? 'stall.photos.ask' : 'stall.photos.no')}</span>
@@ -82,7 +82,7 @@ function StallDetail({ stall }: { stall: Stall }) {
         <p><MapPin size={20} aria-hidden="true" /> {stall.landmark[lang]}</p>
         <DistrictMap stalls={[stall]} selectedId={stall.id} onSelect={noop} />
         {navigator.onLine && (
-          <a className="btn btn--secondary" target="_blank" rel="noreferrer"
+          <a className="btn btn--secondary btn--link" target="_blank" rel="noreferrer"
             href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`}>
             {tr('stall.maps')}
           </a>
