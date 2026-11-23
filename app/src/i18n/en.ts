@@ -125,6 +125,7 @@ export const en = {
   'dish.added': 'Added to your order',
   'dish.viewOrder': 'View order',
   'dish.askVendor': 'Ask the vendor',
+  'dish.changeProfile': 'Change what I avoid',
   'warn.title': 'Add this dish anyway?',
   'warn.notForYou': 'It contains {list}, which you avoid.',
   'warn.notSoldToday': 'It is only sold on the 1st and 15th of the lunar month, and today is not one of them.',

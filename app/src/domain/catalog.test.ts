@@ -122,3 +122,15 @@ test('search order: dish name, then stall, then description or ingredient; seed 
   const hits = ids(searchDishes('bo', DISHES, STALLS));
   expect(new Set(hits).size).toBe(hits.length);
 });
+
+test('search: each word can match a different part of the dish, and common words have synonyms', () => {
+  expect(ids(searchDishes('vegetarian sandwich', DISHES, STALLS))).toEqual(['banh-mi-chay']);
+  expect(ids(searchDishes('veggie sandwich cart', DISHES, STALLS))).toEqual(['banh-mi-chay']);
+  expect(ids(searchDishes('cafe', DISHES, STALLS))).toEqual(['ca-phe-trung']);
+  expect(ids(searchDishes('bread', DISHES, STALLS))).toEqual(['banh-mi-thap-cam', 'banh-mi-chay']);
+  expect(ids(searchDishes('bahn mi', DISHES, STALLS)).slice(0, 2)).toEqual(['banh-mi-thap-cam', 'banh-mi-chay']); // a common misspelling
+  expect(ids(searchDishes('beef pho', DISHES, STALLS))).toContain('pho-bo');
+  expect(ids(searchDishes('pho chay Chi Mai', DISHES, STALLS))).toEqual(['pho-chay']);
+  expect(searchDishes('zzz sandwich', DISHES, STALLS)).toEqual([]);
+  expect(searchDishes('the cart', DISHES, STALLS)).toEqual([]);
+});

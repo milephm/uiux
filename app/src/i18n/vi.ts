@@ -127,6 +127,7 @@ export const vi: Record<keyof typeof en, string> = {
   'dish.added': 'Đã thêm vào đơn',
   'dish.viewOrder': 'Xem đơn',
   'dish.askVendor': 'Hỏi chủ quán',
+  'dish.changeProfile': 'Sửa những thứ tôi kiêng',
   'warn.title': 'Vẫn thêm món này vào đơn?',
   'warn.notForYou': 'Món này có thứ bạn kiêng: {list}.',
   'warn.notSoldToday': 'Món này chỉ bán mùng 1 và rằm, hôm nay không bán.',

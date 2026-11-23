@@ -106,6 +106,42 @@ test.describe('in another time zone', () => {
   });
 });
 
+test('a new page opens at its top; Back returns to where the visitor was', async ({ page }) => {
+  await onboard(page);
+  const guide = page.getByRole('link', { name: 'How to eat at a stall' });
+  await guide.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(100);
+  await guide.click();
+  await expect(page.getByRole('heading', { level: 1, name: 'How to eat at a stall' })).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.goBack();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+});
+
+test('search finds a dish from words that are not one phrase in the data', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/explore');
+  await page.getByRole('searchbox').fill('vegetarian sandwich');
+  await expect(page.getByRole('link', { name: /Bánh mì chay/ })).toBeVisible();
+  await expect(page.getByText('No dishes found')).toHaveCount(0);
+});
+
+test('S7: a dish that is not for the visitor links to the Safety Profile', async ({ page }) => {
+  await onboard(page);
+  await setProfile(page, { avoid: ['egg'] });
+  await page.goto('/dish/ca-phe-trung');
+  await page.getByRole('link', { name: 'Change what I avoid' }).click();
+  await expect(page).toHaveURL(/\/welcome$/);
+  await page.goto('/dish/pho-chay');
+  await expect(page.getByRole('link', { name: 'Change what I avoid' })).toHaveCount(0);
+});
+
+test('the back office says that approving does not change what visitors see', async ({ page }) => {
+  await page.goto('/admin/corrections');
+  await expect(page.getByText('Thông tin khách thấy chưa đổi.')).toBeVisible();
+});
+
 test('S8: tour request reaches the back office and comes back confirmed', async ({ page }) => {
   await onboard(page);
   await setDemoClock(page, CLOCK);

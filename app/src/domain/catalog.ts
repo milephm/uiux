@@ -6,9 +6,20 @@ import { normalise } from './text';
 
 export { normalise };
 
+/** Words a visitor may type that the seed text spells another way (all normalised). */
+const SYNONYMS: Record<string, string[] | undefined> = {
+  vegetarian: ['chay'], veggie: ['chay', 'vegetarian'], vegan: ['chay', 'vegetarian'],
+  bahn: ['banh'], sandwich: ['banh mi'], bread: ['banh mi'], baguette: ['banh mi'],
+  cafe: ['ca phe', 'coffee'], coffee: ['ca phe'],
+  noodle: ['pho', 'bun'], noodles: ['pho', 'bun'], dessert: ['che'],
+};
+const STOP_WORDS = new Set(['a', 'an', 'the', 'and', 'with', 'of', 'for', 'stall', 'cart', 'shop', 'place']);
+
 /**
- * Dish-name matches first, then matches on the dish's stall (its name or kind, in either language),
- * then description or ingredient matches; each group in seed order, no duplicates.
+ * Whole-phrase matches first: on the dish name, then on the dish's stall (its name or kind, in
+ * either language), then on the description or ingredients; each group in seed order, no duplicates.
+ * If the phrase is found nowhere, the dishes where every typed word (or a synonym of it) is found
+ * somewhere in that text.
  */
 export function searchDishes(query: string, dishes: Dish[], stalls: Stall[]): Dish[] {
   const q = normalise(query);
@@ -30,7 +41,20 @@ export function searchDishes(query: string, dishes: Dish[], stalls: Stall[]): Di
       byOther.push(d);
     }
   }
-  return [...byName, ...byStall, ...byOther];
+  const phrase = [...byName, ...byStall, ...byOther];
+  if (phrase.length > 0) return phrase;
+  const words = q.split(' ').filter((w) => !STOP_WORDS.has(w));
+  if (words.length === 0) return [];
+  return dishes.filter((d) => {
+    // Short words must match a whole word ("mi" is not "mint"); longer ones may be the start of one.
+    const text = ` ${normalise([
+      d.nameVi, d.desc.en, d.desc.vi,
+      ...(stallText.get(d.stallId) ?? []),
+      ...d.ingredients.flatMap((i) => [i.vi, i.en]),
+    ].join(' ').replace(/[^\p{L}\p{N}]+/gu, ' '))} `;
+    const has = (w: string) => text.includes(w.length < 4 ? ` ${w} ` : ` ${w}`);
+    return words.every((w) => has(w) || SYNONYMS[w]?.some(has));
+  });
 }
 
 /** Sorted by stall number, then rotated left by one place per Vietnam day. */

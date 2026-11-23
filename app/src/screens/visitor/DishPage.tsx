@@ -92,6 +92,7 @@ function DishDetail({ dish }: { dish: Dish }) {
         )}
         {dish.availability === 'on_request' && <p>{tr('dish.onRequest')}</p>}
         {askFirst && <ButtonLink to={`/diet-card/${dish.id}`} variant="secondary">{tr('dish.askVendor')}</ButtonLink>}
+        {fit === 'not_for_you' && <ButtonLink to="/welcome" variant="secondary">{tr('dish.changeProfile')}</ButtonLink>}
       </section>
 
       <section aria-labelledby="dish-ingredients">

@@ -18,6 +18,9 @@ test.each([
   ['1', 'open'], ['Mo hang', 'open'], ['MỞ CỬA', 'open'],
   ['2', 'sold_out'], ['2.', 'sold_out'], ['  Hết hàng. ', 'sold_out'], ['HET', 'sold_out'],
   ['3', 'closed'], ['nghỉ', 'closed'], ['Đóng  cửa', 'closed'],
+  ['một', 'open'], ['số 1', 'open'], ['Nhắn số một', 'open'], ['đang bán', 'open'], ['mở lại', 'open'],
+  ['hai', 'sold_out'], ['hết rồi', 'sold_out'], ['Hết hàng rồi ạ', 'sold_out'], ['đã hết', 'sold_out'],
+  ['số ba', 'closed'], ['Nghỉ hôm nay', 'closed'], ['hôm nay nghỉ', 'closed'], ['hôm nay không bán', 'closed'],
 ])('message %j means %s', (text, status) => {
   expect(parseStatusMessage(text)).toEqual({ kind: 'status', status });
 });
@@ -28,6 +31,10 @@ test('corrections and unknowns', () => {
   expect(parseStatusMessage('alo')).toEqual({ kind: 'unknown' });
   expect(parseStatusMessage('')).toEqual({ kind: 'unknown' });
   expect(parseStatusMessage('12')).toEqual({ kind: 'unknown' });
+  expect(parseStatusMessage('số 4')).toEqual({ kind: 'unknown' });
+  expect(parseStatusMessage('1 2')).toEqual({ kind: 'unknown' });
+  expect(parseStatusMessage('hôm nay hết hàng sớm vì đông khách')).toEqual({ kind: 'unknown' });
+  expect(parseStatusMessage('rồi')).toEqual({ kind: 'unknown' });
 });
 
 test('replies use the exact copy', () => {

@@ -17,10 +17,28 @@ function normaliseKeyword(text: string): string {
 }
 
 const KEYWORDS = new Map<string, StallStatus>(Object.entries({
-  '1': 'open', mo: 'open', 'mo hang': 'open', 'mo cua': 'open', open: 'open',
-  '2': 'sold_out', het: 'sold_out', 'het hang': 'sold_out', 'sold out': 'sold_out',
-  '3': 'closed', nghi: 'closed', dong: 'closed', 'dong cua': 'closed', closed: 'closed',
+  '1': 'open', mot: 'open', mo: 'open', 'mo hang': 'open', 'mo cua': 'open', 'mo lai': 'open',
+  ban: 'open', 'dang ban': 'open', 'van ban': 'open', open: 'open',
+  '2': 'sold_out', hai: 'sold_out', het: 'sold_out', 'het hang': 'sold_out', 'het mon': 'sold_out',
+  'da het': 'sold_out', 'da het hang': 'sold_out', 'sold out': 'sold_out',
+  '3': 'closed', ba: 'closed', nghi: 'closed', 'nghi ban': 'closed', 'khong ban': 'closed',
+  dong: 'closed', 'dong cua': 'closed', closed: 'closed',
 }));
+
+// Words vendors put around a keyword: "nhắn số 1", "hết rồi ạ", "hôm nay nghỉ".
+const LEAD = /^(nhan|so|hom nay|quan) /;
+const TAIL = / (roi|hom nay|a|nhe|nha)$/;
+
+function keywordStatus(text: string): StallStatus | undefined {
+  let key = normaliseKeyword(text);
+  for (;;) {
+    const status = KEYWORDS.get(key);
+    if (status) return status;
+    const shorter = key.replace(LEAD, '').replace(TAIL, '');
+    if (shorter === key) return undefined;
+    key = shorter;
+  }
+}
 
 function parseCorrection(text: string): string | undefined {
   const chars = [...text.trim().normalize('NFC')];
@@ -33,7 +51,7 @@ function parseCorrection(text: string): string | undefined {
 }
 
 export function parseStatusMessage(text: string): ParsedMessage {
-  const status = KEYWORDS.get(normaliseKeyword(text));
+  const status = keywordStatus(text);
   if (status) return { kind: 'status', status };
   const correction = parseCorrection(text);
   if (correction !== undefined && correction !== '') return { kind: 'correction', text: correction };
