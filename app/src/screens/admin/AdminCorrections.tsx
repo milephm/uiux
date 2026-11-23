@@ -25,7 +25,6 @@ export default function AdminCorrections() {
     <main className="screen adm" lang="vi">
       <ScreenHeader title="Góp ý sửa thông tin" back backLabel="Quay lại" />
       <AdminNav />
-      <p className="adm-note">Bản thử: bấm Duyệt chỉ đánh dấu là đã xem. Thông tin khách thấy chưa đổi.</p>
       {!hasPending && <p className="adm-empty">Không có mục nào đang chờ.</p>}
       <ul className="adm-list">
         {items.map((c) => (

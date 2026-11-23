@@ -133,13 +133,12 @@ test('S7: a dish that is not for the visitor links to the Safety Profile', async
   await page.goto('/dish/ca-phe-trung');
   await page.getByRole('link', { name: 'Change what I avoid' }).click();
   await expect(page).toHaveURL(/\/welcome$/);
+  await page.getByRole('group', { name: 'I avoid' }).getByRole('checkbox', { name: 'egg' }).uncheck();
+  await page.getByRole('button', { name: 'Save my profile' }).click();
+  await expect(page).toHaveURL(/\/dish\/ca-phe-trung$/); // back on the dish, three taps after the link
+  await expect(page.getByRole('link', { name: 'Change what I avoid' })).toHaveCount(0);
   await page.goto('/dish/pho-chay');
   await expect(page.getByRole('link', { name: 'Change what I avoid' })).toHaveCount(0);
-});
-
-test('the back office says that approving does not change what visitors see', async ({ page }) => {
-  await page.goto('/admin/corrections');
-  await expect(page.getByText('Thông tin khách thấy chưa đổi.')).toBeVisible();
 });
 
 test('S8: tour request reaches the back office and comes back confirmed', async ({ page }) => {
