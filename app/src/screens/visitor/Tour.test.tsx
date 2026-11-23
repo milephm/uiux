@@ -41,6 +41,20 @@ test('the request page follows the association’s decision', () => {
   expect(screen.getByText('Declined')).toBeInTheDocument();
 });
 
+test('the request page shows the contact the visitor entered, and the diet note when there is one', () => {
+  const at = new Date('2026-11-23T01:00:00Z');
+  const withNote = useService.getState().submitBooking({ date: '2026-11-28', slot: '09:30', groupSize: 4, contactName: 'Linh', contact: '0901234567', dietNote: 'Two vegetarians' }, at);
+  const first = renderApp(`/tour/requests/${withNote.id}`);
+  const contact = screen.getByText('Contact').closest('div')!;
+  expect(within(contact).getByText('0901234567')).toBeInTheDocument();
+  expect(within(screen.getByText('Diet notes').closest('div')!).getByText('Two vegetarians')).toBeInTheDocument();
+  first.unmount();
+  const without = useService.getState().submitBooking({ date: '2026-11-28', slot: '09:30', groupSize: 2, contactName: 'Ann', contact: 'ann@example.com', dietNote: '' }, at);
+  renderApp(`/tour/requests/${without.id}`);
+  expect(screen.getByText('ann@example.com')).toBeInTheDocument();
+  expect(screen.queryByText('Diet notes')).toBeNull();
+});
+
 test('guide lists the five stall steps in order', () => {
   renderApp('/guide');
   const steps = within(screen.getByRole('list', { name: 'At the stall' })).getAllByRole('listitem');

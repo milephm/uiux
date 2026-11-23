@@ -74,3 +74,10 @@ test('Nearest: a position sorts the stalls by distance', async () => {
   const first = screen.getAllByRole('link').find((a) => a.getAttribute('href')?.startsWith('/stall/'));
   expect(first).toHaveAttribute('href', '/stall/s03');
 });
+
+test('typing a stall name finds that stall\'s dishes', async () => {
+  renderApp('/explore');
+  await userEvent.type(screen.getByRole('searchbox'), 'co hong');
+  const links = screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/dish/'));
+  expect(links.map((a) => a.getAttribute('href'))).toEqual(['/dish/pho-bo', '/dish/pho-ga']);
+});

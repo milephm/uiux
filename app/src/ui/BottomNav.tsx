@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Compass, Home, Map, ShoppingBag, Star } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useT, type TKey } from '../i18n';
@@ -13,7 +13,8 @@ const tabs: { to: string; key: TKey; Icon: LucideIcon }[] = [
   { to: '/saved', key: 'nav.saved', Icon: Star },
 ];
 
-export default function BottomNav() {
+/** `active` is the path of the tab to mark as current, or null when none belongs to the page. */
+export default function BottomNav({ active }: { active: string | null }) {
   const tr = useT();
   const count = useOrder((s) => s.count());
   return (
@@ -21,10 +22,10 @@ export default function BottomNav() {
       {tabs.map(({ to, key, Icon }) => {
         const isOrder = to === '/order';
         return (
-        <NavLink
+        <Link
           key={to}
           to={to}
-          end
+          {...(active === to ? { 'aria-current': 'page' as const } : {})}
           className={`bottom-nav__tab${isOrder ? ' bottom-nav__tab--order' : ''}`}
           {...(isOrder && count > 0 ? { 'aria-label': count === 1 ? tr('nav.orderCount.one') : tr('nav.orderCount', { n: count }) } : {})}
         >
@@ -37,7 +38,7 @@ export default function BottomNav() {
             <Icon size={22} aria-hidden="true" />
           )}
           <span>{tr(key)}</span>
-        </NavLink>
+        </Link>
         );
       })}
     </nav>

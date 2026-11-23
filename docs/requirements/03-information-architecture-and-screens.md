@@ -31,10 +31,11 @@ StreetBite
 
 ## 2. Navigation
 
-- **Bottom bar** on V1, V2, V5, V8, V10: Home · Explore · **Order** (raised centre button with item count) · Tour · Saved.
+- **Bottom bar**: Home · Explore · **Order** (raised centre button with item count) · Tour · Saved. It is on every visitor screen except V6 and V7 and the first-launch V0 (see below): V1, V2, V3, V4, V5, V8, V9, V10, V11, V12, V0 when opened in edit mode, and the Not-found page. Current tab: V1, V2, V5, V8 and V10 mark their own tab; V3 and V4 mark Explore; V9 marks Tour; V11, V12, V0 in edit mode and Not found mark none. It is not on the vendor simulator or the back office (SIM1, A1–A3).
+- The pinned "Add to order" strip on V4 sits directly above the bar, clear of the raised Order button; every screen with the bar keeps its last content above the bar and that button.
 - **Header** on V1: greeting, Safety Profile chip (opens V0 in edit mode), settings icon (V12).
 - **Back arrow** on V3, V4, V6, V7, V9, V11, V12 and every A/SIM screen.
-- V6 and V7 are full-screen with no bottom bar: the vendor must see only the card.
+- V6 and V7 are full-screen with no bottom bar: the vendor must see only the card. V0 on first launch has none either, because the visitor has to finish or skip it first.
 - SIM1 and A1–A3 are reached from V12 → "Prototype tools". In the MVP the back office moves behind sign-in and SIM1 is replaced by real messages.
 - First launch with no saved profile redirects `/` → `/welcome`. "Skip for now" stores an empty profile and does not redirect again.
 
@@ -61,7 +62,7 @@ StreetBite
 - Empty state when filters match nothing: "Nothing matches right now" plus a "Clear filters" button.
 
 ### V2 Explore — FR-03, FR-04, FR-06, FR-23
-- Search field (accent-insensitive), same filter chips as V1.
+- Search field (accent-insensitive; matches dish names first, then the dish's stall name or kind, then descriptions and ingredients), same filter chips as V1.
 - Segmented control: List · Map.
 - List: dishes when a query is typed, otherwise stalls. Sort control: Fair order (default) · Nearest.
 - Map: district map with one pin per stall; each pin carries the stall number and a status icon; tapping a pin shows a stall row.
@@ -73,7 +74,7 @@ StreetBite
 - Busy-hours bar chart with the "quieter after …" hint.
 - Dishes of this stall (dish rows with fit labels).
 - Good to know: cash only, extra charges, "Please ask before filming" / "No photos of the owner, please".
-- Landmark text, mini map, "Open in Maps" (online only).
+- Landmark text, mini map, "Open in Maps" (online only; opens in the same tab, so Back returns to the app).
 - Actions: Save, Share, Report wrong information.
 
 ### V4 Dish — FR-07 to FR-11, FR-14
@@ -97,7 +98,7 @@ StreetBite
 - Empty state: "Your order is empty" plus a button to Explore.
 
 ### V6 Show-to-vendor card — FR-12
-- Top bar (small, English): stall name, "Works offline", close.
+- Top bar (small, English): stall name, close.
 - Vendor area (Vietnamese, very large): greeting, lines, option notes, warning block, thanks.
 - Vendor answer buttons: **Có** and **Hết món**. Tapping one shows the visitor an English explanation ("The vendor says: yes, we have it" / "The vendor says: sold out").
 - Visitor area (small, English): the same order as a sentence.
@@ -117,7 +118,7 @@ StreetBite
 - Action: **Send request**. Below: "My requests" with status chips.
 
 ### V9 Tour request — FR-19
-- Summary of the request and a status: Pending / Confirmed / Declined, each with one sentence on what happens next.
+- Summary of the request (date, start time, group size, contact name, phone or email as entered, and the diet note when there is one) and a status: Pending / Confirmed / Declined, each with one sentence on what happens next.
 
 ### V10 Saved — FR-17
 - Saved stalls as stall rows; remove with one tap; Share.

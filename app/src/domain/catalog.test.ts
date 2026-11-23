@@ -12,10 +12,10 @@ const none = { openNow: false, fitsMe: false, under50: false };
 test('search ignores diacritics and case', () => {
   expect(normalise('  Phở  BÒ ')).toBe('pho bo');
   expect(normalise('Chè đậu đen')).toBe('che dau den');
-  expect(ids(searchDishes('pho', DISHES)).slice(0, 3)).toEqual(['pho-bo', 'pho-ga', 'pho-chay']); // name matches come first
-  expect(ids(searchDishes('BÁNH MÌ', DISHES))).toEqual(['banh-mi-thap-cam', 'banh-mi-chay']);
-  expect(searchDishes('', DISHES)).toHaveLength(12);
-  expect(searchDishes('zzz', DISHES)).toEqual([]);
+  expect(ids(searchDishes('pho', DISHES, STALLS)).slice(0, 3)).toEqual(['pho-bo', 'pho-ga', 'pho-chay']); // name matches come first
+  expect(ids(searchDishes('BÁNH MÌ', DISHES, STALLS))).toEqual(['banh-mi-thap-cam', 'banh-mi-chay']);
+  expect(searchDishes('', DISHES, STALLS)).toHaveLength(12);
+  expect(searchDishes('zzz', DISHES, STALLS)).toEqual([]);
 });
 
 test('fair order rotates one place per day', () => {
@@ -97,4 +97,28 @@ test('sortByDistance orders stalls from nearest to farthest and leaves the input
   expect(ids(sortByDistance(list, { lat: 21.0345, lng: 105.8495 }))).toEqual(['s01', 's03']);
   expect(ids(sortByDistance(list, { lat: 21.0348, lng: 105.8523 }))).toEqual(['s03', 's01']);
   expect(ids(list)).toEqual(['s03', 's01']);
+});
+
+test('search also finds a dish by its stall: name and kind, either language, accent- and case-insensitive', () => {
+  expect(ids(searchDishes('co hong', DISHES, STALLS))).toEqual(['pho-bo', 'pho-ga']);
+  expect(ids(searchDishes('Phở Cô Hồng', DISHES, STALLS))).toEqual(['pho-bo', 'pho-ga']);
+  expect(ids(searchDishes('bánh mì anh phúc', DISHES, STALLS))).toEqual(['banh-mi-thap-cam', 'banh-mi-chay']);
+  expect(ids(searchDishes('XOI BA LAN', DISHES, STALLS))).toEqual(['xoi-xeo']);
+  expect(ids(searchDishes('sticky rice', DISHES, STALLS)).slice(0, 1)).toEqual(['xoi-xeo']); // kind, English
+  expect(ids(searchDishes('Egg coffee', DISHES, STALLS))).toEqual(['ca-phe-trung']);
+  expect(ids(searchDishes('vegetarian', DISHES, STALLS))).toEqual(['com-chay', 'pho-chay']); // kind of stall s05
+});
+
+test('search order: dish name, then stall, then description or ingredient; seed order inside each; no duplicates', () => {
+  // "bo": names (Phở bò, Chè bốn mùa), then stall name/kind, then the rest
+  expect(ids(searchDishes('bo', DISHES, STALLS))).toEqual([
+    'pho-bo', 'che-bon-mua', 'pho-ga', 'che-dau-den',
+    'banh-mi-thap-cam', 'banh-mi-chay', 'banh-cuon', 'pho-chay',
+  ]);
+  // "rice": no dish is named so; four dishes of stalls whose kind says rice, then description matches
+  expect(ids(searchDishes('rice', DISHES, STALLS))).toEqual([
+    'xoi-xeo', 'banh-cuon', 'com-chay', 'pho-chay', 'pho-bo', 'pho-ga', 'bun-cha',
+  ]);
+  const hits = ids(searchDishes('bo', DISHES, STALLS));
+  expect(new Set(hits).size).toBe(hits.length);
 });

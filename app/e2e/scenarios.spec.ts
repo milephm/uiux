@@ -45,6 +45,7 @@ async function addToOrder(page: Page, dishId: string) {
   await page.getByRole('button', { name: 'Add to order' }).click();
   // A dish that does not fit the profile asks first; these setups only need it in the order.
   const anyway = page.getByRole('button', { name: 'Add anyway' });
+  await expect(anyway.or(page.getByRole('link', { name: 'View order' }))).toBeVisible(); // wait for whichever comes
   if (await anyway.isVisible()) await anyway.click();
   await expect(page.getByRole('link', { name: 'View order' })).toBeVisible();
 }
@@ -300,11 +301,13 @@ for (const lang of ['en', 'vi'] as const) {
         await action.scrollIntoViewIfNeeded();
         const box = await action.boundingBox();
         expect(box).not.toBeNull();
-        const viewportH = page.viewportSize()!.height;
         const bar = page.getByRole('navigation', { name: words.nav });
-        const barTop = (await bar.count()) > 0 ? (await bar.boundingBox())!.y : viewportH;
+        const barBox = (await bar.boundingBox())!;
+        const disc = (await page.locator('.bottom-nav__disc').boundingBox())!;
+        const ring = 4; // the disc's box-shadow ring, which is part of what the eye sees
+        const limit = Math.min(barBox.y, disc.y - ring);
         expect(box!.y).toBeGreaterThanOrEqual(0);
-        expect(box!.y + box!.height).toBeLessThanOrEqual(barTop);
+        expect(box!.y + box!.height).toBeLessThanOrEqual(limit);
         // Nothing sits on top of the control's centre.
         const covered = await action.evaluate((el) => {
           const r = el.getBoundingClientRect();
@@ -324,7 +327,7 @@ for (const lang of ['en', 'vi'] as const) {
         await page.locator('main').evaluate((el) => { el.style.minHeight = '2400px'; });
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         const edges = await page.evaluate(() => {
-          // The bottom bar (and its disc) exists only on the tab screens; elsewhere the viewport edge is the limit.
+          // The bottom bar and its disc are on both screens; the viewport edge is only a fallback.
           const found = document.querySelector('.bottom-nav__disc')?.getBoundingClientRect();
           const ring = 4; // the disc's box-shadow ring, which is part of what the eye sees
           const discTop = found ? found.top - ring : window.innerHeight;
@@ -457,6 +460,18 @@ test('screenshots of the main screens', async ({ page }) => {
   await page.screenshot({ path: `${SHOTS}05b-add-warning-sheet.png` });
   await page.getByRole('button', { name: 'Cancel' }).click();
   await shot('/tour', '09-tour');
+  const sendRequest = async (words: { date: string; name: string; contact: string; diet: string; send: string }) => {
+    await page.getByLabel(words.date).fill('2026-11-25');
+    await page.getByText('08:30', { exact: true }).click();
+    await page.getByLabel(words.name).fill('Anna Becker');
+    await page.getByLabel(words.contact).fill('anna@example.com');
+    await page.getByLabel(words.diet).fill('One vegetarian, one allergic to peanuts');
+    await page.getByRole('button', { name: words.send }).click();
+    await expect(page).toHaveURL(/\/tour\/requests\//);
+    await page.evaluate(() => document.fonts.ready);
+  };
+  await sendRequest({ date: 'Date', name: 'Contact name', contact: 'Phone or email', diet: 'Diet notes (optional)', send: 'Send request' });
+  await page.screenshot({ path: `${SHOTS}09b-tour-request.png`, fullPage: true });
   await shot('/guide', '10-guide');
   await shot('/settings', '11-settings');
   await shot('/sim/vendor', '12-vendor-simulator');
@@ -484,6 +499,8 @@ test('screenshots of the main screens', async ({ page }) => {
   await page.screenshot({ path: `${SHOTS}vi-08-add-warning-sheet.png` });
   await page.getByRole('button', { name: 'Hủy' }).click();
   await shot('/tour', 'vi-09-tour');
+  await sendRequest({ date: 'Ngày', name: 'Tên người liên hệ', contact: 'Điện thoại hoặc email', diet: 'Ghi chú về ăn uống (không bắt buộc)', send: 'Gửi yêu cầu' });
+  await page.screenshot({ path: `${SHOTS}vi-09b-tour-request.png`, fullPage: true });
   await shot('/guide', 'vi-10-guide');
   await shot('/settings', 'vi-11-settings');
   await shot('/admin', 'vi-12-back-office');

@@ -264,6 +264,13 @@ test('F13: "Open in Maps" is styled like the other link buttons and extra charge
   expect(screen.getByText(/Wet tissue 2k/).closest('li')!.querySelector('.lucide-star')).toBeNull();
 });
 
+test('"Open in Maps" opens in the same tab, so the browser Back button returns to the app', () => {
+  renderApp('/stall/s01');
+  const maps = screen.getByRole('link', { name: 'Open in Maps' });
+  expect(maps).not.toHaveAttribute('target');
+  expect(maps).toHaveAttribute('href', expect.stringContaining('https://www.google.com/maps/dir/'));
+});
+
 test('C12: "Open in Maps" follows the online and offline events', () => {
   vi.stubGlobal('navigator', { ...navigator, onLine: true });
   renderApp('/stall/s01');

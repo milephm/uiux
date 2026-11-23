@@ -167,17 +167,17 @@ test('F8: Settings says the copy is saved once a service worker controls the pag
   expect(screen.getByText('Saved offline · 8 stalls ready without data')).toBeInTheDocument();
 });
 
-test('F8: the vendor card hides "Works offline" when it does not', () => {
+test('the vendor cards carry no "Works offline" pill, whether or not the page is offline-ready', () => {
   useOrder.getState().add(dishById('bun-cha')!);
-  renderApp('/order/card');
-  expect(screen.queryByText('Works offline')).toBeNull();
-});
-
-test('F8: the vendor card says "Works offline" when it does', () => {
+  const first = renderApp('/order/card');
+  expect(screen.queryByText(/offline/i)).toBeNull();
+  first.unmount();
   controlledPage();
-  useOrder.getState().add(dishById('bun-cha')!);
-  renderApp('/order/card');
-  expect(screen.getByText('Works offline')).toBeInTheDocument();
+  const second = renderApp('/order/card');
+  expect(screen.queryByText(/offline/i)).toBeNull();
+  second.unmount();
+  renderApp('/diet-card/pho-bo');
+  expect(screen.queryByText(/offline/i)).toBeNull();
 });
 
 test('F6: dish cards describe the dish in the chosen language', () => {

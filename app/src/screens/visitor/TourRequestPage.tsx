@@ -52,6 +52,8 @@ export default function TourRequestPage() {
           <div><dt>{tr('tour.slot')}</dt><dd>{booking.slot}</dd></div>
           <div><dt>{tr('tour.groupHeading')}</dt><dd>{tr(peopleKey(booking.groupSize), { n: booking.groupSize })}</dd></div>
           <div><dt>{tr('tour.contactName')}</dt><dd>{booking.contactName}</dd></div>
+          <div><dt>{tr('tour.request.contact')}</dt><dd>{booking.contact}</dd></div>
+          {booking.dietNote.trim() !== '' && <div><dt>{tr('tour.request.diet')}</dt><dd>{booking.dietNote}</dd></div>}
         </dl>
       </section>
       <ButtonLink to="/tour" variant="secondary">{tr('tour.request.back')}</ButtonLink>

@@ -116,9 +116,10 @@ main.vis > section.vis, main.vis > form.vis { margin-top: var(--space-3); }
 .vis-ingredients li { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--line-soft); }
 .vis-soft { color: var(--ink-soft); text-align: right; }
 .vis-steps { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
+/* Pinned just above the bottom bar; the extra padding keeps the button clear of the raised Order disc. */
 .vis-pinned {
-  position: sticky; bottom: 0; display: flex; flex-direction: column; gap: var(--space-2);
-  margin: 0 calc(-1 * var(--screen-pad)); padding: var(--space-3) var(--screen-pad); background: var(--bg);
+  position: sticky; bottom: calc(var(--bar-h) + var(--safe-bottom)); display: flex; flex-direction: column; gap: var(--space-2);
+  margin: 0 calc(-1 * var(--screen-pad)); padding: var(--space-3) var(--screen-pad) calc(var(--space-3) + var(--disc-rise)); background: var(--bg);
 }
 .vis-pinned .btn { width: 100%; }
 .vis-added { font-weight: var(--w-bold); color: var(--ok); }
@@ -153,7 +154,7 @@ main.vis > section.vis, main.vis > form.vis { margin-top: var(--space-3); }
 .vis-summary { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
 .vis-summary div { display: flex; justify-content: space-between; gap: var(--space-3); }
 .vis-summary dt { color: var(--ink-soft); }
-.vis-summary dd { margin: 0; font-weight: var(--w-bold); text-align: right; }
+.vis-summary dd { margin: 0; font-weight: var(--w-bold); text-align: right; overflow-wrap: anywhere; }
 .vis-request {
   display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-height: var(--touch-min);
   padding: var(--space-3); border: var(--outline); border-radius: var(--radius-card); background: var(--surface);

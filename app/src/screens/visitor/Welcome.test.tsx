@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 import { useProfile, useSaved, useSettings } from '../../state/stores';
 import { resetAllStores } from '../../state/reset';
 import { renderApp } from '../../test-utils';
@@ -118,4 +118,77 @@ test('C17: the preview diet line is the one the order card prints', async () => 
   renderApp('/welcome');
   await userEvent.click(screen.getByRole('button', { name: 'Vegetarian' }));
   expect(screen.getByText('Cháu không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm.')).toBeInTheDocument();
+});
+
+describe('pressing an active diet preset again (fix 2)', () => {
+  const VEG = ['meat', 'pork', 'fish', 'shellfish', 'bone broth', 'fish sauce'];
+  const VEGAN = [...VEG, 'egg', 'milk'];
+  const avoidGroup = () => within(screen.getByRole('group', { name: 'I avoid' }));
+  const allergyGroup = () => within(screen.getByRole('group', { name: 'Allergies' }));
+  const ticked = () => avoidGroup().getAllByRole('checkbox').filter((c) => (c as HTMLInputElement).checked)
+    .map((c) => c.closest('label')!.textContent);
+  const preset = (name: string) => screen.getByRole('button', { name });
+
+  test('(a) Vegetarian, egg by hand, Vegetarian again: egg stays, the six are unticked', async () => {
+    renderApp('/welcome');
+    await userEvent.click(preset('Vegetarian'));
+    await userEvent.click(avoidGroup().getByRole('checkbox', { name: 'egg' }));
+    await userEvent.click(preset('Vegetarian'));
+    expect(ticked()).toEqual(['egg']);
+    expect(preset('Vegetarian')).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(screen.getByRole('button', { name: 'Save my profile' }));
+    expect(useProfile.getState().profile).toEqual({ avoid: ['egg'], allergies: [] });
+  });
+
+  test('(b) Vegetarian with peanuts under Allergies, Vegetarian again: peanuts stays', async () => {
+    renderApp('/welcome');
+    await userEvent.click(preset('Vegetarian'));
+    await userEvent.click(allergyGroup().getByRole('checkbox', { name: 'peanuts' }));
+    await userEvent.click(preset('Vegetarian'));
+    expect(allergyGroup().getByRole('checkbox', { name: 'peanuts' })).toBeChecked();
+    expect(ticked()).toEqual([]);
+    await userEvent.click(screen.getByRole('button', { name: 'Save my profile' }));
+    expect(useProfile.getState().profile).toEqual({ avoid: [], allergies: ['peanut'] });
+  });
+
+  test('(c) Vegan, Vegan again: all eight are unticked', async () => {
+    renderApp('/welcome');
+    await userEvent.click(preset('Vegan'));
+    expect(ticked()).toEqual(VEGAN);
+    await userEvent.click(preset('Vegan'));
+    expect(ticked()).toEqual([]);
+    expect(preset('Vegan')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('(d) Vegetarian then Vegan: the avoid list is the vegan list and the preset is vegan', async () => {
+    renderApp('/welcome');
+    await userEvent.click(preset('Vegetarian'));
+    await userEvent.click(preset('Vegan'));
+    expect(ticked()).toEqual(VEGAN);
+    expect(preset('Vegan')).toHaveAttribute('aria-pressed', 'true');
+    expect(preset('Vegetarian')).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(screen.getByRole('button', { name: 'Save my profile' }));
+    expect(useProfile.getState().profile).toEqual({
+      preset: 'vegan', avoid: ['meat', 'pork', 'fish', 'shellfish', 'bone_broth', 'fish_sauce', 'egg', 'dairy'], allergies: [],
+    });
+  });
+
+  test('(e) ticking the six vegetarian items by hand does not set a preset', async () => {
+    renderApp('/welcome');
+    for (const name of VEG) await userEvent.click(avoidGroup().getByRole('checkbox', { name }));
+    expect(ticked()).toEqual(VEG);
+    for (const name of ['Vegetarian', 'Vegan', 'No pork']) expect(preset(name)).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(screen.getByRole('button', { name: 'Save my profile' }));
+    expect(useProfile.getState().profile.preset).toBeUndefined();
+  });
+
+  test('(f) opened from a saved Vegetarian profile, pressing Vegetarian again unticks its six and keeps the rest', async () => {
+    useSettings.getState().setOnboarded(true);
+    useProfile.getState().setProfile({ preset: 'vegetarian', avoid: ['meat', 'pork', 'fish', 'shellfish', 'bone_broth', 'fish_sauce', 'egg'], allergies: ['peanut'] });
+    renderApp('/welcome');
+    expect(preset('Vegetarian')).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(preset('Vegetarian'));
+    expect(ticked()).toEqual(['egg']);
+    expect(allergyGroup().getByRole('checkbox', { name: 'peanuts' })).toBeChecked();
+  });
 });

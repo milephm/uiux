@@ -39,11 +39,6 @@
   border: 0; background: none; cursor: pointer;
 }
 .card-bar__name { flex: 1 1 40%; font-weight: var(--w-bold); }
-.card-bar__offline {
-  display: inline-flex; align-items: center; gap: var(--space-1);
-  padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill);
-  background: var(--ok-tint); color: var(--ok); font-weight: var(--w-bold);
-}
 
 .card-page { display: flex; flex-direction: column; gap: var(--space-4); }
 .card-english { background: var(--surface-warm); border-radius: var(--radius-card); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }

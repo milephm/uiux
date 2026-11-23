@@ -84,7 +84,7 @@ function StallDetail({ stall }: { stall: Stall }) {
         <p><MapPin size={20} aria-hidden="true" /> {stall.landmark[lang]}</p>
         <DistrictMap stalls={[stall]} selectedId={stall.id} onSelect={noop} />
         {online && (
-          <a className="btn btn--secondary btn--link" target="_blank" rel="noreferrer"
+          <a className="btn btn--secondary btn--link"
             href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`}>
             {tr('stall.maps')}
           </a>

@@ -1,6 +1,10 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, test } from 'vitest';
 import App from './App';
+import { resetAllStores } from './state/reset';
+import { useService, useSettings } from './state/stores';
+import { renderApp } from './test-utils';
 
 test('shell shows the five tabs in order', () => {
   render(<MemoryRouter initialEntries={['/explore']}><App /></MemoryRouter>);
@@ -12,4 +16,46 @@ test('shell shows the five tabs in order', () => {
 test('card screens have no bottom bar', () => {
   render(<MemoryRouter initialEntries={['/order/card']}><App /></MemoryRouter>);
   expect(screen.queryByRole('navigation')).toBeNull();
+});
+
+describe('where the bottom bar shows and which tab is current (doc 03 §2)', () => {
+  beforeEach(() => { localStorage.clear(); resetAllStores(); useSettings.getState().setOnboarded(true); });
+
+  const current = () => within(screen.getByRole('navigation', { name: 'Main' })).queryAllByRole('link')
+    .filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.textContent);
+
+  test.each([
+    ['/', ['Home']],
+    ['/explore', ['Explore']],
+    ['/order', ['Order']],
+    ['/tour', ['Tour']],
+    ['/saved', ['Saved']],
+    ['/stall/s01', ['Explore']],
+    ['/dish/pho-bo', ['Explore']],
+    ['/guide', []],
+    ['/settings', []],
+    ['/welcome', []],
+    ['/nowhere', []],
+  ])('%s shows the bar, current tab %j', (path, tabs) => {
+    renderApp(path);
+    expect(current()).toEqual(tabs);
+  });
+
+  test('a tour request shows the bar with Tour current', () => {
+    const b = useService.getState().submitBooking({ date: '2026-11-28', slot: '09:30', groupSize: 2, contactName: 'Ann', contact: 'ann@example.com', dietNote: '' }, new Date('2026-11-23T01:00:00Z'));
+    renderApp(`/tour/requests/${b.id}`);
+    expect(current()).toEqual(['Tour']);
+  });
+
+  test.each(['/order/card', '/diet-card/pho-bo', '/sim/vendor', '/admin', '/admin/corrections', '/admin/bookings'])(
+    '%s has no bottom bar', (path) => {
+      renderApp(path);
+      expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+    });
+
+  test('first-launch Safety Profile has no bottom bar', () => {
+    useSettings.getState().setOnboarded(false);
+    renderApp('/welcome');
+    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+  });
 });

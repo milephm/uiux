@@ -6,15 +6,22 @@ import { normalise } from './text';
 
 export { normalise };
 
-/** Name matches first, then description or ingredient matches; each group in seed order. */
-export function searchDishes(query: string, dishes: Dish[]): Dish[] {
+/**
+ * Dish-name matches first, then matches on the dish's stall (its name or kind, in either language),
+ * then description or ingredient matches; each group in seed order, no duplicates.
+ */
+export function searchDishes(query: string, dishes: Dish[], stalls: Stall[]): Dish[] {
   const q = normalise(query);
   if (q === '') return dishes;
+  const stallText = new Map(stalls.map((s) => [s.id, [s.name, s.kind.en, s.kind.vi].map(normalise)]));
   const byName: Dish[] = [];
+  const byStall: Dish[] = [];
   const byOther: Dish[] = [];
   for (const d of dishes) {
     if (normalise(d.nameVi).includes(q)) {
       byName.push(d);
+    } else if (stallText.get(d.stallId)?.some((t) => t.includes(q))) {
+      byStall.push(d);
     } else if (
       normalise(d.desc.en).includes(q) ||
       normalise(d.desc.vi).includes(q) ||
@@ -23,7 +30,7 @@ export function searchDishes(query: string, dishes: Dish[]): Dish[] {
       byOther.push(d);
     }
   }
-  return [...byName, ...byOther];
+  return [...byName, ...byStall, ...byOther];
 }
 
 /** Sorted by stall number, then rotated left by one place per Vietnam day. */

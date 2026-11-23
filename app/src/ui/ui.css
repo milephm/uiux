@@ -144,9 +144,9 @@
 .stepper__btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .stepper__value { min-width: 32px; text-align: center; font-weight: var(--w-bold); }
 
-/* Sheet */
+/* Sheet: above the bottom bar and its raised Order disc, which come later in the page. */
 .sheet-backdrop {
-  position: fixed; inset: 0;
+  position: fixed; inset: 0; z-index: 10;
   display: flex; align-items: flex-end; justify-content: center;
   background: color-mix(in srgb, var(--ink) 50%, transparent);
 }

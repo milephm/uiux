@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { TAB_PATHS, routes } from './routes';
+import { bottomBarFor, routes } from './routes';
 import BottomNav from './ui/BottomNav';
 import { useSettings } from './state/stores';
 
@@ -16,7 +16,7 @@ export default function App() {
     else root.dataset.text = textSize;
   }, [lang, sunMode, textSize]);
   if (pathname === '/' && !onboarded) return <Navigate to="/welcome" replace />;
-  const showNav = TAB_PATHS.includes(pathname);
+  const bar = bottomBarFor(pathname, onboarded);
   return (
     <>
       <Routes>
@@ -24,7 +24,7 @@ export default function App() {
           <Route key={r.path} path={r.path} element={r.element} />
         ))}
       </Routes>
-      {showNav && <BottomNav />}
+      {bar && <BottomNav active={bar.active} />}
     </>
   );
 }

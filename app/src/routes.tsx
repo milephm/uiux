@@ -50,3 +50,17 @@ export const routes: AppRoute[] = [
 ];
 
 export const TAB_PATHS = ['/', '/explore', '/order', '/tour', '/saved'];
+
+/**
+ * Doc 03 §2: the bottom bar is on every visitor page except the two vendor cards, first-launch
+ * Safety Profile, the vendor simulator and the back office. `active` is the tab to mark, or null.
+ */
+export function bottomBarFor(pathname: string, onboarded: boolean): { active: string | null } | null {
+  const inArea = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
+  if (inArea('/order/card') || inArea('/diet-card') || inArea('/sim') || inArea('/admin')) return null;
+  if (pathname === '/welcome') return onboarded ? { active: null } : null;
+  if (TAB_PATHS.includes(pathname)) return { active: pathname };
+  if (inArea('/stall') || inArea('/dish')) return { active: '/explore' };
+  if (inArea('/tour/requests')) return { active: '/tour' };
+  return { active: null }; // guide, settings and the Not-found page
+}

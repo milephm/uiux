@@ -92,7 +92,7 @@ Phase: **P** = prototype, **M** = MVP only. "Traces" links to Assignment #1 user
 |---|---|---|---|
 | FR-01 | Set a Safety Profile once: diet preset (vegetarian, vegan, no pork), individual things to avoid, and allergies. Skippable; editable later. | P | UR5, S1, P4 |
 | FR-02 | "Vegetarian" preset avoids meat, fish, shellfish, bone broth and fish sauce. Fish sauce is a separate, visible toggle that is on by default. | P | UR5, P4 |
-| FR-03 | Search dishes by Vietnamese or English name, without needing diacritics. | P | UR1, S1 |
+| FR-03 | Search dishes by Vietnamese or English name, or by stall name, without needing diacritics. | P | UR1, S1 |
 | FR-04 | Filter by "Open now", "Fits my diet" and a price ceiling. Any filter is removed in one tap. | P | UR1, S1, S7 |
 | FR-05 | Every stall shows a status line that is never a promise: a status confirmed today with its time, or the usual pattern marked "not confirmed today" (rules in doc 04 §3). | P | UR2, S1, P1, X1 |
 | FR-06 | Stall list follows a fair rotating order that changes daily; the visitor may switch to "nearest first". | P | UR12, X2 |

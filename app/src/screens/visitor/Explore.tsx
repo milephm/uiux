@@ -44,7 +44,7 @@ export default function Explore() {
   const [locationOff, setLocationOff] = useState(false);
   const [locating, setLocating] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
-  const dishes = useFilteredDishes(searchDishes(query, LISTED_DISHES));
+  const dishes = useFilteredDishes(searchDishes(query, LISTED_DISHES, LISTED_STALLS));
   const matching = useFilteredDishes();
 
   useEffect(() => {
