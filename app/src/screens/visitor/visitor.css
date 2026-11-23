@@ -42,9 +42,10 @@
 .vis-clock input { min-height: var(--touch-min); border: var(--outline); border-radius: var(--radius-control); padding: 0 var(--space-3); background: var(--surface); }
 
 /* Home and Explore */
-.vis-head { display: flex; align-items: flex-start; gap: var(--space-3); }
-.vis-greeting { flex: 1; font-size: var(--t-display); line-height: var(--t-display-lh); font-weight: var(--w-heavy); }
-.vis-head__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+/* The greeting keeps most of the row; a long profile chip (Vietnamese names) drops below it instead of squeezing it to one word a line. */
+.vis-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3); }
+.vis-greeting { flex: 1 1 60%; font-size: var(--t-display); line-height: var(--t-display-lh); font-weight: var(--w-heavy); }
+.vis-head__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); margin-left: auto; max-width: 100%; }
 .vis-profile-chip {
   display: inline-flex; align-items: center; min-height: var(--touch-min); padding: 0 var(--space-4);
   border-radius: var(--radius-pill); background: var(--ink); color: var(--surface);
@@ -83,7 +84,10 @@
   background: var(--surface); color: var(--ink); font: inherit; font-weight: var(--w-medium); cursor: pointer;
 }
 .vis-tab[aria-selected="true"] { background: var(--ink); color: var(--surface); }
-.vis-sort { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.vis-sort { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3); }
+
+/* Sections and forms that carry .vis sit inside a .vis screen: set them apart from what comes before. */
+main.vis > section.vis, main.vis > form.vis { margin-top: var(--space-3); }
 
 /* Stall, Dish, Report, Saved, Not found */
 .vis-plain { list-style: none; margin: 0; padding: 0; }

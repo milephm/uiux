@@ -12,6 +12,6 @@ export const GUIDE: { atTheStall: Bilingual[]; goodGuest: Bilingual[] } = {
     { en: 'Greet the owner.', vi: 'Chào chủ quán.' },
     { en: 'Ask before filming ("Cho em quay được không ạ?").', vi: 'Hỏi trước khi quay video ("Cho em quay được không ạ?").' },
     { en: 'Do not ask the stall to change its recipe.', vi: 'Đừng yêu cầu quán đổi cách nấu.' },
-    { en: 'Wet tissues on the table may cost a little extra.', vi: 'Dùng khăn ướt trên bàn có thể mất thêm chút tiền.' },
+    { en: 'Wet tissues on the table may cost a little extra.', vi: 'Khăn ướt trên bàn có thể bị tính thêm tiền.' },
   ],
 };

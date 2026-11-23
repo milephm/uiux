@@ -1,5 +1,6 @@
 import { STALLS, stallById } from './stalls';
 import { DISHES } from './dishes';
+import { GUIDE } from './guide';
 import { PRESETS, SUBSTANCES } from '../domain/substances';
 
 test('seed matches the spec tables', () => {
@@ -41,4 +42,12 @@ test('the substance order is pinned (cards, lists and sorting all follow it)', (
     'meat', 'pork', 'fish', 'shellfish', 'bone_broth', 'fish_sauce',
     'egg', 'dairy', 'peanut', 'tree_nut', 'gluten', 'soy', 'sesame',
   ]);
+});
+
+test('review copy fixes in the data', () => {
+  expect(DISHES.find((d) => d.id === 'ca-phe-trung')!.desc.vi)
+    .toBe('Cà phê đậm, phủ lớp kem sánh ngọt đánh từ lòng đỏ trứng và sữa đặc.');
+  const meats = DISHES.find((d) => d.id === 'banh-mi-thap-cam')!.ingredients.find((i) => i.vi === 'giò chả và thịt lợn')!;
+  expect(meats.en).toBe('pork sausage and sliced pork');
+  expect(JSON.stringify(GUIDE)).toContain('Khăn ướt trên bàn có thể bị tính thêm tiền.');
 });

@@ -1,6 +1,6 @@
 import type { Dish, OrderLine, OwnerTerm, Profile, Stall, Substance } from './types';
 import { SUBSTANCES, inOrder } from './substances';
-import { avoided, isConfirmed } from './diet';
+import { avoided, dietFit, isConfirmed } from './diet';
 
 const upper = (s: string) => s.toLocaleUpperCase('vi');
 const capitalise = (s: string) => upper(s.charAt(0)) + s.slice(1);
@@ -10,7 +10,7 @@ export function selfTerm(ownerTerm: OwnerTerm): 'cháu' | 'em' {
   return ownerTerm === 'anh' || ownerTerm === 'chị' ? 'em' : 'cháu';
 }
 
-/** "a", "a hoặc b", "a, b hoặc c" (or with `conj` for English). */
+/** "a", "a hoặc b", "a, b hoặc c" (or with `conj`, e.g. "và" for the can-omit question, or English "or"/"and"). */
 function joinWith(items: string[], conj: string): string {
   if (items.length <= 1) return items.join('');
   return `${items.slice(0, -1).join(', ')} ${conj} ${items[items.length - 1]}`;
@@ -89,14 +89,17 @@ export interface DietQuestion {
 }
 
 /**
- * Doc 04 §6. First "does it contain X?" for what the dish may contain (or, when the dish is
- * unconfirmed, everything avoided); then "can it be made without Y?" for what the stall can leave out.
+ * Doc 04 §6. None for a dish that is not for you (it contains something avoided that cannot be left out).
+ * Otherwise first "does it contain X?" for what the dish may contain (or, when the dish is unconfirmed,
+ * everything avoided); then "can it be made without Y?" for what the stall can leave out and was not
+ * already asked about.
  */
 export function buildDietQuestions(stall: Stall, dish: Dish, profile: Profile): DietQuestion[] {
+  if (dietFit(dish, profile).fit === 'not_for_you') return [];
   const mine = avoided(profile);
   const term = capitalise(stall.ownerTerm);
   const contains = isConfirmed(dish) ? mine.filter((s) => dish.mayContain.includes(s)) : mine;
-  const canOmit = mine.filter((s) => dish.removable.includes(s));
+  const canOmit = mine.filter((s) => dish.removable.includes(s) && !contains.includes(s));
   const out: DietQuestion[] = [];
   if (contains.length > 0) {
     out.push({
@@ -108,8 +111,8 @@ export function buildDietQuestions(stall: Stall, dish: Dish, profile: Profile): 
   if (canOmit.length > 0) {
     out.push({
       kind: 'can_omit', substances: canOmit,
-      question: `${term} ơi, món ${dish.nameVi} bỏ ${joinWith(canOmit.map((s) => SUBSTANCES[s].vi), 'hoặc')} ra được không ạ?`,
-      english: `Can ${dish.nameVi} be made without ${joinWith(canOmit.map((s) => SUBSTANCES[s].en), 'or')}?`,
+      question: `${term} ơi, món ${dish.nameVi} không cho ${joinWith(canOmit.map((s) => SUBSTANCES[s].vi), 'và')} được không ạ?`,
+      english: `Can ${dish.nameVi} be made without ${joinWith(canOmit.map((s) => SUBSTANCES[s].en), 'and')}?`,
     });
   }
   return out;

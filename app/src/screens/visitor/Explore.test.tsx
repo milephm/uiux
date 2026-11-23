@@ -58,7 +58,7 @@ test('Nearest: a refusal falls back to the fair order and says so', async () => 
   renderApp('/explore');
   await userEvent.click(screen.getByRole('button', { name: 'Nearest' }));
   act(() => { (get.mock.calls[0]![1] as () => void)(); });
-  expect(screen.getByText('Location is off — showing the fair order.')).toBeInTheDocument();
+  expect(screen.getByText('Could not get your location — showing the fair order.')).toBeInTheDocument();
   expect(screen.queryByText('Finding your location…')).toBeNull();
   expect(screen.getByRole('button', { name: 'Fair order' })).toHaveAttribute('aria-pressed', 'true');
 });

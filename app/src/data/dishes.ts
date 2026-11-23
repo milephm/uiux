@@ -66,7 +66,7 @@ export const DISHES: Dish[] = [
     price: { min: 20, max: 25, confirmedOn: CONFIRMED }, spice: 1,
     ingredients: [
       { vi: 'bánh mì (bột mì)', en: 'baguette (wheat flour)' },
-      { vi: 'giò chả và thịt lợn', en: 'pork cold cuts and pork' },
+      { vi: 'giò chả và thịt lợn', en: 'pork sausage and sliced pork' },
       { vi: 'pate', en: 'pâté' },
       { vi: 'trứng', en: 'egg' },
       { vi: 'xì dầu', en: 'soy sauce' },
@@ -220,7 +220,7 @@ export const DISHES: Dish[] = [
     id: 'ca-phe-trung', stallId: 's11', nameVi: 'Cà phê trứng', sayIt: 'gah feh chung',
     desc: {
       en: 'Strong coffee topped with a thick, sweet cream of whisked egg yolk and condensed milk.',
-      vi: 'Cà phê đậm, phủ lớp kem trứng sánh ngọt đánh từ lòng đỏ trứng và sữa đặc.',
+      vi: 'Cà phê đậm, phủ lớp kem sánh ngọt đánh từ lòng đỏ trứng và sữa đặc.',
     },
     price: { min: 25, max: 30, confirmedOn: CONFIRMED }, spice: 0,
     ingredients: [

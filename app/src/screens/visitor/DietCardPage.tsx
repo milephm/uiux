@@ -3,11 +3,12 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { RotateCw } from 'lucide-react';
 import { dishById } from '../../data/dishes';
 import { stallById } from '../../data/stalls';
-import { isProfileEmpty } from '../../domain/diet';
+import { dietFit, isProfileEmpty } from '../../domain/diet';
 import { buildDietQuestions } from '../../domain/orderCard';
+import { SUBSTANCES } from '../../domain/substances';
 import type { Dish, Stall } from '../../domain/types';
 import { useT } from '../../i18n';
-import { useProfile } from '../../state/stores';
+import { useProfile, useSettings } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { CardTopBar, VendorCard } from '../../ui/VendorCard';
 import NotFound from './NotFound';
@@ -34,6 +35,7 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
   const tr = useT();
   const navigate = useNavigate();
   const profile = useProfile((s) => s.profile);
+  const lang = useSettings((s) => s.lang);
   const [flipped, setFlipped] = useState(false);
   const [step, setStep] = useState(0);
   const [outcome, setOutcome] = useState<Outcome>(null);
@@ -49,11 +51,23 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
       </main>
     );
   }
+  const fit = dietFit(dish, profile);
+  if (fit.fit === 'not_for_you') {
+    return (
+      <main className="screen vis">
+        <CardTopBar stallName={stall.name} fallback={`/dish/${dish.id}`} />
+        <h1 className="vis-title" lang="vi">{dish.nameVi}</h1>
+        <p className="vis-intro">{tr('diet.notForYou', { list: fit.substances.map((s) => SUBSTANCES[s][lang]).join(', ') })}</p>
+        <ButtonLink to="/explore">{tr('card.findAnother')}</ButtonLink>
+      </main>
+    );
+  }
   const questions = buildDietQuestions(stall, dish, profile);
   if (questions.length === 0) {
     return (
       <main className="screen vis">
-        <h1 className="vis-title">{dish.nameVi}</h1>
+        <CardTopBar stallName={stall.name} fallback={`/dish/${dish.id}`} />
+        <h1 className="vis-title" lang="vi">{dish.nameVi}</h1>
         <p className="vis-intro">{tr('diet.nothingToAsk')}</p>
         <ButtonLink to={`/dish/${dish.id}`}>{tr('diet.backToDish')}</ButtonLink>
       </main>
@@ -63,12 +77,16 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
 
   const answer = (yes: boolean) => {
     const contains = current.kind === 'contains';
-    setFeedback(contains ? (yes ? 'contains_yes' : 'contains_no') : (yes ? 'omit_yes' : 'omit_no'));
     // "Contains: yes" and "can be left out: no" are the unsafe answers.
     const unsafe = contains ? yes : !yes;
-    if (unsafe) setOutcome('unsafe');
-    else if (step + 1 < questions.length) setStep(step + 1);
-    else setOutcome('safe');
+    if (!unsafe && step + 1 < questions.length) {
+      // On to the next question: its progress line replaces the old answer.
+      setFeedback(null);
+      setStep(step + 1);
+      return;
+    }
+    setFeedback(contains ? (yes ? 'contains_yes' : 'contains_no') : (yes ? 'omit_yes' : 'omit_no'));
+    setOutcome(unsafe ? 'unsafe' : 'safe');
   };
   const restart = () => { setStep(0); setOutcome(null); setFeedback(null); };
 
@@ -81,8 +99,8 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
       <VendorCard flipped={flipped}>
         <p className="vendor-card__item">{current.question}</p>
         <div className="vendor-card__answers">
-          <Button variant="ok" onClick={() => answer(true)}>{current.kind === 'contains' ? 'Có' : 'Được'}</Button>
-          <Button variant="danger-outline" onClick={() => answer(false)}>{current.kind === 'contains' ? 'Không' : 'Không được'}</Button>
+          <Button variant="ok" disabled={outcome !== null} onClick={() => answer(true)}>{current.kind === 'contains' ? 'Có' : 'Được'}</Button>
+          <Button variant="danger-outline" disabled={outcome !== null} onClick={() => answer(false)}>{current.kind === 'contains' ? 'Không' : 'Không được'}</Button>
         </div>
       </VendorCard>
 

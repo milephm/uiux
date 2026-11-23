@@ -92,7 +92,7 @@ test('Explore: tapping a pin shows its stall row; Home search hands focus to Exp
 test('Explore: Nearest without location stays on the fair order and says why', async () => {
   renderApp('/explore');
   await userEvent.click(screen.getByRole('button', { name: 'Nearest' }));
-  expect(screen.getByText('Location is off — showing the fair order.')).toBeInTheDocument();
+  expect(screen.getByText('Could not get your location — showing the fair order.')).toBeInTheDocument();
 });
 
 test('F3: chips narrow the Home stall list too, keeping the fair order', async () => {

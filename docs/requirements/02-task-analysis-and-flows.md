@@ -65,15 +65,17 @@ Plan 0: do 1 on first launch only; then 2 → 3 → 4 → 5.
    2. Show the card                                  [V6]
       2.1 Tap "Show to vendor"
       2.2 Turn the phone to the vendor (or tap Flip 180°)
-   3. (if "Ask first") Ask the diet question         [V7]
+   3. (if "Ask first") Ask the diet questions        [V7]
       3.1 Show the question card
-      3.2 Vendor points at Có or Không
+      3.2 Contains: vendor points at Có or Không
+      3.3 Can omit (if the dish has something I avoid that can be left out): vendor points at Được or Không được
    4. Read the vendor's answer on the card           [V6]
       4.1 Vendor taps "Có" (have it) or "Hết món" (sold out)
    5. Pay cash at the posted range
 
 Plan 0: 1 → (3 if the dish is "Ask first") → 2 → 4 → 5.
-        If 3.2 is "Có" (it contains what I avoid) or 4.1 is "Hết món", go back to T1 step 2.
+        If 3.2 is "Có" (it contains what I avoid), 3.3 is "Không được" or 4.1 is "Hết món", go back to T1 step 2.
+        A dish that is "Not for you" is not asked about: V7 says so and offers T1 step 2.
 ```
 
 ### T3 — Visitor: eat respectfully (S4)
@@ -170,8 +172,13 @@ flowchart TD
   swap -- no --> V4
   V5 --> ask{Any item 'Ask first'?}
   ask -- yes --> V7[V7 Diet question card]
-  V7 -- "vendor: Không" --> V6
-  V7 -- "vendor: Có" --> back([Back to results])
+  V7 -- "contains: Có / can omit: Không được" --> back([Back to results])
+  V7 -- "contains: Không" --> omit{Can-omit question?}
+  omit -- yes --> V7b[V7 can omit]
+  omit -- no --> V6
+  V7b -- "vendor: Được" --> V6
+  V7b -- "vendor: Không được" --> back
+  V7 -. "dish is Not for you" .-> back
   ask -- no --> V6[V6 Show-to-vendor card]
   V6 -- "vendor: Có" --> done([Eat, pay cash])
   V6 -- "vendor: Hết món" --> back

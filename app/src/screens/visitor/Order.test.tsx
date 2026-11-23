@@ -1,8 +1,9 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import css from './visitor.css?raw';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { dishById } from '../../data/dishes';
+import { PRESETS } from '../../domain/substances';
 import { useOrder, useProfile, useService, useSettings } from '../../state/stores';
 import { resetAllStores } from '../../state/reset';
 import { renderApp } from '../../test-utils';
@@ -147,9 +148,9 @@ describe('diet card asks two kinds of question', () => {
     expect(screen.getByText('Question 1 of 2')).toBeInTheDocument();
     expect(screen.getByText('Cô ơi, món Bánh cuốn nhân thịt có tôm, cua, ốc, sò không ạ?')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Không' }));
-    expect(screen.getByRole('status')).toHaveTextContent('The vendor says: no, it does not');
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
     expect(screen.getByText('Question 2 of 2')).toBeInTheDocument();
-    expect(screen.getByText('Cô ơi, món Bánh cuốn nhân thịt bỏ nước mắm ra được không ạ?')).toBeInTheDocument();
+    expect(screen.getByText('Cô ơi, món Bánh cuốn nhân thịt không cho nước mắm được không ạ?')).toBeInTheDocument();
     expect(screen.getByText('Can Bánh cuốn nhân thịt be made without fish sauce?')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Được' }));
     expect(screen.getByRole('status')).toHaveTextContent('The vendor says: yes, it can be left out');
@@ -168,7 +169,7 @@ describe('diet card asks two kinds of question', () => {
     renderApp('/diet-card/banh-cuon');
     await userEvent.click(screen.getByRole('button', { name: 'Có' }));
     expect(screen.getByRole('link', { name: 'Find another dish' })).toBeInTheDocument();
-    expect(screen.queryByText(/bỏ .* ra được/)).toBeNull();
+    expect(screen.queryByText(/không cho .* được không/)).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Ask again' }));
     expect(screen.getByText('Question 1 of 2')).toBeInTheDocument();
   });
@@ -189,10 +190,28 @@ describe('diet card asks two kinds of question', () => {
 });
 
 test('order page marks a line that is not for you and one not sold today', () => {
-  useProfile.getState().setProfile({ avoid: ['meat'], allergies: [] });
-  useOrder.getState().add(dishById('pho-bo')!);
+  // Soy allergy on a non-chay day. Both dishes at stall s05 contain soy, so both are not for you (no dish
+  // of this stall conflicts alone); only pho-chay is not sold today. Each label is checked on its own line.
+  useProfile.getState().setProfile({ avoid: [], allergies: ['soy'] });
+  useSettings.getState().setDemoNow('2026-09-26T05:00:00Z');
+  useOrder.getState().add(dishById('com-chay')!);
+  useOrder.getState().add(dishById('pho-chay')!);
   renderApp('/order');
-  expect(screen.getByText('Not for you')).toBeInTheDocument();
+  const lines = screen.getAllByRole('listitem').filter((li) => li.classList.contains('vis-order-line'));
+  expect(lines).toHaveLength(2);
+  const comChay = lines.find((li) => within(li).queryByText('Cơm chay'))!;
+  const phoChay = lines.find((li) => within(li).queryByText('Phở chay'))!;
+  expect(within(comChay).getByText('Not for you')).toBeInTheDocument();
+  expect(within(comChay).queryByText('Not sold today')).toBeNull();
+  expect(within(phoChay).getByText('Not sold today')).toBeInTheDocument();
+});
+
+test('3c: every line shows its fit badge, including Fits you (decision: informative, kept)', () => {
+  useProfile.getState().setProfile({ avoid: [], allergies: ['gluten'] });
+  useSettings.getState().setDemoNow('2026-11-23T01:00:00Z');
+  useOrder.getState().add(dishById('com-chay')!);
+  renderApp('/order');
+  expect(screen.getByText('Fits you')).toBeInTheDocument();
 });
 
 test('order page says a lunar-only dish is not sold today', () => {
@@ -219,4 +238,73 @@ test('V6: Có says the vendor has it, in plain words', async () => {
   renderApp('/order/card');
   await userEvent.click(screen.getByRole('button', { name: 'Có' }));
   expect(screen.getByText('The vendor says: yes, we have it')).toBeInTheDocument();
+});
+
+describe('V7 state', () => {
+  beforeEach(() => {
+    useProfile.getState().setProfile({ avoid: ['fish_sauce'], allergies: ['shellfish'] });
+  });
+
+  test('2a: the old answer does not sit under the next question', async () => {
+    renderApp('/diet-card/banh-cuon');
+    await userEvent.click(screen.getByRole('button', { name: 'Không' }));
+    expect(screen.getByText('Question 2 of 2')).toBeInTheDocument();
+    expect(screen.queryByText(/The vendor says/)).toBeNull();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  test('2b: answers are disabled once there is an outcome, and Ask again re-enables them', async () => {
+    renderApp('/diet-card/banh-cuon');
+    await userEvent.click(screen.getByRole('button', { name: 'Không' }));
+    expect(screen.getByRole('button', { name: 'Được' })).toBeEnabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Được' }));
+    expect(screen.getByRole('button', { name: 'Được' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Không được' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Ask again' }));
+    expect(screen.getByRole('button', { name: 'Có' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Không' })).toBeEnabled();
+  });
+
+  test('2b: the unsafe outcome locks the answers too', async () => {
+    renderApp('/diet-card/banh-cuon');
+    await userEvent.click(screen.getByRole('button', { name: 'Có' }));
+    expect(screen.getByRole('button', { name: 'Có' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Không' })).toBeDisabled();
+  });
+
+  test('2c: a dish that is not for you is not askable', () => {
+    useProfile.getState().setProfile({ preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });
+    renderApp('/diet-card/banh-cuon');
+    expect(screen.getByText('This dish contains meat, pork, fish sauce, which you avoid.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Find another dish' })).toHaveAttribute('href', '/explore');
+    expect(screen.queryByRole('button', { name: 'Có' })).toBeNull();
+    expect(screen.queryByText(/Question \d of/)).toBeNull();
+  });
+
+  test('2c: the same in Vietnamese', () => {
+    useSettings.getState().setLang('vi');
+    useProfile.getState().setProfile({ preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });
+    renderApp('/diet-card/banh-cuon');
+    expect(screen.getByText('Món này có thứ bạn kiêng: thịt, thịt lợn, nước mắm.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Tìm món khác' })).toHaveAttribute('href', '/explore');
+  });
+});
+
+describe('round 2: way out of the V7 states', () => {
+  test('the not-for-you screen has the card top bar, and Close goes back to the dish', async () => {
+    useProfile.getState().setProfile({ preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });
+    renderApp('/diet-card/banh-cuon');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('lang', 'vi');
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Bánh cuốn nhân thịt');
+    expect(screen.getByRole('button', { name: 'Add to order' })).toBeInTheDocument();
+  });
+
+  test('the nothing-to-ask screen has the top bar and a Vietnamese heading', async () => {
+    useProfile.getState().setProfile({ preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });
+    renderApp('/diet-card/com-chay');
+    expect(screen.getByText(/Nothing to ask/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('lang', 'vi');
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+  });
 });

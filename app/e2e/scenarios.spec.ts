@@ -18,6 +18,19 @@ async function onboard(page: Page, opts: { preset?: 'Vegetarian' | 'Vegan' | 'No
   await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
 }
 
+/** Edit the profile through the Welcome screen: tick the named "I avoid" items and allergies, then save. */
+async function setProfile(page: Page, opts: { avoid?: string[]; allergies?: string[] }) {
+  await page.goto('/welcome');
+  for (const name of opts.avoid ?? []) {
+    await page.getByRole('group', { name: 'I avoid' }).getByRole('checkbox', { name }).check();
+  }
+  for (const name of opts.allergies ?? []) {
+    await page.getByRole('group', { name: 'Allergies' }).getByRole('checkbox', { name }).check();
+  }
+  await page.getByRole('button', { name: 'Save my profile' }).click();
+  await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
+}
+
 /** Settings → Prototype tools → demo clock (Vietnam time), then back to Home. */
 async function setDemoClock(page: Page, local: string) {
   await page.goto('/');
@@ -162,8 +175,30 @@ test('no accessibility violations on /diet-card/banh-mi-chay with a vegetarian p
   await expectNoViolations(page);
 });
 
-test('no accessibility violations on /diet-card/banh-cuon, both questions', async ({ page }) => {
+test('no accessibility violations on /diet-card/banh-cuon avoiding fish sauce only', async ({ page }) => {
+  await onboard(page);
+  await setProfile(page, { avoid: ['fish sauce'] });
+  await setDemoClock(page, CLOCK);
+  await page.goto('/diet-card/banh-cuon');
+  await expect(page.getByText('made without fish sauce?')).toBeVisible();
+  await expectNoViolations(page);
+  await page.getByRole('button', { name: 'Được', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Được', exact: true })).toBeDisabled();
+  await expectNoViolations(page);
+});
+
+test('no accessibility violations on /diet-card/banh-cuon when the dish contains something avoided', async ({ page }) => {
   await onboard(page, { preset: 'Vegetarian' });
+  await setDemoClock(page, CLOCK);
+  await page.goto('/diet-card/banh-cuon');
+  await expect(page.getByText('which you avoid.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Find another dish' })).toBeVisible();
+  await expectNoViolations(page);
+});
+
+test('no accessibility violations on /diet-card/banh-cuon, both questions', async ({ page }) => {
+  await onboard(page);
+  await setProfile(page, { avoid: ['fish sauce'], allergies: ['shellfish'] });
   await setDemoClock(page, CLOCK);
   await page.goto('/diet-card/banh-cuon');
   await expect(page.getByText('Question 1 of 2')).toBeVisible();
@@ -211,117 +246,181 @@ test('sun mode keeps contrast', async ({ page }) => {
   }
 });
 
-test.describe('layout at 390 × 844', () => {
-  for (const path of ['/', '/explore', '/stall/s01', '/dish/pho-bo', '/order', '/order/card', '/tour', '/admin']) {
-    test(`no horizontal overflow on ${path}`, async ({ page }) => {
-      await onboard(page);
-      await setDemoClock(page, CLOCK);
-      await addToOrder(page, 'bun-cha');
-      await page.goto(path);
-      await expect(page.locator('main')).toBeVisible();
-      const width = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth }));
-      expect(width.scroll).toBeLessThanOrEqual(width.inner);
-    });
-  }
+type UiLang = 'en' | 'vi';
 
-  for (const [path, role, name] of [
-    ['/dish/pho-bo', 'button', 'Add to order'],
-    ['/order', 'link', 'Show to vendor'],
-  ] as const) {
-    test(`bottom bar does not cover "${name}" on ${path}`, async ({ page }) => {
-      await onboard(page);
-      await setDemoClock(page, CLOCK);
-      await addToOrder(page, 'bun-cha');
-      await page.goto(path);
-      const action = page.getByRole(role, { name }).first();
-      await action.scrollIntoViewIfNeeded();
-      const box = await action.boundingBox();
-      expect(box).not.toBeNull();
-      const viewportH = page.viewportSize()!.height;
-      const bar = page.getByRole('navigation', { name: 'Main' });
-      const barTop = (await bar.count()) > 0 ? (await bar.boundingBox())!.y : viewportH;
-      expect(box!.y).toBeGreaterThanOrEqual(0);
-      expect(box!.y + box!.height).toBeLessThanOrEqual(barTop);
-      // Nothing sits on top of the control's centre.
-      const covered = await action.evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-        return !(top === el || el.contains(top));
+/** Words of the controls these layout checks look for, per interface language. */
+const WORDS = {
+  en: { add: 'Add to order', show: 'Show to vendor', nav: 'Main' },
+  vi: { add: 'Thêm vào đơn', show: 'Đưa chủ quán xem', nav: 'Điều hướng chính' },
+} as const;
+
+/** Settings → Language. Everything after this is read in the chosen language. */
+async function setLanguage(page: Page, lang: UiLang) {
+  if (lang === 'en') return;
+  await page.goto('/settings');
+  await page.getByRole('radio', { name: 'Tiếng Việt' }).check();
+  await expect(page.getByRole('heading', { name: 'Cài đặt' })).toBeVisible();
+}
+
+/** The usual setup for a layout check: onboarded, demo clock, a Bún chả in the order, then the interface language. */
+async function layoutSetup(page: Page, lang: UiLang, opts: { larger?: boolean; preset?: 'Vegetarian' } = {}) {
+  await onboard(page, opts.preset ? { preset: opts.preset } : {});
+  await setDemoClock(page, CLOCK);
+  await addToOrder(page, 'bun-cha');
+  if (opts.larger) {
+    await page.goto('/settings');
+    await page.getByText('Larger', { exact: true }).click();
+  }
+  await setLanguage(page, lang);
+}
+
+for (const lang of ['en', 'vi'] as const) {
+  const words = WORDS[lang];
+  const suffix = lang === 'vi' ? ' in Vietnamese' : '';
+
+  test.describe(`layout at 390 × 844${suffix}`, () => {
+    for (const path of ['/', '/explore', '/stall/s01', '/dish/pho-bo', '/order', '/order/card', '/tour', '/admin']) {
+      test(`no horizontal overflow on ${path}`, async ({ page }) => {
+        await layoutSetup(page, lang);
+        await page.goto(path);
+        await expect(page.locator('main')).toBeVisible();
+        const width = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth }));
+        expect(width.scroll).toBeLessThanOrEqual(width.inner);
       });
-      expect(covered).toBe(false);
-    });
-  }
+    }
 
-  for (const path of ['/order', '/dish/pho-bo']) {
-    test(`at text size Larger the last control does not touch the Order disc on ${path}`, async ({ page }) => {
-      await onboard(page);
-      await setDemoClock(page, CLOCK);
-      await addToOrder(page, 'bun-cha');
-      await page.goto('/settings');
-      await page.getByText('Larger', { exact: true }).click();
-      await page.goto(path);
-      await expect(page.locator('main')).toBeVisible();
-      // Make the screen taller than the viewport, so that "full scroll" is real on every screen.
-      await page.locator('main').evaluate((el) => { el.style.minHeight = '2400px'; });
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      const edges = await page.evaluate(() => {
-        // The bottom bar (and its disc) exists only on the tab screens; elsewhere the viewport edge is the limit.
-        const found = document.querySelector('.bottom-nav__disc')?.getBoundingClientRect();
-        const ring = 4; // the disc's box-shadow ring, which is part of what the eye sees
-        const discTop = found ? found.top - ring : window.innerHeight;
-        const main = document.querySelector('main')!;
-        const contentEnd = main.getBoundingClientRect().bottom - parseFloat(getComputedStyle(main).paddingBottom);
-        return { discTop, contentEnd };
+    for (const [path, role, name] of [
+      ['/dish/pho-bo', 'button', words.add],
+      ['/order', 'link', words.show],
+    ] as const) {
+      test(`bottom bar does not cover "${name}" on ${path}`, async ({ page }) => {
+        await layoutSetup(page, lang);
+        await page.goto(path);
+        const action = page.getByRole(role, { name }).first();
+        await action.scrollIntoViewIfNeeded();
+        const box = await action.boundingBox();
+        expect(box).not.toBeNull();
+        const viewportH = page.viewportSize()!.height;
+        const bar = page.getByRole('navigation', { name: words.nav });
+        const barTop = (await bar.count()) > 0 ? (await bar.boundingBox())!.y : viewportH;
+        expect(box!.y).toBeGreaterThanOrEqual(0);
+        expect(box!.y + box!.height).toBeLessThanOrEqual(barTop);
+        // Nothing sits on top of the control's centre.
+        const covered = await action.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return !(top === el || el.contains(top));
+        });
+        expect(covered).toBe(false);
       });
-      expect(edges.contentEnd).toBeLessThanOrEqual(edges.discTop);
-    });
-  }
+    }
 
-  test('vendor card text is not clipped on /order/card', async ({ page }) => {
-    await onboard(page, { preset: 'Vegetarian' });
-    await setDemoClock(page, CLOCK);
-    await addToOrder(page, 'bun-cha');
-    await page.goto('/order/card');
-    const area = page.getByTestId('vendor-area');
-    await expect(area).toBeVisible();
-    const sizes = await area.evaluate((el) => {
-      const clipped = [...el.querySelectorAll<HTMLElement>('*')]
-        .filter((c) => c.scrollWidth > c.clientWidth + 1)
-        .map((c) => c.className || c.tagName);
-      return { scroll: el.scrollWidth, client: el.clientWidth, clipped };
+    for (const path of ['/order', '/dish/pho-bo']) {
+      test(`at text size Larger the last control does not touch the Order disc on ${path}`, async ({ page }) => {
+        await layoutSetup(page, lang, { larger: true });
+        await page.goto(path);
+        await expect(page.locator('main')).toBeVisible();
+        // Make the screen taller than the viewport, so that "full scroll" is real on every screen.
+        await page.locator('main').evaluate((el) => { el.style.minHeight = '2400px'; });
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        const edges = await page.evaluate(() => {
+          // The bottom bar (and its disc) exists only on the tab screens; elsewhere the viewport edge is the limit.
+          const found = document.querySelector('.bottom-nav__disc')?.getBoundingClientRect();
+          const ring = 4; // the disc's box-shadow ring, which is part of what the eye sees
+          const discTop = found ? found.top - ring : window.innerHeight;
+          const main = document.querySelector('main')!;
+          const contentEnd = main.getBoundingClientRect().bottom - parseFloat(getComputedStyle(main).paddingBottom);
+          return { discTop, contentEnd };
+        });
+        expect(edges.contentEnd).toBeLessThanOrEqual(edges.discTop);
+        // And the last interactive element itself, measured against the disc's box at full scroll.
+        const last = await page.evaluate(() => {
+          const controls = [...document.querySelectorAll('main button, main a, main input, main select')]
+            .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+          const el = controls[controls.length - 1]!;
+          const box = el.getBoundingClientRect();
+          const disc = document.querySelector('.bottom-nav__disc')?.getBoundingClientRect();
+          const ring = 4;
+          return {
+            label: `${el.tagName.toLowerCase()} ${(el.textContent ?? '').trim().slice(0, 30)}`,
+            bottom: box.bottom, discTop: disc ? disc.top - ring : window.innerHeight,
+          };
+        });
+        expect(last.bottom, `${last.label} must end above the disc`).toBeLessThanOrEqual(last.discTop);
+      });
+    }
+
+    for (const path of ['/order', '/dish/pho-bo']) {
+      test(`in a short viewport the last control on ${path} is reachable and clear of the Order disc, without any stretching`, async ({ page }) => {
+        await layoutSetup(page, lang, { larger: true });
+        await page.setViewportSize({ width: 390, height: 520 }); // short enough that the real page must scroll
+        await page.goto(path);
+        await expect(page.locator('main')).toBeVisible();
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        const m = await page.evaluate(() => {
+          const controls = [...document.querySelectorAll('main button, main a, main input, main select')]
+            .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+          const el = controls[controls.length - 1]!;
+          const b = el.getBoundingClientRect();
+          const d = document.querySelector('.bottom-nav__disc')?.getBoundingClientRect();
+          const ring = 4;
+          const hitsDisc = d !== undefined
+            && !(b.bottom <= d.top - ring || b.top >= d.bottom + ring || b.right <= d.left - ring || b.left >= d.right + ring);
+          return {
+            label: `${el.tagName.toLowerCase()} ${(el.textContent ?? '').trim().slice(0, 30)}`,
+            top: b.top, bottom: b.bottom, inner: window.innerHeight, scrolls: document.documentElement.scrollHeight > window.innerHeight, hitsDisc,
+          };
+        });
+        expect(m.scrolls, 'the page must really scroll in this viewport').toBe(true);
+        expect(m.top, `${m.label} must be inside the viewport`).toBeGreaterThanOrEqual(0);
+        expect(m.bottom, `${m.label} must be inside the viewport`).toBeLessThanOrEqual(m.inner);
+        expect(m.hitsDisc, `${m.label} must not touch the Order disc`).toBe(false);
+      });
+    }
+
+    test('vendor card text is not clipped on /order/card', async ({ page }) => {
+      await layoutSetup(page, lang, { preset: 'Vegetarian' });
+      await page.goto('/order/card');
+      const area = page.getByTestId('vendor-area');
+      await expect(area).toBeVisible();
+      const sizes = await area.evaluate((el) => {
+        const clipped = [...el.querySelectorAll<HTMLElement>('*')]
+          .filter((c) => c.scrollWidth > c.clientWidth + 1)
+          .map((c) => c.className || c.tagName);
+        return { scroll: el.scrollWidth, client: el.clientWidth, clipped };
+      });
+      expect(sizes.scroll).toBeLessThanOrEqual(sizes.client);
+      expect(sizes.clipped).toEqual([]);
     });
-    expect(sizes.scroll).toBeLessThanOrEqual(sizes.client);
-    expect(sizes.clipped).toEqual([]);
   });
-});
 
-test.describe('touch targets', () => {
-  for (const path of ['/', '/explore', '/dish/pho-bo', '/order', '/tour', '/settings']) {
-    test(`every visible control on ${path} is at least 44 px high`, async ({ page }) => {
-      await onboard(page);
-      await setDemoClock(page, CLOCK);
-      await addToOrder(page, 'bun-cha');
-      await page.goto(path);
-      await expect(page.locator('main')).toBeVisible();
-      const small = await page.evaluate(() => {
-        // Exclusions: only an inline text link inside a sentence (a link whose parent is a <p> or <li> with other text).
-        const inlineLink = (el: Element) => el.tagName === 'A'
-          && ['P', 'LI'].includes(el.parentElement?.tagName ?? '')
-          && (el.parentElement?.textContent ?? '').trim() !== (el.textContent ?? '').trim()
-          && getComputedStyle(el).display === 'inline';
-        return [...document.querySelectorAll('button, a, input, select')]
-          .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')
-          .filter((el) => !inlineLink(el))
-          .map((el) => ({ el: `${el.tagName.toLowerCase()}.${el.className} ${(el.textContent ?? '').trim().slice(0, 30)}`, h: el.getBoundingClientRect().height }))
-          .filter((x) => x.h < 43.5);
+  test.describe(`touch targets${suffix}`, () => {
+    for (const path of ['/', '/explore', '/dish/pho-bo', '/order', '/tour', '/settings']) {
+      test(`every visible control on ${path} is at least 44 px high`, async ({ page }) => {
+        await layoutSetup(page, lang);
+        await page.goto(path);
+        await expect(page.locator('main')).toBeVisible();
+        const small = await page.evaluate(() => {
+          // Exclusions: only an inline text link inside a sentence (a link whose parent is a <p> or <li> with other text).
+          const inlineLink = (el: Element) => el.tagName === 'A'
+            && ['P', 'LI'].includes(el.parentElement?.tagName ?? '')
+            && (el.parentElement?.textContent ?? '').trim() !== (el.textContent ?? '').trim()
+            && getComputedStyle(el).display === 'inline';
+          return [...document.querySelectorAll('button, a, input, select')]
+            .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')
+            .filter((el) => !inlineLink(el))
+            .map((el) => ({ el: `${el.tagName.toLowerCase()}.${el.className} ${(el.textContent ?? '').trim().slice(0, 30)}`, h: el.getBoundingClientRect().height }))
+            .filter((x) => x.h < 43.5);
+        });
+        expect(small).toEqual([]);
       });
-      expect(small).toEqual([]);
-    });
-  }
-});
+    }
+  });
+}
 
 test('screenshots of the main screens', async ({ page }) => {
   test.skip(!process.env['SHOTS'], 'set SHOTS=1 to regenerate the screenshots');
+  test.setTimeout(120_000);
   await onboard(page, { preset: 'Vegetarian' });
   await setDemoClock(page, CLOCK);
   const shot = async (path: string, name: string, fullPage = true) => {
@@ -340,10 +439,17 @@ test('screenshots of the main screens', async ({ page }) => {
   await shot('/order', '06-order');
   await shot('/order/card', '07-vendor-card', false);
   await shot('/diet-card/banh-mi-chay', '08-diet-card');
+  await shot('/diet-card/banh-cuon', '08d-diet-card-not-for-you');
+  // A profile that leaves banh-cuon askable: fish sauce (can be left out) and a shellfish allergy (may contain).
+  await page.evaluate(() => localStorage.setItem('streetbite.v1.profile',
+    JSON.stringify({ avoid: ['fish_sauce'], allergies: ['shellfish'] })));
   await shot('/diet-card/banh-cuon', '08b-diet-card-contains');
   await page.getByRole('button', { name: 'Không', exact: true }).click();
   await expect(page.getByText('Question 2 of 2')).toBeVisible();
   await page.screenshot({ path: `${SHOTS}08c-diet-card-can-omit.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Được', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Add to order' })).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}08e-diet-card-safe.png`, fullPage: true });
   await page.goto('/dish/pho-bo');
   await page.getByRole('button', { name: 'Add to order' }).click();
   await expect(page.getByRole('dialog', { name: 'Add this dish anyway?' })).toBeVisible();
@@ -356,6 +462,35 @@ test('screenshots of the main screens', async ({ page }) => {
   await shot('/sim/vendor', '12-vendor-simulator');
   await shot('/admin', '13-back-office');
   await shot('/admin/bookings', '14-back-office-bookings');
+
+  // The same screens with the interface in Vietnamese.
+  await setLanguage(page, 'vi');
+  await shot('/', 'vi-01-home');
+  await shot('/explore', 'vi-02-explore-list');
+  await shot('/stall/s01', 'vi-03-stall');
+  await shot('/dish/banh-mi-chay', 'vi-04-dish');
+  await shot('/order', 'vi-05-order');
+  await shot('/order/card', 'vi-06-vendor-card', false);
+  await shot('/diet-card/banh-cuon', 'vi-07-diet-card');
+  await page.getByRole('button', { name: 'Không', exact: true }).click();
+  await expect(page.getByText('Câu hỏi 2/2')).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}vi-07b-diet-card-can-omit.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Được', exact: true }).click();
+  await page.screenshot({ path: `${SHOTS}vi-07c-diet-card-safe.png`, fullPage: true });
+  await page.goto('/dish/pho-bo');
+  await page.getByRole('button', { name: 'Thêm vào đơn' }).click();
+  await expect(page.getByRole('dialog', { name: 'Vẫn thêm món này vào đơn?' })).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}vi-08-add-warning-sheet.png` });
+  await page.getByRole('button', { name: 'Hủy' }).click();
+  await shot('/tour', 'vi-09-tour');
+  await shot('/guide', 'vi-10-guide');
+  await shot('/settings', 'vi-11-settings');
+  await shot('/admin', 'vi-12-back-office');
+
+  // Back to English for the sun-mode shots.
+  await page.goto('/settings');
+  await page.getByRole('radio', { name: 'English' }).check();
   await sunModeOn(page);
   await shot('/', '15-home-sun', false);
   await shot('/dish/banh-mi-chay', '16-dish-sun');

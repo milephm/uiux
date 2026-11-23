@@ -44,7 +44,7 @@ test('a removable substance asks whether it can be left out', () => {
   const q = buildDietQuestions(stallById('s04')!, dishById('banh-cuon')!, { avoid: ['fish_sauce'], allergies: [] });
   expect(q).toEqual([{
     kind: 'can_omit', substances: ['fish_sauce'],
-    question: 'Cô ơi, món Bánh cuốn nhân thịt bỏ nước mắm ra được không ạ?',
+    question: 'Cô ơi, món Bánh cuốn nhân thịt không cho nước mắm được không ạ?',
     english: 'Can Bánh cuốn nhân thịt be made without fish sauce?',
   }]);
 });
@@ -54,7 +54,7 @@ test('a may-contain hit comes first, then the can-omit question', () => {
   expect(q.map((x) => x.kind)).toEqual(['contains', 'can_omit']);
   expect(q[0]!.question).toBe('Cô ơi, món Bánh cuốn nhân thịt có tôm, cua, ốc, sò không ạ?');
   expect(q[0]!.english).toBe('Does Bánh cuốn nhân thịt contain shellfish?');
-  expect(q[1]!.question).toBe('Cô ơi, món Bánh cuốn nhân thịt bỏ nước mắm ra được không ạ?');
+  expect(q[1]!.question).toBe('Cô ơi, món Bánh cuốn nhân thịt không cho nước mắm được không ạ?');
 });
 
 test('the contains question names only what is in doubt', () => {
@@ -96,4 +96,28 @@ test('approved substance names: tree nuts carry examples, shellfish names the gr
   expect(SUBSTANCES.shellfish.vi).toBe('tôm, cua, ốc, sò');
   expect(SUBSTANCES.gluten.vi).toBe('bột mì');
   expect(allergyWarnings('em', ['tree_nut'])[0]!.title).toBe('EM BỊ DỊ ỨNG CÁC LOẠI HẠT CÂY (HẠT ĐIỀU, ÓC CHÓ, HẠNH NHÂN)');
+});
+
+test('2c: a dish that is not for you asks nothing', () => {
+  const veg = { avoid: PRESETS.vegetarian, allergies: [] };
+  expect(buildDietQuestions(stallById('s04')!, dishById('banh-cuon')!, veg)).toEqual([]);
+  expect(buildDietQuestions(stallById('s01')!, dishById('pho-bo')!, veg)).toEqual([]);
+  expect(buildDietQuestions(stallById('s07')!, dishById('bun-cha')!, { avoid: ['pork'], allergies: [] })).toEqual([]);
+});
+
+test('2d: an unconfirmed dish does not ask about the same removable substance twice', () => {
+  const unconfirmed = { ...dishById('banh-cuon')!, vendorConfirmedOn: undefined, associationVerifiedOn: undefined };
+  const q = buildDietQuestions(stallById('s04')!, unconfirmed, { avoid: ['fish_sauce'], allergies: [] });
+  expect(q.map((x) => x.kind)).toEqual(['contains']);
+  expect(q[0]!.substances).toEqual(['fish_sauce']);
+});
+
+test('round 2: the can-omit question asks for all listed items ("và"/"and"), the contains question keeps "hoặc"/"or"', () => {
+  const dish = { ...dishById('banh-cuon')!, removable: ['pork' as const, 'fish_sauce' as const], mayContain: ['shellfish' as const, 'egg' as const] };
+  const q = buildDietQuestions(stallById('s04')!, dish, { avoid: ['pork', 'fish_sauce'], allergies: ['shellfish', 'egg'] });
+  expect(q.map((x) => x.kind)).toEqual(['contains', 'can_omit']);
+  expect(q[0]!.question).toBe('Cô ơi, món Bánh cuốn nhân thịt có tôm, cua, ốc, sò hoặc trứng không ạ?');
+  expect(q[0]!.english).toBe('Does Bánh cuốn nhân thịt contain shellfish or egg?');
+  expect(q[1]!.question).toBe('Cô ơi, món Bánh cuốn nhân thịt không cho thịt lợn và nước mắm được không ạ?');
+  expect(q[1]!.english).toBe('Can Bánh cuốn nhân thịt be made without pork and fish sauce?');
 });

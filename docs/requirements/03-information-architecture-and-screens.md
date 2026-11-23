@@ -105,9 +105,10 @@ StreetBite
 - Disclaimer at the bottom.
 
 ### V7 Diet question card — FR-13
-- Same layout as V6. Vendor area asks whether the dish contains the avoided substances, by name.
-- Two very large areas: **Có** / **Không**.
-- After a tap, English explanation and next step: "Không" → "Add to order"; "Có" → "Find another dish".
+- Same layout as V6. Vendor area asks up to two questions, one after the other, each naming the substances: **Contains** ("does the dish contain …?", answers **Có** / **Không**) and **Can omit** ("can it be made without …?", answers **Được** / **Không được**). Doc 04 §6 says when each is asked; a substance asked about in the first question is not asked again in the second.
+- Between two questions the screen shows only the progress line "Question 2 of 2"; the answer to the first question is cleared.
+- After the last answer there is an outcome. English explanation and next step: safe → "Add to order"; not safe → "Find another dish". The two answer areas are then disabled (muted, still readable) until the visitor taps "Ask again".
+- A dish that is *Not for you* (it contains something avoided that cannot be left out) is not askable: the screen shows "This dish contains {list}, which you avoid." with a link "Find another dish" → V2, and no questions.
 
 ### V8 Tour — FR-19
 - What the tour is: stops, duration, when it runs and why ("after the morning rush, so regulars keep their seats").

@@ -22,3 +22,13 @@ test('approved wording: one word for the vendor, plain names for the tour and th
   expect(t('en', 'tour.contact')).toBe('Phone or email');
   expect(t('en', 'tour.next.pending')).toBe('The association will confirm by phone or email.');
 });
+
+test('review copy fixes', () => {
+  expect(t('vi', 'diet.omitYes')).toBe('Chủ quán trả lời: được, có thể bỏ');
+  expect(t('vi', 'warn.notForYou', { list: 'thịt' })).toBe('Món này có thứ bạn kiêng: thịt.');
+  expect(t('vi', 'warn.title')).toBe('Vẫn thêm món này vào đơn?');
+  expect(t('vi', 'explore.locationOff')).toBe('Không lấy được vị trí — đang xếp luân phiên.');
+  expect(t('en', 'explore.locationOff')).toBe('Could not get your location — showing the fair order.');
+  expect(t('vi', 'diet.backToDish')).toBe('Xem lại món');
+  expect(t('vi', 'nav.label')).toBe('Điều hướng chính');
+});

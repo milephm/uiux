@@ -27,13 +27,18 @@
   min-height: 88px; font-size: var(--t-vendor-lg); line-height: var(--t-vendor-lg-lh);
   overflow-wrap: anywhere;
 }
+/* After an outcome the answers are locked: muted by colour and a dashed edge, not by opacity, so the words stay readable. */
+.vendor-card__answers .btn:disabled {
+  opacity: 1; cursor: not-allowed;
+  background: var(--surface-warm); color: var(--ink-soft); border: var(--outline-w) dashed var(--ink-soft);
+}
 
-.card-bar { display: flex; align-items: center; gap: var(--space-2); font-size: var(--t-label); line-height: var(--t-label-lh); }
+.card-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--t-label); line-height: var(--t-label-lh); }
 .card-bar__back {
   display: grid; place-items: center; width: var(--touch-min); height: var(--touch-min);
   border: 0; background: none; cursor: pointer;
 }
-.card-bar__name { flex: 1; font-weight: var(--w-bold); }
+.card-bar__name { flex: 1 1 40%; font-weight: var(--w-bold); }
 .card-bar__offline {
   display: inline-flex; align-items: center; gap: var(--space-1);
   padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill);

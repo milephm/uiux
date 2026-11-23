@@ -39,7 +39,7 @@ export function useFilteredStalls(stalls: Stall[], dishes: Dish[]): Stall[] {
   return anyOn ? stallsOfDishes(stalls, dishes) : stalls;
 }
 
-/** `dishes` ordered for "Right for now": open and sold today first, then by diet fit, then seed order. */
+/** `dishes` ordered for "Good right now": open and sold today first, then by diet fit, then seed order. */
 export function useSortedForNow(dishes: Dish[]): Dish[] {
   const profile = useProfile((s) => s.profile);
   const updates = useService((s) => s.updates);

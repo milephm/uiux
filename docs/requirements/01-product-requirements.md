@@ -100,7 +100,7 @@ Phase: **P** = prototype, **M** = MVP only. "Traces" links to Assignment #1 user
 | FR-08 | Each dish gets one of three fit labels against the profile — *Fits you*, *Ask first*, *Not for you* — always as text plus icon. Unconfirmed information can never be *Fits you*. | P | UR5, S2, P8 |
 | FR-09 | "Confirmed by vendor · verified by association" badge with date; unconfirmed items are visibly marked. | P | UR5, UR9, P8 |
 | FR-10 | Dishes sold only on lunar 1st/15th say so, and show whether today is such a day. | P | UR5, P4 |
-| FR-11 | Build an order from one stall: quantity plus the options that stall already offers (e.g. less chili, no onion). | P | UR6, S3 |
+| FR-11 | Build an order from one stall: quantity plus the options that stall already offers (e.g. less chili, no spring onion). | P | UR6, S3 |
 | FR-12 | "Show to vendor" card: full screen, large Vietnamese text, correct form of address, allergy/diet warning added automatically, English mirror for the visitor, flip-180° button. Works offline. | P | UR6, S3, P7 |
 | FR-13 | Diet question card: asks the vendor in Vietnamese whether a dish contains the things the visitor avoids, with large Có / Không areas the vendor can point at. | P | UR6, P4 |
 | FR-14 | Stall routine and eating tips per dish and in one Guide screen: sit and say the dish name, taste first, herbs and sauces, tissues may cost extra, ask before filming, do not ask to change the recipe, do not linger at busy times. | P | UR7, S4, P6 |

@@ -58,7 +58,7 @@ export function filterDishes(
 const FIT_RANK = { fits: 0, ask_first: 1, not_for_you: 2 } as const;
 
 /**
- * "Right for now": dishes of stalls that are open candidates and sold today first, then by diet
+ * "Good right now": dishes of stalls that are open candidates and sold today first, then by diet
  * fit (not with an empty profile), then seed order. Sorts only; nothing is removed.
  */
 export function sortForNow(

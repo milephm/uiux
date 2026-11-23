@@ -4,6 +4,7 @@ import { stallById } from '../data/stalls';
 import type { StatusUpdate } from './types';
 import { PRESETS } from './substances';
 import { orderWarnings } from './orderWarnings';
+import { displayStatus } from './status';
 
 const veg = { avoid: PRESETS.vegetarian, allergies: [] };
 const none = { avoid: [], allergies: [] };
@@ -48,6 +49,14 @@ test('an old update, an open update and the usual pattern do not warn', () => {
   expect(orderWarnings(dish, stall, none, update('s01', 'sold_out', '2026-11-22T00:40:00Z'), MORNING)).toEqual([]);
   expect(orderWarnings(dish, stall, none, update('s01', 'open', '2026-11-23T00:40:00Z'), MORNING)).toEqual([]);
   expect(orderWarnings(dish, stall, none, undefined, new Date('2026-11-22T20:00:00Z'))).toEqual([]);
+});
+
+test('3a: "may be sold out" does not warn', () => {
+  const dish = dishById('pho-bo')!;
+  const stall = stallById('s01')!;
+  const AFTER_USUAL_END = new Date('2026-11-23T05:00:00Z'); // 12:00, after the 11:30 usual end
+  expect(displayStatus(stall, update('s01', 'open', '2026-11-23T00:40:00Z'), AFTER_USUAL_END).state).toBe('may_be_sold_out');
+  expect(orderWarnings(dish, stall, none, update('s01', 'open', '2026-11-23T00:40:00Z'), AFTER_USUAL_END)).toEqual([]);
 });
 
 test('several reasons come in order', () => {

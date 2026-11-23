@@ -88,7 +88,7 @@ Data invariants: every `dish.stallId` exists; `price.min ≤ price.max`; `remova
 | soy | soy | đậu nành | Allergies |
 | sesame | sesame | vừng (mè) | Allergies |
 
-Notes on the Vietnamese names. They are printed on cards for vendors, so each must be a word a vendor uses. "Bột mì" (wheat flour) is the word vendors know for gluten, but it is narrower: gluten is also in soy sauce and in wheat-gluten products such as mì căn. "Lạc" is the usual word in the north; "đậu phộng" is added for visitors from the south. "Tôm, cua, ốc, sò" names the whole shellfish group, molluscs included.
+Notes on the Vietnamese names. They are printed on cards for vendors, so each must be a word a vendor uses. "Bột mì" (wheat flour) is the word vendors know for gluten, but it is narrower: gluten is also in soy sauce and in wheat-gluten products such as mì căn. "Lạc" is the usual word in the north; "đậu phộng" is added for vendors from the south. "Tôm, cua, ốc, sò" names the whole shellfish group, molluscs included.
 
 Presets (set `avoid`; the user may then untick any item):
 
@@ -181,12 +181,12 @@ Self-reference term from `ownerTerm`: `cô`, `chú`, `bác`, `bà` → `cháu`; 
 | Vendor buttons | `Có` · `Hết món` |
 | English mirror | `Excuse me, I'd like {qty nameVi (options en), …}. {I'm allergic to {en list}. }{I don't eat {en list}. }Thank you.` |
 
-Diet questions (V7) — up to two, asked one after the other on the same screen. `{list}` is the Vietnamese substance names joined with ", " and "hoặc" before the last (English: ", " and " or ").
+Diet questions (V7) — up to two, asked one after the other on the same screen. `{list}` is the Vietnamese substance names joined with ", " and a conjunction before the last (English: ", " and the English conjunction). The Contains question uses "hoặc" / "or" (does it have any of these?); the Can omit question uses "và" / "and" (a "yes" must promise to leave out all of them): `không cho thịt lợn và nước mắm` / `without pork and fish sauce`.
 
 1. **Contains** — asked when `avoided ∩ mayContain` is non-empty, or when the dish is unconfirmed (the list is then all of `avoided`). `{Term} ơi, món {nameVi} có {list} không ạ?` · English `Does {nameVi} contain {en list}?` · vendor buttons `Có` · `Không`. `Không` goes on to the next question, or to the "safe" outcome if there is none; `Có` ends in the "not safe" outcome.
-2. **Can omit** — asked when `avoided ∩ removable` is non-empty. `{Term} ơi, món {nameVi} bỏ {list} ra được không ạ?` · English `Can {nameVi} be made without {en list}?` · vendor buttons `Được` · `Không được`. `Được` ends in the "safe" outcome; `Không được` in the "not safe" outcome.
+2. **Can omit** — asked when `avoided ∩ removable` is non-empty, for the substances that the Contains question did not already name (an unconfirmed dish asks about all of `avoided` in the first question, so it has no second one). `{Term} ơi, món {nameVi} không cho {list} được không ạ?` · English `Can {nameVi} be made without {en list}?` · vendor buttons `Được` · `Không được`. `Được` ends in the "safe" outcome; `Không được` in the "not safe" outcome.
 
-A confirmed dish with no hit in `mayContain` or `removable` has nothing to ask. Answer feedback (English): `The vendor says: yes, it does` / `…no, it does not` (contains) and `…yes, it can be left out` / `…no, it cannot be left out` (can omit). The "safe" outcome offers "Add to order"; the "not safe" outcome offers "Find another dish".
+A dish whose fit is `not_for_you` (rule 1 of §5) is never asked about: V7 says "This dish contains {list}, which you avoid." / "Món này có thứ bạn kiêng: {list}." and offers "Find another dish". A confirmed dish with no hit in `mayContain` or `removable` has nothing to ask. Answer feedback (English): `The vendor says: yes, it does` / `…no, it does not` (contains) and `…yes, it can be left out` / `…no, it cannot be left out` (can omit). The "safe" outcome offers "Add to order"; the "not safe" outcome offers "Find another dish". Once there is an outcome the vendor answer buttons are disabled until "Ask again". Between the two questions the previous answer is cleared and the screen shows only "Question 2 of 2".
 
 Tour request validation:
 
