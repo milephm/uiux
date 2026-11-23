@@ -134,9 +134,10 @@ Normalise the message before matching: trim, lower-case, remove Vietnamese diacr
 
 | Normalised text | Meaning |
 |---|---|
-| `1`, `mo`, `mo hang`, `mo cua`, `open` | status `open` |
-| `2`, `het`, `het hang`, `sold out` | status `sold_out` |
-| `3`, `nghi`, `dong`, `dong cua`, `closed` | status `closed` |
+| `1`, `mot`, `mo`, `mo hang`, `mo cua`, `mo lai`, `ban`, `dang ban`, `van ban`, `open` | status `open` |
+| `2`, `hai`, `het`, `het hang`, `het mon`, `da het`, `da het hang`, `sold out` | status `sold_out` |
+| `3`, `ba`, `nghi`, `nghi ban`, `khong ban`, `dong`, `dong cua`, `closed` | status `closed` |
+| one of the above with `nhan`, `so`, `quan` or `hom nay` in front, or `roi`, `hom nay`, `a`, `nhe`, `nha` at the end (repeated as needed) | the same status: `nhan so 1`, `het roi a`, `hom nay nghi` |
 | starts with `sua` followed by a space or `:` | correction; the text is everything after the keyword, with its original diacritics. If nothing is left after the keyword (`sua`, `sua:`, `Sửa: `), the message is unknown: nothing is queued and the vendor gets the unknown reply |
 | anything else, or empty | unknown |
 

@@ -53,42 +53,44 @@ Signature: ______________________  Date: ____ / ____ / 2026
 
 *(Team use)* Participant code: ________  Moderator: ________
 
-### 1.2 Giấy đồng ý tham gia (tiếng Việt)
+### 1.2 Tờ đồng ý tham gia (tiếng Việt)
+
+*Moderator note (not printed):* the form is written to be read. When you read it aloud to a vendor, say "nhóm cháu" for "chúng tôi" and "nhóm", say the one word you are using (cô, chú, bác…) for "anh/chị/cô/chú/bác", and turn each tick box into a question: "Cô có đồng ý cho… không ạ?". Leave the contact line with the vendor on a slip of paper if they want it.
 
 **Tham gia thử nghiệm ứng dụng StreetBite (bản thử)**
 
 **Chúng tôi là ai.** Nhóm Vietopia, sinh viên học phần Tương tác người – máy, Đại học Bách khoa Hà Nội. Liên hệ: [tên trưởng nhóm], [email], [số điện thoại].
 
-**Chúng tôi thử cái gì.** Một bản thử ứng dụng điện thoại giúp khách tìm quán và gọi món ăn đường phố. **Chúng tôi thử ứng dụng, không phải thử anh/chị/cô/chú.** Chỗ nào khó dùng là lỗi của ứng dụng.
+**Chúng tôi thử cái gì.** Một bản thử ứng dụng điện thoại giúp khách tìm quán và gọi món ăn đường phố. **Chúng tôi xem ứng dụng có dễ dùng không, không phải kiểm tra anh/chị/cô/chú/bác.** Chỗ nào khó dùng là lỗi của ứng dụng.
 
-**Anh/chị/cô/chú sẽ làm gì.** Làm vài việc ngắn trên điện thoại, cho điểm từ 1 đến 5 sau mỗi việc, và trả lời vài câu hỏi. Mất khoảng 15 phút (chủ quán) hoặc 25 phút (Hội, hướng dẫn viên).
+**Anh/chị/cô/chú sẽ làm gì.** Xem vài màn hình và làm vài việc ngắn trên điện thoại, cho điểm từ 1 đến 5 sau mỗi việc, và trả lời vài câu hỏi (riêng Hội và hướng dẫn viên: thêm một phiếu mười câu). Mất khoảng 15 phút (chủ quán) hoặc 25 phút (Hội, hướng dẫn viên).
 
-**Lưu ý: thông tin trong ứng dụng không phải thật.** Các quán, món ăn, giá và thông tin ăn kiêng trong bản thử đều do nhóm dựng lên để thử nghiệm.
+**Lưu ý: thông tin trong ứng dụng không phải thật.** Các quán, món ăn, giá và thông tin ăn kiêng trong bản thử đều do nhóm dựng lên để thử nghiệm. Xin đừng dựa vào đó để chọn món ăn thật.
 
-**Quyền của anh/chị/cô/chú.**
+**Quyền của anh/chị/cô/chú/bác.**
 - Tham gia là tự nguyện.
 - Có thể dừng bất cứ lúc nào, không cần nói lý do.
 - Có thể bỏ qua bất kỳ câu hỏi nào.
-- Nhóm vẫn gửi quà cảm ơn dù có làm hết hay không.
+- Dù làm hết hay dừng giữa chừng, nhóm vẫn cảm ơn như đã nói: mua hàng của quán (chủ quán) hoặc mời nước (Hội, hướng dẫn viên).
 
 **Thông tin cá nhân.**
 - Nhóm không ghi tên vào ghi chép, chỉ ghi mã số.
-- Tờ giấy này được cất riêng.
-- Nhóm chỉ ghi lại màn hình và tiếng nói chuyện nếu anh/chị/cô/chú đánh dấu đồng ý ở dưới.
-- Bản ghi được lưu ở thư mục riêng của nhóm và xóa trước ngày [ngày].
-- Kết quả được báo cáo không có tên, trong bài báo cáo môn học và buổi trình bày với giảng viên. Nhóm có thể trích lời nói, không kèm tên.
+- Tờ giấy này được cất riêng, không để chung với ghi chép.
+- Nhóm chỉ quay màn hình và ghi âm nếu anh/chị/cô/chú/bác đánh dấu đồng ý ở dưới.
+- Bản quay và bản ghi âm chỉ nhóm giữ, và sẽ xóa trước ngày [ngày].
+- Nhóm viết kết quả vào bài báo cáo môn học và trình bày với thầy cô, không nêu tên ai. Nhóm có thể nhắc lại lời đã nói, nhưng không ghi tên.
 - Nhóm không chụp ảnh mặt.
 
 Xin đánh dấu:
 
 - ☐ Tôi đã đọc (hoặc được đọc cho nghe) tờ giấy này và đồng ý tham gia.
-- ☐ Tôi đồng ý cho ghi lại màn hình điện thoại dùng để thử.
+- ☐ Tôi đồng ý cho quay màn hình điện thoại dùng để thử.
 - ☐ Tôi đồng ý cho ghi âm buổi nói chuyện.
 - ☐ Tôi đồng ý cho chụp ảnh tay và điện thoại (không chụp mặt).
 
 Chữ ký: ______________________  Ngày: ____ / ____ / 2026
 
-*(Nhóm ghi)* Mã số: ________  Người hướng dẫn: ________
+*(Nhóm ghi)* Mã số: ________  Người dẫn buổi thử: ________
 
 ---
 
@@ -126,7 +128,7 @@ Chữ ký: ______________________  Ngày: ____ / ____ / 2026
 | 6 | Dùng Zalo *(Uses Zalo)* | ☐ có ☐ không |
 | 7 | Khách nước ngoài *(Foreign customers)* | ☐ thường xuyên *(often)* ☐ thỉnh thoảng *(sometimes)* ☐ hiếm *(rarely)* |
 | 8 | Giờ bán, giờ đông nhất *(Hours; busiest time)* | __________ |
-| 9 | Đã xem ứng dụng này bao giờ chưa? *(Seen this app before? Yes excludes)* | ☐ chưa ☐ rồi |
+| 9 | Trước hôm nay đã được ai cho xem ứng dụng StreetBite chưa? *(Shown this app before today? Yes excludes)* | ☐ chưa ☐ rồi |
 
 *(Team use)* Code: ________ · Seed stall used in the simulator: #____
 
@@ -134,10 +136,10 @@ Chữ ký: ______________________  Ngày: ____ / ____ / 2026
 
 | # | Câu hỏi *(EN gloss)* | Trả lời |
 |---|---|---|
-| 1 | Vai trò *(Role)* | ☐ thành viên/cán bộ Hội thật *(real association member)* ☐ hướng dẫn viên *(tour guide)* ☐ người thay thế *(proxy)*: công việc ________ |
+| 1 | Vai trò *(Role)* | ☐ người của Hội (thành viên hoặc nhân viên) *(real association member)* ☐ hướng dẫn viên *(tour guide)* ☐ người thay thế *(proxy)*: công việc ________ |
 | 2 | Hiện nhận đặt chỗ, đặt tour bằng gì? *(How are bookings taken now?)* | ☐ điện thoại ☐ Zalo ☐ Facebook ☐ khác ________ |
 | 3 | Thiết bị dùng hằng ngày cho công việc *(Device used for work)* | ☐ điện thoại ☐ máy tính |
-| 4 | Đã xem ứng dụng này bao giờ chưa? *(Seen this app? Yes excludes)* | ☐ chưa ☐ rồi |
+| 4 | Trước hôm nay đã được ai cho xem ứng dụng StreetBite chưa? *(Shown this app before today? Yes excludes)* | ☐ chưa ☐ rồi |
 
 *(Team use)* Code: ________ · S8g done: ☐ yes ☐ no
 
@@ -168,6 +170,7 @@ Chữ ký: ______________________  Ngày: ____ / ____ / 2026
 | READ | Misread a label, status, price or reason (said aloud or acted on) |
 | PRE | Tapped the **Vegetarian** chip while it was on (clears its items) |
 | INP | Form input error or validation message |
+| MIS | Tapped a button they did not mean (says so, or undoes it) |
 | OPT | Wrong or missing option chip |
 | STL | Chose a wrong stall |
 | OFF | Confused by the offline state |
@@ -227,7 +230,8 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 
 - Answer given: ________ ☐ Cơm chay Chị Mai / #5 (correct) ☐ #2 Bánh mì Anh Phúc ☐ #11 Cà phê trứng ☐ other
 - Path: ☐ Home cards ☐ Home "Stalls" row ☐ **Fits my diet** ☐ **Open now** ☐ **Under 50k** ☐ Explore search: "________" ☐ Map ☐ stall page opened
-- Status line read aloud or pointed at: ☐ yes ☐ no
+- Status line read aloud or pointed at during the task: ☐ yes ☐ no
+- Follow-up "What told you that this place is serving right now?": ☐ status line "Open · updated 10:40" ☐ a dish label ☐ nothing in the app ☐ other: ________
 - Way-finding follow-up: ☐ landmark ☐ mini map ☐ **Open in Maps** ☐ none
 - Errors: ____________ · Critical (e.g. says the Ask-first sandwich is fine): ☐ no ☐ yes: ____________
 - Assists (words): ____________
@@ -266,6 +270,7 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 - Card content: ☐ 1 × Bánh mì chay ☐ ít cay (or ☐ không cay) ☐ nhiều rau ☐ diet line "Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm."
 - Path: ☐ Home card ☐ Explore search "________" ☐ stall #2 ☐ **Ask the vendor** used (moderator tapped **Không**) ☐ **View order** ☐ bottom bar **Order**
 - "No dishes found…" seen: ☐ yes, after typing "________"
+- Quantity on the card: __ × · Tapped **Add to order** more than once: ☐
 - Showing: ☐ turned the phone ☐ **Flip 180°** ☐ neither
 - Errors: ____________ · Critical: ☐ no ☐ yes: ____________
 - Rating "I am satisfied with how the app helped me order.": __
@@ -305,6 +310,7 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 **S6 — Offline coffee** · target ≤ 90 s · limit 3:00
 
 - Offline line shown before the task: ☐ yes ☐ no (→ NR) · Reloaded in airplane mode with Home showing: ☐ yes ☐ no (→ NR)
+- Said that the place is not confirmed today: ☐ no ☐ yes, and named #11 (success) ☐ yes, and named no place ("cautious: none named", not completed)
 
 | Start | Stop | Time (s) | Taps | Outcome |
 |---|---|---|---|---|
@@ -341,6 +347,7 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 | Contact | 0912 345 678 | | ☐ (not scored) |
 
 - Validation messages seen: ☐ date ☐ start time ☐ name ☐ phone · Entry: ☐ **Tour** tab ☐ **Walking food tour** card
+- Taps: count the date as 2, whatever is tapped inside the picker · Left the form and lost the input: ☐
 - Errors: ____________ · Rating "I am satisfied with how easy it was to request the tour.": __
 - Quotes / observations:
 
@@ -352,7 +359,8 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 |---|---|---|---|---|
 | | | | | |
 
-- Path: ☐ **Back** → chip (4 taps) ☐ gear → **Edit Safety Profile** (5 taps) ☐ other
+- Path: ☐ **Back** → chip (4 taps) ☐ gear → **Edit Safety Profile** (5 taps) ☐ **Change what I avoid** on the dish page (3 taps) ☐ other
+- Opened **Report wrong information**: ☐ · Chip on Home checked after the task: ☐
 - Final state: ☐ correct (Vegetarian, egg off) ☐ egg still on ☐ PRE trap: Vegetarian cleared (**critical**) ☐ other change
 - Errors: ____________ · Rating "It was easy to put the mistake right.": __
 - Quotes / observations:
@@ -395,7 +403,7 @@ Setting: ☐ at own stall · Customers interrupted: ☐ no ☐ yes (times: __) �
 | | | | ☐ yes ☐ no | |
 
 - Typed ☐ / quick key ☐ · Looked at the card again: ☐ yes ☐ no
-- Rating "Học cách nhắn tin này là dễ.": __
+- Rating "Cách nhắn tin này dễ học.": __
 
 **S7n — Correct a wrong status** · target ≤ 20 s · limit 1:00
 
@@ -403,7 +411,7 @@ Setting: ☐ at own stall · Customers interrupted: ☐ no ☐ yes (times: __) �
 |---|---|---|---|
 | | | | |
 
-- Read the hint "Nhắn nhầm? Nhắn 1 để mở lại." aloud or pointed at it: ☐ yes ☐ no · Rating "Sửa lại khi nhắn nhầm là dễ.": __
+- Read the hint "Nhắn nhầm? Nhắn 1 để mở lại." aloud or pointed at it: ☐ yes ☐ no · Rating "Nhắn nhầm thì sửa lại dễ.": __
 
 **S5 — Sold out at 07:40** · target ≤ 10 s · limit 1:00
 
@@ -412,17 +420,19 @@ Setting: ☐ at own stall · Customers interrupted: ☐ no ☐ yes (times: __) �
 | | | | |
 
 - Reply understood ("Tin trả lời nói gì ạ?" → says it is recorded as sold out): ☐ yes ☐ no · words: ________
-- Rating "Việc nhắn một tin như thế này không làm cô mất thêm công.": __
+- Rating "Việc nhắn một tin như thế này không làm cô mất thêm công.": __ · Spoken check "có mất thêm công hay không": ☐ mất thêm công ☐ không mất thêm công
 
 **Message log** (every message the vendor sends)
 
-| # | Task | Text sent | Typed / key | Reply: accepted / "Chưa hiểu…" |
-|---|---|---|---|---|
-| 1 | TRN | | | |
-| 2 | S7n (instructed "3") | | | |
-| 3 | S7n correction | | | |
-| 4 | S5 | | | |
-| 5 | | | | |
+| # | Task | Text sent | Typed / key | Kind: digit / word / phrase / Sửa / empty | Reply: accepted / "Chưa hiểu…" |
+|---|---|---|---|---|---|
+| 1 | TRN | | | | |
+| 2 | S7n (instructed "3") | | | | |
+| 3 | S7n correction | | | | |
+| 4 | S5 | | | | |
+| 5 | | | | | |
+
+An empty message gets no reply: write "(empty)" and do not count it as a message.
 
 Accepted: __ of __
 
@@ -432,9 +442,9 @@ Quotes / observations:
 
 ### 3.3 Association session sheet
 
-| Code | Date | Role | Moderator / observer | Recording |
-|---|---|---|---|---|
-| ASC__ | __/__/2026 | ☐ real association ☐ guide ☐ proxy (________) | | ☐ screen ☐ audio ☐ none |
+| Code | Date | Role | Device H | Moderator / observer | Recording |
+|---|---|---|---|---|---|
+| ASC__ | __/__/2026 | ☐ real association ☐ guide ☐ proxy (________) | ☐ phone ☐ laptop | | ☐ screen ☐ audio ☐ none |
 
 **S8g — Tour request (guide only)** · target ≤ 120 s · limit 5:00 · ☐ not run
 
@@ -442,11 +452,11 @@ Quotes / observations:
 |---|---|---|---|---|---|
 | | | | | | |
 
-Rating "Tôi hài lòng vì yêu cầu đặt tour dễ làm.": __
+Rating "Tôi hài lòng vì việc gửi yêu cầu đặt tour dễ dàng.": __
 
-**E-S10a — Stale stall:** found "Xôi Bà Lan · 53 ngày trước · Cần kiểm tra": ☐ yes ☐ no · time __ s · What they would do: ____________
+**E-S10a — Stale stall:** found "Xôi Bà Lan · 53 ngày trước · Cần kiểm tra": ☐ yes ☐ no · What they would do: ____________
 
-**E-S10b — Correction:** ☐ **Duyệt** ☐ **Từ chối** · Also dealt with the Xôi xéo item: ☐ yes ☐ no · Expected price after approving: ________ (app: still 45–55k) · Notes: ____________
+**E-S10b — Correction:** ☐ **Duyệt** ☐ **Từ chối** · Also dealt with the Xôi xéo item: ☐ yes ☐ no · Expected price after approving: ________ (app: still 45–55k) · Said they tapped the wrong button (MIS): ☐ · Debrief sentence read in 3.7: ☐ · Notes: ____________
 
 **E-S10c — Tour request:** ☐ **Xác nhận** ☐ **Từ chối** · time __ s · Reaction to the guide's view ("Đã xác nhận…"): ____________
 
@@ -483,10 +493,10 @@ Show the card and read the statement. The participant says or points to a number
 | Task | Câu *(EN gloss)* | Source |
 |---|---|---|
 | S3c | Mấy cái thẻ này dễ đọc, dễ hiểu. *(These cards are easy to read and understand.)* | committed "≥ 4 / 5 (both sides)" |
-| TRN | Học cách nhắn tin này là dễ. *(Learning these messages was easy.)* | committed "ease-of-learning rating" |
-| S7n | Sửa lại khi nhắn nhầm là dễ. *(Fixing a wrong message is easy.)* | committed "error handling" |
+| TRN | Cách nhắn tin này dễ học. *(Learning these messages was easy.)* | committed "ease-of-learning rating" |
+| S7n | Nhắn nhầm thì sửa lại dễ. *(Fixing a wrong message is easy.)* | committed "error handling" |
 | S5 | **Việc nhắn một tin như thế này không làm [cô] mất thêm công.** *(This adds no extra work for me.)* | committed statement (S5) |
-| S8g | Tôi hài lòng vì yêu cầu đặt tour dễ làm. *(I am satisfied with how easy the tour request was.)* | committed satisfaction |
+| S8g | Tôi hài lòng vì việc gửi yêu cầu đặt tour dễ dàng. *(I am satisfied with how easy the tour request was.)* | committed satisfaction |
 | E-S10 | Tôi hài lòng với việc xử lý thông tin của Hội trên trang này. *(I am satisfied with handling the association's information on this page.)* | team |
 
 Print the five numbers as large boxes (at least 2 cm), with the words under each, so vendors can point.
@@ -521,12 +531,12 @@ Mã số: ________ · Mỗi dòng đánh dấu một ô. Xin trả lời tất c
 | # | Câu | 1 Rất không đồng ý | 2 | 3 | 4 | 5 Rất đồng ý |
 |---|---|---|---|---|---|---|
 | 1 | Tôi nghĩ tôi sẽ muốn dùng ứng dụng này thường xuyên. | ☐ | ☐ | ☐ | ☐ | ☐ |
-| 2 | Tôi thấy ứng dụng này phức tạp một cách không cần thiết. | ☐ | ☐ | ☐ | ☐ | ☐ |
+| 2 | Tôi thấy ứng dụng này phức tạp hơn mức cần thiết. | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 3 | Tôi thấy ứng dụng này dễ dùng. | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 4 | Tôi nghĩ tôi sẽ cần người rành kỹ thuật giúp thì mới dùng được ứng dụng này. | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 5 | Tôi thấy các chức năng của ứng dụng này gắn kết với nhau tốt. | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 6 | Tôi thấy ứng dụng này có quá nhiều chỗ không thống nhất. | ☐ | ☐ | ☐ | ☐ | ☐ |
-| 7 | Tôi nghĩ hầu hết mọi người sẽ học dùng ứng dụng này rất nhanh. | ☐ | ☐ | ☐ | ☐ | ☐ |
+| 7 | Tôi nghĩ hầu hết mọi người sẽ học được cách dùng ứng dụng này rất nhanh. | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 8 | Tôi thấy dùng ứng dụng này rất rườm rà, bất tiện. | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 9 | Tôi thấy rất tự tin khi dùng ứng dụng này. | ☐ | ☐ | ☐ | ☐ | ☐ |
 | 10 | Tôi phải học nhiều thứ trước khi có thể bắt đầu dùng ứng dụng này. | ☐ | ☐ | ☐ | ☐ | ☐ |
@@ -558,7 +568,7 @@ Code: VEN__ · Shown before any explanation of the app: ☐ yes · Held by: ☐ 
 | (b) less chili | ☐ | |
 | (c) more herbs | ☐ | |
 | (d) peanut allergy, no peanuts | ☐ | |
-| (e) does not eat meat or fish ("ăn chay" counts) | ☐ | |
+| (e) does not eat meat: names "thịt" or says "ăn chay" | ☐ | |
 | (not scored) mentioned nước mắm / nước xương | ☐ / ☐ | |
 
 - Understood at first showing (all five): ☐ yes ☐ no
@@ -572,6 +582,7 @@ Code: VEN__ · Shown before any explanation of the app: ☐ yes · Held by: ☐ 
 | | | | |
 
 - Says the customer asks whether it contains meat: ☐ · Shows an answer: ☐ **Có** ☐ **Không** ☐ spoke only · Understood: ☐ yes ☐ no
+- Said anything about the button colours (green **Có**): ____________
 - Critical (reverses the question): ☐ no ☐ yes: ____________
 
 **Card 3: diet question, Can omit** (N2). Text: "Cô ơi, món Bánh cuốn nhân thịt không cho nước mắm được không ạ?"

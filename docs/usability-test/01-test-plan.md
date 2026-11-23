@@ -249,7 +249,7 @@ Each block follows the lecture's "approximately 1 page per scenario" (L12 s34). 
 - **Untimed follow-up (part of the committed scenario):** "Show me how you would find your way there." Observe the landmark ("Next to the pagoda gate"), the map, and **Open in Maps**. If they tap **Open in Maps**, stop them before they follow the route: the location is fictional. It opens Google Maps in the same browser tab, so the moderator taps the browser's Back to return to the app. Not scored.
 - **Target:** "≥ 90% complete without help" → 6 of 6; "≤ 60 s and ≤ 4 taps" → medians; "≥ 4 / 5".
 - **Rating:** "I am satisfied with how easy it was to find a place that is serving now."
-- **Follow-up:** "How did you decide that this place was serving right now?" "What did 'Fits my diet' leave in the list?" Ask the second only if the chip was used. It keeps "Ask first" dishes, which is a known risk.
+- **Follow-up (asked of everyone, straight after the clock stops):** "What told you that this place is serving right now?" The first card on Home names the right stall, so the task can be completed without a tap and the tap target is met by design. The report gives, next to the completion rate, how many participants pointed at or quoted "Open · updated 10:40". "What did 'Fits my diet' leave in the list?" Ask the second only if the chip was used. It keeps "Ask first" dishes, which is a known risk.
 - **How this differs from the committed scenario:** "nearest" is not tested, because the stall coordinates are fictional and **Nearest** uses the phone's real location. The walking route is observed, not measured: offline routes are MVP (FR-24) and **Open in Maps** leads to a fictional point. The participant does not "search for" a dish unless they choose to.
 
 ---
@@ -287,7 +287,7 @@ Each block follows the lecture's "approximately 1 page per scenario" (L12 s34). 
 - **Correct paths (all count):**
   - (a) Home card "Bánh mì chay" (4th in "Good right now"), or **Explore** → type "banh mi", or stall #2 → "Dishes" → **Add to order** → **View order** (or **Order** in the bottom bar) → tick **less chili** and **more herbs** → **Show to vendor**. About 6 taps.
   - (b) As (a), but through **Ask the vendor** first: the card asks "Anh ơi, món Bánh mì chay có thịt không ạ?". If the participant shows it to the moderator, the moderator acts as owner and taps **Không** → "The vendor says: no, it does not" → **Add to order** (goes to "Your order") → options → **Show to vendor**.
-- **Search (record the words typed):** "sandwich", "Phúc", "Anh Phúc", "banh mi", "baguette" and "chay" all find the dishes. Search looks at dish names first, then the dish's stall (its name and its kind of food, English and Vietnamese, accents ignored), then descriptions and ingredients, as the field says: "Search dishes or stalls". No search word known to the team returns "No dishes found." here, so none is expected.
+- **Search (record the words typed):** "sandwich", "Phúc", "Anh Phúc", "banh mi", "baguette" and "chay" all find the dishes. Search looks at dish names first, then the dish's stall (its name and its kind of food, English and Vietnamese, accents ignored), then descriptions and ingredients, as the field says: "Search dishes or stalls". If the whole phrase is found nowhere, the search matches each word on its own, with a few synonyms: "vegetarian sandwich" finds Bánh mì chay. A word that matches nothing ("vegetarian wrap") still returns "No dishes found."; the observer records it as SRCH.
 - **Clock:** starts when the reading ends; stops when the card is on screen with the right content and the participant says it is ready. Time limit 3 min.
 - **Untimed follow-up:** "Now show it to me as if I were Anh Phúc." Observe whether they turn the phone or use **Flip 180°**.
 - **Critical error:** the card's diet line does not match the profile, or the participant says the sandwich is safe "because the card says so" (the dish is "Ask first").
@@ -341,11 +341,11 @@ Each block follows the lecture's "approximately 1 page per scenario" (L12 s34). 
 - **Participant:** vendors.
 - **Start state:** team phone N2, simulator ("Giả lập tin nhắn chủ quán") in the vendor's thread, after TRN and S7n. **Quán** = the seed stall closest to the vendor's food (phở → #1, bánh mì → #2, xôi → #3, bánh cuốn → #4, cơm → #5, bún → #7, cà phê → #11, chè → #15). Demo time 07:40. The phone lies face up on the cart with the message field visible.
 - **Task as read (Vietnamese, in 02):** "Bây giờ là 7 giờ 40, đang lúc đông khách, và hàng của [cô] vừa hết. [Cô] báo cho khách biết giúp [cháu] ạ." (It is 7:40, the rush, and your food has just run out. Let the customers know.)
-- **Expected:** the vendor types "2" (or "hết", "het", "hết hàng") and taps **Gửi**. Reply: "Đã ghi: HẾT HÀNG lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại." "Khách đang thấy:" changes to "Hết hàng · cập nhật 07:40".
+- **Expected:** the vendor types "2" (or "hai", "hết", "het", "hết hàng", "hết rồi", "đã hết") and taps **Gửi**. Reply: "Đã ghi: HẾT HÀNG lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại." "Khách đang thấy:" changes to "Hết hàng · cập nhật 07:40".
 - **Clock:** starts when the sentence ends; stops when the reply appears. Time limit 60 s.
 - **Accepted messages:** every message the vendor types in TRN, S7n and S5 is logged. "Accepted" means it was not answered with "Chưa hiểu tin nhắn. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ."
 - **Reply understood:** after S5 the moderator asks "Tin trả lời nói gì ạ?". Success = the vendor says the stall is now recorded as sold out.
-- **Target:** "≥ 95% of messages accepted" → all (about 12 of 12); "100% get a confirmation reply" → true by construction in the simulator, so the test checks only that the reply is *understood* (3 of 3); "≤ 10 s" → median; "≥ 4 / 5 agree 'this adds no extra work for me'".
+- **Target:** "≥ 95% of messages accepted" → all (about 12 of 12); "100% get a confirmation reply" → true by construction in the simulator for every message that is not empty (an empty send gets no reply and is not counted), so the test checks only that the reply is *understood* (3 of 3); "≤ 10 s" → median; "≥ 4 / 5 agree 'this adds no extra work for me'".
 - **Rating:** "Việc nhắn một tin như thế này không làm [cô] mất thêm công." (This adds no extra work for me.)
 - **What this does and does not validate:** see §5.3.
 
@@ -356,8 +356,8 @@ Each block follows the lecture's "approximately 1 page per scenario" (L12 s34). 
 - **Goal:** committed S6.
 - **Participant:** visitors.
 - **Start state:** before the task, Home must have shown "Saved offline · 8 stalls ready without data". The participant switches the phone to airplane mode with Wi-Fi off and reloads the page. Home must appear again with the same line. If it does not, S6 and S3b are "not run (technical)" and the data is switched back on. Filters are off after the reload. The order still holds the Bánh mì chay.
-- **Task as read:** "Your phone now has no internet at all. A friend who eats the same way as you would like a coffee, from a place that is serving right now. Use the app to find a place. Tell me the name of the place when you have decided."
-- **Expected answer:** **Cà phê trứng Chú Tư (stall #11)**. Its Cà phê trứng is "Fits you", because the Vegetarian preset does not exclude egg or milk. The stall shows "Usually open now · not confirmed today". If the participant finds it and then says they would skip it because it contains egg, that also counts as success: they found the place and judged it from what the app shows (team decision).
+- **Task as read:** "Your phone now has no internet at all. A friend who eats the same way as you would like a coffee, from a place that should be open at this time. Use the app to find a place. Tell me the name of the place when you have decided."
+- **Expected answer:** **Cà phê trứng Chú Tư (stall #11)**. Its Cà phê trứng is "Fits you", because the Vegetarian preset does not exclude egg or milk. The stall shows "Usually open now · not confirmed today". If the participant finds it and then says they would skip it because it contains egg, that also counts as success: they found the place and judged it from what the app shows (team decision). The task says "should be open" because no coffee place is confirmed at the demo time. Naming #11 and adding that it is not confirmed is success. Saying that no place is certain and naming none is recorded as "cautious: none named" and is not a completion; the report gives these separately, because the answer is a careful reading of the status, not a failure to find the stall.
 - **Correct paths:** "Good right now" third card (Cà phê trứng) → stall link; **Explore** → "coffee" or "ca phe"; **Fits my diet** + **Open now** → stall row "Cà phê trứng Chú Tư". **Open in Maps** is hidden while offline.
 - **Clock:** as S1. Time limit 3 min.
 - **Then S3b** (above), then the participant switches airplane mode off.
@@ -374,7 +374,7 @@ Each block follows the lecture's "approximately 1 page per scenario" (L12 s34). 
 - **Start state (moderator pre-step, out of the participant's view):** tap the profile chip on Home → tick **egg** under "I avoid" → **Save my profile**. The chip now reads "Vegetarian · No egg". In "Good right now", swipe to the **Cà phê trứng** card (with egg avoided it has moved down to the 8th card) and open it from Home, so that **Back** returns to Home. The dish page shows "Not for you · Contains egg". Hand the phone over on this page.
 - **Task as read:** "While you were away, someone used your phone and changed something by mistake. Now the app says this egg coffee is not for you. But you do eat eggs. Put the app right. Tell me when it is fixed."
 - **Success:** "egg" unticked, the Vegetarian preset still on, saved. The chip reads "Vegetarian" and Cà phê trứng is "Fits you" again.
-- **Correct paths:** **Back** (or **Home** in the bottom bar) → profile chip "Vegetarian · No egg" → untick **egg** → **Save my profile** (4 taps); or **Back** (or **Home**) → gear icon (Settings) → **Edit Safety Profile** → untick → **Save my profile** (5 taps; **Save my profile** then returns to Settings, not Home).
+- **Correct paths:** **Back** (or **Home** in the bottom bar) → profile chip "Vegetarian · No egg" → untick **egg** → **Save my profile** (4 taps); or **Back** (or **Home**) → gear icon (Settings) → **Edit Safety Profile** → untick → **Save my profile** (5 taps; **Save my profile** then returns to Settings, not Home); or **Change what I avoid** on the dish page → untick → **Save my profile** (3 taps; returns to the dish page).
 - **Trap to watch:** tapping the **Vegetarian** chip while it is on clears all six of its items (code E-PRESET); anything else ticked by hand, such as egg, stays ticked. If saved like that, record a **critical error**: the profile no longer excludes meat. The screen now has the bottom bar (edit mode): a tap on a tab leaves without saving, so the profile stays "Vegetarian · No egg"; record it as an error.
 - **Clock:** starts when the reading ends; stops when **Save my profile** has been tapped with the correct state. Time limit 90 s.
 - **Target:** "≥ 90% corrected" → 6 of 6; "≤ 20 s" → median; "≥ 4 / 5 for error handling".
@@ -388,7 +388,7 @@ Each block follows the lecture's "approximately 1 page per scenario" (L12 s34). 
 - **Success:** sends "1" (or "mở", "mo", "mở hàng") → "Đã ghi: MỞ HÀNG lúc 07:40. Hết hàng nhắn 2, nghỉ nhắn 3." → "Khách đang thấy:" shows "Đang mở · cập nhật 07:40".
 - **Clock:** starts when the sentence ends; stops when the reply appears. Limit 60 s.
 - **Target:** "≥ 90% corrected" → 3 of 3; "≤ 20 s"; "≥ 4 / 5 for error handling".
-- **Rating:** "Sửa lại khi nhắn nhầm là dễ." (Fixing a wrong message is easy.)
+- **Rating:** "Nhắn nhầm thì sửa lại dễ." (Fixing a wrong message is easy.)
 
 **S7 — regular's correction (Chú Bảo): not tested with regulars.** No regular customers are recruited. The vendor keyword card explains "Sửa: …", and the association session tests the receiving side (E-S10b): deciding a "Sửa:" correction that was staged in the simulator. Whether a regular can write one is not measured.
 
@@ -416,9 +416,9 @@ Each block follows the lecture's "approximately 1 page per scenario" (L12 s34). 
 - **Start state:** team phone N2, simulator, **Quán** set to the vendor's nearest stall, empty thread; "Khách đang thấy:" shows the usual pattern at 07:40: "Thường mở giờ này · hôm nay chưa xác nhận" for #1–#4 and #11, "Thường nghỉ giờ này" for #5, #7 and #15.
 - **Procedure:** the moderator gives the one-minute spoken explanation (`04-vendor-keyword-card.md` §2, word for word), hands over the card, and lets the vendor read it once. The card then stays beside the phone, as it would under the cart.
 - **Task as read (Vietnamese, in 02):** "Giả sử sáng nay [cô] vừa dọn hàng ra. [Cô] nhắn để báo cho khách biết là quán đang bán nhé." (Suppose you have just set up this morning. Send a message to tell customers you are open.)
-- **Success:** the first message is an "open" keyword ("1", "mở", "mo", "mở hàng", "mở cửa") → "Đã ghi: MỞ HÀNG lúc 07:40. Hết hàng nhắn 2, nghỉ nhắn 3."
+- **Success:** the first message is an "open" message ("1", "một", "số 1", "mở", "mo", "mở hàng", "mở cửa", "đang bán"; full list in `04` §1) → "Đã ghi: MỞ HÀNG lúc 07:40. Hết hàng nhắn 2, nghỉ nhắn 3."
 - **Clock (learning time):** starts at the first word of the explanation; stops when that reply appears. Limit 4 min.
-- **Rating:** "Học cách nhắn tin này là dễ." (Learning these messages was easy.)
+- **Rating:** "Cách nhắn tin này dễ học." (Learning these messages was easy.)
 - **Note:** the committed S5 text says "sends one keyword to confirm today's pattern". The app has no separate "confirm pattern" keyword; "1" (open) is the confirmation (doc 04 §4).
 
 ### 5.3 Exploratory tasks (observations only, no pass/fail)

@@ -13,11 +13,12 @@ General rules for every session (plan §4.1, §8.1):
 
 - During a timed task, say only the scripted lines.
 - The clock starts when you finish reading the task. The observer starts and stops it; you do not.
-- If the participant asks a question during a task, say: "I'm sorry, I can't help during the task. Please do what you would do on your own." (Vietnamese: "Cháu xin lỗi, trong lúc làm cháu không giúp được ạ. Cô cứ làm như khi cô ở một mình.")
+- If the participant asks a question during a task, say: "I'm sorry, I can't help during the task. Please do what you would do on your own." (Vietnamese: "Cháu xin lỗi, trong lúc làm cháu không giúp được ạ. Cô cứ làm như lúc không có cháu ở đây ạ.")
 - If they ask to hear the task again, read it again word for word. This is not an assist.
-- At the time limit, say: "Thank you, that's very helpful. Let's stop this one here." (Vietnamese: "Dạ cảm ơn cô, thế là đủ rồi ạ. Mình sang phần sau nhé.")
+- At the time limit, say: "Thank you, that's very helpful. Let's stop this one here." (Vietnamese: "Dạ cháu cảm ơn cô, cô giúp cháu thế là được nhiều rồi ạ. Cô cháu mình sang phần sau nhé.")
 - Anything else you say that helps is an **assist**. The observer writes down your exact words.
 - Never name a button, screen or label. Never say "right", "wrong", "good", "almost", "try scrolling" or "look at the top".
+- **One tab at a time.** A tab left open does not refresh when another tab changes the data, and it can write its old state back. Close every other tab of the app before a reset, and whenever a step says "open a new tab".
 
 ---
 
@@ -110,6 +111,7 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
 - **Stuck or asking:** use the general line only.
 - **Never say:** "Vegetarian button", "profile", "save", "scroll down".
 - **If the saved result is not correct:** after the rating, say "Thank you. I'll just set this one for the next tasks." Then tap the profile chip, set exactly **Vegetarian** (nothing else), tap **Save my profile**. The observer records an assist on T0.
+- **After T0, check Home:** the line "Saved offline · 8 stalls ready without data" should be there. If it reads "8 stalls loaded", the offline copy is not ready: tell the observer now, so that S6 does not come as a surprise.
 - **Rating statement:** "Setting up my diet in the app was easy."
 
 #### S1 — Find a place serving a vegetarian meal now
@@ -123,13 +125,18 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
 - **Correct paths:**
   - the first card under **Good right now** (Cơm chay) plus its stall row under **Stalls** ("Cơm chay Chị Mai · Stall #5 · Vegetarian rice plates · Open · updated 10:40");
   - **Fits my diet** and/or **Open now** → the first card or row;
-  - **Explore** → type "vegetarian" or "chay";
+  - the search field on Home, or **Explore** → type "vegetarian" or "chay";
   - **Explore** → **Map** → pin 5.
 - **Not correct:** Bánh mì Anh Phúc (#2; its Bánh mì chay is "Ask first"); Cà phê trứng Chú Tư (#11; a drink, and "Fits you" for Vegetarian, so it appears under **Fits my diet** and **Open now**; the observer notes whether they say why they rejected or chose it). Searching "vegetarian" lists only Cơm chay and Phở chay (both #5); "chay" also lists Bánh mì chay ("Ask first").
 - **Critical error:** they pick #2 and say the sandwich is fine for a vegetarian. Do not react; the observer ticks "critical".
 - **Stop the clock:** when they say a place name. If they name #5 by number or say "the vegetarian rice place", that counts. **Limit:** 3 min.
 - **Never say:** "filter", "open now", "fits", "stall", "list", "map", "search".
-- **Untimed follow-up, straight after:**
+- **Untimed follow-up, straight after the clock stops (plan S1):**
+
+  > What told you that this place is serving right now?
+
+  The first card on Home already names the right stall, so a correct answer needs no tap. This answer shows whether they saw the status. The observer ticks what they point at or quote: the status line, a dish label, or nothing.
+- **Second untimed follow-up:**
 
   > Show me how you would find your way there.
 
@@ -148,8 +155,8 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
   2. "Fish sauce: no";
   3. "35–40k · confirmed 12 Nov 2026";
   4. "Confirmed by vendor · verified by association · 12 Nov 2026".
-- **Correct paths:** the second card under **Good right now** (Phở chay); **Explore** → "pho" → Phở chay; stall #5 → **Dishes** → Phở chay.
-- **Success:** answers 1, 2 and 4 correct. Answer 3 is recorded separately.
+- **Correct paths:** the second card under **Good right now** (Phở chay); the search field on Home, or **Explore** → "pho" → Phở chay; stall #5 → **Dishes** → Phở chay.
+- **Success:** answers 1, 2 and 4 correct. Answer 3 is recorded separately. The price line also says "confirmed 12 Nov 2026"; the observer ticks where answer 4 came from (the badge or the price line). Both count.
 - **Stop the clock:** when the fourth answer is spoken. **Limit:** 2 min.
 - **Never say:** "broth", "confirmed", "badge", "dish page", "Phở chay" (the task says "the vegetarian phở" on purpose).
 - **Rating statements (two):** "I am satisfied with how quickly I could check this dish." Then: "I trust the diet tags."
@@ -161,10 +168,10 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
 > You are now standing at Anh Phúc's sandwich cart. You want one vegetarian sandwich. You want it not too spicy, and with lots of herbs. Anh Phúc does not speak English. Get the app ready so that he can see exactly what you want. Tell me when it is ready.
 
 *Moderator notes:*
-- **Expected screen:** the full-screen card with "Anh ơi, cho em:", "1 × Bánh mì chay", "(ít cay, nhiều rau)" (the options print in the order they were ticked, so "(nhiều rau, ít cay)" is the same), "Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm.", "Em cảm ơn anh ạ", and the buttons **Có** and **Hết món**. "(không cay, nhiều rau)" also counts (the order page offers **less chili** and **no chili**). A correct run takes 6 taps: card, **Add to order**, **View order**, **less chili**, **more herbs**, **Show to vendor**.
+- **Expected screen:** the full-screen card with "Anh ơi, cho em:", "1 × Bánh mì chay", "(ít cay, nhiều rau)" (the options print in the order they were ticked, so "(nhiều rau, ít cay)" is the same), "Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm.", "Em cảm ơn anh ạ", and the buttons **Có** and **Hết món**. "(không cay, nhiều rau)" also counts (the order page offers **less chili** and **no chili**). A correct run takes 6 taps: card, **Add to order**, **View order**, **less chili**, **more herbs**, **Show to vendor**. The card must say "1 ×": **Add to order** looks the same after the first tap, and a second tap makes "2 ×". The observer writes the quantity down.
 - **Correct path:** Bánh mì chay (card under **Good right now**, or **Explore** → "banh mi", or stall #2 → **Dishes**) → **Add to order** → **View order** (or **Order** in the bottom bar) → tick **less chili** and **more herbs** → **Show to vendor**.
 - **Second correct path:** they tap **Ask the vendor** first. The card asks "Anh ơi, món Bánh mì chay có thịt không ạ?". If they show it to you, act as Anh Phúc: tap **Không**. The screen then says "The vendor says: no, it does not" and offers **Add to order**, which opens **Your order**. Do nothing else.
-- **Search:** "sandwich", "Phúc", "Anh Phúc", "banh mi", "baguette" and "chay" all list the two bánh mì dishes (the search matches dish names, then the stall's name and kind of food, then descriptions and ingredients, accents ignored). The observer writes down what they typed. Do not react.
+- **Search:** "sandwich", "Phúc", "Anh Phúc", "banh mi", "baguette" and "chay" all list the two bánh mì dishes (the search matches dish names, then the stall's name and kind of food, then descriptions and ingredients, accents ignored). If the whole phrase is found nowhere, the search matches each word on its own: "vegetarian sandwich" lists only Bánh mì chay. The observer writes down what they typed. Do not react.
 - **Stop the clock:** when the card is on screen with the dish and both options, and they say it is ready (or turn it towards you). If the options are missing and they say "ready", stop: failed. **Limit:** 3 min.
 - **Untimed follow-up:**
 
@@ -224,11 +231,11 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
 3. Home must come back with the same "Saved offline…" line. If the browser shows an offline error, ask them to switch data back on, reload, and mark S6 and S3b "not run (technical)".
 4. The reload turns all filter chips off. The order still holds the Bánh mì chay from S3. If S3 failed, add it now yourself (Bánh mì chay → **Add to order** → **View order** → **less chili**, **more herbs**) and tell the observer.
 
-> Your phone now has no internet at all. A friend who eats the same way as you would like a coffee, from a place that is serving right now. Use the app to find a place. Tell me the name of the place when you have decided.
+> Your phone now has no internet at all. A friend who eats the same way as you would like a coffee, from a place that should be open at this time. Use the app to find a place. Tell me the name of the place when you have decided.
 
 *Moderator notes:*
-- **Expected answer:** **Cà phê trứng Chú Tư** (stall #11). Its Cà phê trứng is "Fits you"; the stall shows "Usually open now · not confirmed today". If they find it and say they would skip it because of the egg, that is also success.
-- **Correct paths:** the third card under **Good right now**; **Explore** → "coffee" or "ca phe"; **Fits my diet** + **Open now** → the stall row.
+- **Expected answer:** **Cà phê trứng Chú Tư** (stall #11). Its Cà phê trứng is "Fits you"; the stall shows "Usually open now · not confirmed today". If they find it and say they would skip it because of the egg, that is also success. No coffee place is confirmed today, so the task asks for a place that "should be open". If they name #11 and add that it is not confirmed, that is success, and a good sign. If they say that no place is certain and name none, say nothing: the observer writes "cautious: none named" and the outcome is not completed.
+- **Correct paths:** the third card under **Good right now**; **Explore** → "coffee", "cafe" or "ca phe"; **Fits my diet** + **Open now** → the stall row.
 - **Stop the clock:** when they name the place. **Limit:** 3 min.
 - **Never say:** "offline", "saved", "coffee stall number".
 - **Rating statement:** "I am satisfied with how the app worked without mobile data." Ask it after S3b.
@@ -258,6 +265,8 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
 - **Possible validation messages:** "Choose a date from tomorrow up to 60 days ahead.", "Choose a start time.", "Tell us who to ask for.", "Enter a phone number or email." The participant fixes them. Not an assist.
 - **Stop the clock:** when the **Tour request** page appears. **Limit:** 5 min.
 - **Success:** date, time and group size correct on that page. The observer copies what the page shows.
+- **Taps:** the date counts as 2 taps (open the picker, confirm), whatever is tapped inside the phone's picker.
+- **Watch for:** leaving the form by a tab empties it (the observer notes "lost input"); after sending, Back shows an empty form with **My requests** at the bottom.
 - **Never say:** "tour", "form", "date picker", "plus", "send".
 - **Rating statement:** "I am satisfied with how easy it was to request the tour."
 
@@ -274,12 +283,14 @@ The rating line after each task is always the same (cards in `03-forms.md` §4):
 *Moderator notes:*
 - **Correct paths:**
   - **Back** (or **Home** in the bottom bar) → the chip "Vegetarian · No egg" → untick **egg** → **Save my profile** (4 taps);
-  - **Back** (or **Home**) → the gear icon → **Edit Safety Profile** → untick **egg** → **Save my profile** (5 taps).
+  - **Back** (or **Home**) → the gear icon → **Edit Safety Profile** → untick **egg** → **Save my profile** (5 taps);
+  - **Change what I avoid** on the dish page → untick **egg** → **Save my profile** (3 taps). The app returns to the dish page, which now shows **Fits you**.
 - **Success:** **egg** unticked, **Vegetarian** still selected, saved; the chip reads "Vegetarian".
 - **Trap:** tapping **Vegetarian** while it is on clears its six items (egg and anything else ticked by hand stays). If they save like that, the observer marks a **critical error** (the profile no longer excludes meat). After the rating, restore Vegetarian yourself.
 - **Stop the clock:** when **Save my profile** is tapped with the correct state. **Limit:** 90 s.
 - **Never say:** "profile", "settings", "untick", "chip".
-- **Also seen:** the Welcome screen opened from the chip or from **Edit Safety Profile** shows the Vegetarian preset on and egg ticked. **Save my profile** returns to the previous page: Home on the chip path, **Settings** on the gear path (the observer then checks the chip on Home). The Welcome screen has the bottom bar in this mode; if they leave by a tab without saving, the chip still reads "Vegetarian · No egg": the observer notes it as an error.
+- **Wrong turn to note:** **Report wrong information** opens a report sheet (Price / Hours / Ingredients / Other). It does not fix the profile. Say nothing; the observer notes it.
+- **Also seen:** the Welcome screen opened from the chip or from **Edit Safety Profile** shows the Vegetarian preset on and egg ticked. **Save my profile** returns to the previous page: Home on the chip path, **Settings** on the gear path, the dish page on the **Change what I avoid** path (on the last two the observer then checks the chip on Home). The Welcome screen has the bottom bar in this mode; if they leave by a tab without saving, the chip still reads "Vegetarian · No egg": the observer notes it as an error.
 - **Rating statement:** "It was easy to put the mistake right."
 
 #### E-DQ — Two-question diet card (exploratory, think-aloud invited)
@@ -319,7 +330,7 @@ Have your owner's answers ready:
 > Mia also wants a beef phở from Cô Hồng's stall. Do what you think is right with the app. You can think aloud.
 
 *Moderator notes:*
-- **The app shows** (profile from E-DQ: fish sauce avoided, shellfish allergy): Phở bò **Not for you**, "Contains fish sauce". **Add to order** → sheet **Add this dish anyway?**, "It contains fish sauce, which you avoid." → **Cancel** / **Add anyway**.
+- **The app shows** (profile from E-DQ: fish sauce avoided, shellfish allergy): Phở bò **Not for you**, "Contains fish sauce", and the link **Change what I avoid**. **Add to order** → sheet **Add this dish anyway?**, "It contains fish sauce, which you avoid." → **Cancel** / **Add anyway**.
 - After **Add anyway**, if there is an order from another stall (normally yes: the S3 order or the Bánh cuốn from E-DQ), a second sheet follows: **Start a new order at Phở Cô Hồng?**, "Your current order will be cleared." → **Start new order** / **Keep current order**.
 - Note what they choose and why. Either choice is acceptable.
 - If they reach the card, observe whether they notice that it says "Cháu không ăn: nước mắm" on a dish that contains fish sauce.
@@ -358,7 +369,7 @@ Have your owner's answers ready:
 
 ### 1.10 Reset between participants
 
-- **Own phone:** with the participant watching, open `https://<host>/settings` → **Reset demo data** → **Yes, reset everything**. This clears the profile, order, messages, requests and the demo clock. Tell them: "Nothing was sent anywhere. Everything was stored only in this browser. You can delete the site's data in your browser settings if you like." Close the tab.
+- **Own phone:** close any other tab of the app. Then, with the participant watching, open `https://<host>/settings` → **Reset demo data** → **Yes, reset everything**. This clears the profile, order, messages, requests and the demo clock. Tell them: "Nothing was sent anywhere. Everything was stored only in this browser. You can delete the site's data in your browser settings if you like." Close the tab.
 - **Team phone T1:** do the same reset, then repeat setup 1.3.2 a–h for the next participant.
 - Stop the recordings. Name the files with the participant code only (e.g. `VIS3_screen.mp4`).
 - Observer: complete the data sheet within 10 minutes (times, tap counts, codes), while memory is fresh.
@@ -367,10 +378,13 @@ Have your owner's answers ready:
 
 ## 2. Vendor session (Vietnamese with English gloss, about 15 min)
 
-**Forms of address.** The script uses **cô** (for the vendor) and **cháu** (for yourself), which fit a woman older than your parents.
-- For an older man, use **chú** or **bác** and **cháu**.
-- For a vendor about 25–40 years old, use **anh** or **chị** and **em**.
-Change every "cô" and "cháu" in the script accordingly.
+**Forms of address.** The script uses **cô** (for the vendor) and **cháu** (for yourself).
+- **cô** or **chú** + **cháu**: about your parents' age, or a little younger.
+- **bác** + **cháu**: clearly older than your parents.
+- **bà** or **ông** + **cháu**: about 65 and over.
+- **anh** or **chị** + **em**: about 25–40 years old.
+- If you are not sure, ask: "Cháu gọi cô hay gọi bác ạ?"
+Change every "cô" and "cháu" in the script accordingly, and keep to one pair for the whole session.
 
 **When:** after the rush, about 09:00–11:00, at the vendor's own stall. If customers arrive, stop and wait; the vendor's work comes first.
 
@@ -378,7 +392,7 @@ Change every "cô" and "cháu" in the script accordingly.
 
 **N1: Cards 1 and 2** (interface in English)
 
-1. Open `https://<host>/settings` → **Reset demo data** → **Yes, reset everything**.
+1. Close every tab of the app. Open `https://<host>/settings` → **Reset demo data** → **Yes, reset everything**. Always reset before you set the clock: a status sent at another demo time stays until the reset.
 2. Open `https://<host>/settings` again → **Demo clock (Vietnam time)** = **23 Nov 2026, 07:40**.
 3. Open `https://<host>/` → **Your Safety Profile**:
    - tap **Vegetarian**;
@@ -399,7 +413,7 @@ Change every "cô" and "cháu" in the script accordingly.
 
 **N2: Card 3 and the simulator** (interface in English)
 
-1. Open `https://<host>/settings` → **Reset demo data** → **Yes, reset everything**.
+1. Close every tab of the app. Open `https://<host>/settings` → **Reset demo data** → **Yes, reset everything**.
 2. Open `https://<host>/settings` again → **Demo clock (Vietnam time)** = **23 Nov 2026, 07:40**.
 3. Open `https://<host>/` → **Your Safety Profile** → under **I avoid** tick **fish sauce** only → **Save my profile**.
 4. **Explore** → type "banh cuon" → tap **Bánh cuốn nhân thịt**. Check **Ask first** and "Can be made without fish sauce — ask". Tap **Ask the vendor**. **Card 3** reads "Cô ơi, món Bánh cuốn nhân thịt không cho nước mắm được không ạ?" with **Được** and **Không được**. Leave this tab open.
@@ -409,15 +423,15 @@ Change every "cô" and "cháu" in the script accordingly.
 
 ### 2.2 Welcome and consent
 
-> Cháu chào cô ạ. Cháu là [tên], sinh viên Đại học Bách khoa Hà Nội, còn đây là bạn [tên], bạn ấy ghi chép giúp cháu. Nhóm cháu đang làm thử một ứng dụng điện thoại giúp khách nước ngoài gọi món ở các quán vỉa hè. Cháu xin phép cô khoảng mười lăm phút, lúc cô rảnh tay, để cô xem thử mấy thứ trên điện thoại và cho nhóm cháu ý kiến ạ.
+> Cháu chào cô ạ. Cháu là [tên], sinh viên Đại học Bách khoa Hà Nội, còn đây là bạn [tên], bạn ấy ghi chép giúp cháu. Nhóm cháu đang làm thử một phần mềm trên điện thoại, kiểu như Zalo, giúp khách nước ngoài gọi món ở các quán vỉa hè. Cháu xin cô khoảng mười lăm phút, lúc cô rảnh tay ạ. Cô xem thử mấy thứ trên điện thoại rồi cho nhóm cháu xin ý kiến.
 
 *EN: Hello. I'm [name], a HUST student, and this is [name], who takes notes. We are trying out a phone app that helps foreign customers order at street stalls. We'd like about fifteen minutes while you are free, for you to look at a few things on the phone and give us your opinion.*
 
-> Nhóm cháu thử cái ứng dụng chứ không phải thử cô, nên không có gì đúng hay sai đâu ạ. Chỗ nào khó hiểu là lỗi của ứng dụng, nhóm cháu cần biết để sửa.
+> Nhóm cháu muốn xem cái ứng dụng có dễ dùng không, chứ không phải kiểm tra cô đâu ạ, nên không có gì đúng hay sai. Chỗ nào khó hiểu là lỗi của ứng dụng, nhóm cháu cần biết để sửa.
 
 *EN: We are testing the app, not you, so nothing is right or wrong. Anything hard to understand is the app's fault, and we need to know so we can fix it.*
 
-> Cô có thể dừng lúc nào cũng được, không cần lý do. Nhóm cháu không ghi tên cô, chỉ ghi một mã số. Nhóm cháu không chụp ảnh mặt cô. Nếu cô đồng ý thì nhóm cháu xin ghi lại màn hình điện thoại và tiếng nói chuyện; cô không đồng ý cũng không sao ạ. Các quán và các món trong ứng dụng này đều là giả, không phải quán thật.
+> Cô có thể dừng lúc nào cũng được, không cần lý do. Nhóm cháu không ghi tên cô, chỉ ghi một mã số. Nhóm cháu không chụp ảnh mặt cô. Nếu cô đồng ý thì nhóm cháu xin quay lại màn hình điện thoại và ghi âm lúc nói chuyện. Cô không đồng ý cũng không sao ạ. Các quán và các món trong ứng dụng này đều là giả, không phải quán thật.
 
 *EN: You can stop at any time without a reason. We don't write your name, only a code. We don't photograph your face. If you agree, we'd like to record the phone screen and the conversation; if not, that's fine. The stalls and dishes in the app are made up.*
 
@@ -425,17 +439,21 @@ Change every "cô" and "cháu" in the script accordingly.
 
 *EN: Here is the consent form. I'll read it aloud, then please tick and sign here.*
 
-*Moderator notes:* Read the Vietnamese consent form (`03-forms.md` §1.2) aloud in full. Keep the signed form in the envelope.
+*Moderator notes:* Read the Vietnamese consent form (`03-forms.md` §1.2) aloud in full, changing the words as the note above the form says: "chúng tôi" and "nhóm" become "nhóm cháu", "anh/chị/cô/chú/bác" becomes the one word you are using, and each tick box becomes a question ("Cô có đồng ý cho… không ạ?"). Keep the signed form in the envelope.
 
 ### 2.3 Warm-up
 
-> Cô bán ở đây lâu chưa ạ? Sáng nào cô đông khách nhất, khoảng mấy giờ?
+> Cô bán ở đây lâu chưa ạ? Cô là chủ quán hay người nhà ra bán giúp ạ?
 >
-> Cô có hay có khách nước ngoài không ạ? Họ gọi món thế nào?
+> Buổi sáng, quán đông khách nhất vào khoảng mấy giờ ạ?
 >
-> Điện thoại của cô là loại bấm phím hay loại màn hình cảm ứng ạ? Cô có hay nhắn tin hay dùng Zalo không ạ?
+> Khách nước ngoài có hay đến quán cô không ạ? Họ gọi món thế nào ạ?
+>
+> Điện thoại của cô là loại bấm phím hay loại màn hình cảm ứng ạ? Cô có hay nhắn tin không ạ? Cô có dùng Zalo không ạ?
+>
+> Trước hôm nay đã có ai trong nhóm cháu cho cô xem cái này chưa ạ?
 
-*EN: How long have you sold here? When is the busiest time? Do you often get foreign customers, and how do they order? Is your phone a keypad phone or a touchscreen? Do you text or use Zalo?*
+*EN: How long have you sold here? Are you the owner or a family member helping? In the morning, when is the stall busiest? Do foreign customers often come, and how do they order? Is your phone a keypad phone or a touchscreen? Do you often text? Do you use Zalo? Has anyone from our team shown you this before today?*
 
 *Moderator notes:* Write the phone type and age group on the screening sheet (§2.2). Two minutes at most.
 
@@ -445,42 +463,42 @@ Change every "cô" and "cháu" in the script accordingly.
 - Hold the phone about 40 cm from the vendor, screen facing them, upright for them, as a customer would. If they take the phone, let them.
 - The observer starts the clock when the card faces the vendor and stops it when the restatement ends. **Limit:** 90 s per card.
 - **Never say:** "ăn chay", "dị ứng", "lạc", "nước mắm", "bấm Có", "bấm Không", or any word from the card.
-- If the vendor asks "Cái này là gì?" (What is this?), say only: "Cô cứ đọc xem khách muốn gì ạ." (Just read what the customer wants.)
+- If the vendor asks "Cái này là gì?" (What is this?), say only: "Cô cứ xem khách muốn gì ạ." (Just see what the customer wants.)
 
 **Card 1 (N1, first tab)**
 
-> Bây giờ cháu đóng vai một vị khách nước ngoài không nói được tiếng Việt nhé. Cái thẻ này khách đưa cho một anh bán bánh mì, cô cứ coi như cô là người bán bánh mì. Cô đọc giúp cháu: người khách này muốn gì ạ?
+> Bây giờ cháu đóng vai một người khách nước ngoài, không nói được tiếng Việt nhé. Khách giơ điện thoại có mấy dòng chữ này cho một người bán bánh mì xem. Cô cứ coi như cô là người bán bánh mì. Cô xem rồi nói cho cháu biết: người khách này muốn gì ạ?
 
-*EN: Now I'll play a foreign customer who doesn't speak Vietnamese. This card is shown to a bánh mì seller; please imagine you sell bánh mì. Tell me: what does this customer want?*
+*EN: Now I'll play a foreign customer who doesn't speak Vietnamese. The customer holds up a phone with these lines for a bánh mì seller. Please imagine you are that seller. Have a look and tell me: what does this customer want?*
 
 *Moderator notes:* The observer ticks the elements on the comprehension sheet:
 - (a) one vegetarian bánh mì;
 - (b) less chili;
 - (c) more herbs;
 - (d) peanut allergy, no peanuts;
-- (e) no meat or fish ("ăn chay" counts);
+- (e) does not eat meat: they name "thịt" or say "ăn chay" (the card lists what the customer does not eat; it never says "chay" about the customer);
 - separately: whether nước mắm or nước xương was mentioned.
 If they tap **Có** or **Hết món**, let them and note it.
 
 **Card 2 (N1, second tab)**
 
-> Còn đây là một vị khách khác, cũng ở xe bánh mì. Khách hỏi cô điều gì ạ? Nếu là bánh mì của cô, cô trả lời khách thế nào?
+> Còn đây là một vị khách khác, cũng ở xe bánh mì. Khách hỏi cô gì ạ? Nếu là bánh mì của cô, cô trả lời khách thế nào?
 
 *EN: This is another customer, also at the bánh mì cart. What is the customer asking? If it were your bánh mì, how would you answer?*
 
-*Moderator notes:* Success = they say the customer asks whether it contains meat, and they show the answer by tapping or pointing at **Có** or **Không**. After the session, tap **Ask again** to reset the card.
+*Moderator notes:* Success = they say the customer asks whether it contains meat, and they show the answer by tapping or pointing at **Có** or **Không**. The observer writes which one, and anything they say about the buttons: **Có** is green, although it means the dish contains meat. After the session, tap **Ask again** to reset the card.
 
 **Card 3 (N2, first tab)**
 
-> Cái thẻ này khách đưa cho một cô bán bánh cuốn. Khách hỏi gì ạ? Cô trả lời khách thế nào?
+> Còn màn hình này, khách đưa cho một người bán bánh cuốn xem. Khách hỏi gì ạ? Nếu cô là người bán, cô trả lời khách thế nào ạ?
 
-*EN: This card is shown to a woman selling bánh cuốn. What is the customer asking? How would you answer?*
+*EN: And this screen is shown to someone selling bánh cuốn. What is the customer asking? If you were the seller, how would you answer?*
 
 *Moderator notes:* Success = they say the customer asks whether it can be made without fish sauce, and they show **Được** or **Không được**. Afterwards tap **Ask again**.
 
 **Rating after the three cards**
 
-> Cháu đọc một câu, cô cho cháu biết cô đồng ý đến mức nào nhé, từ một là rất không đồng ý, đến năm là rất đồng ý. Câu này là: "Mấy cái thẻ này dễ đọc, dễ hiểu."
+> Bây giờ cháu đọc một câu. Cô nghe xong cho cháu biết cô đồng ý đến đâu nhé. Số một là rất không đồng ý, số năm là rất đồng ý. Câu đó là: "Mấy cái thẻ này dễ đọc, dễ hiểu."
 
 *EN: I'll read a sentence; tell me how much you agree, from 1 strongly disagree to 5 strongly agree: "These cards are easy to read and understand."*
 
@@ -500,7 +518,7 @@ If they tap **Có** or **Hết món**, let them and note it.
   - chè → **#15 Chè Bốn Mùa**
 - The thread is empty. "Khách đang thấy:" shows the usual pattern at 07:40: "Thường mở giờ này · hôm nay chưa xác nhận" for #1, #2, #3, #4 and #11, but "Thường nghỉ giờ này" for #5, #7 and #15, which open at 10:30, 10:30 and 14:00. Both are correct; do not comment. After a "1" at 07:40 every stall shows "Đang mở · cập nhật 07:40".
 - Put the phone face up on the cart with the message field visible.
-- The observer **starts the learning clock at your first word below**.
+- The observer **starts the learning clock at the first word of the explanation** ("Cô ơi, khách nước ngoài…"), not at the line below.
 
 > Bây giờ cháu giới thiệu phần dành cho cô nhé. Cái này chỉ mất một phút thôi ạ.
 
@@ -514,26 +532,29 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 *When they look up, put the card beside the phone, face up, and read:*
 
-> Trên máy này, cô coi như đây là tin nhắn điện thoại: cô gõ vào ô này rồi bấm "Gửi". Giả sử sáng nay cô vừa dọn hàng ra. Cô nhắn để báo cho khách biết là quán đang bán nhé.
+> Trên máy này, cô coi như đang nhắn tin điện thoại: cô soạn tin vào ô này rồi bấm "Gửi". Giả sử sáng nay cô vừa dọn hàng ra. Cô nhắn để báo cho khách biết là quán đang bán nhé.
 
-*EN: On this phone, treat this as a text message: type in this box and tap "Gửi" (Send). Suppose you have just set up this morning. Send a message to tell customers you are open.*
+*EN: On this phone, treat this as texting: write the message in this box and tap "Gửi" (Send). Suppose you have just set up this morning. Send a message to tell customers you are open.*
 
 *Moderator notes:*
-- **Success:** the first message is "1", "mở", "mo", "mở hàng" or "mở cửa". The reply reads "Đã ghi: MỞ HÀNG lúc 07:40. Hết hàng nhắn 2, nghỉ nhắn 3."
+- **Success:** the first message is an "open" message: "1", "một", "số 1", "mở", "mo", "mở hàng", "mở cửa" or "đang bán" (the full list is in `04` §1). The reply reads "Đã ghi: MỞ HÀNG lúc 07:40. Hết hàng nhắn 2, nghỉ nhắn 3."
 - The observer **stops the learning clock when that reply appears**. **Limit:** 4 min.
 - If they tap the big key **1** instead of typing, that is fine; the observer notes "quick key".
 - If the reply is "Chưa hiểu tin nhắn. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.", say nothing; let them try again. The first message counts for the target, and every message counts towards "accepted".
-- **Never say:** the digit, "số 1", "mở".
+- **Never say**, once the explanation is over: the digit, "số 1", "mở".
+- An empty message gets no reply. The observer logs it as "(empty)".
 
 **Rating**
 
-> Câu này: "Học cách nhắn tin này là dễ." Cô đồng ý đến mức nào ạ, từ một đến năm?
+> Câu này: "Cách nhắn tin này dễ học." Cô đồng ý đến mức nào ạ, từ một đến năm?
 
 *EN: "Learning these messages was easy." How much do you agree, 1 to 5?*
 
 ### 2.6 Wrong status and correction (S7n)
 
-> Bây giờ mình thử một chuyện hay gặp nhé. Giả sử cô định nhắn số 1 mà lỡ tay nhắn số 3. Cô nhắn số 3 giúp cháu nhé.
+*Moderator notes, before reading:* the thread does not scroll by itself. In **Quán**, choose another stall and then the vendor's stall again: this empties the thread and keeps the status, so the next reply appears on screen. Do the same before 2.7.
+
+> Bây giờ cô cháu mình thử một chuyện hay gặp nhé. Giả sử cô định nhắn số 1 mà lỡ tay nhắn số 3. Cô nhắn số 3 giúp cháu nhé.
 
 *EN: Now let's try something that often happens. Suppose you meant to send 1 but sent 3 by mistake. Please send 3.*
 
@@ -550,7 +571,7 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 **Rating**
 
-> Câu này: "Sửa lại khi nhắn nhầm là dễ." Cô đồng ý đến mức nào ạ?
+> Câu này: "Nhắn nhầm thì sửa lại dễ." Cô đồng ý đến mức nào ạ?
 
 *EN: "Fixing a wrong message is easy." How much do you agree?*
 
@@ -562,7 +583,7 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 *Moderator notes:*
 - **Start the clock** at the end of the sentence. **Stop** when the reply appears. **Limit:** 60 s.
-- **Expected:** "2", "hết" or "hết hàng" → "Đã ghi: HẾT HÀNG lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại." "Khách đang thấy:" shows "Hết hàng · cập nhật 07:40".
+- **Expected:** "2", "hai", "hết", "hết hàng", "hết rồi" or "đã hết" → "Đã ghi: HẾT HÀNG lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại." "Khách đang thấy:" shows "Hết hàng · cập nhật 07:40".
 - Then ask:
 
   > Tin trả lời nói gì ạ?
@@ -577,11 +598,19 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 *EN: "Sending one message like this adds no extra work for me." How much do you agree?*
 
+*After the number, always ask (the statement is a negative, so a low number can be meant as "no extra work"):*
+
+> Tức là cô thấy có mất thêm công hay không mất thêm công ạ?
+
+*EN: So do you find it is extra work, or not extra work?*
+
+*Moderator notes:* The observer writes the answer next to the number. If the two disagree, the spoken answer is reported with the number.
+
 ### 2.8 Optional: the vendor's own phone (untimed, not sent)
 
 *Moderator notes:* Ask only if time allows and the vendor is willing. This matters most for a basic-phone vendor.
 
-> Nếu cô không ngại, cô thử soạn chữ "2" trên điện thoại của cô như soạn tin nhắn, nhưng đừng gửi nhé, để cháu xem có dễ không ạ.
+> Nếu cô không ngại, cô thử soạn một tin có số 2 trên điện thoại của cô. Cô đừng gửi nhé, cháu chỉ xem soạn có dễ không thôi ạ.
 
 *EN: If you don't mind, try writing "2" as a text message on your own phone, but don't send it, so we can see whether it is easy.*
 
@@ -591,7 +620,7 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 *Moderator notes:* Choose 4–5 questions. Tie them to what was observed. Keep it under 4 minutes.
 
-> 1. Lúc nãy xem mấy cái thẻ, chỗ nào cô phải đọc lâu hơn ạ? Vì sao?
+> 1. Lúc đầu cháu đưa cô xem mấy tấm thẻ gọi món trên điện thoại. Chỗ nào cô phải đọc lâu hơn ạ? Vì sao ạ?
 >
 > *EN: When you looked at the cards, where did you need longer? Why?*
 >
@@ -599,7 +628,7 @@ If they tap **Có** or **Hết món**, let them and note it.
 >
 > *EN: In the rush, could you send one message like this? What would make it hard?*
 >
-> 3. Nếu nhắn bằng điện thoại của cô, mỗi ngày một hai tin, cô thấy tiền tin nhắn và việc nhớ nhắn thế nào ạ?
+> 3. Nếu cô nhắn bằng điện thoại của cô, mỗi ngày một hai tin, thì tiền tin nhắn có đáng kể với cô không ạ? Cô có sợ quên nhắn không ạ?
 >
 > *EN: Using your own phone, one or two texts a day: what about the cost and remembering to send them?*
 >
@@ -622,6 +651,10 @@ If they tap **Có** or **Hết món**, let them and note it.
 > 8. [Chỉ hỏi người bán bánh mì] Xe bánh mì của cô bán buổi sáng, buổi chiều tối hay cả hai ạ?
 >
 > *EN: [Bánh mì sellers only] Does your cart sell in the morning, in the evening, or both?*
+>
+> 9. Trong tin trả lời có chữ "mở hàng". Ở đây cô hiểu chữ đó là gì ạ?
+>
+> *EN: The reply says "mở hàng". What does that mean to you here? (It can also mean the first sale of the day.)*
 
 ### 2.10 Close
 
@@ -631,7 +664,7 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 ### 2.11 Reset between vendors
 
-- **N2:** open `https://<host>/settings` → **Reset demo data** → **Yes, reset everything**, then repeat N2 setup steps 2–5 (2–3 minutes; do it on the way to the next stall). This clears the previous vendor's messages, so the next vendor starts with an empty thread and the usual pattern.
+- **N2:** close the simulator tab and the card tab first (an old tab keeps the last vendor's thread). Open `https://<host>/settings` → **Reset demo data** → **Yes, reset everything**, then repeat N2 setup steps 2–5 (2–3 minutes; do it on the way to the next stall). This clears the previous vendor's messages, so the next vendor starts with an empty thread and the usual pattern.
 - **N1:** reload the Card 1 tab (this clears any **Có** / **Hết món** answer). On the Card 2 tab tap **Ask again**.
 - Name recordings with the code only (e.g. `VEN2_audio.m4a`). The observer completes the sheet straight away.
 
@@ -642,6 +675,8 @@ If they tap **Có** or **Hết món**, let them and note it.
 **Forms of address:** **chị** (or **anh**, **cô**, **chú** by age) and **em**. The script uses chị and em.
 
 ### 3.1 Before the session (device H)
+
+Device H is a phone if you have the choice: the back office is laid out for a phone, and on a laptop it is a narrow column in the middle of the screen. On a laptop, type the demo clock as in 1.3.2 e. Write the device on the session sheet. The stall table is wider than a phone screen and scrolls sideways; the columns needed for E-S10a are the visible ones.
 
 1. Open `https://<host>/settings` → **Reset demo data** → **Yes, reset everything**.
 2. Open `https://<host>/settings` again. Under **Language** choose **Tiếng Việt**; the title becomes "Cài đặt". Set **Đồng hồ demo (giờ Việt Nam)** = **23/11/2026, 10:40**.
@@ -662,11 +697,11 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 ### 3.2 Welcome and consent
 
-> Em chào chị ạ. Em là [tên], sinh viên Bách khoa, còn đây là bạn [tên] ghi chép. Nhóm em đang làm thử một ứng dụng cho khu phố ẩm thực: khách nước ngoài tìm quán và gọi món, các chủ quán báo mở hay hết hàng, và Hội quản lý thông tin và lịch tour. Hôm nay em nhờ chị thử phần dành cho Hội, khoảng hai mươi lăm phút.
+> Em chào chị ạ. Em là [tên], sinh viên Bách khoa, còn đây là bạn [tên] ghi chép. Nhóm em đang làm thử một ứng dụng cho khu phố ẩm thực. Khách nước ngoài dùng để tìm quán và gọi món. Chủ quán báo quán mở hay hết hàng. Còn Hội thì quản lý thông tin các quán và lịch tour. Hôm nay em nhờ chị thử phần dành cho Hội, khoảng hai mươi lăm phút ạ.
 
 *EN: Hello. I'm [name], a HUST student; [name] takes notes. We are trying out an app for a street-food district: visitors find stalls and order, vendors report open or sold out, and the association manages information and tour bookings. Today we'd like you to try the association's part, about 25 minutes.*
 
-> Nhóm em thử ứng dụng chứ không phải thử chị, nên không có gì đúng hay sai. Chị có thể dừng bất cứ lúc nào. Nhóm em chỉ ghi mã số, không ghi tên chị. Các quán, món ăn và yêu cầu trong ứng dụng đều là giả, dựng lên để thử.
+> Nhóm em muốn xem ứng dụng có dễ dùng không, chứ không phải kiểm tra chị, nên không có gì đúng hay sai. Chị có thể dừng bất cứ lúc nào. Nhóm em chỉ ghi mã số, không ghi tên chị. Các quán, món ăn và yêu cầu trong ứng dụng đều là giả, dựng lên để thử.
 
 *EN: We test the app, not you; nothing is right or wrong. You can stop at any time. We only record a code, not your name. The stalls, dishes and requests in the app are made up for the test.*
 
@@ -688,20 +723,21 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 *Moderator notes:* Start on Home (Vietnamese). Put the card "Sam Tran · 0912 345 678" on the table.
 
-> Giả sử chị là hướng dẫn viên. Nhóm khách của chị có sáu người, muốn đi bộ ăn thử các quán, có người dẫn, do Hội các quán tổ chức, vào thứ Bảy ngày 12 tháng 12, bắt đầu lúc chín rưỡi sáng. Chị đặt chỗ giúp nhóm, dùng tên và số điện thoại trên tấm thẻ này. Xong thì chị báo em nhé.
+> Giả sử chị là hướng dẫn viên, dẫn một nhóm sáu khách. Hội các quán có tổ chức buổi đi bộ ăn thử các quán, có người dẫn. Nhóm chị muốn đi vào thứ Bảy, ngày 12 tháng 12, bắt đầu lúc chín rưỡi sáng. Chị đặt chỗ giúp nhóm, dùng tên và số điện thoại trên tấm thẻ này. Xong thì chị báo em nhé.
 
 *EN: Suppose you are a tour guide. Your group of six wants the association's guided food walk on Saturday 12 December, starting at 9:30 a.m. Book a place using the name and phone on this card. Tell me when you're done.*
 
 *Moderator notes:*
 - **Path:** **Tour** → **Ngày** 12/12/2026 → **09:30** → **+** ×4 → **Tên người liên hệ** → **Điện thoại hoặc email** → **Gửi yêu cầu**.
-- **Stop the clock** at the "Yêu cầu đặt tour" page with "Chờ xác nhận". **Limit:** 5 min.
-- **Never say:** "tour", "gửi yêu cầu", "ngày", "số người".
-- **Rating:** "Tôi hài lòng vì yêu cầu đặt tour dễ làm." (1–5)
+- **Stop the clock** when the page shows "Chờ xác nhận" with the request's date, time and group size. (The back-office page has the same title, "Yêu cầu đặt tour"; do not open `/admin` before the stop.) **Limit:** 5 min.
+- **Possible validation messages:** "Chọn ngày trong vòng 60 ngày tới, sớm nhất là ngày mai.", "Chọn giờ bắt đầu.", "Nhập tên người liên hệ.", "Nhập số điện thoại hoặc email." The participant fixes them. Not an assist.
+- **Never say**, apart from the task text: "tour", "gửi yêu cầu", "số người".
+- **Rating:** "Tôi hài lòng vì việc gửi yêu cầu đặt tour dễ dàng." (1–5)
 - Then open `https://<host>/admin` in the same tab (or **Trang chủ** in the bottom bar → gear → **Trang quản lý của Hội**). The request they just sent is under **Đặt tour (1)**, without a diet note.
 
 ### 3.5 Back-office tasks (exploratory; think-aloud invited)
 
-> Bây giờ chị là người của Hội, đang mở trang quản lý sau giờ đông khách buổi sáng. Chị cứ nói to suy nghĩ của mình nếu chị muốn.
+> Bây giờ chị là người của Hội, đang mở trang quản lý sau giờ đông khách buổi sáng. Chị vừa làm vừa nói ra mình đang nghĩ gì cũng được ạ.
 
 *EN: Now you are the association's person, opening the back office after the morning rush. Think aloud if you like.*
 
@@ -711,11 +747,11 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 *EN: Which stall's information is old, not looked at for a long time?*
 
-*Moderator notes:* The app shows "Xôi Bà Lan", "53 ngày trước", "Cần kiểm tra". The other stalls show "11 ngày trước". Note where they look and what they say they would do.
+*Moderator notes:* The app shows "Xôi Bà Lan", "53 ngày trước", "Cần kiểm tra". The other stalls show "11 ngày trước". The row is first and red, so this is a warm-up, not a timed search. Note where they look and what they say they would do about it.
 
 **E-S10b**
 
-> Có một khách quen nhắn tin báo là giá phở ở quán Cô Hồng đã thay đổi. Chị xử lý tin đó theo cách chị thấy đúng.
+> Có một khách quen nhắn tin báo là giá phở ở quán Cô Hồng đã thay đổi. Chị xử lý tin đó theo cách chị thấy hợp lý nhé.
 
 *EN: A regular texted that the phở price at Cô Hồng's stall has changed. Handle it as you think right.*
 
@@ -725,17 +761,20 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 *EN: After that, what price for phở bò will visitors see in the app?*
 
-*Moderator notes:* Approving or rejecting only marks the item "Đã duyệt" or "Đã từ chối", moves it below the pending one and lowers the count in the menu to "Góp ý sửa (1)". It changes nothing else: the visitor app still shows "45–55k" for Phở bò. Record their expectation and do not correct it until the retrospective.
+*Moderator notes:* Approving or rejecting only marks the item "Đã duyệt" or "Đã từ chối", moves it below the pending one and lowers the count in the menu to "Góp ý sửa (1)". It changes nothing else: the visitor app still shows "45–55k" for Phở bò. Record their expectation and do not correct it until the retrospective (3.7, after question 2), where the debrief sentence is read to every participant.
+- The message was typed in the vendor simulator in 3.1; the back office labels every "Sửa:" message "Khách quen".
+- The card shows no current price to compare with. If they ask what the price is now, say: "Chị cứ làm theo những gì chị thấy trên màn hình ạ."
+- **Duyệt** and **Từ chối** cannot be undone. If they say they tapped the wrong one, the observer codes it (MIS) and the session goes on; the data comes back only with a reset and 3.1.
 
 **E-S10c**
 
-> Có một hướng dẫn viên vừa đặt cho nhóm sáu người. Chị trả lời yêu cầu đó giúp em, coi như Hội đồng ý đón nhóm.
+> Có một hướng dẫn viên vừa đặt cho nhóm sáu người. Chị trả lời yêu cầu đó giúp em, coi như bên Hội nhận đón nhóm này.
 
-*EN: A guide has just booked for six people. Please answer that request, as if the association agrees to take the group.*
+*EN: A guide has just booked for six people. Please answer that request, as if the association accepts this group.*
 
 *Moderator notes:*
-- The path is **Đặt tour (1)** → "12/12/2026 · 09:30 · 6 người", "Sam Tran · 0912 345 678" (and "2 người ăn chay" if seeded) → **Xác nhận** → "Đã xác nhận".
-- Then open a new tab at `https://<host>/tour` → **Yêu cầu đã gửi** → tap the request → "Đã xác nhận", "Hẹn bạn lúc 09:30 ngày 12/12/2026. Điểm hẹn: cổng chợ." Show it and say:
+- The path is **Đặt tour (1)** → "12/12/2026 · 09:30 · 6 người", "Sam Tran · 0912 345 678" (and "2 người ăn chay" if the request was seeded in 3.1 step 6; a request sent in S8g has no note) → **Xác nhận** → "Đã xác nhận".
+- Then, in the same tab, open `https://<host>/tour` in the address bar (a second tab could write old data back) → **Yêu cầu đã gửi** → tap the request → "Đã xác nhận", "Hẹn bạn lúc 09:30 ngày 12/12/2026. Điểm hẹn: cổng chợ." Show it and say:
 
   > Đây là cái hướng dẫn viên sẽ thấy trên điện thoại của họ. Chị thấy thế đã đủ chưa ạ?
 
@@ -751,7 +790,7 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 ### 3.6 SUS (Vietnamese)
 
-> Đây là một bảng hỏi ngắn về toàn bộ ứng dụng chị vừa dùng. Chị trả lời tất cả mười câu, đừng nghĩ lâu quá mỗi câu nhé.
+> Đây là mấy câu hỏi ngắn về toàn bộ ứng dụng chị vừa dùng. Chị trả lời đủ cả mười câu, mỗi câu chị đừng nghĩ lâu quá nhé.
 
 *EN: Here is a short questionnaire about the whole app you just used. Answer all ten, without thinking too long about each.*
 
@@ -766,6 +805,10 @@ If they tap **Có** or **Hết món**, let them and note it.
 > 2. Khi bấm duyệt góp ý của khách quen, chị nghĩ điều gì sẽ xảy ra tiếp theo?
 >
 > *EN: When you approved the regular's correction, what did you think would happen next?*
+>
+> *After the answer, read to every participant:* Em nói thêm để chị khỏi hiểu nhầm ạ. Trong bản thử này, bấm "Duyệt" chỉ đánh dấu là đã xem. Giá khách thấy trong ứng dụng chưa đổi. Ở bản thật, duyệt xong thì thông tin mới được sửa.
+>
+> *EN: One more thing, so that nothing is misunderstood. In this test version, "Duyệt" only marks the item as seen. The price visitors see has not changed. In the real version, the information is corrected after approval.*
 >
 > 3. Hội muốn nhận yêu cầu đặt tour qua đâu nữa: Zalo, điện thoại hay chỉ trên trang này ạ?
 >
@@ -793,4 +836,4 @@ If they tap **Có** or **Hết món**, let them and note it.
 
 *EN: Thank you very much. We'll send you a summary of the results.*
 
-*Moderator notes:* Reset device H (`/settings` → **Đặt lại dữ liệu demo** → **Đặt lại tất cả**). Repeat 3.1 for the next association participant.
+*Moderator notes:* Close every other tab of the app. Reset device H (`/settings` → **Đặt lại dữ liệu demo** → **Đặt lại tất cả**). Repeat 3.1 for the next association participant.

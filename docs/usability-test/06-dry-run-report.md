@@ -18,6 +18,15 @@ This report therefore contains **no participant data**: no completion times, err
 
 Finding ids keep their source: F (T1), V (T2), N (T3), A (T4). Severity is Nielsen's scale, 0 (not a problem) to 4 (must fix before release). "Observed" means the behaviour was seen in the running app; "predicted" is a reviewer's judgement about a first-time user.
 
+## Status on 23 Nov 2026, after the fixes
+
+- **App, fixed and covered by tests:** V-01 / N-01 (a new page opens at its top), V-02 (search falls back to matching each word, with synonyms), N-02 / N-04 (word digits, "số 1", "hết rồi", "hôm nay nghỉ", "đang bán" are accepted), V-11 ("Change what I avoid" on a dish that is not for you).
+- **A-04 is handled in the script, not on the screen.** A note on the corrections page would have answered the question the session asks ("what price will visitors see?"). The moderator now reads a debrief sentence to every participant in the retrospective (script §3.7).
+- **Test materials:** every change in §4 is made in `01`–`04` and the results template, including the four Vietnamese "must change" items and the "should change" list. Requirements doc 04 §4 lists the new keywords.
+- **Still open:** the "fix if time allows" table in §3, the optional wording changes, and everything in §6.
+
+The sections below are the findings as they were before these fixes.
+
 ## 2. What held up
 
 - **The build works on Pages.** Deep links load directly and after a reload; the service worker installs; all 12 dish pages and 8 stall pages open offline on both engines, including a deep link opened cold while offline; the headers and the manifest are right.

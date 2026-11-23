@@ -2,7 +2,7 @@
 
 This is the training material for the committed training scenario. Vendors receive "a one-minute explanation and a keyword card". The targets are: "at least 95% of vendors send a correct status message after reading the card once"; "learning takes no more than 2 minutes"; "ease-of-learning rating of at least 4 / 5".
 
-The keywords and reply texts are taken exactly from `docs/requirements/04-data-and-content-model.md` §4. They match what the app's message parser (`app/src/domain/status.ts`) accepts and replies. `{giờ}` stands for the time of the message (HH:mm). For the test, every reply shows "07:40" because the demo clock is set to 07:40.
+The keywords and reply texts are taken exactly from `docs/requirements/04-data-and-content-model.md` §4. The card prints the shortest forms; the app's message parser (`app/src/domain/status.ts`) also accepts the spoken forms listed in the table below. `{giờ}` stands for the time of the message (HH:mm). For the test, every reply shows "07:40" because the demo clock is set to 07:40.
 
 ## 1. The card
 
@@ -20,7 +20,7 @@ On the line "Nhắn đến", print the association's real number in the MVP. For
 | | |
 |---|---|
 | **BÁO CHO KHÁCH: QUÁN MỞ HAY HẾT** | |
-| Nhắn **một số** đến: ______________ *(bản thử: gõ vào ô tin nhắn trên máy của nhóm, rồi bấm **Gửi**)* | |
+| Nhắn **một con số** (1, 2 hoặc 3) đến số máy: ______________ *(bản thử: soạn vào ô tin nhắn trên máy của nhóm, rồi bấm **Gửi**)* | |
 | **1** | **MỞ HÀNG** · đang bán |
 | **2** | **HẾT HÀNG** · đã hết |
 | **3** | **NGHỈ** · hôm nay không bán |
@@ -28,7 +28,7 @@ On the line "Nhắn đến", print the association's real number in the MVP. For
 
 *EN gloss (not printed):*
 - Title: "Tell customers: open or sold out".
-- "Send **one digit** to: ______ (test version: type in the message box on the team's phone, then tap **Gửi**)".
+- "Send **one digit** (1, 2 or 3) to the number: ______ (test version: write it in the message box on the team's phone, then tap **Gửi**)".
 - 1 = OPEN, selling now · 2 = SOLD OUT · 3 = CLOSED, not selling today.
 - "You get a reply straight away, for example: 'Recorded: SOLD OUT at 07:40. Sent by mistake? Send 1 to reopen.'"
 
@@ -36,31 +36,32 @@ On the line "Nhắn đến", print the association's real number in the MVP. For
 
 | | |
 |---|---|
-| **Nhắn nhầm?** | Nhắn lại số đúng. Tin gửi sau cùng được tính. |
+| **Nhắn nhầm?** | Nhắn lại số đúng. Máy chỉ lấy tin gửi sau cùng. |
 | **Không kịp nhắn?** | Không sao. Khách sẽ thấy: "Thường mở giờ này · hôm nay chưa xác nhận". |
-| **Nhắn chữ cũng được** | mở · hết · nghỉ *(có dấu hay không dấu đều được)* |
+| **Nhắn chữ cũng được** | Chỉ cần một chữ: mở · hết · nghỉ *(có dấu hay không dấu đều được)* |
 | **Máy báo "Chưa hiểu tin nhắn"?** | Nhắn lại **1**, **2** hoặc **3**. |
-| **Giá, giờ, món ghi sai?** | Nhắn: **Sửa:** rồi viết điều cần sửa. Ví dụ: *Sửa: phở bò giá 50 nghìn* |
+| **Giá, giờ, món ghi sai?** | Nhắn chữ **Sửa** rồi viết điều cần sửa, trong cùng một tin. Ví dụ: *Sửa: phở bò giá 50 nghìn* |
 | | Máy nhắn lại: "Cảm ơn. Hội sẽ kiểm tra trước khi sửa." |
 
 *EN gloss (not printed):*
-- "Sent the wrong one? Send the right digit again. The last message counts."
+- "Sent the wrong one? Send the right digit again. Only the last message is used."
 - "No time to send? That's fine. Customers will see 'Usually open now · not confirmed today'."
-- "Words also work: mở · hết · nghỉ (with or without accents)."
+- "Words also work. One word is enough: mở · hết · nghỉ (with or without accents)."
 - "Phone says 'Message not understood'? Send 1, 2 or 3 again."
-- "Price, hours or dish wrong? Send **Sửa:** followed by what to fix. Example: 'Sửa: phở bò costs 50 thousand'. Reply: 'Thank you. The association will check before changing anything.'"
+- "Price, hours or dish wrong? Send the word **Sửa** and then what to fix, in the same message. Example: 'Sửa: phở bò costs 50 thousand'. Reply: 'Thank you. The association will check before changing anything.'"
 
 ### Every reply the vendor can receive (for the moderator; not printed)
 
 | Vendor sends | Reply (exact) |
 |---|---|
-| 1, mở, mo, mở hàng, mở cửa, open | Đã ghi: MỞ HÀNG lúc {giờ}. Hết hàng nhắn 2, nghỉ nhắn 3. |
-| 2, hết, het, hết hàng, sold out | Đã ghi: HẾT HÀNG lúc {giờ}. Nhắn nhầm? Nhắn 1 để mở lại. |
-| 3, nghỉ, nghi, đóng, đóng cửa, closed | Đã ghi: NGHỈ lúc {giờ}. Nhắn nhầm? Nhắn 1 để mở lại. |
+| 1, một, mở, mo, mở hàng, mở cửa, mở lại, bán, đang bán, vẫn bán, open | Đã ghi: MỞ HÀNG lúc {giờ}. Hết hàng nhắn 2, nghỉ nhắn 3. |
+| 2, hai, hết, het, hết hàng, hết món, đã hết, sold out | Đã ghi: HẾT HÀNG lúc {giờ}. Nhắn nhầm? Nhắn 1 để mở lại. |
+| 3, ba, nghỉ, nghi, nghỉ bán, không bán, đóng, đóng cửa, closed | Đã ghi: NGHỈ lúc {giờ}. Nhắn nhầm? Nhắn 1 để mở lại. |
 | Sửa: … / sua … (with text after the keyword) | Cảm ơn. Hội sẽ kiểm tra trước khi sửa. |
 | Anything else, or "Sửa:" with nothing after it | Chưa hiểu tin nhắn. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ. |
+| An empty message | No reply; nothing is sent |
 
-Messages are matched in any letter case, with or without diacritics, and with stray spaces or punctuation at either end (doc 04 §4).
+Messages are matched in any letter case, with or without diacritics, and with stray spaces or punctuation at either end (doc 04 §4). The words "nhắn", "số", "quán" and "hôm nay" in front, and "rồi", "hôm nay", "ạ", "nhé" at the end, are ignored: "nhắn số 1", "hết rồi" and "hôm nay nghỉ" are accepted. A longer sentence is not: "hôm nay hết hàng sớm vì đông khách" gets the "Chưa hiểu tin nhắn" reply.
 
 ## 2. The one-minute spoken explanation
 
@@ -68,9 +69,9 @@ Read it word for word at a normal speaking pace; it takes about 60–70 seconds.
 
 The script uses **cô** and **cháu**. Change them to fit the vendor's age and sex (see `02-moderator-script.md` §2).
 
-> Cô ơi, phần này là dành cho cô. Khách nước ngoài xem điện thoại để biết quán mình đang bán hay đã hết, đỡ phải đi đến nơi rồi mới biết.
+> Cô ơi, khách nước ngoài xem điện thoại để biết quán mình đang bán hay đã hết, đỡ phải đi đến nơi rồi mới biết.
 
-*EN: This part is for you. Foreign customers look at their phones to see whether your stall is selling or sold out, so they don't walk all the way here to find out.*
+*EN: Foreign customers look at their phones to see whether your stall is selling or sold out, so they don't walk all the way here to find out.*
 
 > Cô không phải cài gì cả, chỉ nhắn một tin có một con số thôi ạ.
 
@@ -84,13 +85,13 @@ The script uses **cô** and **cháu**. Change them to fit the vendor's age and s
 
 *EN: Right after you send it, you get a reply saying open, sold out or closed, and at what time.*
 
-> Lỡ nhắn nhầm thì cô cứ nhắn lại số đúng, tin sau cùng được tính. Hôm nào bận quá không nhắn cũng không sao, khách sẽ thấy là quán "thường mở giờ này, hôm nay chưa xác nhận".
+> Lỡ nhắn nhầm thì cô cứ nhắn lại số đúng, máy chỉ lấy tin sau cùng. Hôm nào bận quá không nhắn cũng không sao. Khách sẽ thấy quán "thường mở giờ này, hôm nay chưa xác nhận".
 
-*EN: If you send the wrong one, just send the right digit; the last message counts. If you're too busy to send anything, that's fine; customers will see "usually open now, not confirmed today".*
+*EN: If you send the wrong one, just send the right digit; only the last message is used. If you're too busy to send anything, that's fine; customers will see "usually open now, not confirmed today".*
 
-> Còn nếu giá hay món bị ghi sai, cô nhắn chữ "Sửa", hai chấm, rồi viết điều cần sửa. Hội sẽ kiểm tra rồi mới sửa.
+> Còn nếu giá hay món bị ghi sai, cô nhắn chữ "Sửa" rồi viết điều cần sửa. Hội các quán trong khu sẽ kiểm tra rồi mới sửa.
 
-*EN: And if a price or dish is wrong, send the word "Sửa", a colon, then what needs fixing. The association checks it before changing anything.*
+*EN: And if a price or dish is wrong, send the word "Sửa" and then what needs fixing. The stall owners' association checks it before changing anything.*
 
 > Tất cả đều ghi trên cái thẻ này ạ.
 
@@ -103,9 +104,10 @@ The script uses **cô** and **cháu**. Change them to fit the vendor's age and s
 | Card or explanation says | Source | Matches the app? |
 |---|---|---|
 | 1 = MỞ HÀNG, 2 = HẾT HÀNG, 3 = NGHỈ | doc 04 §4; simulator captions "Mở hàng", "Hết hàng", "Nghỉ" | Yes |
-| Words mở / hết / nghỉ, with or without accents | doc 04 §4 normalisation | Yes ("dong" and "dong cua" also mean closed; not printed, to keep the card short) |
+| Words mở / hết / nghỉ, with or without accents | doc 04 §4 normalisation | Yes (other accepted words are not printed, to keep the card short) |
+| Spoken "nhắn số một / số hai / số ba" | doc 04 §4 | Yes: "một", "số 1", "nhắn số một" and the like are accepted |
 | Example reply "Đã ghi: HẾT HÀNG lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại." | doc 04 §4 | Yes |
-| The last message counts | FR-32; `latestUpdate()` takes the newest | Yes |
+| Only the last message is used | FR-32; `latestUpdate()` takes the newest | Yes |
 | No message → "Thường mở giờ này · hôm nay chưa xác nhận" | doc 04 §3 (state usually_open, Vietnamese) | Yes, during the stall's usual hours; outside them customers see "Thường nghỉ giờ này" |
 | "Sửa:" followed by text → "Cảm ơn. Hội sẽ kiểm tra trước khi sửa." | doc 04 §4 | Yes. "Sửa:" with nothing after it gets the "Chưa hiểu tin nhắn…" reply |
 | "Chưa hiểu tin nhắn" → send 1, 2 or 3 | doc 04 §4 unknown reply | Yes |
