@@ -46,3 +46,4 @@
 .card-feedback { font-weight: var(--w-bold); display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
 .card-feedback:empty { display: none; }
 .card-feedback .btn { align-self: stretch; }
+.card-step { color: var(--ink-soft); font-size: var(--t-label); line-height: var(--t-label-lh); font-weight: var(--w-bold); }

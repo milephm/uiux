@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import css from './visitor.css?raw';
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 import { dishById } from '../../data/dishes';
 import { resetAllStores, useOrder, useProfile, useSettings } from '../../state/stores';
 import { renderApp } from '../../test-utils';
@@ -134,4 +134,55 @@ test('F6: option chips follow the language setting', () => {
   renderApp('/order');
   expect(screen.getByRole('button', { name: 'không hành' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'no onion' })).toBeNull();
+});
+
+describe('diet card asks two kinds of question', () => {
+  beforeEach(() => {
+    useProfile.getState().setProfile({ avoid: ['fish_sauce'], allergies: ['shellfish'] });
+  });
+
+  test('Không, then Được, ends in Add to order', async () => {
+    renderApp('/diet-card/banh-cuon');
+    expect(screen.getByText('Question 1 of 2')).toBeInTheDocument();
+    expect(screen.getByText('Cô ơi, món Bánh cuốn nhân thịt có tôm cua không ạ?')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Không' }));
+    expect(screen.getByRole('status')).toHaveTextContent('The vendor says: no, it does not');
+    expect(screen.getByText('Question 2 of 2')).toBeInTheDocument();
+    expect(screen.getByText('Cô ơi, món Bánh cuốn nhân thịt làm không có nước mắm được không ạ?')).toBeInTheDocument();
+    expect(screen.getByText('Can Bánh cuốn nhân thịt be made without fish sauce?')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Được' }));
+    expect(screen.getByRole('status')).toHaveTextContent('The vendor says: yes, it can be left out');
+    expect(screen.getByRole('button', { name: 'Add to order' })).toBeInTheDocument();
+  });
+
+  test('Không được ends in Find another dish', async () => {
+    renderApp('/diet-card/banh-cuon');
+    await userEvent.click(screen.getByRole('button', { name: 'Không' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Không được' }));
+    expect(screen.getByRole('status')).toHaveTextContent('The vendor says: no, it cannot be left out');
+    expect(screen.getByRole('link', { name: 'Find another dish' })).toHaveAttribute('href', '/explore');
+  });
+
+  test('Có on the first question ends the flow', async () => {
+    renderApp('/diet-card/banh-cuon');
+    await userEvent.click(screen.getByRole('button', { name: 'Có' }));
+    expect(screen.getByRole('link', { name: 'Find another dish' })).toBeInTheDocument();
+    expect(screen.queryByText(/làm không có/)).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Ask again' }));
+    expect(screen.getByText('Question 1 of 2')).toBeInTheDocument();
+  });
+
+  test('a single question shows no counter', () => {
+    useProfile.getState().setProfile({ avoid: ['fish_sauce'], allergies: [] });
+    renderApp('/diet-card/banh-cuon');
+    expect(screen.queryByText(/Question 1 of/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Được' })).toBeInTheDocument();
+  });
+
+  test('nothing to ask for a confirmed dish', () => {
+    useProfile.getState().setProfile({ avoid: ['meat'], allergies: [] });
+    renderApp('/diet-card/com-chay');
+    expect(screen.getByText('Nothing to ask for this dish — its information is confirmed.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to the dish' })).toHaveAttribute('href', '/dish/com-chay');
+  });
 });

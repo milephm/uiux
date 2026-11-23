@@ -179,7 +179,12 @@ Self-reference term from `ownerTerm`: `cô`, `chú`, `bác`, `bà` → `cháu`; 
 | Vendor buttons | `Có` · `Hết món` |
 | English mirror | `Excuse me, I'd like {qty nameVi (options en), …}. {I'm allergic to {en list}. }{I don't eat {en list}. }Thank you!` |
 
-Diet question (V7): `{Term} ơi, món {nameVi} có {list} không ạ?` — `{list}` is the Vietnamese substance names joined with ", " and "hoặc" before the last. The list is `avoided ∩ (mayContain ∪ removable)`; if that is empty (the dish is merely unconfirmed) it is all of `avoided`. Vendor buttons: `Có` · `Không`.
+Diet questions (V7) — up to two, asked one after the other on the same screen. `{list}` is the Vietnamese substance names joined with ", " and "hoặc" before the last (English: ", " and " or ").
+
+1. **Contains** — asked when `avoided ∩ mayContain` is non-empty, or when the dish is unconfirmed (the list is then all of `avoided`). `{Term} ơi, món {nameVi} có {list} không ạ?` · English `Does {nameVi} contain {en list}?` · vendor buttons `Có` · `Không`. `Không` goes on to the next question, or to the "safe" outcome if there is none; `Có` ends in the "not safe" outcome.
+2. **Can omit** — asked when `avoided ∩ removable` is non-empty. `{Term} ơi, món {nameVi} làm không có {list} được không ạ?` · English `Can {nameVi} be made without {en list}?` · vendor buttons `Được` · `Không được`. `Được` ends in the "safe" outcome; `Không được` in the "not safe" outcome.
+
+A confirmed dish with no hit in `mayContain` or `removable` has nothing to ask. Answer feedback (English): `The vendor says: yes, it does` / `…no, it does not` (contains) and `…yes, it can be left out` / `…no, it cannot be left out` (can omit). The "safe" outcome offers "Add to order"; the "not safe" outcome offers "Find another dish".
 
 Tour request validation:
 

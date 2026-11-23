@@ -1,6 +1,6 @@
 import type { Dish, OrderLine, OwnerTerm, Profile, Stall, Substance } from './types';
 import { SUBSTANCES, inOrder } from './substances';
-import { avoided } from './diet';
+import { avoided, isConfirmed } from './diet';
 
 const upper = (s: string) => s.toLocaleUpperCase('vi');
 const capitalise = (s: string) => upper(s.charAt(0)) + s.slice(1);
@@ -77,14 +77,38 @@ export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[],
   };
 }
 
-export function buildDietQuestion(stall: Stall, dish: Dish, profile: Profile): { question: string; english: string } {
+export interface DietQuestion {
+  kind: 'contains' | 'can_omit';
+  substances: Substance[];
+  question: string;
+  english: string;
+}
+
+/**
+ * Doc 04 §6. First "does it contain X?" for what the dish may contain (or, when the dish is
+ * unconfirmed, everything avoided); then "can it be made without Y?" for what the stall can leave out.
+ */
+export function buildDietQuestions(stall: Stall, dish: Dish, profile: Profile): DietQuestion[] {
   const mine = avoided(profile);
-  const doubtful = mine.filter((s) => dish.mayContain.includes(s) || dish.removable.includes(s));
-  const asked = doubtful.length > 0 ? doubtful : mine;
-  return {
-    question: `${capitalise(stall.ownerTerm)} ơi, món ${dish.nameVi} có ${joinWith(asked.map((s) => SUBSTANCES[s].vi), 'hoặc')} không ạ?`,
-    english: `Does ${dish.nameVi} contain ${joinWith(asked.map((s) => SUBSTANCES[s].en), 'or')}?`,
-  };
+  const term = capitalise(stall.ownerTerm);
+  const contains = isConfirmed(dish) ? mine.filter((s) => dish.mayContain.includes(s)) : mine;
+  const canOmit = mine.filter((s) => dish.removable.includes(s));
+  const out: DietQuestion[] = [];
+  if (contains.length > 0) {
+    out.push({
+      kind: 'contains', substances: contains,
+      question: `${term} ơi, món ${dish.nameVi} có ${joinWith(contains.map((s) => SUBSTANCES[s].vi), 'hoặc')} không ạ?`,
+      english: `Does ${dish.nameVi} contain ${joinWith(contains.map((s) => SUBSTANCES[s].en), 'or')}?`,
+    });
+  }
+  if (canOmit.length > 0) {
+    out.push({
+      kind: 'can_omit', substances: canOmit,
+      question: `${term} ơi, món ${dish.nameVi} làm không có ${joinWith(canOmit.map((s) => SUBSTANCES[s].vi), 'hoặc')} được không ạ?`,
+      english: `Can ${dish.nameVi} be made without ${joinWith(canOmit.map((s) => SUBSTANCES[s].en), 'or')}?`,
+    });
+  }
+  return out;
 }
 
 /** Price range of the whole order, in thousands of đồng; unknown dishes count for nothing. */

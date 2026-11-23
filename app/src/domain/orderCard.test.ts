@@ -1,7 +1,7 @@
 import { stallById } from '../data/stalls';
 import { DISHES, dishById } from '../data/dishes';
 import { PRESETS } from './substances';
-import { buildOrderCard, buildDietQuestion, orderTotal, selfTerm } from './orderCard';
+import { buildOrderCard, buildDietQuestions, orderTotal, selfTerm } from './orderCard';
 
 test('card for an older vendor, with an allergy', () => {
   const card = buildOrderCard(stallById('s07')!, [{ dishId: 'bun-cha', qty: 2, optionIds: ['khong-hanh'] }], DISHES,
@@ -40,18 +40,42 @@ test('self term', () => {
   expect((['anh', 'chị'] as const).map(selfTerm)).toEqual(['em', 'em']);
 });
 
-test('diet question names only what is in doubt', () => {
+test('a removable substance asks whether it can be left out', () => {
+  const q = buildDietQuestions(stallById('s04')!, dishById('banh-cuon')!, { avoid: ['fish_sauce'], allergies: [] });
+  expect(q).toEqual([{
+    kind: 'can_omit', substances: ['fish_sauce'],
+    question: 'Cô ơi, món Bánh cuốn nhân thịt làm không có nước mắm được không ạ?',
+    english: 'Can Bánh cuốn nhân thịt be made without fish sauce?',
+  }]);
+});
+
+test('a may-contain hit comes first, then the can-omit question', () => {
+  const q = buildDietQuestions(stallById('s04')!, dishById('banh-cuon')!, { avoid: ['fish_sauce'], allergies: ['shellfish'] });
+  expect(q.map((x) => x.kind)).toEqual(['contains', 'can_omit']);
+  expect(q[0]!.question).toBe('Cô ơi, món Bánh cuốn nhân thịt có tôm cua không ạ?');
+  expect(q[0]!.english).toBe('Does Bánh cuốn nhân thịt contain shellfish?');
+  expect(q[1]!.question).toBe('Cô ơi, món Bánh cuốn nhân thịt làm không có nước mắm được không ạ?');
+});
+
+test('the contains question names only what is in doubt', () => {
   const veg = { avoid: PRESETS.vegetarian, allergies: [] };
-  expect(buildDietQuestion(stallById('s02')!, dishById('banh-mi-chay')!, veg).question)
-    .toBe('Anh ơi, món Bánh mì chay có thịt không ạ?');
-  expect(buildDietQuestion(stallById('s04')!, dishById('banh-cuon')!, { avoid: ['fish_sauce'], allergies: ['shellfish'] }).question)
-    .toBe('Cô ơi, món Bánh cuốn nhân thịt có tôm cua hoặc nước mắm không ạ?');
+  const q = buildDietQuestions(stallById('s02')!, dishById('banh-mi-chay')!, veg);
+  expect(q).toHaveLength(1);
+  expect(q[0]!.kind).toBe('contains');
+  expect(q[0]!.question).toBe('Anh ơi, món Bánh mì chay có thịt không ạ?');
 });
 
 test('an unconfirmed dish asks about everything avoided', () => {
-  const q = buildDietQuestion(stallById('s03')!, dishById('xoi-xeo')!, { avoid: ['meat', 'pork'], allergies: ['peanut'] });
-  expect(q.question).toBe('Bà ơi, món Xôi xéo có thịt, thịt lợn hoặc đậu phộng (lạc) không ạ?');
-  expect(q.english).toBe('Does Xôi xéo contain meat, pork or peanuts?');
+  const q = buildDietQuestions(stallById('s03')!, dishById('xoi-xeo')!, { avoid: ['meat', 'pork'], allergies: ['peanut'] });
+  expect(q).toHaveLength(1);
+  expect(q[0]!.question).toBe('Bà ơi, món Xôi xéo có thịt, thịt lợn hoặc đậu phộng (lạc) không ạ?');
+  expect(q[0]!.english).toBe('Does Xôi xéo contain meat, pork or peanuts?');
+});
+
+test('nothing in doubt, or an empty profile, asks nothing', () => {
+  expect(buildDietQuestions(stallById('s05')!, dishById('com-chay')!, { avoid: PRESETS.vegetarian, allergies: [] })).toEqual([]);
+  expect(buildDietQuestions(stallById('s04')!, dishById('banh-cuon')!, { avoid: [], allergies: [] })).toEqual([]);
+  expect(buildDietQuestions(stallById('s03')!, dishById('xoi-xeo')!, { avoid: [], allergies: [] })).toEqual([]);
 });
 
 test('total and unknown ids', () => {

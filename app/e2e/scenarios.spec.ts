@@ -159,6 +159,17 @@ test('no accessibility violations on /diet-card/banh-mi-chay with a vegetarian p
   await expectNoViolations(page);
 });
 
+test('no accessibility violations on /diet-card/banh-cuon, both questions', async ({ page }) => {
+  await onboard(page, { preset: 'Vegetarian' });
+  await setDemoClock(page, CLOCK);
+  await page.goto('/diet-card/banh-cuon');
+  await expect(page.getByText('Question 1 of 2')).toBeVisible();
+  await expectNoViolations(page);
+  await page.getByRole('button', { name: 'Không', exact: true }).click();
+  await expect(page.getByText('Question 2 of 2')).toBeVisible();
+  await expectNoViolations(page);
+});
+
 test('no accessibility violations on a tour request page', async ({ page }) => {
   await onboard(page);
   await setDemoClock(page, CLOCK);
