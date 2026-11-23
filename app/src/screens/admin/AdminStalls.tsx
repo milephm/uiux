@@ -25,7 +25,7 @@ export default function AdminStalls() {
             <tr>
               <th scope="col">Số</th>
               <th scope="col">Quán</th>
-              <th scope="col">Dữ liệu xác nhận</th>
+              <th scope="col">Xác nhận lần cuối</th>
               <th scope="col">Trạng thái hiện tại</th>
               <th scope="col">Tin nhắn gần nhất</th>
             </tr>

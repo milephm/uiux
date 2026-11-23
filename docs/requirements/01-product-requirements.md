@@ -14,7 +14,7 @@ This is the source of truth for *what* StreetBite does. Companion documents:
 
 ## 1. Purpose
 
-Help international visitors find, order and enjoy street food confidently and respectfully, and help family-run vendors welcome them **without extra burden**. The client is a district food association with about 30 member stalls that also runs a food-walk tour.
+Help international visitors find, order and enjoy street food confidently and respectfully, and help family-run vendors welcome them **without extra burden**. The client is a district food association with about 30 member stalls that also runs a walking food tour.
 
 Success after six months (client, Chị Liên): more group bookings through the association while vendors stay happy and regulars keep their seats.
 
@@ -108,7 +108,7 @@ Phase: **P** = prototype, **M** = MVP only. "Traces" links to Assignment #1 user
 | FR-16 | Busy-hours chart per stall with a "quieter after …" hint. | P | UR13, X2 |
 | FR-17 | Save stalls to a list; share a stall link through the phone's share sheet. | P | S-"share places", T39 |
 | FR-18 | "Report wrong information" on a stall or dish; goes privately to the association. | P | UR10, S7 |
-| FR-19 | Request the food-walk tour for a group: date, time slot, group size, contact, optional diet note; see request status. | P | S8, P10 |
+| FR-19 | Request the walking food tour for a group: date, time slot, group size, contact, optional diet note; see request status. | P | S8, P10 |
 | FR-20 | English and Vietnamese interface, switchable. | P | UR3 |
 | FR-21 | Sun mode (higher contrast) and three text sizes. | P | UR14 |
 | FR-22 | Works with no network after first load: stalls, dishes, cards, guide. Shows "Saved offline". | P | UR14, S6 |

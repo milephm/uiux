@@ -11,7 +11,7 @@ import { pendingFirst } from './pendingFirst';
 import './admin.css';
 
 const CATEGORY: Record<NonNullable<Correction['category']>, string> = {
-  price: 'Giá', hours: 'Giờ mở', ingredients: 'Nguyên liệu', other: 'Khác',
+  price: 'Giá', hours: 'Giờ bán', ingredients: 'Nguyên liệu', other: 'Khác',
 };
 const OUTCOME = { approved: 'Đã duyệt', rejected: 'Đã từ chối' } as const;
 

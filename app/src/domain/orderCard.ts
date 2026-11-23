@@ -68,7 +68,7 @@ export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[],
     `Excuse me, I'd like ${orderEn}.`,
     allergies.length > 0 ? `I'm allergic to ${allergies.map((s) => SUBSTANCES[s].en).join(', ')}.` : '',
     avoid.length > 0 ? `I don't eat ${avoid.map((s) => SUBSTANCES[s].en).join(', ')}.` : '',
-    'Thank you!',
+    'Thank you.',
   ].filter(Boolean).join(' ');
 
   return {
@@ -108,7 +108,7 @@ export function buildDietQuestions(stall: Stall, dish: Dish, profile: Profile): 
   if (canOmit.length > 0) {
     out.push({
       kind: 'can_omit', substances: canOmit,
-      question: `${term} ơi, món ${dish.nameVi} làm không có ${joinWith(canOmit.map((s) => SUBSTANCES[s].vi), 'hoặc')} được không ạ?`,
+      question: `${term} ơi, món ${dish.nameVi} bỏ ${joinWith(canOmit.map((s) => SUBSTANCES[s].vi), 'hoặc')} ra được không ạ?`,
       english: `Can ${dish.nameVi} be made without ${joinWith(canOmit.map((s) => SUBSTANCES[s].en), 'or')}?`,
     });
   }

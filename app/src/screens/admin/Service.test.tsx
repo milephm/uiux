@@ -72,7 +72,7 @@ test('free text input ignores blank messages and clears after sending', async ()
 test('F13: A1 shows the data-confirmation column third, and Vietnamese-only screens announce a Vietnamese back control', () => {
   renderApp('/admin');
   const headers = screen.getAllByRole('columnheader').map((h) => h.textContent);
-  expect(headers).toEqual(['Số', 'Quán', 'Dữ liệu xác nhận', 'Trạng thái hiện tại', 'Tin nhắn gần nhất']);
+  expect(headers).toEqual(['Số', 'Quán', 'Xác nhận lần cuối', 'Trạng thái hiện tại', 'Tin nhắn gần nhất']);
   expect(screen.getByRole('button', { name: 'Quay lại' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
 });

@@ -32,7 +32,7 @@ test('S1: two taps narrow Home to open dishes that fit', async () => {
   expect(screen.getByText('Saved offline · 8 stalls ready without data')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Fits my diet' }));
   await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
-  const dishes = within(screen.getByRole('region', { name: 'Right for now' })).getAllByRole('link');
+  const dishes = within(screen.getByRole('region', { name: 'Good right now' })).getAllByRole('link');
   expect(dishes.map((a) => a.getAttribute('href'))).toEqual(['/dish/ca-phe-trung', '/dish/banh-mi-chay', '/dish/xoi-xeo']); // fits first, then ask first
 });
 
@@ -63,11 +63,11 @@ test('"Fits my diet" is absent without a profile', () => {
 
 test('header shows greeting, profile summary and links', () => {
   renderApp('/');
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("It's breakfast time. What are you craving?");
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("It's breakfast time. What would you like to eat?");
   expect(screen.getByRole('link', { name: 'Vegetarian' })).toHaveAttribute('href', '/welcome');
   expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
   expect(screen.getByRole('link', { name: 'How to eat at a stall' })).toHaveAttribute('href', '/guide');
-  expect(screen.getByRole('link', { name: 'Food-walk tour' })).toHaveAttribute('href', '/tour');
+  expect(screen.getByRole('link', { name: 'Walking food tour' })).toHaveAttribute('href', '/tour');
 });
 
 test('Explore: search lists dishes; map pins carry the status in words', async () => {
@@ -114,9 +114,9 @@ test('F3: with no stall matching, Home says so', async () => {
   expect(within(screen.getByRole('region', { name: 'Stalls' })).queryAllByRole('link')).toHaveLength(0);
 });
 
-test('F9: Right for now puts open, fitting dishes first and removes nothing', () => {
+test('F9: Good right now puts open, fitting dishes first and removes nothing', () => {
   renderApp('/');
-  const hrefs = within(screen.getByRole('region', { name: 'Right for now' })).getAllByRole('link').map((a) => a.getAttribute('href'));
+  const hrefs = within(screen.getByRole('region', { name: 'Good right now' })).getAllByRole('link').map((a) => a.getAttribute('href'));
   expect(hrefs).toHaveLength(12);
   expect(hrefs[0]).toBe('/dish/ca-phe-trung');
   expect(hrefs.slice(0, 2)).not.toContain('/dish/pho-bo');

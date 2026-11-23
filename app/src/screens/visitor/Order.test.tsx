@@ -18,13 +18,13 @@ test('S3: build an order and show it to the vendor', async () => {
   useOrder.getState().add(dishById('bun-cha')!);
   renderApp('/order');
   await userEvent.click(screen.getByRole('button', { name: 'Increase Bún chả' }));
-  await userEvent.click(screen.getByRole('button', { name: 'no onion' }));
+  await userEvent.click(screen.getByRole('button', { name: 'no spring onion' }));
   expect(screen.getByText('70–80k')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('link', { name: 'Show to vendor' }));
   expect(screen.getByText('Cô ơi, cho cháu:')).toBeInTheDocument();
   expect(screen.getByText('2 × Bún chả')).toBeInTheDocument();
   expect(screen.getByText('(không hành)')).toBeInTheDocument();
-  expect(screen.getByText('CHÁU BỊ DỊ ỨNG ĐẬU PHỘNG (LẠC)')).toBeInTheDocument();
+  expect(screen.getByText('CHÁU BỊ DỊ ỨNG LẠC (ĐẬU PHỘNG)')).toBeInTheDocument();
   expect(screen.getByText(/Translation helps you communicate/)).toBeInTheDocument();
   expect(screen.queryByRole('navigation')).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Hết món' }));
@@ -48,7 +48,7 @@ test.each(['/order', '/order/card'])('empty order on %s', (path) => {
 
 test('diet question card and its two outcomes', async () => {
   renderApp('/diet-card/che-bon-mua');
-  expect(screen.getByText('Chị ơi, món Chè bốn mùa có đậu phộng (lạc) không ạ?')).toBeInTheDocument();
+  expect(screen.getByText('Chị ơi, món Chè bốn mùa có lạc (đậu phộng) không ạ?')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Không' }));
   expect(screen.getByRole('button', { name: 'Add to order' })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Ask again' }));
@@ -134,7 +134,7 @@ test('F6: option chips follow the language setting', () => {
   useOrder.getState().add(dishById('bun-cha')!);
   renderApp('/order');
   expect(screen.getByRole('button', { name: 'không hành' })).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'no onion' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'no spring onion' })).toBeNull();
 });
 
 describe('diet card asks two kinds of question', () => {
@@ -145,11 +145,11 @@ describe('diet card asks two kinds of question', () => {
   test('Không, then Được, ends in Add to order', async () => {
     renderApp('/diet-card/banh-cuon');
     expect(screen.getByText('Question 1 of 2')).toBeInTheDocument();
-    expect(screen.getByText('Cô ơi, món Bánh cuốn nhân thịt có tôm cua không ạ?')).toBeInTheDocument();
+    expect(screen.getByText('Cô ơi, món Bánh cuốn nhân thịt có tôm, cua, ốc, sò không ạ?')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Không' }));
     expect(screen.getByRole('status')).toHaveTextContent('The vendor says: no, it does not');
     expect(screen.getByText('Question 2 of 2')).toBeInTheDocument();
-    expect(screen.getByText('Cô ơi, món Bánh cuốn nhân thịt làm không có nước mắm được không ạ?')).toBeInTheDocument();
+    expect(screen.getByText('Cô ơi, món Bánh cuốn nhân thịt bỏ nước mắm ra được không ạ?')).toBeInTheDocument();
     expect(screen.getByText('Can Bánh cuốn nhân thịt be made without fish sauce?')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Được' }));
     expect(screen.getByRole('status')).toHaveTextContent('The vendor says: yes, it can be left out');
@@ -168,7 +168,7 @@ describe('diet card asks two kinds of question', () => {
     renderApp('/diet-card/banh-cuon');
     await userEvent.click(screen.getByRole('button', { name: 'Có' }));
     expect(screen.getByRole('link', { name: 'Find another dish' })).toBeInTheDocument();
-    expect(screen.queryByText(/làm không có/)).toBeNull();
+    expect(screen.queryByText(/bỏ .* ra được/)).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Ask again' }));
     expect(screen.getByText('Question 1 of 2')).toBeInTheDocument();
   });
@@ -212,4 +212,11 @@ test('the diet card also warns before adding', async () => {
   expect(screen.getByText('The stall reported sold out at 07:40.')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
   expect(useOrder.getState().lines.map((l) => l.dishId)).toEqual(['banh-cuon']);
+});
+
+test('V6: Có says the vendor has it, in plain words', async () => {
+  useOrder.getState().add(dishById('bun-cha')!);
+  renderApp('/order/card');
+  await userEvent.click(screen.getByRole('button', { name: 'Có' }));
+  expect(screen.getByText('The vendor says: yes, we have it')).toBeInTheDocument();
 });

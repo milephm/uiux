@@ -15,7 +15,7 @@ Scenarios S1–S8 and their target values are defined in the *Usability Requirem
 | S5 | Set the stall status with one message | Anh Phúc |
 | S6 | S1 with no network | Visitor |
 | S7 | Recover from a mistake (wrong status, wrong data, wrong filter) | Vendor, Chú Bảo, visitor |
-| S8 | Book the food-walk tour for six people | Tour guide |
+| S8 | Book the walking food tour for six people | Tour guide |
 | **S9** | Arrive at a stall with no vendor update today: Alex sees "Usually open · not confirmed today", decides to walk over anyway, and finds it sold out. He is not misled, because the app never said "open". | Alex |
 | **S10** | Chị Liên opens the back office after the rush, sees two stalls not confirmed for 40 days, approves Chú Bảo's price correction and confirms a tour request. | Chị Liên |
 
@@ -103,7 +103,7 @@ Plan 0: 1 or 3 once a day if I remember; 2 only if a hand is free; 4 after each.
         Doing nothing is allowed: the app falls back to my usual pattern.
 ```
 
-### T5 — Guide or visitor: book the food-walk tour (S8)
+### T5 — Guide or visitor: book the walking food tour (S8)
 
 ```
 0. Book the tour for a group

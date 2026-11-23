@@ -33,7 +33,7 @@ test('contact: phone numbers need 8 to 15 digits', () => {
   expect(contact('12345+678')).toEqual({ contact: 'err.contact' }); // a + anywhere else
 });
 
-test('contact: an e-mail needs a dot after the @', () => {
+test('contact: an email needs a dot after the @', () => {
   expect(validateBooking({ ...ok, contact: 'a@b' }, now)).toEqual({ contact: 'err.contact' });
   expect(validateBooking({ ...ok, contact: 'a@b.c' }, now)).toEqual({});
 });

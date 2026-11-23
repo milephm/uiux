@@ -1,17 +1,17 @@
 import { stallById } from '../data/stalls';
 import { DISHES, dishById } from '../data/dishes';
-import { PRESETS } from './substances';
-import { buildOrderCard, buildDietQuestions, dietLine, orderTotal, selfTerm } from './orderCard';
+import { PRESETS, SUBSTANCES } from './substances';
+import { allergyWarnings, buildOrderCard, buildDietQuestions, dietLine, orderTotal, selfTerm } from './orderCard';
 
 test('card for an older vendor, with an allergy', () => {
   const card = buildOrderCard(stallById('s07')!, [{ dishId: 'bun-cha', qty: 2, optionIds: ['khong-hanh'] }], DISHES,
     { avoid: [], allergies: ['peanut'] });
   expect(card.greeting).toBe('Cô ơi, cho cháu:');
   expect(card.items).toEqual([{ text: '2 × Bún chả', note: '(không hành)' }]);
-  expect(card.warnings).toEqual([{ title: 'CHÁU BỊ DỊ ỨNG ĐẬU PHỘNG (LẠC)', body: 'Xin đừng cho đậu phộng (lạc) vào món của cháu.' }]);
+  expect(card.warnings).toEqual([{ title: 'CHÁU BỊ DỊ ỨNG LẠC (ĐẬU PHỘNG)', body: 'Xin đừng cho lạc (đậu phộng) vào món của cháu.' }]);
   expect(card.dietLine).toBeUndefined();
   expect(card.thanks).toBe('Cháu cảm ơn cô ạ');
-  expect(card.english).toBe("Excuse me, I'd like 2 Bún chả (no onion). I'm allergic to peanuts. Thank you!");
+  expect(card.english).toBe("Excuse me, I'd like 2 Bún chả (no spring onion). I'm allergic to peanuts. Thank you.");
 });
 
 test('card for a younger vendor, vegetarian, several lines', () => {
@@ -22,7 +22,7 @@ test('card for a younger vendor, vegetarian, several lines', () => {
   expect(card.greeting).toBe('Anh ơi, cho em:');
   expect(card.items).toEqual([{ text: '1 × Bánh mì chay', note: '(ít cay, nhiều rau)' }, { text: '1 × Bánh mì chay' }]);
   expect(card.warnings).toEqual([]);
-  expect(card.dietLine).toBe('Em không ăn: thịt, thịt lợn, cá, tôm cua, nước xương, nước mắm.');
+  expect(card.dietLine).toBe('Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm.');
   expect(card.thanks).toBe('Em cảm ơn anh ạ');
 });
 
@@ -32,7 +32,7 @@ test('english mirror joins lines, options, and both sentences', () => {
     { dishId: 'bun-cha', qty: 1, optionIds: [] },
   ], DISHES, { avoid: ['pork', 'fish'], allergies: ['peanut', 'egg'] });
   expect(card.english).toBe(
-    "Excuse me, I'd like 2 Bún chả (no onion), 1 Bún chả. I'm allergic to egg, peanuts. I don't eat pork, fish. Thank you!");
+    "Excuse me, I'd like 2 Bún chả (no spring onion), 1 Bún chả. I'm allergic to egg, peanuts. I don't eat pork, fish. Thank you.");
 });
 
 test('self term', () => {
@@ -44,7 +44,7 @@ test('a removable substance asks whether it can be left out', () => {
   const q = buildDietQuestions(stallById('s04')!, dishById('banh-cuon')!, { avoid: ['fish_sauce'], allergies: [] });
   expect(q).toEqual([{
     kind: 'can_omit', substances: ['fish_sauce'],
-    question: 'Cô ơi, món Bánh cuốn nhân thịt làm không có nước mắm được không ạ?',
+    question: 'Cô ơi, món Bánh cuốn nhân thịt bỏ nước mắm ra được không ạ?',
     english: 'Can Bánh cuốn nhân thịt be made without fish sauce?',
   }]);
 });
@@ -52,9 +52,9 @@ test('a removable substance asks whether it can be left out', () => {
 test('a may-contain hit comes first, then the can-omit question', () => {
   const q = buildDietQuestions(stallById('s04')!, dishById('banh-cuon')!, { avoid: ['fish_sauce'], allergies: ['shellfish'] });
   expect(q.map((x) => x.kind)).toEqual(['contains', 'can_omit']);
-  expect(q[0]!.question).toBe('Cô ơi, món Bánh cuốn nhân thịt có tôm cua không ạ?');
+  expect(q[0]!.question).toBe('Cô ơi, món Bánh cuốn nhân thịt có tôm, cua, ốc, sò không ạ?');
   expect(q[0]!.english).toBe('Does Bánh cuốn nhân thịt contain shellfish?');
-  expect(q[1]!.question).toBe('Cô ơi, món Bánh cuốn nhân thịt làm không có nước mắm được không ạ?');
+  expect(q[1]!.question).toBe('Cô ơi, món Bánh cuốn nhân thịt bỏ nước mắm ra được không ạ?');
 });
 
 test('the contains question names only what is in doubt', () => {
@@ -68,7 +68,7 @@ test('the contains question names only what is in doubt', () => {
 test('an unconfirmed dish asks about everything avoided', () => {
   const q = buildDietQuestions(stallById('s03')!, dishById('xoi-xeo')!, { avoid: ['meat', 'pork'], allergies: ['peanut'] });
   expect(q).toHaveLength(1);
-  expect(q[0]!.question).toBe('Bà ơi, món Xôi xéo có thịt, thịt lợn hoặc đậu phộng (lạc) không ạ?');
+  expect(q[0]!.question).toBe('Bà ơi, món Xôi xéo có thịt, thịt lợn hoặc lạc (đậu phộng) không ạ?');
   expect(q[0]!.english).toBe('Does Xôi xéo contain meat, pork or peanuts?');
 });
 
@@ -89,4 +89,11 @@ test('dietLine is what the card and the profile preview both print', () => {
   expect(dietLine('em', [])).toBeUndefined();
   const card = buildOrderCard(stallById('s07')!, [{ dishId: 'bun-cha', qty: 1, optionIds: [] }], DISHES, { avoid: ['pork'], allergies: [] });
   expect(card.dietLine).toBe(dietLine('cháu', ['pork']));
+});
+
+test('approved substance names: tree nuts carry examples, shellfish names the group, gluten stays "bột mì"', () => {
+  expect(SUBSTANCES.tree_nut.vi).toBe('các loại hạt cây (hạt điều, óc chó, hạnh nhân)');
+  expect(SUBSTANCES.shellfish.vi).toBe('tôm, cua, ốc, sò');
+  expect(SUBSTANCES.gluten.vi).toBe('bột mì');
+  expect(allergyWarnings('em', ['tree_nut'])[0]!.title).toBe('EM BỊ DỊ ỨNG CÁC LOẠI HẠT CÂY (HẠT ĐIỀU, ÓC CHÓ, HẠNH NHÂN)');
 });

@@ -64,7 +64,7 @@ test('S1→S3: vegetarian finds an open dish and shows the card', async ({ page 
   await page.getByRole('link', { name: 'View order' }).click();
   await page.getByRole('link', { name: 'Show to vendor' }).click();
   await expect(page.getByText('Anh ơi, cho em:')).toBeVisible();
-  await expect(page.getByText('Em không ăn: thịt, thịt lợn, cá, tôm cua, nước xương, nước mắm.')).toBeVisible();
+  await expect(page.getByText('Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm.')).toBeVisible();
 });
 
 test('S5: a vendor message changes what the visitor sees', async ({ page }) => {
@@ -101,7 +101,7 @@ test('S8: tour request reaches the back office and comes back confirmed', async 
   await expect(page.getByRole('radio', { name: '08:30' })).toBeChecked();
   await page.getByRole('button', { name: 'Increase group size' }).click();
   await page.getByLabel('Contact name').fill('Anna Becker');
-  await page.getByLabel('Phone or e-mail').fill('anna@example.com');
+  await page.getByLabel('Phone or email').fill('anna@example.com');
   await page.getByRole('button', { name: 'Send request' }).click();
   await expect(page.getByText('Pending').first()).toBeVisible();
   const requestUrl = page.url();
@@ -181,7 +181,7 @@ test('no accessibility violations on a tour request page', async ({ page }) => {
   await page.getByText('09:30', { exact: true }).click();
   await expect(page.getByRole('radio', { name: '09:30' })).toBeChecked();
   await page.getByLabel('Contact name').fill('Anna Becker');
-  await page.getByLabel('Phone or e-mail').fill('anna@example.com');
+  await page.getByLabel('Phone or email').fill('anna@example.com');
   await page.getByRole('button', { name: 'Send request' }).click();
   await expect(page).toHaveURL(/\/tour\/requests\//);
   await expectNoViolations(page);

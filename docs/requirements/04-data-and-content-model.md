@@ -77,16 +77,18 @@ Data invariants: every `dish.stallId` exists; `price.min ≤ price.max`; `remova
 | meat | meat | thịt | I avoid |
 | pork | pork | thịt lợn | I avoid |
 | fish | fish | cá | I avoid |
-| shellfish | shellfish | tôm cua | I avoid, Allergies |
+| shellfish | shellfish | tôm, cua, ốc, sò | I avoid, Allergies |
 | bone_broth | bone broth | nước xương | I avoid |
 | fish_sauce | fish sauce | nước mắm | I avoid |
 | egg | egg | trứng | I avoid, Allergies |
 | dairy | milk | sữa | I avoid, Allergies |
-| peanut | peanuts | đậu phộng (lạc) | Allergies |
-| tree_nut | tree nuts | các loại hạt | Allergies |
+| peanut | peanuts | lạc (đậu phộng) | Allergies |
+| tree_nut | tree nuts | các loại hạt cây (hạt điều, óc chó, hạnh nhân) | Allergies |
 | gluten | gluten | bột mì | Allergies |
 | soy | soy | đậu nành | Allergies |
 | sesame | sesame | vừng (mè) | Allergies |
+
+Notes on the Vietnamese names. They are printed on cards for vendors, so each must be a word a vendor uses. "Bột mì" (wheat flour) is the word vendors know for gluten, but it is narrower: gluten is also in soy sauce and in wheat-gluten products such as mì căn. "Lạc" is the usual word in the north; "đậu phộng" is added for visitors from the south. "Tôm, cua, ốc, sò" names the whole shellfish group, molluscs included.
 
 Presets (set `avoid`; the user may then untick any item):
 
@@ -160,7 +162,7 @@ Replies (`{t}` = `HH:mm`):
 | 4 | `vendorConfirmedOn` or `associationVerifiedOn` is missing | `ask_first` | "Not confirmed by the vendor yet" |
 | 5 | otherwise | `fits` | — |
 
-When the profile is empty the interface shows no fit label at all. Labels: **Fits you** / Hợp với bạn (green, tick icon) · **Ask first** / Hỏi trước (amber, question icon) · **Not for you** / Không hợp (red, cross icon).
+When the profile is empty the interface shows no fit label at all. Labels: **Fits you** / Hợp với bạn (green, tick icon) · **Ask first** / Hỏi trước (amber, question icon) · **Not for you** / Không hợp với bạn (red, cross icon).
 
 Lunar days: a dish with `availability: 'lunar_1_15'` is sold only when the lunar day of month is 1 or 15. Note text: "Only on the 1st and 15th of the lunar month — today is / is not one of them" / "Chỉ bán mùng 1 và rằm — hôm nay có / không bán". `on_request` shows "Made on request — ask the vendor" / "Làm theo yêu cầu — hỏi chủ quán".
 
@@ -177,12 +179,12 @@ Self-reference term from `ownerTerm`: `cô`, `chú`, `bác`, `bà` → `cháu`; 
 | Diet line (if `avoid` is non-empty) | `{Self} không ăn: {substance vi, joined with ", "}.` |
 | Thanks | `{Self} cảm ơn {term} ạ` |
 | Vendor buttons | `Có` · `Hết món` |
-| English mirror | `Excuse me, I'd like {qty nameVi (options en), …}. {I'm allergic to {en list}. }{I don't eat {en list}. }Thank you!` |
+| English mirror | `Excuse me, I'd like {qty nameVi (options en), …}. {I'm allergic to {en list}. }{I don't eat {en list}. }Thank you.` |
 
 Diet questions (V7) — up to two, asked one after the other on the same screen. `{list}` is the Vietnamese substance names joined with ", " and "hoặc" before the last (English: ", " and " or ").
 
 1. **Contains** — asked when `avoided ∩ mayContain` is non-empty, or when the dish is unconfirmed (the list is then all of `avoided`). `{Term} ơi, món {nameVi} có {list} không ạ?` · English `Does {nameVi} contain {en list}?` · vendor buttons `Có` · `Không`. `Không` goes on to the next question, or to the "safe" outcome if there is none; `Có` ends in the "not safe" outcome.
-2. **Can omit** — asked when `avoided ∩ removable` is non-empty. `{Term} ơi, món {nameVi} làm không có {list} được không ạ?` · English `Can {nameVi} be made without {en list}?` · vendor buttons `Được` · `Không được`. `Được` ends in the "safe" outcome; `Không được` in the "not safe" outcome.
+2. **Can omit** — asked when `avoided ∩ removable` is non-empty. `{Term} ơi, món {nameVi} bỏ {list} ra được không ạ?` · English `Can {nameVi} be made without {en list}?` · vendor buttons `Được` · `Không được`. `Được` ends in the "safe" outcome; `Không được` in the "not safe" outcome.
 
 A confirmed dish with no hit in `mayContain` or `removable` has nothing to ask. Answer feedback (English): `The vendor says: yes, it does` / `…no, it does not` (contains) and `…yes, it can be left out` / `…no, it cannot be left out` (can omit). The "safe" outcome offers "Add to order"; the "not safe" outcome offers "Find another dish".
 
@@ -194,11 +196,11 @@ Tour request validation:
 | slot | `08:30` or `09:30` | "Choose a start time." |
 | groupSize | whole number 1–12 | "Groups are 1 to 12 people. For more, send two requests." |
 | contactName | not blank | "Tell us who to ask for." |
-| contact | a phone number (8–15 digits, may start with +) or an e-mail address | "Enter a phone number or e-mail." |
+| contact | a phone number (8–15 digits, may start with +) or an email address | "Enter a phone number or email." |
 
 ## 7. Fixed copy
 
-- Disclaimer (V0, V6, V7): "Translation helps you communicate but does not guarantee safety. With a severe allergy, always confirm with the seller."
+- Disclaimer (V0, V6, V7): "Translation helps you communicate but does not guarantee safety. With a severe allergy, always confirm with the vendor."
 - Confirmation badge: "Confirmed by vendor · verified by association · {date}" / unconfirmed: "Not confirmed yet".
 - Price: "{min}–{max}k · confirmed {date}"; when `min = max`, "{min}k".
 - Offline line: "Saved offline · {n} stalls ready without data".
@@ -234,7 +236,7 @@ Dishes (prices in thousand đồng; "conf." = both confirmation dates set to `20
 | banh-cuon | s04 | Bánh cuốn nhân thịt | bahn kwon | 30–35 | 0 | meat, pork, fish_sauce | shellfish | fish_sauce | không hành phi / no fried shallots | daily | yes |
 | com-chay | s05 | Cơm chay | gum chai | 30–40 | 0 | soy | peanut, sesame | — | ít cơm / less rice | daily | yes |
 | pho-chay | s05 | Phở chay | fuh chai | 35–40 | 0 | soy, gluten | — | — | không hành / no spring onion | lunar_1_15 | yes |
-| bun-cha | s07 | Bún chả | boon chah | 35–40 | 1 | meat, pork, fish_sauce | — | — | không hành / no onion; ít cay / less chili | daily | yes |
+| bun-cha | s07 | Bún chả | boon chah | 35–40 | 1 | meat, pork, fish_sauce | — | — | không hành / no spring onion; ít cay / less chili | daily | yes |
 | ca-phe-trung | s11 | Cà phê trứng | gah feh chung | 25–30 | 0 | egg, dairy | — | — | ít ngọt / less sweet | daily | yes |
 | che-bon-mua | s15 | Chè bốn mùa | cheh bon moo-ah | 15–25 | 0 | — | peanut | — | ít đá / less ice; không đá / no ice; ít ngọt / less sweet | daily | yes |
 | che-dau-den | s15 | Chè đậu đen | cheh dow den | 15–20 | 0 | — | — | — | ít đá / less ice; ít ngọt / less sweet | daily | yes |

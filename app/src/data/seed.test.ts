@@ -33,7 +33,7 @@ test('only xoi-xeo is unconfirmed; pho-chay is lunar', () => {
 test('presets and names', () => {
   expect(PRESETS.vegetarian).toEqual(['meat', 'pork', 'fish', 'shellfish', 'bone_broth', 'fish_sauce']);
   expect(PRESETS.vegan).toEqual([...PRESETS.vegetarian, 'egg', 'dairy']);
-  expect(SUBSTANCES.peanut.vi).toBe('đậu phộng (lạc)');
+  expect(SUBSTANCES.peanut.vi).toBe('lạc (đậu phộng)');
 });
 
 test('the substance order is pinned (cards, lists and sorting all follow it)', () => {

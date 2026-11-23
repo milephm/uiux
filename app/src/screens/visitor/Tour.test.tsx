@@ -18,18 +18,18 @@ test('S8: book for six', async () => {
   await userEvent.click(screen.getByRole('radio', { name: '08:30' }));
   for (let i = 0; i < 4; i++) await userEvent.click(screen.getByRole('button', { name: 'Increase group size' })); // starts at 2
   await userEvent.type(screen.getByLabelText('Contact name'), 'Linh');
-  await userEvent.type(screen.getByLabelText('Phone or e-mail'), '0901234567');
+  await userEvent.type(screen.getByLabelText('Phone or email'), '0901234567');
   await userEvent.click(screen.getByRole('button', { name: 'Send request' }));
   expect(useService.getState().bookings).toMatchObject([{ date: '2026-11-28', slot: '08:30', groupSize: 6, status: 'pending' }]);
   expect(screen.getByText('Pending')).toBeInTheDocument();
-  expect(screen.getByText('The association will confirm by phone or e-mail.')).toBeInTheDocument();
+  expect(screen.getByText('The association will confirm by phone or email.')).toBeInTheDocument();
 });
 
 test('errors appear next to the fields and nothing is sent', async () => {
   renderApp('/tour');
   await userEvent.click(screen.getByRole('button', { name: 'Send request' }));
   expect(screen.getByText('Choose a date from tomorrow up to 60 days ahead.')).toBeInTheDocument();
-  expect(screen.getByText('Enter a phone number or e-mail.')).toBeInTheDocument();
+  expect(screen.getByText('Enter a phone number or email.')).toBeInTheDocument();
   expect(screen.getByLabelText('Date')).toHaveAttribute('aria-invalid', 'true');
   expect(useService.getState().bookings).toEqual([]);
 });
@@ -55,11 +55,11 @@ test('F13: one person is "1 person", not "1 people"', () => {
   expect(screen.getByText('1 person')).toBeInTheDocument();
 });
 
-test('C8: the Start time group is marked invalid after a failed send, and the contact field has no e-mail autofill', async () => {
+test('C8: the Start time group is marked invalid after a failed send, and the contact field has no email autofill', async () => {
   renderApp('/tour');
   const group = screen.getByRole('radiogroup', { name: 'Start time' });
   expect(group).not.toHaveAttribute('aria-invalid');
-  expect(screen.getByLabelText('Phone or e-mail')).not.toHaveAttribute('autocomplete', 'email');
+  expect(screen.getByLabelText('Phone or email')).not.toHaveAttribute('autocomplete', 'email');
   await userEvent.click(screen.getByRole('button', { name: 'Send request' }));
   expect(group).toHaveAttribute('aria-invalid', 'true');
 });

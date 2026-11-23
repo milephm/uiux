@@ -23,7 +23,7 @@ test('vegetarian preset ticks bone broth and fish sauce, and fish sauce can be u
   expect(screen.getByRole('checkbox', { name: 'fish sauce' })).toBeChecked();
   await userEvent.click(screen.getByRole('checkbox', { name: 'fish sauce' }));
   await userEvent.click(screen.getByRole('checkbox', { name: 'peanuts' }));
-  expect(screen.getByText('CHÁU BỊ DỊ ỨNG ĐẬU PHỘNG (LẠC)')).toBeInTheDocument(); // live preview
+  expect(screen.getByText('CHÁU BỊ DỊ ỨNG LẠC (ĐẬU PHỘNG)')).toBeInTheDocument(); // live preview
   await userEvent.click(screen.getByRole('button', { name: 'Save my profile' }));
   expect(useProfile.getState().profile).toEqual({
     preset: 'vegetarian', avoid: ['meat', 'pork', 'fish', 'shellfish', 'bone_broth'], allergies: ['peanut'],
@@ -35,9 +35,9 @@ test('settings switch language, text size and sun mode on the document', async (
   renderApp('/settings');
   await userEvent.click(screen.getByRole('radio', { name: 'Tiếng Việt' }));
   expect(document.documentElement.lang).toBe('vi');
-  await userEvent.click(screen.getByRole('radio', { name: 'Lớn hơn' }));
+  await userEvent.click(screen.getByRole('radio', { name: 'Rất lớn' }));
   expect(document.documentElement.dataset.text).toBe('larger');
-  await userEvent.click(screen.getByRole('switch', { name: 'Chế độ nắng' }));
+  await userEvent.click(screen.getByRole('switch', { name: 'Chế độ ngoài trời' }));
   expect(document.documentElement.dataset.sun).toBe('true');
 });
 
@@ -117,5 +117,5 @@ test('C14: no Cancel on first launch', () => {
 test('C17: the preview diet line is the one the order card prints', async () => {
   renderApp('/welcome');
   await userEvent.click(screen.getByRole('button', { name: 'Vegetarian' }));
-  expect(screen.getByText('Cháu không ăn: thịt, thịt lợn, cá, tôm cua, nước xương, nước mắm.')).toBeInTheDocument();
+  expect(screen.getByText('Cháu không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm.')).toBeInTheDocument();
 });

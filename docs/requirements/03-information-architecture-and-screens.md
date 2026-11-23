@@ -55,9 +55,9 @@ StreetBite
 - Offline line: "Saved offline · 8 stalls ready without data".
 - Search field → V2 with focus.
 - Filter chips: Open now · Fits my diet · Under 50k. ("Fits my diet" is hidden when the profile is empty.)
-- "Right for now" — horizontal dish cards (photo, fit label, Vietnamese name, English description, price range, stall).
+- "Good right now" — horizontal dish cards (photo, fit label, Vietnamese name, English description, price range, stall).
 - "Stalls" — stall rows in rotating order (name, number, kind, status line).
-- Cards: "How to eat at a stall" → V11; "Food-walk tour" → V8.
+- Cards: "How to eat at a stall" → V11; "Walking food tour" → V8.
 - Empty state when filters match nothing: "Nothing matches right now" plus a "Clear filters" button.
 
 ### V2 Explore — FR-03, FR-04, FR-06, FR-23
@@ -99,7 +99,7 @@ StreetBite
 ### V6 Show-to-vendor card — FR-12
 - Top bar (small, English): stall name, "Works offline", close.
 - Vendor area (Vietnamese, very large): greeting, lines, option notes, warning block, thanks.
-- Vendor answer buttons: **Có** and **Hết món**. Tapping one shows the visitor an English explanation ("The vendor says: yes, coming up" / "The vendor says: sold out").
+- Vendor answer buttons: **Có** and **Hết món**. Tapping one shows the visitor an English explanation ("The vendor says: yes, we have it" / "The vendor says: sold out").
 - Visitor area (small, English): the same order as a sentence.
 - Flip 180° rotates only the vendor area.
 - Disclaimer at the bottom.
