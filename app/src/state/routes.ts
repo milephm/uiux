@@ -7,7 +7,8 @@ const KEY = 'streetbite.v2.routes';
 const ROUTING_URL = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/';
 const TIMEOUT_MS = 8000;
 
-export type RouteFrom = 'here' | 'entrance';
+/** A route always starts where the visitor is; routes from elsewhere (saved by older versions) are dropped. */
+export type RouteFrom = 'here';
 
 /** A walking route to a stall, as the routing server drew it. `line` is [lat, lng] pairs; `fetchedAt` is device time. */
 export interface WalkRoute {
@@ -26,7 +27,7 @@ const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isPair = (v: unknown): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every(isNum);
 const isWalkRoute = (v: unknown): v is WalkRoute =>
-  isRec(v) && typeof v.stallId === 'string' && (v.fromKind === 'here' || v.fromKind === 'entrance')
+  isRec(v) && typeof v.stallId === 'string' && v.fromKind === 'here'
   && isNum(v.distanceM) && isNum(v.minutes) && Array.isArray(v.line) && v.line.length >= 2 && v.line.every(isPair)
   && isNum(v.fetchedAt);
 

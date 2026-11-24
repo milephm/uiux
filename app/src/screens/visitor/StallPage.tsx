@@ -2,15 +2,15 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Banknote, Camera, Flag, HandCoins, Heart, MapPin, Navigation, Share2 } from 'lucide-react';
 import { stallPhoto } from '../../domain/catalog';
-import { distanceM, routeStart } from '../../domain/geo';
+import { distanceM } from '../../domain/geo';
 import type { LatLng } from '../../domain/geo';
 import type { Stall } from '../../domain/types';
 import { patternSentence } from '../../domain/status';
 import { vnTime } from '../../domain/time';
 import { useT } from '../../i18n';
-import { useCatalog, useDishesOfStall, useStall } from '../../state/catalog';
+import { useDishesOfStall, useStall } from '../../state/catalog';
 import { fetchWalkRoute, useRoutes } from '../../state/routes';
-import type { RouteFrom, WalkRoute } from '../../state/routes';
+import type { WalkRoute } from '../../state/routes';
 import { useSaved, useSettings } from '../../state/stores';
 import { useOnline } from '../../state/useOnline';
 import { BusyChart } from '../../ui/BusyChart';
@@ -43,10 +43,17 @@ export default function StallPage() {
   return <StallDetail key={stall.id} stall={stall} />;
 }
 
-/** What the route area shows: a street route (just fetched, or the one saved earlier) or the straight line. */
+/**
+ * What the route area shows. Every route and line starts where the visitor is now: a street route (just fetched,
+ * or the one saved earlier from about the same place), the straight line, or, with no location, no route at all.
+ */
 type Shown =
   | { kind: 'route'; route: WalkRoute; fresh: boolean }
-  | { kind: 'line'; fromKind: RouteFrom; distanceM: number };
+  | { kind: 'line'; distanceM: number }
+  | { kind: 'noLocation' };
+
+/** A saved route is shown offline only when it starts this close to where the visitor is now. */
+const SAVED_START_NEAR_M = 150;
 
 /** The phone's place, asked only now; null when refused, unavailable or too slow. */
 function locate(): Promise<LatLng | null> {
@@ -71,29 +78,34 @@ function StallDetail({ stall }: { stall: Stall }) {
   const dishes = useDishesOfStall(stall.id);
   const photo = stallPhoto(stall, dishes);
 
-  // The stall comes from the snapshot, so the entrance is there too; the stall's own place is only a type-level fallback.
-  const entrance = useCatalog((s) => s.snapshot?.entrance) ?? stall.geo;
   const savedRoute = useRoutes((s) => s.byStall[stall.id]);
   const saveRoute = useRoutes((s) => s.save);
-  const [shown, setShown] = useState<Shown | null>(null);
+  const [view, setShown] = useState<Shown | null>(null);
   const [busy, setBusy] = useState(false);
-  const view: Shown | null = shown ?? (savedRoute ? { kind: 'route', route: savedRoute, fresh: false } : null);
 
   const running = useRef(false);
   const showRoute = async () => {
-    if (!online && savedRoute) { setShown({ kind: 'route', route: savedRoute, fresh: false }); return; }
     if (running.current) return; // the automatic route is already on its way: one request only
     running.current = true;
     setBusy(true);
-    const start = routeStart(await locate(), stall.geo, entrance);
-    let next: Shown = { kind: 'line', fromKind: start.kind, distanceM: distanceM(start.from, stall.geo) };
-    if (online) {
-      try {
-        const route = await fetchWalkRoute(stall, start.from, start.kind);
-        saveRoute(route);
-        next = { kind: 'route', route, fresh: true };
-      } catch {
-        // The routing server is down, slow or answered nonsense: the straight line it is.
+    const here = await locate();
+    let next: Shown;
+    if (here === null) {
+      // No location, no route: a route from anywhere else would be the wrong way to walk.
+      next = { kind: 'noLocation' };
+    } else {
+      next = { kind: 'line', distanceM: distanceM(here, stall.geo) };
+      const start = savedRoute?.line[0];
+      if (online) {
+        try {
+          const route = await fetchWalkRoute(stall, here, 'here');
+          saveRoute(route);
+          next = { kind: 'route', route, fresh: true };
+        } catch {
+          // The routing server is down, slow or answered nonsense: the straight line it is.
+        }
+      } else if (savedRoute && start && distanceM(here, { lat: start[0], lng: start[1] }) <= SAVED_START_NEAR_M) {
+        next = { kind: 'route', route: savedRoute, fresh: false };
       }
     }
     setShown(next);
@@ -103,11 +115,9 @@ function StallDetail({ stall }: { stall: Stall }) {
 
   // When the visitor has already allowed location, draw the route on opening, once. This never asks:
   // "prompt", "denied", no Permissions API or an error all leave the button as the only way.
-  // Offline nothing is fetched by itself: the saved route, if any, already shows.
-  const autoRoute = useEffectEvent(() => { if (online) void showRoute(); });
-  const canAuto = useEffectEvent(() => online);
+  // Offline it only locates: the saved route shows if it starts where the visitor is.
+  const autoRoute = useEffectEvent(() => { void showRoute(); });
   useEffect(() => {
-    if (!canAuto()) return undefined;
     let alive = true;
     void (async () => {
       try {
@@ -120,10 +130,8 @@ function StallDetail({ stall }: { stall: Stall }) {
     return () => { alive = false; };
   }, [stall.id]);
 
-  const fromKind = view?.kind === 'route' ? view.route.fromKind : view?.fromKind;
-  // How far the stall is from the visitor: known only from a walking route that starts where they are.
-  const walk = view?.kind === 'route' && view.route.fromKind === 'here'
-    ? { distanceM: view.route.distanceM, minutes: view.route.minutes } : undefined;
+  // How far the stall is from the visitor: known from the walking route, which starts where they are.
+  const walk = view?.kind === 'route' ? { distanceM: view.route.distanceM, minutes: view.route.minutes } : undefined;
   const { lat, lng } = stall.geo;
 
   return (
@@ -203,7 +211,7 @@ function StallDetail({ stall }: { stall: Stall }) {
           <div className="flex flex-col gap-3">
             <LazyStallMap stalls={[stall]} selectedId={stall.id} onSelect={noop}
               route={view?.kind === 'route' ? view.route.line : undefined}
-              routeStartLabel={view?.kind === 'route' ? tr(view.route.fromKind === 'here' ? 'route.start.here' : 'route.start.entrance') : undefined} />
+              routeStartLabel={view?.kind === 'route' ? tr('route.start.here') : undefined} />
             {!online && <p className={HINT}>{tr('map.offline')}</p>}
             <Button variant="secondary" disabled={busy} aria-busy={busy} onClick={() => { void showRoute(); }}>{tr('route.show')}</Button>
             <p className={HINT}>{tr('route.privacy')}</p>
@@ -212,7 +220,7 @@ function StallDetail({ stall }: { stall: Stall }) {
                 <p className="font-semibold">{tr('route.result', { d: formatDistanceIn(lang, view.route.distanceM), m: view.route.minutes })}</p>
               )}
               {view?.kind === 'line' && <p className="font-semibold">{tr('route.fallback', { d: formatDistanceIn(lang, view.distanceM) })}</p>}
-              {fromKind === 'entrance' && <p className={HINT}>{tr('route.fromEntrance')}</p>}
+              {view?.kind === 'noLocation' && <p className="font-semibold">{tr('route.needLocation')}</p>}
               {view?.kind === 'route' && !view.fresh && (
                 <p className={HINT}>{tr('route.saved', { t: vnTime(new Date(view.route.fetchedAt)) })}</p>
               )}

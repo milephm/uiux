@@ -342,12 +342,15 @@ test('map tiles are kept in their own cache, not in the one for photos from othe
   expect(await hosts('photos-remote')).not.toContain('tile.openstreetmap.org');
 });
 
-test('a walking route names where it starts and is drawn to the stall', async ({ page }) => {
+test('a walking route names where it starts and is drawn to the stall', async ({ browser }) => {
+  const page = await newDevice(browser, { permissions: ['geolocation'], geolocation: { latitude: 21.0332, longitude: 105.8492 } });
   await onboard(page);
   await page.goto('/stall/s05');
   await page.getByRole('button', { name: 'Show walking route' }).click();
-  // No location in the test browser: the route starts from the lake, and the map says so beside the dot.
+  // The route starts where the visitor is, and the map says so beside the dot.
   await expect(page.locator('.stall-map__start')).toBeVisible();
-  await expect(page.locator('.stall-map__start-label')).toHaveText('Start: Hoàn Kiếm Lake');
+  // The route may be drawn twice (on opening and on the tap); the old label fades out first.
+  await expect(page.locator('.stall-map__start-label')).toHaveCount(1);
+  await expect(page.locator('.stall-map__start-label')).toHaveText('You are here');
   await expect(page.locator('path.stall-map__route')).toHaveCount(2); // the street route and the dashed steps to the door
 });

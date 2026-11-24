@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { distanceM, formatDistance, roundDistance, routeStart, walkMinutes } from './geo';
+import { distanceM, formatDistance, roundDistance, walkMinutes } from './geo';
 
 test('distance between two Old Quarter points is within 2% of 536 m', () => {
   expect(distanceM({ lat: 21.0318, lng: 105.8523 }, { lat: 21.0310, lng: 105.8472 })).toBeGreaterThan(520);
@@ -34,11 +34,4 @@ test('walkMinutes: 4.5 km/h, rounded up, never 0', () => {
   expect(walkMinutes(10)).toBe(1);
   expect(walkMinutes(0)).toBe(1);
   expect(walkMinutes(750)).toBe(10);
-});
-
-test('routeStart uses the entrance with no location or beyond 3 km', () => {
-  const stall = { lat: 21.031, lng: 105.8472 }, entrance = { lat: 21.0318, lng: 105.8523 };
-  expect(routeStart(null, stall, entrance)).toEqual({ from: entrance, kind: 'entrance' });
-  expect(routeStart({ lat: 21.07, lng: 105.80 }, stall, entrance).kind).toBe('entrance');
-  expect(routeStart({ lat: 21.033, lng: 105.85 }, stall, entrance)).toEqual({ from: { lat: 21.033, lng: 105.85 }, kind: 'here' });
 });

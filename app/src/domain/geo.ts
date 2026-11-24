@@ -2,8 +2,6 @@ export type LatLng = { lat: number; lng: number };
 
 const EARTH_RADIUS_M = 6_371_008.8;
 const WALK_M_PER_MIN = 4500 / 60;
-/** Farther than this from the stall, the visitor is not walking there now: the route starts at the entrance. */
-const NEAR_ENOUGH_M = 3000;
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
 
@@ -31,10 +29,4 @@ export function formatDistance(m: number): string {
 /** Minutes on foot at 4.5 km/h, rounded up, at least 1. */
 export function walkMinutes(m: number): number {
   return Math.max(1, Math.ceil(m / WALK_M_PER_MIN));
-}
-
-/** Where a walking route starts: the visitor, unless their place is unknown or more than 3 km from the stall. */
-export function routeStart(here: LatLng | null, stall: LatLng, entrance: LatLng): { from: LatLng; kind: 'here' | 'entrance' } {
-  if (here === null || distanceM(here, stall) > NEAR_ENOUGH_M) return { from: entrance, kind: 'entrance' };
-  return { from: here, kind: 'here' };
 }

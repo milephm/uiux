@@ -13,7 +13,6 @@ vi.mock('../../ui/StallMap');
 
 const ROUTING = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/';
 const HERE = { latitude: 21.0332, longitude: 105.8492 }; // a few hundred metres from stall 5
-const ENTRANCE = { lat: 21.0335, lng: 105.8497 }; // the entrance in the test snapshot
 const S05 = FIXTURES.stalls.find((s) => s.id === 's05')!.geo;
 
 const answer = {
@@ -76,7 +75,6 @@ test('tapping it shows distance and minutes and stores the route', async () => {
   expect(await screen.findByText('about 600 m · about 8 min on foot')).toBeInTheDocument();
   expect(routingCalls()).toEqual([`${ROUTING}105.8492,21.0332;${String(S05.lng)},${String(S05.lat)}?overview=full&geometries=geojson`]);
   expect(screen.getByText('route points: 3')).toBeInTheDocument();
-  expect(screen.queryByText(/^From Hoàn Kiếm Lake/)).toBeNull();
   expect(screen.queryByText(/^Route saved at/)).toBeNull();
   expect(useRoutes.getState().byStall['s05']).toMatchObject({
     stallId: 's05', fromKind: 'here', distanceM: 612, minutes: 8,
@@ -96,25 +94,38 @@ test('the result is in Vietnamese when the visitor reads Vietnamese', async () =
   expect(await screen.findByText('khoảng 600 m · đi bộ khoảng 8 phút')).toBeInTheDocument();
 });
 
-test('location refused: the route starts from the entrance and says so', async () => {
+test('location refused: no route at all, only how to get one', async () => {
   refuse();
   renderApp('/stall/s05');
   await userEvent.click(await screen.findByRole('button', { name: 'Show walking route' }));
-  expect(await screen.findByText('From Hoàn Kiếm Lake, because your location is off or far away.')).toBeInTheDocument();
-  expect(screen.getByText('about 600 m · about 8 min on foot')).toBeInTheDocument();
-  expect(routingCalls()[0]).toContain(`/foot/${String(ENTRANCE.lng)},${String(ENTRANCE.lat)};`);
-  // A route from the entrance is not the visitor's distance: the summary shows none.
+  expect(await screen.findByText('Turn on location to see the walking route from where you are.')).toBeInTheDocument();
+  expect(routingCalls()).toEqual([]);
+  expect(screen.getByText('route points: 0')).toBeInTheDocument();
+  expect(screen.queryByText(/on foot|Straight line/)).toBeNull();
   expect(screen.getByTestId('stall-summary')).not.toHaveTextContent(/min walk/);
-  expect(screen.getByText('route starts: Start: Hoàn Kiếm Lake')).toBeInTheDocument();
-  expect(useRoutes.getState().byStall['s05']).toMatchObject({ fromKind: 'entrance' });
-  expect(localStorage.getItem('streetbite.v2.routes')).not.toContain('"from"');
+  expect(useRoutes.getState().byStall).toEqual({});
+  // The button stays, to try again once location is on.
+  allow();
+  await userEvent.click(screen.getByRole('button', { name: 'Show walking route' }));
+  expect(await screen.findByText('about 600 m · about 8 min on foot')).toBeInTheDocument();
+  expect(screen.queryByText('Turn on location to see the walking route from where you are.')).toBeNull();
 });
 
-test('a phone with no location service starts from the entrance too', async () => {
+test('a phone with no location service gets no route either', async () => {
   Reflect.deleteProperty(navigator, 'geolocation');
   renderApp('/stall/s05');
   await userEvent.click(await screen.findByRole('button', { name: 'Show walking route' }));
-  expect(await screen.findByText('From Hoàn Kiếm Lake, because your location is off or far away.')).toBeInTheDocument();
+  expect(await screen.findByText('Turn on location to see the walking route from where you are.')).toBeInTheDocument();
+  expect(routingCalls()).toEqual([]);
+});
+
+test('far from the stall, the route still starts where the visitor is', async () => {
+  geo.getCurrentPosition.mockImplementation((ok: PositionCallback) => { ok({ coords: { latitude: 21.005, longitude: 105.8435 } } as GeolocationPosition); });
+  renderApp('/stall/s05');
+  await userEvent.click(await screen.findByRole('button', { name: 'Show walking route' }));
+  expect(await screen.findByText('about 600 m · about 8 min on foot')).toBeInTheDocument();
+  expect(routingCalls()[0]).toContain('/foot/105.8435,21.005;');
+  expect(screen.getByText('route starts: You are here')).toBeInTheDocument();
 });
 
 test('routing server down or timing out: the straight-line fallback shows and nothing is stored', async () => {
@@ -153,23 +164,47 @@ test('offline, tapping it does not call the routing server and shows the straigh
   expect(routingCalls()).toEqual([]);
 });
 
-test('offline with a saved route: the saved route shows with its time', async () => {
-  const saved: WalkRoute = {
-    stallId: 's05', fromKind: 'entrance', distanceM: 1240, minutes: 17,
-    line: [[21.0335, 105.8497], [21.0341, 105.8486]], fetchedAt: Date.parse('2026-11-23T03:42:00Z'),
-  };
-  useRoutes.getState().save(saved);
+/** A route saved earlier, starting where HERE is. */
+const savedHere: WalkRoute = {
+  stallId: 's05', fromKind: 'here', distanceM: 1240, minutes: 17,
+  line: [[21.0332, 105.8492], [21.0341, 105.8486]], fetchedAt: Date.parse('2026-11-23T03:42:00Z'),
+};
+
+test('offline with a saved route: nothing shows until the visitor is located, then the saved route with its time', async () => {
+  useRoutes.getState().save(savedHere);
   setOnline(false);
+  allow();
   renderApp('/stall/s05');
-  expect(await screen.findByText('Route saved at 10:42')).toBeInTheDocument();
-  expect(screen.getByText('about 1.2 km · about 17 min on foot')).toBeInTheDocument();
-  expect(screen.getByText('From Hoàn Kiếm Lake, because your location is off or far away.')).toBeInTheDocument();
-  expect(screen.getByText('route points: 2')).toBeInTheDocument();
+  await screen.findByRole('button', { name: 'Show walking route' });
+  expect(screen.queryByText(/^Route saved at/)).toBeNull();
+  expect(screen.getByText('route points: 0')).toBeInTheDocument();
   expect(screen.getByText('The street map needs a connection. Pins and distances still work.')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Show walking route' }));
-  expect(screen.getByText('Route saved at 10:42')).toBeInTheDocument();
-  expect(geo.getCurrentPosition).not.toHaveBeenCalled();
+  expect(await screen.findByText('Route saved at 10:42')).toBeInTheDocument();
+  expect(screen.getByText('about 1.2 km · about 17 min on foot')).toBeInTheDocument();
+  expect(screen.getByText('route points: 2')).toBeInTheDocument();
+  expect(geo.getCurrentPosition).toHaveBeenCalledTimes(1);
   expect(routingCalls()).toEqual([]);
+});
+
+test('offline, a saved route that starts somewhere else is not shown: the straight line from here is', async () => {
+  useRoutes.getState().save({ ...savedHere, line: [[21.02, 105.84], [21.0341, 105.8486]] });
+  setOnline(false);
+  allow();
+  renderApp('/stall/s05');
+  await userEvent.click(await screen.findByRole('button', { name: 'Show walking route' }));
+  expect(await screen.findByText(/^Straight line: about \d+ m\./)).toBeInTheDocument();
+  expect(screen.queryByText(/^Route saved at/)).toBeNull();
+});
+
+test('offline with a saved route and location refused: no route', async () => {
+  useRoutes.getState().save(savedHere);
+  setOnline(false);
+  refuse();
+  renderApp('/stall/s05');
+  await userEvent.click(await screen.findByRole('button', { name: 'Show walking route' }));
+  expect(await screen.findByText('Turn on location to see the walking route from where you are.')).toBeInTheDocument();
+  expect(screen.getByText('route points: 0')).toBeInTheDocument();
 });
 
 test('the stall page map shows just that stall', async () => {
@@ -280,19 +315,22 @@ describe('automatic route', () => {
     expect(geo.getCurrentPosition).not.toHaveBeenCalled();
   });
 
-  test('offline with a saved route: the saved route shows and nothing is fetched', async () => {
-    const query = permissionIs('granted');
+  test('offline with a saved route and location allowed: it locates, shows the saved route and fetches nothing', async () => {
+    permissionIs('granted');
     allow();
-    useRoutes.getState().save({
-      stallId: 's05', fromKind: 'entrance', distanceM: 1240, minutes: 17,
-      line: [[21.0335, 105.8497], [21.0341, 105.8486]], fetchedAt: Date.parse('2026-11-23T03:42:00Z'),
-    });
+    useRoutes.getState().save(savedHere);
     setOnline(false);
     renderApp('/stall/s05');
     expect(await screen.findByText('Route saved at 10:42')).toBeInTheDocument();
-    await settle();
-    expect(query).not.toHaveBeenCalled();
-    expect(geo.getCurrentPosition).not.toHaveBeenCalled();
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(1);
+    expect(routingCalls()).toEqual([]);
+  });
+
+  test('location allowed in settings but the phone cannot locate: no route', async () => {
+    permissionIs('granted');
+    refuse();
+    renderApp('/stall/s05');
+    expect(await screen.findByText('Turn on location to see the walking route from where you are.')).toBeInTheDocument();
     expect(routingCalls()).toEqual([]);
   });
 });

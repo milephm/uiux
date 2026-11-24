@@ -93,7 +93,7 @@ test('with no wide photo there is no hero, and the header still has the place, t
   seedCatalog({ demoNow: DEMO, data });
   renderApp('/');
   expect(screen.queryByTestId('hero-dish')).toBeNull();
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Old Quarter, Hà Nội');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hà Nội, Vietnam');
   expect(screen.getByRole('link', { name: 'Vegetarian' })).toHaveAttribute('href', '/welcome');
   expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
   expect(goodNow().more).toHaveLength(12);
@@ -131,7 +131,7 @@ test('"Fits my diet" is absent without a profile', () => {
 
 test('header shows the place, not a greeting sentence, with the profile summary and links', () => {
   renderApp('/');
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Old Quarter, Hà Nội');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hà Nội, Vietnam');
   expect(screen.queryByText(/What would you like to eat/)).toBeNull();
   expect(screen.getByRole('link', { name: 'Vegetarian' })).toHaveAttribute('href', '/welcome');
   expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
@@ -252,7 +252,7 @@ test('the vendor cards carry no "Works offline" pill, whether or not the page is
 test('F6: Home is worded in the chosen language', () => {
   useSettings.getState().setLang('vi');
   renderApp('/');
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Phố cổ, Hà Nội');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hà Nội, Việt Nam');
   expect(screen.getByTestId('hero-dish')).toHaveTextContent('Món hợp giờ này · bữa sáng');
   expect(screen.getByRole('region', { name: 'Món khác nên thử' })).toBeInTheDocument();
   expect(screen.getByRole('region', { name: 'Đang mở · 5' })).toBeInTheDocument();
@@ -269,7 +269,7 @@ test('with no snapshot the app shows the loading state, then the retry button wh
   expect(screen.getByText('Could not load the stalls. Check your connection.')).toBeInTheDocument();
   fetchMock.mockImplementation(async () => snapshotResponse());
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-  expect(await screen.findByRole('heading', { level: 1, name: 'Old Quarter, Hà Nội' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { level: 1, name: 'Hà Nội, Vietnam' })).toBeInTheDocument();
   expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 

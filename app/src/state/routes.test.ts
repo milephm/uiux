@@ -55,7 +55,7 @@ test('a routing server that does not answer within 8 seconds is given up on', as
   fetchMock.mockImplementation((_input, init) => new Promise((_resolve, reject) => {
     init?.signal?.addEventListener('abort', () => { reject(new DOMException('aborted', 'AbortError')); });
   }));
-  const pending = fetchWalkRoute(stall, from, 'entrance');
+  const pending = fetchWalkRoute(stall, from, 'here');
   const settled = vi.fn();
   pending.then(settled, settled);
   await vi.advanceTimersByTimeAsync(7_900);
@@ -65,7 +65,7 @@ test('a routing server that does not answer within 8 seconds is given up on', as
 });
 
 const saved: WalkRoute = {
-  stallId: 's01', fromKind: 'entrance', distanceM: 612, minutes: 8,
+  stallId: 's01', fromKind: 'here', distanceM: 612, minutes: 8,
   line: [[21.0318, 105.8523], [21.031, 105.8472]], fetchedAt: 1_795_000_000_000,
 };
 
@@ -101,6 +101,7 @@ test('saved routes that are not routes are dropped one by one', () => {
     s01: saved,
     s02: { ...saved, stallId: 's02', line: 'nope' },
     s03: { ...saved, stallId: 's03', fromKind: 'car' },
+    s05: { ...saved, stallId: 's05', fromKind: 'entrance' }, // from Hoàn Kiếm Lake, saved by an older version
     s04: { ...saved, stallId: 's09' },
   } }));
   expect(readRoutesFromStorage()).toEqual({ s01: saved });
