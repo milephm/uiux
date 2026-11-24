@@ -101,7 +101,9 @@ StreetBite's own (`app/src/ui/`, and `app/src/screens/admin/` for the back offic
 | Component | Notes |
 |---|---|
 | **Button**, **ButtonLink** | `primary` (red fill), `secondary` (surface with a border), `ok` (green fill, vendor "Có"), `danger-outline` (red border, vendor "Hết món"), `ghost`, `link` (underlined text). One primary action per screen. |
-| **Chip**, **RadioPill**, **CheckPill** | Pill toggles on the pale band. On: dark fill with a tick, so the state never relies on colour. |
+| **Chip**, **RadioPill**, **CheckPill** | Pill toggles on the pale band. On: dark fill with a tick, so the state never relies on colour. Labels wrap at large text sizes. |
+| **FilterBar** | Home and Explore. A "Filters" button (bordered pill with a sliders icon, "Filters · n", accessible name "Filters, n on") that opens the filter sheet; then one dark chip with a cross per filter that is on (accessible name "Remove filter: …"; a tap turns it off); "Open now" and "Fits my diet" stay as plain Chips while they are off. Under the bar, once the sheet is closed, the line that says the app is finding the location or could not get it. Wraps onto more lines. |
+| **FilterSheet** | Inside FilterBar, on **Sheet** with a footer. Six `fieldset`s, each with a `legend` heading and a hairline above: Open, My diet, Price of a dish, Kind of food, Distance, Order of the list. Single choices are RadioPills (Any first), multiple choices CheckPills. The footer stays in view while the sections scroll: "Clear all" (secondary) and "Show {n} stalls" (primary, closes the sheet). Nothing in it sorts by popularity, rating or price. |
 | **Photo** | A photo in a box of fixed size. Lists use the thumbnail. A cover shows the thumbnail at once and swaps to the large image when it has loaded. If nothing loads, the drawing shows: never a broken picture. A logo is shown whole; any other photo fills the box. Can carry the credit "Photo: {source}". |
 | **DishArt** | The flat drawing (bowl, baguette, glass, plate) on the `art` ground. |
 | **FitBadge**, **FitPill** | Icon and words: tick "Fits you" (green tint), "?" disc "Ask first" (amber tint), cross "Not for you" (red tint). On a photo it is a plain white pill. |
@@ -115,7 +117,7 @@ StreetBite's own (`app/src/ui/`, and `app/src/screens/admin/` for the back offic
 | **FactGrid** | Four tiles on the Dish page: fish sauce, broth, spice, contains. |
 | **OrderBar** | "View order · n · total", floating above the bottom bar while the order has something in it. |
 | **BottomNav** | Five equal tabs; Order carries a count badge. The current tab is red and bold. |
-| **Sheet** | A bottom sheet with a grab handle, a title and a close button; a modal dialog that keeps focus inside. |
+| **Sheet** | A bottom sheet with a grab handle, a title and a close button; a modal dialog that keeps focus inside. Its content scrolls; an optional footer stays in view below it. |
 | **Stepper** | − value + with 44px round buttons. |
 | **BusyChart** | One bar per hour; busy hours in red. Has a text alternative. Shown only when the stall has busy hours. |
 | **ConfirmBadge**, **DemoLine**, **StaleLine** | Who confirmed a dish; "Ingredients follow the usual recipe · not yet confirmed by this stall" on a stall or dish that is not confirmed; "Offline · showing what we knew at …". |

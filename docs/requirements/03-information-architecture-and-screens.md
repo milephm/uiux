@@ -66,20 +66,30 @@ Top to bottom:
 - Header over the hero: the place, the offline line ("{n} stalls · saved offline", or "{n} stalls loaded" before the offline copy is ready), the Safety Profile chip ("Vegetarian · No peanuts" or "Set my diet") and Settings.
 - The stale-data line when the data is old or the phone is offline.
 - Search field, overlapping the hero → V2 with focus.
-- Filter chips: Open now · Fits my diet · Under 50k. ("Fits my diet" is hidden when the profile is empty.)
+- **Filter bar** (the same on V1 and V2): a "Filters" button that says how many filters are on ("Filters · 2"; its accessible name "Filters, 2 on") and opens the filter sheet, then one chip per filter that is on, with a cross (a tap turns that filter off). While they are off, "Open now" and "Fits my diet" stay in the bar as shortcuts ("Fits my diet" only with a Safety Profile). The filters are shared by V1 and V2 and are not kept across a reload.
+- **Filter sheet** (a bottom sheet; each section a group with a heading):
+  1. *Open*: "Open now" (stalls open or usually open now, dishes sold today).
+  2. *My diet*: "Fits my diet" (hides dishes that are "Not for you"). With an empty profile, a line that says the Safety Profile is needed, with a link to V0.
+  3. *Price of a dish*: one of Any · Under 30k · Under 50k · Under 100k (the dish's highest price).
+  4. *Kind of food*: any of Noodles and soups · Bánh mì · Rice rolls and plates · Drinks and desserts (the stall's drawing: bowl, baguette, plate, glass). None chosen: every kind.
+  5. *Distance*: one of Any · Within 500 m · Within 1 km. Choosing a distance asks for the location at that moment; if it is refused or unavailable, the choice goes back to Any and the sheet says "Could not get your location — showing every distance."
+  6. *Order of the list*: Fair order (default) · Nearest. Only V2's list uses it. "Nearest" asks for the location the same way; if refused, back to Fair order with "Could not get your location — showing the fair order."
+  - A footer that stays in view: "Clear all" and "Show {n} stalls" (n: the stalls the choices leave), which closes the sheet. Choices apply as they are made, so closing the sheet any other way keeps them.
+  - A dish passes when it passes every filter that is on; a stall is shown when it passes the stall filters (kind, distance, open) and at least one of its dishes passes. There is no order by popularity, rating or price: only the fair order and nearest.
 - "More to try": the other "Good right now" dishes as square photo tiles with fit label, name, stall and price. (Headed "Good right now" when there is no hero.)
 - "Open now · n", then "Not open now · n": stall rows, each group in the fair rotating order. The second group is hidden while "Open now" is on.
-- A stall row: photo, name, kind and price range, one short status line, then number and place.
+- A stall row: photo, name, kind and price range, one short status line, then number and place; and how far it is, once the visitor has shared a location (by choosing a distance or "Nearest").
 - Links: "How to eat at a stall" → V11; "Walking food tour" → V8.
 - Empty state when filters match nothing: "Nothing matches right now" plus a "Clear filters" button.
 - There is no greeting sentence, and nothing ranks, stars or promotes a stall.
 
 ### V2 Explore — FR-03, FR-04, FR-06, FR-23
-- Search field (accent-insensitive; matches dish names first, then the dish's stall name or kind, then descriptions and ingredients), same filter chips as V1.
+- Search field (accent-insensitive; matches dish names first, then the dish's stall name or kind, then descriptions and ingredients), then the filter bar of V1 (same filters, same sheet).
 - Segmented control: List · Map.
-- List: dishes as rows with their photo when a query is typed; otherwise stalls in the two groups of V1. Sort control: Fair order (default) · Nearest. With "Nearest" and a location, each group is ordered by distance and every row shows how far the stall is.
-- Map: district map with one pin per stall; each pin carries the stall number and a status icon; tapping a pin shows a stall row.
-- "Nearest" asks for location only when chosen; if refused, stays on Fair order and says why.
+- List: dishes as rows with their photo when a query is typed (they follow the filters); otherwise stalls in the two groups of V1. The order comes from the sheet's "Order of the list": with "Nearest" and a location, each group is ordered by distance. Every row shows how far the stall is once the location is known.
+- Map: district map with one pin per stall that the filters leave; each pin carries the stall number and a status icon; tapping a pin shows a stall row.
+- The location is asked for only when a distance or "Nearest" is chosen; if refused, that choice goes back to Any or Fair order and the sheet (or, once it is closed, the line under the filter bar) says why.
+- Empty states: "No stalls match right now" with "Clear filters"; for a search, "No dishes found. Try another word or clear the filters."
 
 ### V3 Stall — FR-05, FR-15, FR-16, FR-17, FR-18, FR-23
 - **Cover**: the stall's photo (the shop's logo or banner; else a dish photo; else the drawing) with its credit, and round buttons on it: Back, Save, Share.
