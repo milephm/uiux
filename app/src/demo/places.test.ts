@@ -299,3 +299,17 @@ test('every demo stall and dish either has a photo or is listed as not found', (
     expect(n.where.length, n.id).toBeGreaterThan(0);
   }
 });
+
+test('every demo place has a kind of food that matches what it sells, whatever its drawing', () => {
+  const kind = (id: string) => DEMO.stalls.find((s) => s.id === id)!.foodKind;
+  for (const s of DEMO.stalls) expect(s.foodKind, s.name).toBeDefined();
+  expect(kind('d09')).toBe('rice');           // Bà Thìn – Xôi Chè (drawn as a bowl)
+  expect(kind('d10')).toBe('rice');           // Cháo Sườn Cô Là
+  expect(kind('d11')).toBe('noodles');        // Bún Đậu Gốc Đa (drawn as a plate)
+  expect(kind('d12')).toBe('snacks');         // Bánh Rán Cổ Truyền
+  expect(kind('d03')).toBe('snacks');         // Bánh Cuốn Thanh Vân
+  expect(kind('d06')).toBe('banh_mi');
+  expect(kind('d02')).toBe('drinks_sweets');  // Cà Phê Giảng
+  expect(kind('d07')).toBe('drinks_sweets');  // Chè Hương Hải
+  for (const id of ['d01', 'd04', 'd05', 'd08']) expect(kind(id), id).toBe('noodles');
+});

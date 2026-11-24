@@ -67,12 +67,12 @@ Top to bottom:
 - Header over the hero: the place, the offline line ("{n} stalls · saved offline", or "{n} stalls loaded" before the offline copy is ready), the Safety Profile chip ("Vegetarian · No peanuts" or "Set my diet") and Settings.
 - The stale-data line when the data is old or the phone is offline.
 - Search field, overlapping the hero → V2 with focus.
-- **Filter bar** (the same on V1 and V2): a "Filters" button that says how many filters are on ("Filters · 2"; its accessible name "Filters, 2 on") and opens the filter sheet, then one chip per filter that is on, with a cross (a tap turns that filter off). While they are off, "Open now" and "Fits my diet" stay in the bar as shortcuts ("Fits my diet" only with a Safety Profile). The filters are shared by V1 and V2 and are not kept across a reload.
+- **Filter bar** (the same on V1 and V2): a "Filters" button that says how many filters are on ("Filters · 2"; its accessible name "Filters, 2 on") and opens the filter sheet, then one chip per filter that is on, with a cross (a tap turns that filter off). Nothing else sits in the bar: every filter is chosen in the sheet. The filters are shared by V1 and V2 and are not kept across a reload.
 - **Filter sheet** (a bottom sheet; each section a group with a heading):
   1. *Open*: "Open now" (stalls open or usually open now, dishes sold today).
   2. *My diet*: "Fits my diet" (hides dishes that are "Not for you"). With an empty profile, a line that says the Safety Profile is needed, with a link to V0.
   3. *Price of a dish*: one of Any · Under 30k · Under 50k · Under 100k (the dish's highest price).
-  4. *Kind of food*: any of Noodles and soups · Bánh mì · Rice rolls and plates · Drinks and desserts (the stall's drawing: bowl, baguette, plate, glass). None chosen: every kind.
+  4. *Kind of food*: any of Noodles and soups · Bánh mì · Rice, sticky rice and porridge · Rolls and snacks · Drinks and desserts (the stall's `foodKind`, set in the back office; not its drawing). None chosen: every kind.
   5. *Distance*: one of Any · Within 500 m · Within 1 km. Choosing a distance asks for the location at that moment; if it is refused or unavailable, the choice goes back to Any and the sheet says "Could not get your location — showing every distance."
   6. *Order of the list*: Fair order (default) · Nearest. Only V2's list uses it. "Nearest" asks for the location the same way; if refused, back to Fair order with "Could not get your location — showing the fair order."
   - A footer that stays in view: "Clear all" and "Show {n} stalls" (n: the stalls the choices leave), which closes the sheet. Choices apply as they are made, so closing the sheet any other way keeps them.

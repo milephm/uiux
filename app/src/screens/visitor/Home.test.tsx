@@ -52,8 +52,8 @@ test('S1: two taps narrow Home to open dishes that fit', async () => {
   controlledPage();
   renderApp('/');
   expect(screen.getByText('8 stalls · saved offline')).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Fits my diet' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
+  act(() => { useFilters.getState().toggle('fitsMe'); });
+  act(() => { useFilters.getState().toggle('openNow'); });
   // Of the three that fit and are open (fits first, then ask first), the first with a wide photo is the hero.
   expect(goodNow()).toEqual({ hero: '/dish/banh-mi-chay', more: ['/dish/ca-phe-trung', '/dish/xoi-xeo'] });
 });
@@ -116,8 +116,8 @@ test('stalls are in two groups, each in the fair order of the day', () => {
 test('no match shows the empty state with a way out', async () => {
   seedCatalog({ demoNow: DEMO, updates: NOTHING_FITS });
   renderApp('/');
-  await userEvent.click(screen.getByRole('button', { name: 'Fits my diet' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
+  act(() => { useFilters.getState().toggle('fitsMe'); });
+  act(() => { useFilters.getState().toggle('openNow'); });
   expect(screen.getByText('Nothing matches right now')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
   expect(screen.queryByText('Nothing matches right now')).toBeNull();
@@ -168,7 +168,7 @@ test('Explore: Nearest without location stays on the fair order and says why', a
 
 test('F3: chips narrow the Home stall list too, keeping the fair order', async () => {
   renderApp('/');
-  await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
+  act(() => { useFilters.getState().toggle('openNow'); });
   // 08:00: stalls 1-4 and 11; with "Open now" on, the second group is not shown.
   expect(rowsOf('Open now · 5')).toEqual(['/stall/s11', '/stall/s01', '/stall/s02', '/stall/s03', '/stall/s04']);
   expect(screen.queryByRole('region', { name: /Not open now/ })).toBeNull();
@@ -176,8 +176,8 @@ test('F3: chips narrow the Home stall list too, keeping the fair order', async (
 
 test('F3: with no stall matching, Home says so', async () => {
   renderApp('/');
-  await userEvent.click(screen.getByRole('button', { name: 'Fits my diet' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
+  act(() => { useFilters.getState().toggle('fitsMe'); });
+  act(() => { useFilters.getState().toggle('openNow'); });
   act(() => { seedCatalog({ demoNow: DEMO, updates: NOTHING_FITS }); });
   expect(await screen.findByText('No stalls match right now')).toBeInTheDocument();
   expect(screen.queryByRole('region', { name: /Open now|Not open now/ })).toBeNull();
@@ -199,7 +199,7 @@ test('F9: Good right now puts open, fitting dishes first and removes nothing', (
 test('Explore: the chips filter the stall list and the map pins', async () => {
   renderApp('/explore');
   expect(screen.getAllByRole('link', { name: /Phở Cô Hồng|Cơm chay Chị Mai/ })).toHaveLength(2);
-  await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
+  act(() => { useFilters.getState().toggle('openNow'); });
   expect(screen.queryByRole('link', { name: /Cơm chay Chị Mai/ })).toBeNull();
   expect(screen.getByRole('link', { name: /Phở Cô Hồng/ })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('tab', { name: 'Map' }));
@@ -210,8 +210,8 @@ test('Explore: the chips filter the stall list and the map pins', async () => {
 test('Explore: no stall matching shows an empty state, only when a chip is on', async () => {
   renderApp('/explore');
   expect(screen.queryByText('No stalls match right now')).toBeNull();
-  await userEvent.click(screen.getByRole('button', { name: 'Fits my diet' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
+  act(() => { useFilters.getState().toggle('fitsMe'); });
+  act(() => { useFilters.getState().toggle('openNow'); });
   act(() => { seedCatalog({ demoNow: DEMO, updates: NOTHING_FITS }); });
   expect(await screen.findByText('No stalls match right now')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));

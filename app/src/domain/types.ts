@@ -9,6 +9,8 @@ export type OwnerTerm = 'cô' | 'chú' | 'bác' | 'bà' | 'anh' | 'chị' | 'anh
 export type StallStatus = 'open' | 'sold_out' | 'closed';
 
 export type StallArt = 'bowl' | 'baguette' | 'glass' | 'plate';
+/** What a stall mostly sells, for the "Kind of food" filter. Not the same thing as its drawing (`art`). */
+export type FoodKind = 'noodles' | 'banh_mi' | 'rice' | 'snacks' | 'drinks_sweets';
 
 /** A photo of a dish or of a shop, with where it came from. */
 export interface Photo {
@@ -35,6 +37,8 @@ export interface Stall {
   ownerTerm: OwnerTerm;
   kind: Bilingual;
   art: StallArt;
+  /** Absent on a stall saved before kinds existed: `foodKindOf` then falls back on the drawing. */
+  foodKind?: FoodKind;
   landmark: Bilingual;
   geo: { lat: number; lng: number };
   pattern: { opens: string; usuallyEndsBy: string; untilSoldOut: boolean };

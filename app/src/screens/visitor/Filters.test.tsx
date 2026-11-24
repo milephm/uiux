@@ -45,26 +45,27 @@ const geoOf = (id: string) => FIXTURES.stalls.find((s) => s.id === id)!.geo;
 const byDistance = (ids: string[]) =>
   [...ids].sort((a, b) => distanceM(WEST, geoOf(a)) - distanceM(WEST, geoOf(b))).map((id) => `/stall/${id}`);
 
-test('with nothing on, the bar is the Filters button and the two shortcuts', () => {
+test('with nothing on, the bar is the Filters button alone: no loose toggles beside it', () => {
   renderApp('/');
   expect(filtersButton()).toHaveAccessibleName('Filters, none on');
   expect(filtersButton()).toHaveTextContent(/^Filters$/);
-  expect(screen.getByRole('button', { name: 'Open now' })).toHaveAttribute('aria-pressed', 'false');
-  expect(screen.getByRole('button', { name: 'Fits my diet' })).toHaveAttribute('aria-pressed', 'false');
+  expect(screen.queryByRole('button', { name: 'Open now' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Fits my diet' })).toBeNull();
+  expect(screen.getByTestId('filter-bar').querySelectorAll('button')).toHaveLength(1);
   expect(screen.queryByRole('button', { name: /^Remove filter/ })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Under 50k' })).toBeNull();
 });
 
-test('a shortcut turns its filter on, and it becomes a chip that turns it off again', async () => {
+test('a filter turned on in the sheet becomes a chip in the bar that turns it off again', async () => {
   renderApp('/');
-  await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
+  const sheet = await openSheet();
+  await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Open now' }));
+  await userEvent.click(within(sheet).getByRole('button', { name: /^Show / }));
   expect(filtersButton()).toHaveAccessibleName('Filters, 1 on');
   expect(filtersButton()).toHaveTextContent('Filters · 1');
-  // The other shortcut stays where it was.
-  expect(screen.getByRole('button', { name: 'Fits my diet' })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Remove filter: Open now' }));
   expect(filtersButton()).toHaveAccessibleName('Filters, none on');
-  expect(screen.getByRole('button', { name: 'Open now' })).toBeInTheDocument();
+  expect(screen.getByTestId('filter-bar').querySelectorAll('button')).toHaveLength(1);
 });
 
 test('the bar counts the filters on and has one removable chip for each', async () => {
@@ -98,7 +99,7 @@ test('the sheet has a labelled group for each section, and nothing that ranks st
     .toEqual(['Any', 'Under 30k', 'Under 50k', 'Under 100k']);
   expect(within(section(sheet, 'Price of a dish')).getByRole('radio', { name: 'Any' })).toBeChecked();
   expect(within(section(sheet, 'Kind of food')).getAllByRole('checkbox').map((r) => r.closest('label')!.textContent))
-    .toEqual(['Noodles and soups', 'Bánh mì', 'Rice rolls and plates', 'Drinks and desserts']);
+    .toEqual(['Noodles and soups', 'Bánh mì', 'Rice, sticky rice and porridge', 'Rolls and snacks', 'Drinks and desserts']);
   expect(within(section(sheet, 'Distance')).getAllByRole('radio').map((r) => r.closest('label')!.textContent))
     .toEqual(['Any', 'Within 500 m', 'Within 1 km']);
   expect(within(section(sheet, 'Order of the list')).getAllByRole('radio').map((r) => r.closest('label')!.textContent))
@@ -123,7 +124,7 @@ test('"Show n stalls" counts the stalls the choices leave, and closes the sheet'
 test('choices apply as they are made: the list behind the sheet changes at once', async () => {
   renderApp('/');
   const sheet = await openSheet();
-  await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Rice rolls and plates' }));
+  await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Rolls and snacks' }));
   expect(rowsOf('Open now · 1')).toEqual(['/stall/s04']);
   await userEvent.keyboard('{Escape}');
   expect(screen.queryByRole('dialog')).toBeNull();
@@ -136,7 +137,8 @@ test('"Clear all" turns every filter off and goes back to the fair order', async
   await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Open now' }));
   await userEvent.click(within(sheet).getByRole('radio', { name: 'Under 50k' }));
   await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Noodles and soups' }));
-  expect(within(sheet).getByRole('button', { name: 'Show 2 stalls' })).toBeInTheDocument();
+  // Open at 08:00, a noodle stall, with a dish at 50k or less: the phở stall alone (bún chả opens later).
+  expect(within(sheet).getByRole('button', { name: 'Show 1 stall' })).toBeInTheDocument();
   await userEvent.click(within(sheet).getByRole('button', { name: 'Clear all' }));
   expect(within(sheet).getByRole('button', { name: 'Show 8 stalls' })).toBeInTheDocument();
   expect(within(sheet).getByRole('checkbox', { name: 'Open now' })).not.toBeChecked();
@@ -261,9 +263,10 @@ test('Home and Explore share the filters', async () => {
 test('the fair order of the day survives inside each group', async () => {
   renderApp('/');
   const sheet = await openSheet();
-  await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Rice rolls and plates' }));
+  await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Rolls and snacks' }));
   await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Drinks and desserts' }));
   await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Noodles and soups' }));
+  await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Rice, sticky rice and porridge' }));
   await userEvent.click(within(sheet).getByRole('button', { name: 'Show 7 stalls' }));
   // 23 Nov starts at stall 5: 5, 7, 11, 15, 1, 2, 3, 4; without the bánh mì stall (2).
   expect(rowsOf('Open now · 4')).toEqual(['/stall/s11', '/stall/s01', '/stall/s03', '/stall/s04']);
@@ -277,17 +280,17 @@ test('the map pins follow the filters', async () => {
   const sheet = await openSheet();
   await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Bánh mì' }));
   await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Drinks and desserts' }));
-  await userEvent.click(within(sheet).getByRole('button', { name: 'Show 2 stalls' }));
+  // The bánh mì stall, the egg-coffee stall and the chè stall.
+  await userEvent.click(within(sheet).getByRole('button', { name: 'Show 3 stalls' }));
   expect(screen.getAllByRole('button', { name: /^Stall \d+: / }).map((b) => b.getAttribute('aria-label')!.split(':')[0]))
-    .toEqual(['Stall 2', 'Stall 11']);
+    .toEqual(['Stall 2', 'Stall 11', 'Stall 15']);
 });
 
 test('the filters are worded in Vietnamese', async () => {
   useSettings.getState().setLang('vi');
   renderApp('/');
   expect(screen.getByRole('button', { name: 'Bộ lọc, chưa bật cái nào' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Đang mở' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Hợp chế độ ăn' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Đang mở' })).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Bộ lọc, chưa bật cái nào' }));
   const sheet = screen.getByRole('dialog', { name: 'Bộ lọc' });
   for (const name of ['Giờ mở cửa', 'Chế độ ăn của tôi', 'Giá một món', 'Loại món', 'Khoảng cách', 'Thứ tự danh sách']) {

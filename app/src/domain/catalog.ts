@@ -1,4 +1,4 @@
-import type { Dish, Photo, Profile, Stall, StallArt, StatusUpdate } from './types';
+import type { Dish, FoodKind, Photo, Profile, Stall, StallArt, StatusUpdate } from './types';
 import { displayStatus, isOpenCandidate, latestUpdate } from './status';
 import { dietFit, isProfileEmpty, isSoldToday } from './diet';
 import { vnEpochDay } from './time';
@@ -73,8 +73,14 @@ export type PriceCap = (typeof PRICE_CAPS)[number];
 /** The distance choices, in metres from the visitor. */
 export const DISTANCES = [500, 1000] as const;
 export type Distance = (typeof DISTANCES)[number];
-/** The kinds of food, one per drawing a stall carries: the only category the data has. */
-export const FOOD_KINDS: readonly StallArt[] = ['bowl', 'baguette', 'plate', 'glass'];
+/** The kinds of food a visitor can filter by, in the order the filter shows them. */
+export const FOOD_KINDS: readonly FoodKind[] = ['noodles', 'banh_mi', 'rice', 'snacks', 'drinks_sweets'];
+/** For a stall saved before kinds existed: the nearest kind to its drawing. */
+const KIND_OF_ART: Record<StallArt, FoodKind> = { bowl: 'noodles', baguette: 'banh_mi', plate: 'snacks', glass: 'drinks_sweets' };
+/** What a stall mostly sells: its recorded kind, or a guess from its drawing when none is recorded. */
+export function foodKindOf(stall: Pick<Stall, 'art' | 'foodKind'>): FoodKind {
+  return stall.foodKind ?? KIND_OF_ART[stall.art];
+}
 /** How a list of stalls is ordered. There is no other order: stalls are never ranked. */
 export type StallOrder = 'fair' | 'nearest';
 
@@ -86,7 +92,7 @@ export interface Filters {
   openNow: boolean;
   fitsMe: boolean;
   priceUnder: PriceCap | null;
-  kinds: StallArt[];
+  kinds: FoodKind[];
   withinM: Distance | null;
 }
 
@@ -101,7 +107,7 @@ export interface FilterContext {
 /** One filter in effect, as the filter bar shows it: each can be turned off on its own. */
 export type ActiveFilter =
   | { key: 'openNow' } | { key: 'fitsMe' } | { key: 'price'; cap: PriceCap }
-  | { key: 'kind'; art: StallArt } | { key: 'distance'; m: Distance };
+  | { key: 'kind'; kind: FoodKind } | { key: 'distance'; m: Distance };
 
 /** The filters that change what is shown: "Fits my diet" needs a profile, a distance needs the location. */
 export function activeFilters(f: Filters, ctx: { profile: Profile; here?: LatLng | null }): ActiveFilter[] {
@@ -109,7 +115,7 @@ export function activeFilters(f: Filters, ctx: { profile: Profile; here?: LatLng
   if (f.openNow) on.push({ key: 'openNow' });
   if (f.fitsMe && !isProfileEmpty(ctx.profile)) on.push({ key: 'fitsMe' });
   if (f.priceUnder !== null) on.push({ key: 'price', cap: f.priceUnder });
-  for (const art of FOOD_KINDS) if (f.kinds.includes(art)) on.push({ key: 'kind', art });
+  for (const kind of FOOD_KINDS) if (f.kinds.includes(kind)) on.push({ key: 'kind', kind });
   if (f.withinM !== null && ctx.here) on.push({ key: 'distance', m: f.withinM });
   return on;
 }
@@ -120,14 +126,14 @@ export function withoutFilter(f: Filters, which: ActiveFilter): Filters {
     case 'openNow': return { ...f, openNow: false };
     case 'fitsMe': return { ...f, fitsMe: false };
     case 'price': return { ...f, priceUnder: null };
-    case 'kind': return { ...f, kinds: f.kinds.filter((k) => k !== which.art) };
+    case 'kind': return { ...f, kinds: f.kinds.filter((k) => k !== which.kind) };
     case 'distance': return { ...f, withinM: null };
   }
 }
 
 /** The stall-level filters: kind of food, distance (only with a location) and open now. */
 function stallPasses(stall: Stall, f: Filters, ctx: FilterContext): boolean {
-  if (f.kinds.length > 0 && !f.kinds.includes(stall.art)) return false;
+  if (f.kinds.length > 0 && !f.kinds.includes(foodKindOf(stall))) return false;
   if (f.withinM !== null && ctx.here && distanceM(ctx.here, stall.geo) > f.withinM) return false;
   if (f.openNow && !isOpenCandidate(displayStatus(stall, latestUpdate(ctx.updates, stall.id), ctx.now).state)) return false;
   return true;

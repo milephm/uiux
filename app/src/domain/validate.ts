@@ -6,6 +6,7 @@ export type Validated<T> = { ok: true; value: T } | { ok: false; errors: Errors 
 
 const OWNER_TERMS = ['cô', 'chú', 'bác', 'bà', 'anh', 'chị', 'anh/chị'] as const;
 const ARTS = ['bowl', 'baguette', 'glass', 'plate'] as const;
+const FOOD_KINDS = ['noodles', 'banh_mi', 'rice', 'snacks', 'drinks_sweets'] as const;
 const AVAILABILITY = ['daily', 'lunar_1_15', 'on_request'] as const;
 const DATE_PRECISION = ['month', 'year'] as const;
 const SUBSTANCE_KEYS = Object.keys(SUBSTANCES) as Substance[];
@@ -150,6 +151,7 @@ export function validateStall(input: unknown): Validated<Stall> {
     ownerTerm: c.oneOf(input.ownerTerm, 'ownerTerm', OWNER_TERMS),
     kind: c.bilingual(input.kind, 'kind'),
     art: c.oneOf(input.art, 'art', ARTS),
+    ...(input.foodKind !== undefined ? { foodKind: c.oneOf(input.foodKind, 'foodKind', FOOD_KINDS) } : {}),
     landmark: c.bilingual(input.landmark, 'landmark'),
     geo: { lat: c.num(geo.lat, 'geo.lat', 20.9, 21.2), lng: c.num(geo.lng, 'geo.lng', 105.7, 106.0) },
     pattern: {

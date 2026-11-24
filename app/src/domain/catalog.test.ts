@@ -5,6 +5,7 @@ import { dietFit } from './diet';
 import {
   normalise, searchDishes, rotateStalls, filterDishes, filterStalls, activeFilters, withoutFilter, orderStalls, NO_FILTERS,
   sortForNow, sortByDistance, stallsOfDishes, splitByOpen, stallPriceRange, stallPhoto, heroDish,
+  foodKindOf,
 } from './catalog';
 import type { Filters } from './catalog';
 import { distanceM } from './geo';
@@ -36,7 +37,7 @@ describe('filters', () => {
   // West of the market: s01 and s05 are within 500 m, every stall within 1 km.
   const here = { lat: 21.0348, lng: 105.845 };
   const within = (m: number) => STALLS.filter((s) => distanceM(here, s.geo) <= m).map((s) => s.id);
-  const all: Filters = { openNow: true, fitsMe: true, priceUnder: 50, kinds: ['bowl', 'glass'], withinM: 1000 };
+  const all: Filters = { openNow: true, fitsMe: true, priceUnder: 50, kinds: ['noodles', 'drinks_sweets'], withinM: 1000 };
 
   test('with nothing on, every dish and every stall passes, in the order given', () => {
     expect(filterDishes(DISHES, none, ctx)).toEqual(DISHES);
@@ -74,9 +75,9 @@ describe('filters', () => {
   });
 
   test('kind of food keeps the stalls of the kinds chosen, and their dishes', () => {
-    expect(stallIds({ ...none, kinds: ['baguette'] })).toEqual(['s02']);
-    expect(stallIds({ ...none, kinds: ['plate', 'glass'] })).toEqual(['s04', 's05', 's11']);
-    expect(ids(filterDishes(DISHES, { ...none, kinds: ['glass'] }, ctx))).toEqual(['ca-phe-trung']);
+    expect(stallIds({ ...none, kinds: ['banh_mi'] })).toEqual(['s02']);
+    expect(stallIds({ ...none, kinds: ['snacks', 'drinks_sweets'] })).toEqual(['s04', 's11', 's15']);
+    expect(ids(filterDishes(DISHES, { ...none, kinds: ['drinks_sweets'] }, ctx))).toEqual(['ca-phe-trung', 'che-bon-mua', 'che-dau-den']);
   });
 
   test('kind of food with none chosen shows every kind', () => {
@@ -100,17 +101,18 @@ describe('filters', () => {
   });
 
   test('two filters together: a dish must pass both', () => {
-    // Noodles and soups under 30k: xôi and the two chè; phở and bún chả cost more.
-    expect(ids(filterDishes(DISHES, { ...none, kinds: ['bowl'], priceUnder: 30 }, ctx))).toEqual(['xoi-xeo', 'che-bon-mua', 'che-dau-den']);
-    expect(stallIds({ ...none, kinds: ['bowl'], priceUnder: 30 })).toEqual(['s03', 's15']);
-    expect(stallIds({ ...none, kinds: ['bowl'], openNow: true })).toEqual(['s01', 's03']);
+    // Rice, drinks and desserts under 30k: xôi, the egg coffee and the two chè; cơm chay and phở chay cost more.
+    expect(ids(filterDishes(DISHES, { ...none, kinds: ['rice', 'drinks_sweets'], priceUnder: 30 }, ctx))).toEqual(['xoi-xeo', 'ca-phe-trung', 'che-bon-mua', 'che-dau-den']);
+    expect(stallIds({ ...none, kinds: ['rice', 'drinks_sweets'], priceUnder: 30 })).toEqual(['s03', 's11', 's15']);
+    // At 08:00 the phở stall is open and the bún chả stall is not.
+    expect(stallIds({ ...none, kinds: ['noodles'], openNow: true })).toEqual(['s01']);
     const fitsAndCheap = ids(filterDishes(DISHES, { ...none, fitsMe: true, priceUnder: 30 }, ctx));
     expect(fitsAndCheap).toEqual(DISHES.filter((d) => d.price.max <= 30 && dietFit(d, veg).fit !== 'not_for_you').map((d) => d.id));
   });
 
   test('a stall with no dish that passes is not shown, even when the stall itself passes', () => {
     // s01 is a noodle stall, but both its phở cost more than 30k.
-    expect(stallIds({ ...none, kinds: ['bowl'], priceUnder: 30 })).not.toContain('s01');
+    expect(stallIds({ ...none, kinds: ['noodles'], priceUnder: 30 })).not.toContain('s01');
     // s01 and s05 are within 500 m, but none of their dishes is under 30k.
     expect(stallIds({ ...none, withinM: 500, priceUnder: 30 }, { ...ctx, here })).toEqual([]);
   });
@@ -123,11 +125,11 @@ describe('filters', () => {
   test('activeFilters lists one removable entry per filter in effect', () => {
     expect(activeFilters(all, { profile: veg, here })).toEqual([
       { key: 'openNow' }, { key: 'fitsMe' }, { key: 'price', cap: 50 },
-      { key: 'kind', art: 'bowl' }, { key: 'kind', art: 'glass' }, { key: 'distance', m: 1000 },
+      { key: 'kind', kind: 'noodles' }, { key: 'kind', kind: 'drinks_sweets' }, { key: 'distance', m: 1000 },
     ]);
     // "Fits my diet" is not in effect without a profile, nor a distance without a location.
     expect(activeFilters(all, { profile: { avoid: [], allergies: [] }, here: null })).toEqual([
-      { key: 'openNow' }, { key: 'price', cap: 50 }, { key: 'kind', art: 'bowl' }, { key: 'kind', art: 'glass' },
+      { key: 'openNow' }, { key: 'price', cap: 50 }, { key: 'kind', kind: 'noodles' }, { key: 'kind', kind: 'drinks_sweets' },
     ]);
   });
 
@@ -135,7 +137,7 @@ describe('filters', () => {
     expect(withoutFilter(all, { key: 'openNow' })).toEqual({ ...all, openNow: false });
     expect(withoutFilter(all, { key: 'fitsMe' })).toEqual({ ...all, fitsMe: false });
     expect(withoutFilter(all, { key: 'price', cap: 50 })).toEqual({ ...all, priceUnder: null });
-    expect(withoutFilter(all, { key: 'kind', art: 'bowl' })).toEqual({ ...all, kinds: ['glass'] });
+    expect(withoutFilter(all, { key: 'kind', kind: 'noodles' })).toEqual({ ...all, kinds: ['drinks_sweets'] });
     expect(withoutFilter(all, { key: 'distance', m: 1000 })).toEqual({ ...all, withinM: null });
   });
 
@@ -319,5 +321,25 @@ describe('photos', () => {
   test('heroDish is undefined when no dish has a wide photo', () => {
     expect(heroDish([])).toBeUndefined();
     expect(heroDish([own[0], { ...own[1], photo: photo(639) }])).toBeUndefined();
+  });
+});
+
+describe('the kind of food of a stall', () => {
+  test('is the one recorded for it', () => {
+    expect(foodKindOf({ ...STALLS[0], art: 'bowl', foodKind: 'rice' })).toBe('rice');
+  });
+
+  test('a stall saved before kinds existed falls back on its drawing', () => {
+    const old = (art: 'bowl' | 'baguette' | 'plate' | 'glass') => { const { foodKind: _k, ...s } = { ...STALLS[0], art }; return s; };
+    expect(foodKindOf(old('bowl'))).toBe('noodles');
+    expect(foodKindOf(old('baguette'))).toBe('banh_mi');
+    expect(foodKindOf(old('plate'))).toBe('snacks');
+    expect(foodKindOf(old('glass'))).toBe('drinks_sweets');
+  });
+
+  test('every fixture stall has a kind, and a sticky-rice stall drawn as a bowl is not a noodle stall', () => {
+    for (const s of STALLS) expect(s.foodKind, s.id).toBeDefined();
+    expect(foodKindOf(STALLS.find((s) => s.id === 's03')!)).toBe('rice');
+    expect(STALLS.filter((s) => foodKindOf(s) === 'noodles').map((s) => s.id)).toEqual(['s01', 's07']);
   });
 });

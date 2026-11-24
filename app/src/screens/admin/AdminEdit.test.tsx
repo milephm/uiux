@@ -394,3 +394,15 @@ test('a server refusal of the photo address shows under the address', async () =
   expect(await screen.findByText('Địa chỉ ảnh không dùng được.')).toBeInTheDocument();
   expect(screen.getByLabelText('Địa chỉ ảnh')).toHaveAttribute('aria-invalid', 'true');
 });
+
+test('the stall editor sets the kind of food the filter uses', async () => {
+  const user = userEvent.setup();
+  stallPhotoSetup('s03');
+  renderApp('/admin/stalls/s03');
+  const kind = await screen.findByLabelText('Nhóm món (để khách lọc)');
+  expect(kind).toHaveValue('rice');
+  await user.selectOptions(kind, 'snacks');
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText('Đã lưu.')).toBeInTheDocument();
+  expect((bodyOf('PUT /api/admin/stalls/s03').stall as { foodKind?: string }).foodKind).toBe('snacks');
+});

@@ -22,6 +22,7 @@ interface Stall {
   ownerTerm: OwnerTerm;       // how a customer addresses the owner
   kind: Bilingual;            // 'Beef noodle soup' / 'Phở bò'
   art: 'bowl' | 'baguette' | 'glass' | 'plate'; // which flat illustration its dishes get
+  foodKind?: 'noodles' | 'banh_mi' | 'rice' | 'snacks' | 'drinks_sweets'; // what it mostly sells, for the "Kind of food" filter; a stall saved without one is given the nearest kind to its drawing
   landmark: Bilingual;
   pos: { x: number; y: number };      // 0–100, position on the district map
   geo: { lat: number; lng: number };

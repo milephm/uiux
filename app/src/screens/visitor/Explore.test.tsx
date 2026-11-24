@@ -137,7 +137,7 @@ test('a search lists dishes as rows with their photo, and no stall groups', asyn
 
 test('"Open now" hides the stalls that are not open', async () => {
   renderApp('/explore');
-  await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
+  act(() => { useFilters.getState().toggle('openNow'); });
   expect(stallRows(/^Open now/)).toHaveLength(5);
   expect(screen.queryByRole('region', { name: /^Not open now/ })).toBeNull();
 });

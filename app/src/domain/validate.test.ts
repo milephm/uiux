@@ -125,3 +125,15 @@ describe('the optional photo field', () => {
     });
   });
 });
+
+test('a stall may carry a kind of food; an unknown kind is refused', () => {
+  const s = FIXTURES.stalls[0];
+  const ok = validateStall({ ...s, foodKind: 'rice' });
+  expect(ok.ok && ok.value.foodKind).toBe('rice');
+  const { foodKind: _k, ...without } = s;
+  const none = validateStall(without);
+  expect(none.ok && 'foodKind' in none.value).toBe(false);
+  const bad = validateStall({ ...s, foodKind: 'pizza' });
+  expect(bad.ok).toBe(false);
+  if (!bad.ok) expect(Object.keys(bad.errors)).toEqual(['foodKind']);
+});

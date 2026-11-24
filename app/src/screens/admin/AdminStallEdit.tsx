@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { createStall, saveStall } from '../../api/client';
-import type { Bilingual, OwnerTerm, Photo, Stall, StallArt } from '../../domain/types';
+import { foodKindOf } from '../../domain/catalog';
+import type { Bilingual, FoodKind, OwnerTerm, Photo, Stall, StallArt } from '../../domain/types';
 import { vnDate } from '../../domain/time';
 import { validateStall } from '../../domain/validate';
 import type { AdminStall } from '../../shared/api';
@@ -19,11 +20,15 @@ import { useSave } from './useSave';
 
 const OWNER_TERMS: readonly (readonly [OwnerTerm, string])[] = (['cô', 'chú', 'bác', 'bà', 'anh', 'chị', 'anh/chị'] as const).map((t) => [t, t] as const);
 const ARTS: readonly (readonly [StallArt, string])[] = [['bowl', 'Tô'], ['baguette', 'Bánh mì'], ['glass', 'Ly'], ['plate', 'Đĩa']];
-const KNOWN = ['number', 'name', 'ownerTerm', 'kind', 'art', 'landmark', 'geo', 'pattern', 'busyHours', 'cashOnly', 'extras', 'allowOwnerPhotos', 'listed', 'demo', 'dataConfirmedOn', 'photo'];
+const FOOD_KINDS: readonly (readonly [FoodKind, string])[] = [
+  ['noodles', 'Bún, phở, món nước'], ['banh_mi', 'Bánh mì'], ['rice', 'Cơm, xôi, cháo'],
+  ['snacks', 'Bánh cuốn, bánh rán, món ăn vặt'], ['drinks_sweets', 'Đồ uống, chè'],
+];
+const KNOWN = ['number', 'name', 'ownerTerm', 'kind', 'art', 'foodKind', 'landmark', 'geo', 'pattern', 'busyHours', 'cashOnly', 'extras', 'allowOwnerPhotos', 'listed', 'demo', 'dataConfirmedOn', 'photo'];
 
 /** Everything the form edits; numbers stay text until saving so a half-typed value is not lost. */
 interface StallForm {
-  number: string; name: string; ownerTerm: OwnerTerm; kind: Bilingual; art: StallArt; landmark: Bilingual;
+  number: string; name: string; ownerTerm: OwnerTerm; kind: Bilingual; art: StallArt; foodKind: FoodKind; landmark: Bilingual;
   lat: string; lng: string; opens: string; usuallyEndsBy: string; untilSoldOut: boolean; busyHours: string;
   cashOnly: boolean; extras: Bilingual[]; allowOwnerPhotos: boolean; listed: boolean; demo: boolean; dataConfirmedOn: string;
   photo: Photo | undefined;
@@ -31,7 +36,7 @@ interface StallForm {
 
 const toForm = (s: Stall | null, today: string): StallForm => ({
   number: s ? String(s.number) : '', name: s?.name ?? '', ownerTerm: s?.ownerTerm ?? 'cô',
-  kind: s?.kind ?? { en: '', vi: '' }, art: s?.art ?? 'bowl', landmark: s?.landmark ?? { en: '', vi: '' },
+  kind: s?.kind ?? { en: '', vi: '' }, art: s?.art ?? 'bowl', foodKind: s ? foodKindOf(s) : 'noodles', landmark: s?.landmark ?? { en: '', vi: '' },
   lat: s ? String(s.geo.lat) : '', lng: s ? String(s.geo.lng) : '',
   opens: s?.pattern.opens ?? '', usuallyEndsBy: s?.pattern.usuallyEndsBy ?? '', untilSoldOut: s?.pattern.untilSoldOut ?? false,
   busyHours: s?.busyHours.join(', ') ?? '', cashOnly: s?.cashOnly ?? false, extras: s?.extras ?? [],
@@ -51,7 +56,7 @@ function placeOf(f: StallForm): { lat: number; lng: number } | null {
 /** The document to send: `previous` supplies what the form has no field for (a `demo` flag that was set). */
 function toDoc(f: StallForm, id: string, previous: Stall | null): unknown {
   return {
-    id, number: num(f.number), name: f.name, ownerTerm: f.ownerTerm, kind: f.kind, art: f.art, landmark: f.landmark,
+    id, number: num(f.number), name: f.name, ownerTerm: f.ownerTerm, kind: f.kind, art: f.art, foodKind: f.foodKind, landmark: f.landmark,
     geo: { lat: num(f.lat), lng: num(f.lng) },
     pattern: { opens: f.opens, usuallyEndsBy: f.usuallyEndsBy, untilSoldOut: f.untilSoldOut },
     busyHours: f.busyHours.split(',').map((h) => h.trim()).filter((h) => h !== '').map(num),
@@ -122,6 +127,7 @@ function StallForm({ stall, onReload }: { stall: AdminStall | null; onReload?: (
       <SelectField label="Cách xưng hô" value={form.ownerTerm} options={OWNER_TERMS} error={e('ownerTerm')} onChange={(v) => { set('ownerTerm', v); }} />
       <TextField label="Loại món (EN)" value={form.kind.en} error={e('kind.en')} onChange={(v) => { set('kind', { ...form.kind, en: v }); }} />
       <TextField label="Loại món (VI)" value={form.kind.vi} error={e('kind.vi')} onChange={(v) => { set('kind', { ...form.kind, vi: v }); }} />
+      <SelectField label="Nhóm món (để khách lọc)" value={form.foodKind} options={FOOD_KINDS} error={e('foodKind')} onChange={(v) => { set('foodKind', v); }} />
       <SelectField label="Hình minh hoạ" value={form.art} options={ARTS} error={e('art')} onChange={(v) => { set('art', v); }} />
       <TextField label="Mốc tìm quán (EN)" value={form.landmark.en} error={e('landmark.en')} onChange={(v) => { set('landmark', { ...form.landmark, en: v }); }} />
       <TextField label="Mốc tìm quán (VI)" value={form.landmark.vi} error={e('landmark.vi')} onChange={(v) => { set('landmark', { ...form.landmark, vi: v }); }} />

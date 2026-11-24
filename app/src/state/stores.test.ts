@@ -42,7 +42,7 @@ test('storage that throws does not break the stores', () => {
 test('resetAllStores also clears the filters, the order and the known location', async () => {
   const { useFilters } = await import('./useFilters');
   useFilters.getState().toggle('openNow');
-  useFilters.getState().toggleKind('glass');
+  useFilters.getState().toggleKind('drinks_sweets');
   useFilters.setState({ order: 'nearest', here: { lat: 21, lng: 105 } });
   resetAllStores();
   expect(useFilters.getState()).toEqual(expect.objectContaining({

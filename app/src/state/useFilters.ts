@@ -4,7 +4,7 @@ import { activeFilters, filterDishes, filterStalls, NO_FILTERS, orderStalls, sor
 import type { ActiveFilter, Distance, FilterContext, Filters, PriceCap, StallOrder } from '../domain/catalog';
 import { distanceM } from '../domain/geo';
 import type { LatLng } from '../domain/geo';
-import type { Dish, Stall, StallArt } from '../domain/types';
+import type { Dish, FoodKind, Stall } from '../domain/types';
 import { useDishes, useLatestUpdates, useStalls } from './catalog';
 import { useProfile } from './stores';
 import { useNow } from './useNow';
@@ -25,7 +25,7 @@ interface FilterState {
   locationOff: LocationNeed | null;
   toggle(key: 'openNow' | 'fitsMe'): void;
   setPrice(cap: PriceCap | null): void;
-  toggleKind(art: StallArt): void;
+  toggleKind(kind: FoodKind): void;
   setDistance(m: Distance | null): void;
   setOrder(order: StallOrder): void;
   remove(which: ActiveFilter): void;
@@ -76,8 +76,8 @@ export const useFilters = create<FilterState>()((set, get) => {
     ...initial,
     toggle: (key) => set((s) => ({ filters: { ...s.filters, [key]: !s.filters[key] } })),
     setPrice: (cap) => set((s) => ({ filters: { ...s.filters, priceUnder: cap } })),
-    toggleKind: (art) => set((s) => ({
-      filters: { ...s.filters, kinds: s.filters.kinds.includes(art) ? s.filters.kinds.filter((k) => k !== art) : [...s.filters.kinds, art] },
+    toggleKind: (kind) => set((s) => ({
+      filters: { ...s.filters, kinds: s.filters.kinds.includes(kind) ? s.filters.kinds.filter((k) => k !== kind) : [...s.filters.kinds, kind] },
     })),
     setDistance: (m) => {
       set((s) => ({ filters: { ...s.filters, withinM: m } }));

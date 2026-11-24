@@ -116,8 +116,11 @@ test('the demo clock set in the back office changes "Open now" on a visitor phon
 
   await expect(visitor.getByText('Usually closed now').first()).toBeVisible({ timeout: 15_000 });
   await visitor.goto('/explore');
-  // "Open now" is a shortcut in the filter bar while it is off; once on, it is a chip that turns it off.
-  await visitor.getByRole('button', { name: 'Open now', exact: true }).click();
+  // "Open now" is chosen in the filter sheet; once on, it is a chip in the bar that turns it off.
+  await visitor.getByRole('button', { name: 'Filters, none on' }).click();
+  const filters = visitor.getByRole('dialog', { name: 'Filters' });
+  await filters.getByRole('checkbox', { name: 'Open now' }).check();
+  await filters.getByRole('button', { name: /^Show / }).click();
   await expect(visitor.getByRole('button', { name: 'Filters, 1 on' })).toBeVisible();
   await expect(visitor.getByRole('button', { name: 'Remove filter: Open now' })).toBeVisible();
   await expect(visitor.getByText('No stalls match right now')).toBeVisible();

@@ -5,20 +5,19 @@ import { Link } from 'react-router-dom';
 import { DISTANCES, FOOD_KINDS, PRICE_CAPS } from '../domain/catalog';
 import type { ActiveFilter, Distance } from '../domain/catalog';
 import { isProfileEmpty } from '../domain/diet';
-import type { StallArt } from '../domain/types';
+import type { FoodKind } from '../domain/types';
 import { useT } from '../i18n';
 import type { TKey } from '../i18n';
 import { useProfile } from '../state/stores';
 import { useActiveFilters, useFilteredStalls, useFilters, useListedStalls } from '../state/useFilters';
 import type { LocationNeed } from '../state/useFilters';
 import { Button } from './Button';
-import { Chip } from './Chip';
 import { CheckPill, RadioPill } from './RadioPill';
 import { Sheet } from './Sheet';
 
 type Tr = ReturnType<typeof useT>;
 
-const kindLabel = (tr: Tr, art: StallArt) => tr(`filter.kind.${art}` as TKey);
+const kindLabel = (tr: Tr, kind: FoodKind) => tr(`filter.kind.${kind}` as TKey);
 const distanceLabel = (tr: Tr, m: Distance) => tr(`filter.within.${String(m)}` as TKey);
 
 /** The words of a filter that is on, as its chip in the bar shows them. */
@@ -27,7 +26,7 @@ function labelOf(tr: Tr, f: ActiveFilter): string {
     case 'openNow': return tr('filter.open');
     case 'fitsMe': return tr('filter.fits');
     case 'price': return tr('filter.under', { n: f.cap });
-    case 'kind': return kindLabel(tr, f.art);
+    case 'kind': return kindLabel(tr, f.kind);
     case 'distance': return distanceLabel(tr, f.m);
   }
 }
@@ -100,9 +99,9 @@ function FilterSheetBody() {
 
       <Section legend={tr('filter.section.kind')} hint={tr('filter.kind.hint')}>
         <div className={PILLS}>
-          {FOOD_KINDS.map((art) => (
-            <CheckPill key={art} checked={filters.kinds.includes(art)} onChange={() => toggleKind(art)}>
-              <span lang={art === 'baguette' ? 'vi' : undefined}>{kindLabel(tr, art)}</span>
+          {FOOD_KINDS.map((kind) => (
+            <CheckPill key={kind} checked={filters.kinds.includes(kind)} onChange={() => toggleKind(kind)}>
+              <span lang={kind === 'banh_mi' ? 'vi' : undefined}>{kindLabel(tr, kind)}</span>
             </CheckPill>
           ))}
         </div>
@@ -147,36 +146,29 @@ function FilterSheetFooter({ onDone }: { onDone: () => void }) {
 
 /**
  * The filter bar of Home and Explore: a "Filters" button that opens the filter sheet and says how many
- * filters are on, then one chip per filter that is on (a tap turns it off). "Open now" and "Fits my diet"
- * (with a profile) stay in the bar as shortcuts while they are off.
+ * filters are on, then one chip per filter that is on (a tap turns it off). Nothing else sits in the bar:
+ * every filter is chosen in the sheet.
  */
 export function FilterBar() {
   const tr = useT();
   const [open, setOpen] = useState(false);
-  const profile = useProfile((s) => s.profile);
-  const { toggle, remove } = useFilters();
+  const remove = useFilters((s) => s.remove);
   const active = useActiveFilters();
   const n = active.length;
   const removable = (f: ActiveFilter) => {
     const label = labelOf(tr, f);
     return (
-      <button key={f.key === 'kind' ? `kind-${f.art}` : f.key} type="button" aria-label={tr('filter.remove', { label })}
+      <button key={f.key === 'kind' ? `kind-${f.kind}` : f.key} type="button" aria-label={tr('filter.remove', { label })}
         onClick={() => remove(f)}
         className="outline-sun inline-flex min-h-11 items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-left text-sm leading-5 font-semibold text-background">
-        <span lang={f.key === 'kind' && f.art === 'baguette' ? 'vi' : undefined}>{label}</span>
+        <span lang={f.key === 'kind' && f.kind === 'banh_mi' ? 'vi' : undefined}>{label}</span>
         <X size={16} className="shrink-0" aria-hidden="true" />
       </button>
     );
   };
-  const shortcut = (key: 'openNow' | 'fitsMe', label: string) => (
-    <Chip pressed={false} onToggle={() => toggle(key)}>{label}</Chip>
-  );
-  const isOn = (key: ActiveFilter['key']) => active.find((f) => f.key === key);
-  const openNow = isOn('openNow');
-  const fitsMe = isOn('fitsMe');
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2" data-testid="filter-bar">
         <button type="button" aria-haspopup="dialog" aria-expanded={open}
           aria-label={n === 0 ? tr('filter.button.none') : tr('filter.button.label', { n })}
           onClick={() => setOpen(true)}
@@ -184,9 +176,7 @@ export function FilterBar() {
           <SlidersHorizontal size={16} className="shrink-0" aria-hidden="true" />
           {n === 0 ? tr('filter.button') : tr('filter.button.count', { n })}
         </button>
-        {openNow ? removable(openNow) : shortcut('openNow', tr('filter.open'))}
-        {fitsMe ? removable(fitsMe) : !isProfileEmpty(profile) && shortcut('fitsMe', tr('filter.fits'))}
-        {active.filter((f) => f.key !== 'openNow' && f.key !== 'fitsMe').map(removable)}
+        {active.map(removable)}
       </div>
       {!open && <><LocationNote need="distance" /><LocationNote need="order" /></>}
       <Sheet open={open} onClose={() => setOpen(false)} title={tr('filter.title')}

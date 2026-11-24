@@ -1,4 +1,4 @@
-import type { Bilingual, Dataset, Dish, Ingredient, OwnerTerm, Stall, StallArt, Substance } from '../domain/types';
+import type { Bilingual, Dataset, Dish, FoodKind, Ingredient, OwnerTerm, Stall, StallArt, Substance } from '../domain/types';
 import { DEMO_PHOTOS } from './photos.ts';
 
 // The 12 demo places: real places in Hanoi's Old Quarter (docs/demo-data/README.md).
@@ -10,6 +10,8 @@ const COLLECTED = '2026-11-24';
 
 interface PlaceInput {
   id: string; number: number; name: string; ownerTerm: OwnerTerm; kind: Bilingual; art: StallArt;
+  /** What the place mostly sells, for the "Kind of food" filter; written by us from its menu. */
+  foodKind: FoodKind;
   /** House number and street exactly as the source writes it, e.g. "21 Nguyễn Hữu Huân". */
   address: string;
   /** The same address for an English reader. */
@@ -19,7 +21,7 @@ interface PlaceInput {
 }
 
 const place = (p: PlaceInput): Stall => ({
-  id: p.id, number: p.number, name: p.name, ownerTerm: p.ownerTerm, kind: p.kind, art: p.art,
+  id: p.id, number: p.number, name: p.name, ownerTerm: p.ownerTerm, kind: p.kind, art: p.art, foodKind: p.foodKind,
   landmark: { vi: p.address, en: p.addressEn },
   geo: p.geo,
   pattern: { opens: p.opens, usuallyEndsBy: p.endsBy, untilSoldOut: false },
@@ -90,14 +92,14 @@ const MIX_FIRST: Bilingual = {
 export const DEMO_STALLS: Stall[] = [
   // 1. docs/demo-data/research-c.json, "Bún Chả Ta" (shop's own site, 2026 menu)
   place({
-    id: 'd01', number: 1, name: 'Bún Chả Ta', ownerTerm: 'anh/chị', art: 'bowl',
+    id: 'd01', number: 1, name: 'Bún Chả Ta', ownerTerm: 'anh/chị', art: 'bowl', foodKind: 'noodles',
     kind: { en: 'Grilled pork with noodles', vi: 'Bún chả' },
     address: '21 Nguyễn Hữu Huân', addressEn: '21 Nguyễn Hữu Huân street',
     geo: { lat: 21.03436, lng: 105.85449 }, opens: '08:00', endsBy: '22:00',
   }),
   // 2. docs/demo-data/research-b.json, "Cà Phê Giảng" (shop's own site, products published 2026-07)
   place({
-    id: 'd02', number: 2, name: 'Cà Phê Giảng', ownerTerm: 'anh/chị', art: 'glass',
+    id: 'd02', number: 2, name: 'Cà Phê Giảng', ownerTerm: 'anh/chị', art: 'glass', foodKind: 'drinks_sweets',
     kind: { en: 'Egg coffee café', vi: 'Cà phê trứng' },
     address: '39 Nguyễn Hữu Huân', addressEn: '39 Nguyễn Hữu Huân street',
     geo: { lat: 21.03361, lng: 105.85462 }, opens: '07:00', endsBy: '22:00',
@@ -105,7 +107,7 @@ export const DEMO_STALLS: Stall[] = [
   // 3. docs/demo-data/research-d.json, "Bánh Cuốn Gia Truyền Thanh Vân" (press, 2026-06; house number 14 as in OpenStreetMap)
   //    Hours 06:30-14:00 and 17:00-22:00: first opening, last closing.
   place({
-    id: 'd03', number: 3, name: 'Bánh Cuốn Thanh Vân', ownerTerm: 'anh/chị', art: 'plate',
+    id: 'd03', number: 3, name: 'Bánh Cuốn Thanh Vân', ownerTerm: 'anh/chị', art: 'plate', foodKind: 'snacks',
     kind: { en: 'Steamed rice rolls', vi: 'Bánh cuốn' },
     address: '14 Hàng Gà', addressEn: '14 Hàng Gà street',
     geo: { lat: 21.03605, lng: 105.84717 }, opens: '06:30', endsBy: '22:00',
@@ -113,7 +115,7 @@ export const DEMO_STALLS: Stall[] = [
   // 4. docs/demo-data/befood/bun-cha-dac-kim-duong-thanh-1286.json (dishes, prices, position, hours);
   //    ingredients stated in docs/demo-data/research-c.json, "Bún Chả Đắc Kim"
   place({
-    id: 'd04', number: 4, name: 'Bún Chả Đắc Kim', ownerTerm: 'anh/chị', art: 'bowl',
+    id: 'd04', number: 4, name: 'Bún Chả Đắc Kim', ownerTerm: 'anh/chị', art: 'bowl', foodKind: 'noodles',
     kind: { en: 'Grilled pork with noodles', vi: 'Bún chả' },
     address: '67 Đường Thành', addressEn: '67 Đường Thành street',
     geo: { lat: 21.03095, lng: 105.84725 }, opens: '09:00', endsBy: '20:15',
@@ -121,56 +123,56 @@ export const DEMO_STALLS: Stall[] = [
   // 5. docs/demo-data/befood/bach-phuong-bun-bo-nam-bo-hang-dieu-1254.json (dishes, prices, position, hours);
   //    ingredients and "mix before eating" in docs/demo-data/research-c.json, "Bách Phương – Bún Bò Nam Bộ"
   place({
-    id: 'd05', number: 5, name: 'Bách Phương – Bún Bò Nam Bộ', ownerTerm: 'anh/chị', art: 'bowl',
+    id: 'd05', number: 5, name: 'Bách Phương – Bún Bò Nam Bộ', ownerTerm: 'anh/chị', art: 'bowl', foodKind: 'noodles',
     kind: { en: 'Beef noodle salad', vi: 'Bún bò Nam Bộ' },
     address: '75 Hàng Điếu', addressEn: '75 Hàng Điếu street',
     geo: { lat: 21.03212, lng: 105.84688 }, opens: '07:30', endsBy: '22:15',
   }),
   // 6. docs/demo-data/befood/banh-mi-bami-bread-hang-bac-25618.json
   place({
-    id: 'd06', number: 6, name: 'Bánh Mì Bami Bread', ownerTerm: 'anh/chị', art: 'baguette',
+    id: 'd06', number: 6, name: 'Bánh Mì Bami Bread', ownerTerm: 'anh/chị', art: 'baguette', foodKind: 'banh_mi',
     kind: { en: 'Baguette sandwiches', vi: 'Bánh mì' },
     address: '98 Hàng Bạc', addressEn: '98 Hàng Bạc street',
     geo: { lat: 21.03415, lng: 105.85144 }, opens: '06:30', endsBy: '22:00',
   }),
   // 7. docs/demo-data/befood/che-huong-hai-85-hang-bac-1721.json
   place({
-    id: 'd07', number: 7, name: 'Chè Hương Hải', ownerTerm: 'anh/chị', art: 'glass',
+    id: 'd07', number: 7, name: 'Chè Hương Hải', ownerTerm: 'anh/chị', art: 'glass', foodKind: 'drinks_sweets',
     kind: { en: 'Sweet dessert soups', vi: 'Chè' },
     address: '85 Hàng Bạc', addressEn: '85 Hàng Bạc street',
     geo: { lat: 21.03386, lng: 105.85228 }, opens: '08:00', endsBy: '23:59',
   }),
   // 8. docs/demo-data/befood/bun-rieu-hang-bac-1665.json
   place({
-    id: 'd08', number: 8, name: 'Bún Riêu Hàng Bạc', ownerTerm: 'anh/chị', art: 'bowl',
+    id: 'd08', number: 8, name: 'Bún Riêu Hàng Bạc', ownerTerm: 'anh/chị', art: 'bowl', foodKind: 'noodles',
     kind: { en: 'Crab noodle soup', vi: 'Bún riêu' },
     address: '11 Hàng Bạc', addressEn: '11 Hàng Bạc street',
     geo: { lat: 21.03378, lng: 105.85357 }, opens: '07:00', endsBy: '20:00',
   }),
   // 9. docs/demo-data/befood/ba-thin-xoi-che-banh-troi-bat-dan-15764.json (hours 08:15-22:40 and 08:15-22:30: last closing)
   place({
-    id: 'd09', number: 9, name: 'Bà Thìn – Xôi Chè', ownerTerm: 'bà', art: 'bowl',
+    id: 'd09', number: 9, name: 'Bà Thìn – Xôi Chè', ownerTerm: 'bà', art: 'bowl', foodKind: 'rice',
     kind: { en: 'Sweet sticky rice and dessert soups', vi: 'Xôi chè, bánh trôi' },
     address: '1 Bát Đàn', addressEn: '1 Bát Đàn street',
     geo: { lat: 21.03374, lng: 105.8477 }, opens: '08:15', endsBy: '22:40',
   }),
   // 10. docs/demo-data/befood/chao-suon-co-la-ly-quoc-su-1484.json
   place({
-    id: 'd10', number: 10, name: 'Cháo Sườn Cô Là', ownerTerm: 'cô', art: 'bowl',
+    id: 'd10', number: 10, name: 'Cháo Sườn Cô Là', ownerTerm: 'cô', art: 'bowl', foodKind: 'rice',
     kind: { en: 'Pork rib rice porridge', vi: 'Cháo sườn' },
     address: '2A Lý Quốc Sư', addressEn: '2A Lý Quốc Sư street',
     geo: { lat: 21.03079, lng: 105.84848 }, opens: '07:00', endsBy: '20:00',
   }),
   // 11. docs/demo-data/befood/bun-dau-mam-tom-goc-da-ngo-gach-2202.json
   place({
-    id: 'd11', number: 11, name: 'Bún Đậu Gốc Đa', ownerTerm: 'anh/chị', art: 'plate',
+    id: 'd11', number: 11, name: 'Bún Đậu Gốc Đa', ownerTerm: 'anh/chị', art: 'plate', foodKind: 'noodles',
     kind: { en: 'Fried tofu and noodles with shrimp paste', vi: 'Bún đậu mắm tôm' },
     address: '4 Ngõ Gạch', addressEn: '4 Ngõ Gạch lane',
     geo: { lat: 21.03637, lng: 105.85055 }, opens: '07:30', endsBy: '23:00',
   }),
   // 12. docs/demo-data/befood/banh-ran-co-truyen-52-hang-chieu-15793.json
   place({
-    id: 'd12', number: 12, name: 'Bánh Rán Cổ Truyền', ownerTerm: 'anh/chị', art: 'plate',
+    id: 'd12', number: 12, name: 'Bánh Rán Cổ Truyền', ownerTerm: 'anh/chị', art: 'plate', foodKind: 'snacks',
     kind: { en: 'Fried sticky rice balls', vi: 'Bánh rán' },
     address: '52 Hàng Chiếu', addressEn: '52 Hàng Chiếu street',
     geo: { lat: 21.03717, lng: 105.85094 }, opens: '07:30', endsBy: '21:00',
