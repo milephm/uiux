@@ -1,0 +1,68 @@
+// @vitest-environment node
+import { afterEach, beforeEach, expect, test } from 'vitest';
+import { app } from './app';
+import { setDemoNowStmt } from './clock';
+import { bumpVersion } from './db';
+import type { Env } from './env';
+import { ensureSeeded } from './seed';
+import { call, makeTestEnv } from './testing';
+import type { Snapshot } from '../src/shared/api';
+
+let env: Env;
+let dispose: () => Promise<void>;
+
+beforeEach(async () => {
+  ({ env, dispose } = await makeTestEnv());
+});
+afterEach(async () => {
+  await dispose();
+});
+
+test('the first request seeds an empty database and returns the listed fixtures', async () => {
+  const res = await call(env, 'GET', '/api/snapshot');
+  const snap: Snapshot = await res.json();
+  expect(res.status).toBe(200);
+  expect(snap.version).toBe(1);
+  expect(snap.stalls).toHaveLength(8);
+  expect(snap.dishes.every((d) => d.listed)).toBe(true);
+  expect(snap.demoNow).toBeNull();
+  expect(Math.abs(Date.parse(snap.serverNow) - Date.now())).toBeLessThan(5000);
+  expect(snap.entrance).toEqual({ lat: 21.0318, lng: 105.8523 });
+  expect(res.headers.get('ETag')).toBe('"v1"');
+});
+test('a matching If-None-Match gets 304 with no body', async () => {
+  await call(env, 'GET', '/api/snapshot');
+  const res = await app.request('http://test.local/api/snapshot', { headers: { 'If-None-Match': '"v1"' } }, env);
+  expect(res.status).toBe(304);
+  expect(await res.text()).toBe('');
+});
+test('an unlisted stall and its dishes are left out', async () => {
+  await ensureSeeded(env);
+  await env.DB.batch([
+    env.DB.prepare("UPDATE stalls SET doc = json_set(doc, '$.listed', json('false')) WHERE id = 's02'"),
+    bumpVersion(env.DB),
+  ]);
+  const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
+  expect(snap.stalls.map((s) => s.id)).not.toContain('s02');
+  expect(snap.dishes.some((d) => d.stallId === 's02')).toBe(false);
+  expect(snap.version).toBe(2);
+});
+test('only the newest update per stall is sent', async () => {
+  await ensureSeeded(env);
+  const ins = env.DB.prepare('INSERT INTO status_updates (stall_id, status, at, source) VALUES (?, ?, ?, ?)');
+  await env.DB.batch([
+    ins.bind('s01', 'open', '2026-11-23T01:00:00.000Z', 'vendor'),
+    ins.bind('s01', 'sold_out', '2026-11-23T02:00:00.000Z', 'vendor'),
+    ins.bind('s03', 'open', '2026-11-23T01:30:00.000Z', 'vendor'),
+  ]);
+  const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
+  expect(snap.latestUpdates.find((u) => u.stallId === 's01')?.status).toBe('sold_out');
+  expect(snap.latestUpdates).toHaveLength(2);
+});
+test('with the demo clock set, serverNow is the demo instant', async () => {
+  await ensureSeeded(env);
+  await env.DB.batch([setDemoNowStmt(env.DB, '2026-11-23T01:00:00.000Z'), bumpVersion(env.DB)]);
+  const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
+  expect(snap.demoNow).toBe('2026-11-23T01:00:00.000Z');
+  expect(snap.serverNow).toBe('2026-11-23T01:00:00.000Z');
+});

@@ -1,15 +1,16 @@
-import { displayStatus, latestUpdate, statusLine } from '../domain/status';
+import { displayStatus, statusLine } from '../domain/status';
 import { STATUS_LOOK } from './statusLook';
 import type { Stall } from '../domain/types';
-import { useService, useSettings } from '../state/stores';
+import { useLatestUpdate } from '../state/catalog';
+import { useSettings } from '../state/stores';
 import { useNow } from '../state/useNow';
 import './ui.css';
 
 export function StatusLine({ stall }: { stall: Stall }) {
   const lang = useSettings((s) => s.lang);
-  const updates = useService((s) => s.updates);
+  const latest = useLatestUpdate(stall.id);
   const now = useNow();
-  const d = displayStatus(stall, latestUpdate(updates, stall.id), now);
+  const d = displayStatus(stall, latest, now);
   const { Icon, tone, filled } = STATUS_LOOK[d.state];
   return (
     <span className={`status status--${tone}`}>

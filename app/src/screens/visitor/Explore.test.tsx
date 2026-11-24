@@ -4,14 +4,14 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useSettings } from '../../state/stores';
 import { resetAllStores } from '../../state/reset';
 import { useFilters } from '../../state/useFilters';
-import { renderApp } from '../../test-utils';
+import { renderApp, seedCatalog } from '../../test-utils';
 
 beforeEach(() => {
   localStorage.clear();
   resetAllStores();
   useFilters.getState().clear();
   useSettings.getState().setOnboarded(true);
-  useSettings.getState().setDemoNow('2026-11-23T01:00:00Z');
+  seedCatalog({ demoNow: '2026-11-23T01:00:00Z' });
 });
 
 afterEach(() => { vi.unstubAllGlobals(); });

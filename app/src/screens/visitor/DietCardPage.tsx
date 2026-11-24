@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { RotateCw } from 'lucide-react';
-import { dishById } from '../../data/dishes';
-import { stallById } from '../../data/stalls';
 import { dietFit, isProfileEmpty } from '../../domain/diet';
 import { buildDietQuestions } from '../../domain/orderCard';
 import { SUBSTANCES } from '../../domain/substances';
 import type { Dish, Stall } from '../../domain/types';
 import { useT } from '../../i18n';
+import { useDish, useStall } from '../../state/catalog';
 import { useProfile, useSettings } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { CardTopBar, VendorCard } from '../../ui/VendorCard';
@@ -18,8 +17,8 @@ import './visitor.css';
 
 export default function DietCardPage() {
   const { dishId } = useParams();
-  const dish = dishById(dishId ?? '');
-  const stall = dish ? stallById(dish.stallId) : undefined;
+  const dish = useDish(dishId ?? '');
+  const stall = useStall(dish?.stallId ?? '');
   if (!dish || !stall?.listed) return <NotFound />;
   return <DietCard dish={dish} stall={stall} />;
 }

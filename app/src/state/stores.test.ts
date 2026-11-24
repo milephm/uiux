@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { dishById } from '../data/dishes';
+import { fixtureDish as dishById } from '../fixtures/lookup';
 import { readJson } from './storage';
 import { useOrder, useService, useSaved } from './stores';
 import { resetAllStores } from './reset';

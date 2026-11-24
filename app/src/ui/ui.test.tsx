@@ -3,19 +3,20 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { dishById } from '../data/dishes';
-import { stallById } from '../data/stalls';
+import { fixtureDish as dishById } from '../fixtures/lookup';
+import { fixtureStall as stallById } from '../fixtures/lookup';
 import { PRESETS } from '../domain/substances';
-import { useProfile, useService, useSettings } from '../state/stores';
+import { useProfile, useSettings } from '../state/stores';
 import { resetAllStores } from '../state/reset';
+import { seedCatalog, statusUpdate } from '../test-utils';
 import { FitBadge } from './FitBadge';
 import { StatusLine } from './StatusLine';
 import { BusyChart } from './BusyChart';
 import { ConfirmBadge } from './ConfirmBadge';
 import { DishCard } from './DishCard';
 import { DishArt } from './DishArt';
-import { STALLS } from '../data/stalls';
-import { DISHES } from '../data/dishes';
+import { FIXTURE_STALLS as STALLS } from '../fixtures/stalls';
+import { FIXTURE_DISHES as DISHES } from '../fixtures/dishes';
 import { StallRow } from './StallRow';
 import { Chip } from './Chip';
 import { Stepper } from './Stepper';
@@ -25,7 +26,7 @@ import { Button } from './Button';
 const wrap = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>);
 beforeEach(() => {
   localStorage.clear(); resetAllStores();
-  useSettings.getState().setDemoNow('2026-11-23T01:00:00Z'); // 08:00 Vietnam
+  seedCatalog({ demoNow: '2026-11-23T01:00:00Z' }); // 08:00 Vietnam
 });
 
 test('fit badge is hidden without a profile', () => {
@@ -42,10 +43,10 @@ test('fit badge words the label and the reason', () => {
   expect(screen.getByText('Not confirmed by the vendor yet')).toBeInTheDocument();
 });
 
-test('status line follows the stores and the demo clock', async () => {
+test('status line follows the catalog and the demo clock', async () => {
   wrap(<StatusLine stall={stallById('s01')!} />);
   expect(screen.getByText('Usually open now · not confirmed today')).toBeInTheDocument();
-  act(() => { useService.getState().receiveMessage('s01', '2', new Date('2026-11-23T00:40:00Z')); });
+  act(() => { seedCatalog({ demoNow: '2026-11-23T01:00:00Z', updates: [statusUpdate('s01', 'sold_out', '2026-11-23T00:40:00Z')] }); });
   expect(await screen.findByText('Sold out · updated 07:40')).toBeInTheDocument();
 });
 

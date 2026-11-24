@@ -3,7 +3,7 @@ import type { Stall } from '../domain/types';
 const CONFIRMED = '2026-11-12';
 const TISSUE = { en: 'Wet tissue 2k', vi: 'Khăn ướt 2k' };
 
-export const STALLS: Stall[] = [
+export const FIXTURE_STALLS: Stall[] = [
   {
     id: 's01', number: 1, name: 'Phở Cô Hồng', ownerTerm: 'cô',
     kind: { en: 'Beef noodle soup', vi: 'Phở bò' },
@@ -77,9 +77,3 @@ export const STALLS: Stall[] = [
     cashOnly: true, extras: [], allowOwnerPhotos: true, listed: true, dataConfirmedOn: CONFIRMED,
   },
 ];
-
-/** By id (`s05`, any letter case) or by the stall's number (`5`). */
-export const stallById = (id: string): Stall | undefined => {
-  const key = id.toLowerCase();
-  return STALLS.find((s) => s.id === key || String(s.number) === key);
-};

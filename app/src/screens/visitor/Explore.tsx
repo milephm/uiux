@@ -3,7 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { rotateStalls, searchDishes, sortByDistance } from '../../domain/catalog';
 import { useT } from '../../i18n';
-import { LISTED_DISHES, LISTED_STALLS, useAnyFilter, useFilteredDishes, useFilteredStalls, useFilters } from '../../state/useFilters';
+import { useAnyFilter, useFilteredDishes, useFilteredStalls, useFilters, useListedDishes, useListedStalls } from '../../state/useFilters';
 import { useNow } from '../../state/useNow';
 import { Button } from '../../ui/Button';
 import { DishCard } from '../../ui/DishCard';
@@ -12,6 +12,7 @@ import { FilterChips } from '../../ui/FilterChips';
 import { StallRow } from '../../ui/StallRow';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Chip } from '../../ui/Chip';
+import { StaleLine } from '../../ui/StaleLine';
 import './visitor.css';
 
 type View = 'list' | 'map';
@@ -45,7 +46,9 @@ export default function Explore() {
   const [locationOff, setLocationOff] = useState(false);
   const [locating, setLocating] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
-  const dishes = useFilteredDishes(searchDishes(query, LISTED_DISHES, LISTED_STALLS));
+  const listedStalls = useListedStalls();
+  const listedDishes = useListedDishes();
+  const dishes = useFilteredDishes(searchDishes(query, listedDishes, listedStalls));
   const matching = useFilteredDishes();
 
   useEffect(() => {
@@ -64,9 +67,9 @@ export default function Explore() {
     );
   };
 
-  const fair = useFilteredStalls(rotateStalls(LISTED_STALLS, now), matching);
+  const fair = useFilteredStalls(rotateStalls(listedStalls, now), matching);
   const stalls = sort === 'nearest' && here ? sortByDistance(fair, here) : fair;
-  const pins = useFilteredStalls(LISTED_STALLS, matching);
+  const pins = useFilteredStalls(listedStalls, matching);
   const selected = pins.find((s) => s.id === selectedId);
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -80,6 +83,7 @@ export default function Explore() {
   return (
     <main className="screen vis">
       <ScreenHeader title={tr('nav.explore')} />
+      <StaleLine />
       <input
         ref={inputRef} type="search" className="vis-search" value={query}
         aria-label={tr('home.search')} placeholder={tr('home.search')}

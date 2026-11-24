@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { stallById } from '../data/stalls';
 import type { Dish } from '../domain/types';
+import { useStall } from '../state/catalog';
 import { useSettings } from '../state/stores';
 import { DishArt } from './DishArt';
 import { FitBadge } from './FitBadge';
@@ -11,7 +11,7 @@ import './ui.css';
 /** `row`: a compact card across the page with the stall's status, for search results. */
 export function DishCard({ dish, row = false }: { dish: Dish; row?: boolean }) {
   const lang = useSettings((s) => s.lang);
-  const stall = stallById(dish.stallId);
+  const stall = useStall(dish.stallId);
   return (
     <Link to={`/dish/${dish.id}`} className={`dish-card${row ? ' dish-card--row' : ''}`}>
       <div className="dish-card__art">

@@ -1,7 +1,10 @@
-import { STALLS, stallById } from './stalls';
-import { DISHES } from './dishes';
-import { GUIDE } from './guide';
+import { FIXTURES } from './index';
+import { GUIDE } from '../data/guide';
 import { PRESETS, SUBSTANCES } from '../domain/substances';
+
+const STALLS = FIXTURES.stalls;
+const DISHES = FIXTURES.dishes;
+const stallById = (id: string) => STALLS.find((s) => s.id === id);
 
 test('seed matches the spec tables', () => {
   expect(STALLS.map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 7, 11, 15]);

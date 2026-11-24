@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Banknote, Camera, Flag, HandCoins, MapPin, Share2 } from 'lucide-react';
-import { dishesOfStall } from '../../data/dishes';
-import { stallById } from '../../data/stalls';
 import type { Stall } from '../../domain/types';
 import { patternSentence } from '../../domain/status';
 import { useT } from '../../i18n';
+import { useDishesOfStall, useStall } from '../../state/catalog';
 import { useSaved, useSettings } from '../../state/stores';
 import { BusyChart } from '../../ui/BusyChart';
 import { Button } from '../../ui/Button';
@@ -14,6 +13,7 @@ import { DistrictMap } from '../../ui/DistrictMap';
 import { FitBadge } from '../../ui/FitBadge';
 import { formatDate, formatPrice } from '../../ui/format';
 import { ScreenHeader } from '../../ui/ScreenHeader';
+import { StaleLine } from '../../ui/StaleLine';
 import { StatusLine } from '../../ui/StatusLine';
 import NotFound from './NotFound';
 import { ReportSheet } from './ReportSheet';
@@ -25,7 +25,7 @@ const noop = () => undefined;
 
 export default function StallPage() {
   const { stallId } = useParams();
-  const stall = stallById(stallId ?? '');
+  const stall = useStall(stallId ?? '');
   if (!stall || !stall.listed) return <NotFound />;
   return <StallDetail stall={stall} />;
 }
@@ -38,11 +38,13 @@ function StallDetail({ stall }: { stall: Stall }) {
   const toggle = useSaved((s) => s.toggle);
   const [reporting, setReporting] = useState(false);
   const { feedback, share } = useShare(stall.name);
+  const dishes = useDishesOfStall(stall.id);
   const { lat, lng } = stall.geo;
 
   return (
     <main className="screen vis">
       <ScreenHeader title={stall.name} titleLang="vi" back />
+      <StaleLine />
       <p className="vis-intro">{tr('stall.line', { n: stall.number, kind: stall.kind[lang] })}</p>
       <StatusLine stall={stall} />
       <p>{patternSentence(lang, stall)}</p>
@@ -52,7 +54,7 @@ function StallDetail({ stall }: { stall: Stall }) {
       <section aria-labelledby="stall-dishes" className="vis">
         <h2 id="stall-dishes" className="vis-section-title">{tr('stall.dishes')}</h2>
         <ul className="vis-list vis-plain">
-          {dishesOfStall(stall.id).map((dish) => (
+          {dishes.map((dish) => (
             <li key={dish.id}>
               <Link to={`/dish/${dish.id}`} className="vis-dish-row">
                 <span className="vis-dish-row__art"><DishArt dish={dish} /></span>

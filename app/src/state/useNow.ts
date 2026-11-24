@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSettings } from './stores';
+import { useCatalog } from './catalog';
 
 const REFRESH_MS = 30_000;
 
-/** The demo time when one is set, otherwise the real time, refreshed every 30 s. */
+/**
+ * The server's demo time when one is set, otherwise the device time corrected by the offset to the
+ * server's clock, refreshed every 30 s.
+ */
 export function useNow(): Date {
-  const demoNow = useSettings((s) => s.demoNow);
-  const [real, setReal] = useState(() => new Date());
+  const demoNow = useCatalog((s) => s.snapshot?.demoNow ?? null);
+  const offset = useCatalog((s) => s.clockOffsetMs);
+  const [deviceMs, setDeviceMs] = useState(() => Date.now());
   useEffect(() => {
-    if (demoNow !== null) return undefined;
-    setReal(new Date());
-    const id = setInterval(() => setReal(new Date()), REFRESH_MS);
+    const id = setInterval(() => setDeviceMs(Date.now()), REFRESH_MS);
     return () => clearInterval(id);
-  }, [demoNow]);
+  }, []);
+  const real = useMemo(() => new Date(deviceMs + offset), [deviceMs, offset]);
   const demo = useMemo(() => (demoNow === null ? null : new Date(demoNow)), [demoNow]);
   return demo ?? real;
 }

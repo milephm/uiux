@@ -1,10 +1,10 @@
-import { stallById } from '../data/stalls';
 import type { Dish } from '../domain/types';
+import { useStall } from '../state/catalog';
 import './ui.css';
 
 /** Flat placeholder drawing on the illustration colour (doc 05 §4). Decorative. */
 export function DishArt({ dish }: { dish: Dish }) {
-  const shape = stallById(dish.stallId)?.art ?? 'bowl';
+  const shape = useStall(dish.stallId)?.art ?? 'bowl';
   return (
     <div className={`art art--${shape}`} aria-hidden="true">
       <svg viewBox="0 0 64 48" className="art__svg" focusable="false">

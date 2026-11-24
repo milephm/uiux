@@ -3,13 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test } from 'vitest';
 import { useService, useSettings } from '../../state/stores';
 import { resetAllStores } from '../../state/reset';
-import { renderApp } from '../../test-utils';
+import { renderApp, seedCatalog } from '../../test-utils';
 
 beforeEach(() => {
   localStorage.clear();
   resetAllStores();
   useSettings.getState().setOnboarded(true);
-  useSettings.getState().setDemoNow('2026-11-23T01:00:00Z');
+  seedCatalog({ demoNow: '2026-11-23T01:00:00Z' });
 });
 
 test('S8: book for six', async () => {

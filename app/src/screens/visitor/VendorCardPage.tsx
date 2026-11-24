@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { RotateCw } from 'lucide-react';
-import { DISHES } from '../../data/dishes';
-import { stallById } from '../../data/stalls';
 import { buildOrderCard } from '../../domain/orderCard';
 import { useT } from '../../i18n';
+import { useDishes, useStall } from '../../state/catalog';
 import { useOrder, useProfile } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { CardTopBar, VendorCard, VendorWarning } from '../../ui/VendorCard';
@@ -20,7 +19,8 @@ export default function VendorCardPage() {
   const profile = useProfile((s) => s.profile);
   const [flipped, setFlipped] = useState(false);
   const [answer, setAnswer] = useState<Answer>(null);
-  const stall = stallId ? stallById(stallId) : undefined;
+  const dishes = useDishes();
+  const stall = useStall(stallId ?? '');
 
   if (!stall || lines.length === 0) {
     return (
@@ -30,7 +30,7 @@ export default function VendorCardPage() {
       </main>
     );
   }
-  const card = buildOrderCard(stall, lines, DISHES, profile);
+  const card = buildOrderCard(stall, lines, dishes, profile);
 
   return (
     <main className="screen card-page">

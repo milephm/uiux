@@ -5,7 +5,7 @@ export type Substance =
   | 'meat' | 'pork' | 'fish' | 'shellfish' | 'bone_broth' | 'fish_sauce'
   | 'egg' | 'dairy' | 'peanut' | 'tree_nut' | 'gluten' | 'soy' | 'sesame';
 
-export type OwnerTerm = 'cô' | 'chú' | 'bác' | 'bà' | 'anh' | 'chị';
+export type OwnerTerm = 'cô' | 'chú' | 'bác' | 'bà' | 'anh' | 'chị' | 'anh/chị';
 export type StallStatus = 'open' | 'sold_out' | 'closed';
 
 export type StallArt = 'bowl' | 'baguette' | 'glass' | 'plate';
@@ -27,6 +27,7 @@ export interface Stall {
   allowOwnerPhotos: boolean;
   listed: boolean;
   dataConfirmedOn: string;
+  demo?: boolean;
 }
 
 export interface Ingredient { vi: string; en: string }
@@ -38,7 +39,7 @@ export interface Dish {
   nameVi: string;
   sayIt: string;
   desc: Bilingual;
-  price: { min: number; max: number; confirmedOn: string };
+  price: { min: number; max: number; confirmedOn: string; source?: string };
   spice: 0 | 1 | 2 | 3;
   ingredients: Ingredient[];
   contains: Substance[];
@@ -49,7 +50,10 @@ export interface Dish {
   vendorConfirmedOn?: string;
   associationVerifiedOn?: string;
   howToEat: Bilingual[];
+  listed: boolean;
 }
+
+export interface Dataset { stalls: Stall[]; dishes: Dish[] }
 
 export interface Profile {
   preset?: 'vegetarian' | 'vegan' | 'no_pork';

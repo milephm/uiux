@@ -1,6 +1,6 @@
-import { stallById } from '../../data/stalls';
 import type { Stall } from '../../domain/types';
 import { useT } from '../../i18n';
+import { useStalls } from '../../state/catalog';
 import { useSaved } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { ScreenHeader } from '../../ui/ScreenHeader';
@@ -12,7 +12,8 @@ export default function SavedPage() {
   const tr = useT();
   const ids = useSaved((s) => s.ids);
   const toggle = useSaved((s) => s.toggle);
-  const stalls = ids.map(stallById).filter((s): s is Stall => s !== undefined && s.listed);
+  const all = useStalls();
+  const stalls = ids.map((id) => all.find((s) => s.id === id)).filter((s): s is Stall => s !== undefined && s.listed);
 
   return (
     <main className="screen vis">

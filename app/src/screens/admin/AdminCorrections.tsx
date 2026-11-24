@@ -1,5 +1,4 @@
-import { dishById, dishesOfStall } from '../../data/dishes';
-import { stallById } from '../../data/stalls';
+import { fixtureDish as dishById, fixtureDishesOfStall as dishesOfStall, fixtureStall as stallById } from '../../fixtures/lookup';
 import type { Correction } from '../../domain/types';
 import { vnDate, vnTime } from '../../domain/time';
 import { patternSentence } from '../../domain/status';

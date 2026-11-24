@@ -5,11 +5,17 @@ import { bottomBarFor, normalizePath, routes } from './routes';
 /** Tabs that list dishes and stalls: a dish or stall page opened from one keeps it marked. */
 const LIST_TABS = ['/', '/explore', '/saved'];
 import BottomNav from './ui/BottomNav';
+import FirstLoad from './screens/visitor/FirstLoad';
+import { useCatalog } from './state/catalog';
 import { useSettings } from './state/stores';
+
+/** The vendor and back-office areas work without the catalog snapshot. */
+const needsCatalog = (path: string) => !['/vendor', '/admin'].some((base) => path === base || path.startsWith(`${base}/`));
 
 export default function App() {
   const { pathname } = useLocation();
   const { lang, sunMode, textSize, onboarded } = useSettings();
+  const hasCatalog = useCatalog((s) => s.snapshot !== null);
   useEffect(() => {
     const root = document.documentElement;
     root.lang = lang;
@@ -27,6 +33,7 @@ export default function App() {
   const [cameFrom, setCameFrom] = useState('/explore');
   if (LIST_TABS.includes(here) && here !== cameFrom) setCameFrom(here);
   if (here === '/' && !onboarded) return <Navigate to="/welcome" replace />;
+  if (!hasCatalog && needsCatalog(here)) return <FirstLoad />;
   const bar = bottomBarFor(pathname, onboarded, cameFrom);
   return (
     <>

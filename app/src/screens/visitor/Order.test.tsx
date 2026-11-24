@@ -2,16 +2,17 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import css from './visitor.css?raw';
 import { beforeEach, describe, expect, test } from 'vitest';
-import { dishById } from '../../data/dishes';
+import { fixtureDish as dishById } from '../../fixtures/lookup';
 import { PRESETS } from '../../domain/substances';
-import { useOrder, useProfile, useService, useSettings } from '../../state/stores';
+import { useOrder, useProfile, useSettings } from '../../state/stores';
 import { resetAllStores } from '../../state/reset';
-import { renderApp } from '../../test-utils';
+import { renderApp, seedCatalog, statusUpdate } from '../../test-utils';
 
 beforeEach(() => {
   localStorage.clear();
   resetAllStores();
   useSettings.getState().setOnboarded(true);
+  seedCatalog();
   useProfile.getState().setProfile({ avoid: [], allergies: ['peanut'] });
 });
 
@@ -193,7 +194,7 @@ test('order page marks a line that is not for you and one not sold today', () =>
   // Soy allergy on a non-chay day. Both dishes at stall s05 contain soy, so both are not for you (no dish
   // of this stall conflicts alone); only pho-chay is not sold today. Each label is checked on its own line.
   useProfile.getState().setProfile({ avoid: [], allergies: ['soy'] });
-  useSettings.getState().setDemoNow('2026-09-26T05:00:00Z');
+  seedCatalog({ demoNow: '2026-09-26T05:00:00Z' });
   useOrder.getState().add(dishById('com-chay')!);
   useOrder.getState().add(dishById('pho-chay')!);
   renderApp('/order');
@@ -208,14 +209,14 @@ test('order page marks a line that is not for you and one not sold today', () =>
 
 test('3c: every line shows its fit badge, including Fits you (decision: informative, kept)', () => {
   useProfile.getState().setProfile({ avoid: [], allergies: ['gluten'] });
-  useSettings.getState().setDemoNow('2026-11-23T01:00:00Z');
+  seedCatalog({ demoNow: '2026-11-23T01:00:00Z' });
   useOrder.getState().add(dishById('com-chay')!);
   renderApp('/order');
   expect(screen.getByText('Fits you')).toBeInTheDocument();
 });
 
 test('order page says a lunar-only dish is not sold today', () => {
-  useSettings.getState().setDemoNow('2026-09-26T05:00:00Z');
+  seedCatalog({ demoNow: '2026-09-26T05:00:00Z' });
   useOrder.getState().add(dishById('pho-chay')!);
   renderApp('/order');
   expect(screen.getByText('Not sold today')).toBeInTheDocument();
@@ -223,8 +224,7 @@ test('order page says a lunar-only dish is not sold today', () => {
 
 test('the diet card also warns before adding', async () => {
   useProfile.getState().setProfile({ avoid: ['fish_sauce'], allergies: [] });
-  useSettings.getState().setDemoNow('2026-11-23T01:00:00Z');
-  useService.getState().receiveMessage('s04', '2', new Date('2026-11-23T00:40:00Z'));
+  seedCatalog({ demoNow: '2026-11-23T01:00:00Z', updates: [statusUpdate('s04', 'sold_out', '2026-11-23T00:40:00Z')] });
   renderApp('/diet-card/banh-cuon');
   await userEvent.click(screen.getByRole('button', { name: 'Được' }));
   await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));

@@ -9,7 +9,7 @@ const MORE_HERBS: OrderOption = { id: 'nhieu-rau', vi: 'nhiều rau', en: 'more 
 const LESS_ICE: OrderOption = { id: 'it-da', vi: 'ít đá', en: 'less ice' };
 const LESS_SWEET: OrderOption = { id: 'it-ngot', vi: 'ít ngọt', en: 'less sweet' };
 
-export const DISHES: Dish[] = [
+const BASE_DISHES: Omit<Dish, 'listed'>[] = [
   {
     id: 'pho-bo', stallId: 's01', nameVi: 'Phở bò', sayIt: 'fuh baw',
     desc: {
@@ -281,5 +281,4 @@ export const DISHES: Dish[] = [
   },
 ];
 
-export const dishById = (id: string): Dish | undefined => DISHES.find((d) => d.id === id.toLowerCase());
-export const dishesOfStall = (stallId: string): Dish[] => DISHES.filter((d) => d.stallId === stallId);
+export const FIXTURE_DISHES: Dish[] = BASE_DISHES.map((d) => ({ ...d, listed: true }));

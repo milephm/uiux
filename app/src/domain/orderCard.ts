@@ -7,7 +7,7 @@ const capitalise = (s: string) => upper(s.charAt(0)) + s.slice(1);
 
 /** How the visitor refers to themselves when addressing this owner (doc 04 §6). */
 export function selfTerm(ownerTerm: OwnerTerm): 'cháu' | 'em' {
-  return ownerTerm === 'anh' || ownerTerm === 'chị' ? 'em' : 'cháu';
+  return ownerTerm === 'anh' || ownerTerm === 'chị' || ownerTerm === 'anh/chị' ? 'em' : 'cháu';
 }
 
 /** "a", "a hoặc b", "a, b hoặc c" (or with `conj`, e.g. "và" for the can-omit question, or English "or"/"and"). */

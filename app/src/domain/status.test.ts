@@ -1,4 +1,4 @@
-import { stallById } from '../data/stalls';
+import { fixtureStall as stallById } from '../fixtures/lookup';
 import { vnDate, vnTime, vnEpochDay } from './time';
 import { parseStatusMessage, replyFor, displayStatus, statusLine, patternSentence, isOpenCandidate, latestUpdate } from './status';
 

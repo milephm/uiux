@@ -4,6 +4,9 @@ import { BrowserRouter } from 'react-router-dom';
 import './styles/tokens.css';
 import './styles/base.css';
 import App from './App';
+import { startSync } from './state/sync';
+
+startSync();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -38,8 +38,6 @@
 .vis-switch__knob { width: calc(var(--touch-min) - var(--space-4)); height: calc(var(--touch-min) - var(--space-4)); border-radius: var(--radius-pill); background: var(--ink); }
 .vis-switch--on .vis-switch__knob { background: var(--surface); }
 .vis-tools { display: flex; flex-direction: column; gap: var(--space-3); }
-.vis-clock { display: flex; flex-direction: column; gap: var(--space-1); }
-.vis-clock input { min-height: var(--touch-min); border: var(--outline); border-radius: var(--radius-control); padding: 0 var(--space-3); background: var(--surface); }
 
 /* Home and Explore */
 /* The greeting keeps most of the row; a long profile chip (Vietnamese names) drops below it instead of squeezing it to one word a line. */

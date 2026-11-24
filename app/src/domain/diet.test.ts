@@ -1,4 +1,4 @@
-import { dishById } from '../data/dishes';
+import { fixtureDish as dishById } from '../fixtures/lookup';
 import { PRESETS } from './substances';
 import { dietFit, isProfileEmpty, isSoldToday } from './diet';
 import { lunarDay, isChayDay } from './lunar';

@@ -1,0 +1,12 @@
+name = "streetbite"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[vars]
+SEED = "demo"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "streetbite-preview"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

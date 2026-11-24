@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { stallById } from '../../data/stalls';
 import { orderWarnings } from '../../domain/orderWarnings';
-import { latestUpdate } from '../../domain/status';
 import type { Dish } from '../../domain/types';
-import { useOrder, useProfile, useService } from '../../state/stores';
+import { useLatestUpdate, useStall } from '../../state/catalog';
+import { useOrder, useProfile } from '../../state/stores';
 import { useNow } from '../../state/useNow';
 import { AddWarningSheet } from './AddWarningSheet';
 import { ReplaceOrderSheet } from './ReplaceOrderSheet';
@@ -15,7 +14,7 @@ import { ReplaceOrderSheet } from './ReplaceOrderSheet';
  */
 export function useAddToOrder(dish: Dish, onAdded: () => void): { start: () => void; sheets: ReactNode; kept: boolean } {
   const profile = useProfile((s) => s.profile);
-  const updates = useService((s) => s.updates);
+  const latest = useLatestUpdate(dish.stallId);
   const add = useOrder((s) => s.add);
   const replaceWith = useOrder((s) => s.replaceWith);
   const now = useNow();
@@ -23,8 +22,8 @@ export function useAddToOrder(dish: Dish, onAdded: () => void): { start: () => v
   const [replacing, setReplacing] = useState(false);
   /** True after the visitor chose to keep the order they already had. */
   const [kept, setKept] = useState(false);
-  const stall = stallById(dish.stallId);
-  const warnings = stall ? orderWarnings(dish, stall, profile, latestUpdate(updates, stall.id), now) : [];
+  const stall = useStall(dish.stallId);
+  const warnings = stall ? orderWarnings(dish, stall, profile, latest, now) : [];
 
   const addNow = () => {
     if (add(dish) === 'added') onAdded();

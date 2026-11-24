@@ -1,11 +1,12 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { useProfile, useSaved, useSettings } from '../../state/stores';
+import { useCatalog } from '../../state/catalog';
 import { resetAllStores } from '../../state/reset';
-import { renderApp } from '../../test-utils';
+import { renderApp, seedCatalog, snapshotResponse, stubFetch } from '../../test-utils';
 
-beforeEach(() => { localStorage.clear(); resetAllStores(); });
+beforeEach(() => { localStorage.clear(); resetAllStores(); seedCatalog(); });
 
 test('first launch goes to the Safety Profile; skip does not ask again', async () => {
   renderApp('/');
@@ -69,25 +70,32 @@ test('edit mode with no history entry saves and goes home', async () => {
   expect(screen.queryByRole('heading', { name: 'Your Safety Profile' })).toBeNull();
 });
 
-test('demo clock is read as Vietnam time and can return to real time', async () => {
+test('Settings links to the vendor and association pages; no demo clock or simulator any more', () => {
   useSettings.getState().setOnboarded(true);
   renderApp('/settings');
-  fireEvent.change(screen.getByLabelText('Demo clock (Vietnam time)'), { target: { value: '2026-11-23T08:00' } });
-  expect(useSettings.getState().demoNow).toBe('2026-11-23T01:00:00.000Z');
-  await userEvent.click(screen.getByRole('button', { name: 'Use real time' }));
-  expect(useSettings.getState().demoNow).toBeNull();
+  expect(screen.getByRole('link', { name: 'For vendors' })).toHaveAttribute('href', '/vendor');
+  expect(screen.getByRole('link', { name: 'For the association' })).toHaveAttribute('href', '/admin');
+  expect(screen.queryByRole('link', { name: 'Vendor message simulator' })).toBeNull();
+  expect(screen.queryByLabelText(/Demo clock/)).toBeNull();
 });
 
-test('confirmed reset clears the stores and lands on the Safety Profile', async () => {
+test('clearing the phone clears the stores and the catalog, loads the catalog again and lands on the Safety Profile', async () => {
+  const fetchMock = stubFetch();
+  fetchMock.mockImplementation(async () => snapshotResponse());
+  useCatalog.setState({ lastSyncAt: 1 });
   useSettings.getState().setOnboarded(true);
   useProfile.getState().setProfile({ avoid: ['pork'], allergies: [] });
   useSaved.getState().toggle('s01');
   renderApp('/settings');
-  await userEvent.click(screen.getByRole('button', { name: 'Reset demo data' }));
+  await userEvent.click(screen.getByRole('button', { name: "Clear this phone's data" }));
   await userEvent.click(screen.getByRole('button', { name: 'Yes, reset everything' }));
   expect(useProfile.getState().profile).toEqual({ avoid: [], allergies: [] });
   expect(useSaved.getState().ids).toEqual([]);
-  expect(screen.getByRole('heading', { name: 'Your Safety Profile' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Your Safety Profile' })).toBeInTheDocument();
+  expect(fetchMock).toHaveBeenCalledWith('/api/snapshot', expect.objectContaining({ method: 'GET' }));
+  const headers = fetchMock.mock.calls[0]?.[1]?.headers as Record<string, string>;
+  expect(headers['If-None-Match']).toBeUndefined(); // the old ETag went with the old catalog
+  expect(useCatalog.getState().lastSyncAt).toBeGreaterThan(1);
 });
 
 test('C14: a preset adds to what is already ticked', async () => {

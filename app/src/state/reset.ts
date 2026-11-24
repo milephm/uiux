@@ -1,10 +1,11 @@
 import {
   defaultProfile, defaultSettings, emptyOrder, useOrder, useProfile, useSaved, useService, useSettings,
 } from './stores';
+import { useCatalog } from './catalog';
 import { useFilters } from './useFilters';
 import { useTourDraft } from './useTourDraft';
 
-/** Puts every store back to its first-launch state. Lives apart from `stores` so that `useFilters` can import `stores`. */
+/** Puts every store back to its first-launch state, the catalog included. Lives apart from `stores` so that `useFilters` can import `stores`. */
 export function resetAllStores(): void {
   useSettings.setState(defaultSettings);
   useProfile.setState({ profile: defaultProfile });
@@ -13,4 +14,5 @@ export function resetAllStores(): void {
   useService.getState().reset();
   useFilters.getState().clear();
   useTourDraft.getState().clear();
+  useCatalog.getState().clear();
 }

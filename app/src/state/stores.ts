@@ -11,7 +11,7 @@ import { readJson, writeJson } from './storage';
 
 const KEY = {
   profile: 'streetbite.v1.profile',
-  settings: 'streetbite.v1.settings',
+  settings: 'streetbite.v2.settings',
   saved: 'streetbite.v1.saved',
   order: 'streetbite.v1.order',
   updates: 'streetbite.v1.statusUpdates',
@@ -50,20 +50,18 @@ const arrayOf = <T>(guard: (v: unknown) => v is T) =>
 // --- settings ---
 
 export type TextSize = 'normal' | 'large' | 'larger';
-interface SettingsData { lang: Lang; textSize: TextSize; sunMode: boolean; onboarded: boolean; demoNow: string | null }
+interface SettingsData { lang: Lang; textSize: TextSize; sunMode: boolean; onboarded: boolean }
 interface SettingsActions {
   setLang(lang: Lang): void;
   setTextSize(size: TextSize): void;
   setSunMode(on: boolean): void;
   setOnboarded(done: boolean): void;
-  setDemoNow(iso: string | null): void;
 }
 
-export const defaultSettings: SettingsData = { lang: 'en', textSize: 'normal', sunMode: false, onboarded: false, demoNow: null };
+export const defaultSettings: SettingsData = { lang: 'en', textSize: 'normal', sunMode: false, onboarded: false };
 const isSettings = (v: unknown): v is SettingsData =>
   isRec(v) && oneOf(v.lang, ['en', 'vi']) && oneOf(v.textSize, ['normal', 'large', 'larger'])
-  && typeof v.sunMode === 'boolean' && typeof v.onboarded === 'boolean'
-  && (v.demoNow === null || (isStr(v.demoNow) && !Number.isNaN(Date.parse(v.demoNow))));
+  && typeof v.sunMode === 'boolean' && typeof v.onboarded === 'boolean';
 
 export const useSettings = create<SettingsData & SettingsActions>()((set) => ({
   ...readJson(KEY.settings, defaultSettings, isSettings),
@@ -71,7 +69,6 @@ export const useSettings = create<SettingsData & SettingsActions>()((set) => ({
   setTextSize: (textSize) => set({ textSize }),
   setSunMode: (sunMode) => set({ sunMode }),
   setOnboarded: (onboarded) => set({ onboarded }),
-  setDemoNow: (demoNow) => set({ demoNow }),
 }));
 
 // --- profile ---
@@ -229,7 +226,7 @@ function persist<S>(store: StoreApi<S>, writes: Array<[string, (s: S) => unknown
 }
 
 persist(useSettings, [[KEY.settings, (s): SettingsData => ({
-  lang: s.lang, textSize: s.textSize, sunMode: s.sunMode, onboarded: s.onboarded, demoNow: s.demoNow,
+  lang: s.lang, textSize: s.textSize, sunMode: s.sunMode, onboarded: s.onboarded,
 })]]);
 persist(useProfile, [[KEY.profile, (s) => s.profile]]);
 persist(useSaved, [[KEY.saved, (s) => s.ids]]);

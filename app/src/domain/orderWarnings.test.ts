@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest';
-import { dishById } from '../data/dishes';
-import { stallById } from '../data/stalls';
+import { fixtureDish as dishById, fixtureStall as stallById } from '../fixtures/lookup';
 import type { StatusUpdate } from './types';
 import { PRESETS } from './substances';
 import { orderWarnings } from './orderWarnings';

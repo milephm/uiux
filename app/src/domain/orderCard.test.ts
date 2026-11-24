@@ -1,5 +1,6 @@
-import { stallById } from '../data/stalls';
-import { DISHES, dishById } from '../data/dishes';
+import { FIXTURES } from '../fixtures';
+import { FIXTURE_DISHES as DISHES } from '../fixtures/dishes';
+import { fixtureDish as dishById, fixtureStall as stallById } from '../fixtures/lookup';
 import { PRESETS, SUBSTANCES } from './substances';
 import { allergyWarnings, buildOrderCard, buildDietQuestions, dietLine, orderTotal, selfTerm } from './orderCard';
 
@@ -120,4 +121,11 @@ test('round 2: the can-omit question asks for all listed items ("và"/"and"), th
   expect(q[0]!.english).toBe('Does Bánh cuốn nhân thịt contain shellfish or egg?');
   expect(q[1]!.question).toBe('Cô ơi, món Bánh cuốn nhân thịt không cho thịt lợn và nước mắm được không ạ?');
   expect(q[1]!.english).toBe('Can Bánh cuốn nhân thịt be made without pork and fish sauce?');
+});
+
+test('a stall with the neutral owner term is addressed as "Anh/chị ơi" and the visitor is "em"', () => {
+  const stall = { ...FIXTURES.stalls[0], ownerTerm: 'anh/chị' as const };
+  expect(selfTerm('anh/chị')).toBe('em');
+  expect(buildOrderCard(stall, [{ dishId: FIXTURES.dishes[0].id, qty: 1, optionIds: [] }], FIXTURES.dishes, { avoid: [], allergies: [] }).greeting)
+    .toBe('Anh/chị ơi, cho em:');
 });

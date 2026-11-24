@@ -1,5 +1,5 @@
-import { STALLS } from '../data/stalls';
-import { DISHES } from '../data/dishes';
+import { FIXTURE_STALLS as STALLS } from '../fixtures/stalls';
+import { FIXTURE_DISHES as DISHES } from '../fixtures/dishes';
 import { PRESETS } from './substances';
 import { dietFit } from './diet';
 import { normalise, searchDishes, rotateStalls, filterDishes, sortForNow, sortByDistance, stallsOfDishes } from './catalog';

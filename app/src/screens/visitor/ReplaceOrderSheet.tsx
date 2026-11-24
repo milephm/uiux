@@ -1,6 +1,6 @@
 import type { Dish } from '../../domain/types';
-import { stallById } from '../../data/stalls';
 import { useT, useTParts } from '../../i18n';
+import { useStall } from '../../state/catalog';
 import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
 import './visitor.css';
@@ -10,7 +10,7 @@ export function ReplaceOrderSheet({ open, dish, onConfirm, onClose }: {
   open: boolean; dish: Dish; onConfirm: () => void; onClose: () => void;
 }) {
   const tr = useT();
-  const stall = stallById(dish.stallId);
+  const stall = useStall(dish.stallId);
   const [titleBefore, titleAfter] = useTParts()('dish.newOrder.title', 'stall');
   return (
     <Sheet open={open} onClose={onClose}

@@ -1,6 +1,7 @@
 import { displayStatus, latestUpdate, statusLine } from '../domain/status';
 import type { Stall } from '../domain/types';
-import { useService, useSettings } from '../state/stores';
+import { useLatestUpdates } from '../state/catalog';
+import { useSettings } from '../state/stores';
 import { useNow } from '../state/useNow';
 import { STATUS_LOOK } from './statusLook';
 import './ui.css';
@@ -11,7 +12,7 @@ export function DistrictMap({ stalls, selectedId, onSelect }: {
   onSelect: (stallId: string) => void;
 }) {
   const lang = useSettings((s) => s.lang);
-  const updates = useService((s) => s.updates);
+  const updates = useLatestUpdates();
   const now = useNow();
   return (
     <div className="map">

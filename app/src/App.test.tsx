@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import App from './App';
 import { resetAllStores } from './state/reset';
 import { useService, useSettings } from './state/stores';
-import { renderApp } from './test-utils';
+import { renderApp, seedCatalog } from './test-utils';
+
+beforeEach(() => { localStorage.clear(); resetAllStores(); seedCatalog(); });
 
 test('shell shows the five tabs in order', () => {
   render(<MemoryRouter initialEntries={['/explore']}><App /></MemoryRouter>);
@@ -19,7 +21,7 @@ test('card screens have no bottom bar', () => {
 });
 
 describe('where the bottom bar shows and which tab is current (doc 03 §2)', () => {
-  beforeEach(() => { localStorage.clear(); resetAllStores(); useSettings.getState().setOnboarded(true); });
+  beforeEach(() => { useSettings.getState().setOnboarded(true); });
 
   const current = () => within(screen.getByRole('navigation', { name: 'Main' })).queryAllByRole('link')
     .filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.textContent);
@@ -79,5 +81,20 @@ describe('where the bottom bar shows and which tab is current (doc 03 §2)', () 
     useSettings.getState().setOnboarded(false);
     renderApp('/welcome');
     expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+  });
+});
+
+describe('without a catalog snapshot', () => {
+  beforeEach(() => { resetAllStores(); useSettings.getState().setOnboarded(true); });
+
+  test.each(['/', '/explore', '/stall/s01', '/settings'])('%s shows the first-load screen', (path) => {
+    renderApp(path);
+    expect(screen.getByText('Loading the stalls…')).toBeInTheDocument();
+  });
+
+  test.each(['/admin', '/admin/corrections'])('%s does not wait for it', (path) => {
+    renderApp(path);
+    expect(screen.queryByText('Loading the stalls…')).toBeNull();
+    expect(screen.getByRole('navigation', { name: 'Hội' })).toBeInTheDocument();
   });
 });

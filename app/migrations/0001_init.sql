@@ -1,0 +1,16 @@
+CREATE TABLE stalls (id TEXT PRIMARY KEY, number INTEGER UNIQUE, doc TEXT, updated_at TEXT);
+CREATE TABLE dishes (id TEXT PRIMARY KEY, stall_id TEXT, doc TEXT, updated_at TEXT);
+CREATE TABLE status_updates (id INTEGER PRIMARY KEY AUTOINCREMENT, stall_id TEXT, status TEXT, at TEXT, source TEXT, message_id TEXT);
+CREATE TABLE messages (id TEXT PRIMARY KEY, stall_id TEXT, channel TEXT, text TEXT, parsed_kind TEXT, reply TEXT, at TEXT);
+CREATE TABLE corrections (id TEXT PRIMARY KEY, stall_id TEXT, dish_id TEXT NULL, text TEXT, category TEXT NULL, source TEXT, status TEXT, created_at TEXT, resolved_at TEXT NULL, resolved_by TEXT NULL);
+CREATE TABLE bookings (id TEXT PRIMARY KEY, date TEXT, slot TEXT, group_size INTEGER, contact_name TEXT, contact TEXT, diet_note TEXT, status TEXT, created_at TEXT);
+CREATE TABLE outbox (id TEXT PRIMARY KEY, channel TEXT, recipient TEXT, text TEXT, created_at TEXT);
+CREATE TABLE vendor_access (stall_id TEXT PRIMARY KEY, pin_hash TEXT, pin_salt TEXT, failed_attempts INTEGER DEFAULT 0, locked_until TEXT NULL);
+CREATE TABLE admins (username TEXT PRIMARY KEY, password_hash TEXT, salt TEXT, failed_attempts INTEGER DEFAULT 0, locked_until TEXT NULL);
+CREATE TABLE sessions (token_hash TEXT PRIMARY KEY, kind TEXT, stall_id TEXT NULL, username TEXT NULL, expires_at TEXT);
+CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE rate_limits (key TEXT PRIMARY KEY, window_start TEXT, count INTEGER);
+CREATE TABLE zalo_senders (sender_id TEXT PRIMARY KEY, stall_id TEXT);
+CREATE INDEX idx_dishes_stall ON dishes(stall_id);
+CREATE INDEX idx_status_updates_stall ON status_updates(stall_id, id);
+CREATE INDEX idx_messages_stall_at ON messages(stall_id, at);

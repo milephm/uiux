@@ -1,0 +1,41 @@
+import { Hono } from 'hono';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import type { Env } from './env';
+import { ApiError, fail } from './http';
+import { publicRoutes } from './routes/public';
+
+export const app = new Hono<{ Bindings: Env }>().basePath('/api');
+
+app.use('*', async (c, next) => {
+  if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
+    if (c.req.header('Origin') !== new URL(c.req.url).origin) {
+      fail(403, 'forbidden_origin', 'Cross-origin or missing Origin header');
+    }
+    const type = c.req.header('Content-Type') ?? '';
+    if (!/^application\/json\s*(;|$)/i.test(type)) {
+      fail(400, 'invalid', 'Content-Type must be application/json');
+    }
+  }
+  await next();
+  c.header('Cache-Control', 'no-store');
+});
+
+app.onError((err, c) => {
+  const known = err instanceof ApiError;
+  if (!known) console.error(err);
+  const status = (known ? err.status : 500) as ContentfulStatusCode;
+  const body = {
+    error: {
+      code: known ? err.code : 'internal',
+      message: known ? err.message : 'Internal error',
+    },
+  };
+  return c.json(body, status, { 'Cache-Control': 'no-store' });
+});
+
+app.notFound((c) =>
+  c.json({ error: { code: 'not_found', message: 'Not found' } }, 404, { 'Cache-Control': 'no-store' }),
+);
+
+app.get('/health', (c) => c.json({ ok: true }));
+app.route('/', publicRoutes);

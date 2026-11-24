@@ -1,4 +1,4 @@
-import { STALLS } from '../../data/stalls';
+import { FIXTURES } from '../../fixtures';
 import { displayStatus, latestUpdate, statusLine } from '../../domain/status';
 import { vnDate, vnEpochDay, vnTime } from '../../domain/time';
 import { useService } from '../../state/stores';
@@ -10,7 +10,7 @@ import './admin.css';
 export default function AdminStalls() {
   const now = useNow();
   const updates = useService((s) => s.updates);
-  const rows = [...STALLS].sort((a, b) => (
+  const rows = [...FIXTURES.stalls].sort((a, b) => (
     a.dataConfirmedOn.localeCompare(b.dataConfirmedOn) || a.number - b.number
   ));
   const today = vnDate(now);

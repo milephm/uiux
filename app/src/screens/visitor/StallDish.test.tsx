@@ -1,17 +1,17 @@
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { DISHES } from '../../data/dishes';
+import { FIXTURE_DISHES as DISHES } from '../../fixtures/dishes';
 import { PRESETS } from '../../domain/substances';
 import { useOrder, useProfile, useSaved, useService, useSettings } from '../../state/stores';
 import { resetAllStores } from '../../state/reset';
-import { renderApp } from '../../test-utils';
+import { renderApp, seedCatalog, statusUpdate } from '../../test-utils';
 
 beforeEach(() => {
   localStorage.clear();
   resetAllStores();
   useSettings.getState().setOnboarded(true);
-  useSettings.getState().setDemoNow('2026-11-23T01:00:00Z');
+  seedCatalog({ demoNow: '2026-11-23T01:00:00Z' });
   useProfile.getState().setProfile({ preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });
 });
 
@@ -31,7 +31,7 @@ test('lunar-only dish says today is a chay day', () => {
 });
 
 test('lunar-only dish says today is not a chay day', () => {
-  useSettings.getState().setDemoNow('2026-09-26T05:00:00Z'); // lunar 16th
+  seedCatalog({ demoNow: '2026-09-26T05:00:00Z' }); // lunar 16th
   renderApp('/dish/pho-chay');
   expect(screen.getByText('Only on the 1st and 15th of the lunar month — today is not one of them')).toBeInTheDocument();
 });
@@ -102,7 +102,7 @@ describe('Add to order warns first', () => {
   });
 
   test('a dish that is not sold today', async () => {
-    useSettings.getState().setDemoNow('2026-09-26T05:00:00Z'); // lunar 16th
+    seedCatalog({ demoNow: '2026-09-26T05:00:00Z' }); // lunar 16th
     renderApp('/dish/pho-chay');
     await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
     expect(screen.getByText('It is only sold on the 1st and 15th of the lunar month, and today is not one of them.')).toBeInTheDocument();
@@ -110,14 +110,14 @@ describe('Add to order warns first', () => {
   });
 
   test('a stall that reported sold out', async () => {
-    useService.getState().receiveMessage('s05', '2', new Date('2026-11-23T00:40:00Z'));
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', updates: [statusUpdate('s05', 'sold_out', '2026-11-23T00:40:00Z')] });
     renderApp('/dish/com-chay');
     await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
     expect(screen.getByText('The stall reported sold out at 07:40.')).toBeInTheDocument();
   });
 
   test('a stall that is closed today', async () => {
-    useService.getState().receiveMessage('s05', '3', new Date('2026-11-23T00:10:00Z'));
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', updates: [statusUpdate('s05', 'closed', '2026-11-23T00:10:00Z')] });
     renderApp('/dish/com-chay');
     await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
     expect(screen.getByText('The stall is closed today (reported at 07:10).')).toBeInTheDocument();

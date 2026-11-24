@@ -4,10 +4,9 @@ import { CalendarX } from 'lucide-react';
 import { isSoldToday } from '../../domain/diet';
 import { useNow } from '../../state/useNow';
 import { FitBadge } from '../../ui/FitBadge';
-import { DISHES, dishById } from '../../data/dishes';
-import { stallById } from '../../data/stalls';
 import { orderTotal } from '../../domain/orderCard';
 import { useT } from '../../i18n';
+import { useDishes, useStall } from '../../state/catalog';
 import { useOrder, useSettings } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { Chip } from '../../ui/Chip';
@@ -39,7 +38,8 @@ export default function OrderPage() {
   const clear = useOrder((s) => s.clear);
   const now = useNow();
   const [confirmClear, setConfirmClear] = useState(false);
-  const stall = stallId ? stallById(stallId) : undefined;
+  const dishes = useDishes();
+  const stall = useStall(stallId ?? '');
 
   if (lines.length === 0) {
     return (
@@ -61,7 +61,7 @@ export default function OrderPage() {
       )}
       <ul className="vis-plain vis-order-lines">
         {lines.map((line) => {
-          const dish = dishById(line.dishId);
+          const dish = dishes.find((d) => d.id === line.dishId);
           if (!dish) return null;
           return (
             <li key={line.dishId} className="vis-order-line">
@@ -88,7 +88,7 @@ export default function OrderPage() {
           );
         })}
       </ul>
-      <p className="vis-order-total">{tr('order.total')}: <span>{formatPrice(orderTotal(lines, DISHES))}</span></p>
+      <p className="vis-order-total">{tr('order.total')}: <span>{formatPrice(orderTotal(lines, dishes))}</span></p>
       <p className="vis-hint">{tr('order.cash')}</p>
       <ButtonLink to="/order/card">{tr('order.show')}</ButtonLink>
       <Button variant="secondary" onClick={() => setConfirmClear(true)}>{tr('order.clear')}</Button>

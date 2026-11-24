@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Flame, Flag } from 'lucide-react';
-import { dishById } from '../../data/dishes';
-import { stallById } from '../../data/stalls';
 import { dietFit, isConfirmed, isProfileEmpty, isSoldToday } from '../../domain/diet';
 import { SUBSTANCES, inOrder } from '../../domain/substances';
 import type { Dish, Substance } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
+import { useDish, useStall } from '../../state/catalog';
 import { useOrder, useProfile, useSettings } from '../../state/stores';
 import { useNow } from '../../state/useNow';
 import { ConfirmBadge } from '../../ui/ConfirmBadge';
@@ -24,8 +23,9 @@ import './visitor.css';
 
 export default function DishPage() {
   const { dishId } = useParams();
-  const dish = dishById(dishId ?? '');
-  if (!dish || !stallById(dish.stallId)?.listed) return <NotFound />;
+  const dish = useDish(dishId ?? '');
+  const stall = useStall(dish?.stallId ?? '');
+  if (!dish || !stall?.listed) return <NotFound />;
   return <DishDetail dish={dish} />;
 }
 
@@ -65,7 +65,7 @@ function DishDetail({ dish }: { dish: Dish }) {
   const now = useNow();
   const [added, setAdded] = useState(false);
   const [reporting, setReporting] = useState(false);
-  const stall = stallById(dish.stallId);
+  const stall = useStall(dish.stallId);
   const fit = isProfileEmpty(profile) ? 'none' : dietFit(dish, profile).fit;
   const askFirst = fit === 'ask_first';
 

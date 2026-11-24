@@ -1,0 +1,38 @@
+import { FIXTURES } from '../src/fixtures';
+import type { Dataset } from '../src/domain/types';
+import type { Env } from './env';
+
+const ENTRANCE = JSON.stringify({ lat: 21.0318, lng: 105.8523 });
+const EMPTIED = ['stalls', 'dishes', 'status_updates', 'messages', 'corrections', 'bookings', 'outbox', 'zalo_senders'];
+
+/** Until Task 14 the demo dataset is the fixtures too. */
+export function datasetFor(_env: Env): Dataset {
+  return FIXTURES;
+}
+
+export async function seedDatabase(db: D1Database, data: Dataset): Promise<void> {
+  const now = new Date().toISOString();
+  const old = await db.prepare("SELECT value FROM settings WHERE key = 'data_version'").first<{ value: string }>();
+  const version = (old ? Number.parseInt(old.value, 10) : 0) + 1;
+  const setting = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
+  await db.batch([
+    ...EMPTIED.map((t) => db.prepare(`DELETE FROM ${t}`)),
+    ...data.stalls.map((s) =>
+      db.prepare('INSERT INTO stalls (id, number, doc, updated_at) VALUES (?, ?, ?, ?)').bind(s.id, s.number, JSON.stringify(s), now),
+    ),
+    ...data.dishes.map((d) =>
+      db.prepare('INSERT INTO dishes (id, stall_id, doc, updated_at) VALUES (?, ?, ?, ?)').bind(d.id, d.stallId, JSON.stringify(d), now),
+    ),
+    ...data.stalls.map((s) =>
+      db.prepare('INSERT INTO zalo_senders (sender_id, stall_id) VALUES (?, ?)').bind('zalo-sim-' + s.id, s.id),
+    ),
+    setting.bind('demo_now', ''),
+    setting.bind('entrance', ENTRANCE),
+    setting.bind('data_version', String(version)),
+  ]);
+}
+
+export async function ensureSeeded(env: Env): Promise<void> {
+  const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'data_version'").first();
+  if (!row) await seedDatabase(env.DB, datasetFor(env));
+}

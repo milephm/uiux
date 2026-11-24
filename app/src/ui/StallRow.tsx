@@ -1,8 +1,8 @@
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { DISHES } from '../data/dishes';
 import type { Stall } from '../domain/types';
 import { useT } from '../i18n';
+import { useDishesOfStall } from '../state/catalog';
 import { useSettings } from '../state/stores';
 import { DishArt } from './DishArt';
 import { StatusLine } from './StatusLine';
@@ -11,7 +11,7 @@ import './ui.css';
 export function StallRow({ stall }: { stall: Stall }) {
   const tr = useT();
   const lang = useSettings((s) => s.lang);
-  const dish = DISHES.find((d) => d.stallId === stall.id);
+  const dish = useDishesOfStall(stall.id)[0];
   return (
     <Link to={`/stall/${stall.id}`} className="stall-row">
       <div className="stall-row__art">{dish && <DishArt dish={dish} />}</div>

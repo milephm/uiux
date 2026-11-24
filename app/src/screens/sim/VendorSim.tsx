@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { STALLS, stallById } from '../../data/stalls';
+import { FIXTURES } from '../../fixtures';
+import { fixtureStall } from '../../fixtures/lookup';
 import { displayStatus, latestUpdate, statusLine } from '../../domain/status';
 import { vnTime } from '../../domain/time';
 import { useService } from '../../state/stores';
@@ -10,6 +11,8 @@ import { ScreenHeader } from '../../ui/ScreenHeader';
 import '../admin/admin.css';
 
 interface Msg { from: 'vendor' | 'service'; text: string; at: string }
+
+const STALLS = FIXTURES.stalls;
 
 const QUICK = [
   { key: '1', caption: 'Mở hàng' },
@@ -44,7 +47,7 @@ export default function VendorSim() {
     setDraft('');
   };
 
-  const stall = stallById(stallId) ?? STALLS[0];
+  const stall = fixtureStall(stallId) ?? STALLS[0]!;
   const line = statusLine('vi', displayStatus(stall, latestUpdate(updates, stall.id), now));
 
   return (

@@ -1,19 +1,28 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { dishById } from '../../data/dishes';
 import { PRESETS } from '../../domain/substances';
-import { useOrder, useProfile, useService, useSettings } from '../../state/stores';
+import { fixtureDish as dishById } from '../../fixtures/lookup';
+import { useCatalog } from '../../state/catalog';
+import { useOrder, useProfile, useSettings } from '../../state/stores';
 import { resetAllStores } from '../../state/reset';
 import { useFilters } from '../../state/useFilters';
-import { renderApp } from '../../test-utils';
+import { renderApp, seedCatalog, setOnline, snapshotResponse, statusUpdate, stubFetch } from '../../test-utils';
+
+const DEMO = '2026-11-23T01:00:00Z';
+/** s02 closed, s03 sold out, s11 closed: no open stall has a dish a vegetarian can eat. */
+const NOTHING_FITS = [
+  statusUpdate('s02', 'closed', '2026-11-23T00:00:00Z'),
+  statusUpdate('s03', 'sold_out', '2026-11-23T00:00:00Z'),
+  statusUpdate('s11', 'closed', '2026-11-23T00:00:00Z'),
+];
 
 beforeEach(() => {
   localStorage.clear();
   resetAllStores();
   useFilters.getState().clear();
   useSettings.getState().setOnboarded(true);
-  useSettings.getState().setDemoNow('2026-11-23T01:00:00Z');
+  seedCatalog({ demoNow: DEMO });
   useProfile.getState().setProfile({ preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });
 });
 
@@ -22,7 +31,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 /** A page the service worker controls (real browsers: after the precache finished). */
 function controlledPage() {
   vi.stubGlobal('navigator', {
-    ...navigator, serviceWorker: { controller: {}, addEventListener: () => undefined, removeEventListener: () => undefined },
+    ...navigator, onLine: true, serviceWorker: { controller: {}, addEventListener: () => undefined, removeEventListener: () => undefined },
   });
 }
 
@@ -44,9 +53,7 @@ test('stalls are listed in the fair order of the day', () => {
 });
 
 test('no match shows the empty state with a way out', async () => {
-  useService.getState().receiveMessage('s02', '3', new Date('2026-11-23T00:00:00Z'));
-  useService.getState().receiveMessage('s03', '2', new Date('2026-11-23T00:00:00Z'));
-  useService.getState().receiveMessage('s11', '3', new Date('2026-11-23T00:00:00Z'));
+  seedCatalog({ demoNow: DEMO, updates: NOTHING_FITS });
   renderApp('/');
   await userEvent.click(screen.getByRole('button', { name: 'Fits my diet' }));
   await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
@@ -107,9 +114,7 @@ test('F3: with no stall matching, Home says so', async () => {
   renderApp('/');
   await userEvent.click(screen.getByRole('button', { name: 'Fits my diet' }));
   await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
-  useService.getState().receiveMessage('s02', '3', new Date('2026-11-23T00:00:00Z'));
-  useService.getState().receiveMessage('s03', '2', new Date('2026-11-23T00:00:00Z'));
-  useService.getState().receiveMessage('s11', '3', new Date('2026-11-23T00:00:00Z'));
+  act(() => { seedCatalog({ demoNow: DEMO, updates: NOTHING_FITS }); });
   expect(await screen.findByText('No stalls match right now')).toBeInTheDocument();
   expect(within(screen.getByRole('region', { name: 'Stalls' })).queryAllByRole('link')).toHaveLength(0);
 });
@@ -140,9 +145,7 @@ test('Explore: no stall matching shows an empty state, only when a chip is on', 
   expect(screen.queryByText('No stalls match right now')).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Fits my diet' }));
   await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
-  useService.getState().receiveMessage('s02', '3', new Date('2026-11-23T00:00:00Z'));
-  useService.getState().receiveMessage('s03', '2', new Date('2026-11-23T00:00:00Z'));
-  useService.getState().receiveMessage('s11', '3', new Date('2026-11-23T00:00:00Z'));
+  act(() => { seedCatalog({ demoNow: DEMO, updates: NOTHING_FITS }); });
   expect(await screen.findByText('No stalls match right now')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
   expect(screen.queryByText('No stalls match right now')).toBeNull();
@@ -185,4 +188,30 @@ test('F6: dish cards describe the dish in the chosen language', () => {
   renderApp('/');
   expect(screen.getByText(dishById('pho-bo')!.desc.vi)).toBeInTheDocument();
   expect(screen.queryByText(dishById('pho-bo')!.desc.en)).toBeNull();
+});
+
+test('with no snapshot the app shows the loading state, then the retry button when the load fails', async () => {
+  const fetchMock = stubFetch();
+  fetchMock.mockRejectedValue(new TypeError('offline'));
+  useCatalog.getState().clear();
+  renderApp('/');
+  expect(screen.getByText('Loading the stalls…')).toBeInTheDocument();
+  expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+  expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  expect(screen.getByText('Could not load the stalls. Check your connection.')).toBeInTheDocument();
+  fetchMock.mockImplementation(async () => snapshotResponse());
+  await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findByRole('region', { name: 'Stalls' })).toBeInTheDocument();
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+test('a stale catalog shows the staleness line with the Vietnam time of the last sync', () => {
+  seedCatalog(); useCatalog.setState({ lastSyncAt: Date.parse('2026-11-23T03:42:00Z') }); setOnline(false);
+  renderApp('/');
+  expect(screen.getByText('Offline · showing what we knew at 10:42')).toBeInTheDocument();
+});
+
+test('a fresh catalog shows no staleness line', () => {
+  renderApp('/');
+  expect(screen.queryByText(/showing what we knew/)).toBeNull();
 });
