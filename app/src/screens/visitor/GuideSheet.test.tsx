@@ -70,7 +70,9 @@ describe('the guide sheet', () => {
   test('the sheet scrolls inside and its header with Close stays in view', async () => {
     const d = await openFromHome();
     const head = within(d).getByRole('button', { name: 'Close' }).parentElement!;
-    expect(d.className).toContain('overflow-y-auto');
+    // The content scrolls in its own box inside the dialog; a footer, when a sheet has one, stays below it.
+    expect(head.parentElement!.className).toContain('overflow-y-auto');
+    expect(d.contains(head.parentElement)).toBe(true);
     expect(head.className).toMatch(/\bsticky\b/);
     expect(head.className).toMatch(/\btop-0\b/);
     expect(head.className).toMatch(/\bbg-card\b/);

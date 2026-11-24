@@ -2,12 +2,17 @@ import { FIXTURE_STALLS as STALLS } from '../fixtures/stalls';
 import { FIXTURE_DISHES as DISHES } from '../fixtures/dishes';
 import { PRESETS } from './substances';
 import { dietFit } from './diet';
-import { normalise, searchDishes, rotateStalls, filterDishes, sortForNow, sortByDistance, stallsOfDishes, splitByOpen, stallPriceRange, stallPhoto, heroDish } from './catalog';
+import {
+  normalise, searchDishes, rotateStalls, filterDishes, filterStalls, activeFilters, withoutFilter, orderStalls, NO_FILTERS,
+  sortForNow, sortByDistance, stallsOfDishes, splitByOpen, stallPriceRange, stallPhoto, heroDish,
+} from './catalog';
+import type { Filters } from './catalog';
+import { distanceM } from './geo';
 
 const ids = (ds: { id: string }[]) => ds.map((d) => d.id);
 const now = new Date('2026-11-23T01:00:00Z'); // 08:00 Vietnam
 const veg = { avoid: PRESETS.vegetarian, allergies: [] };
-const none = { openNow: false, fitsMe: false, under50: false };
+const none = NO_FILTERS;
 
 test('search ignores diacritics and case', () => {
   expect(normalise('  Phở  BÒ ')).toBe('pho bo');
@@ -24,21 +29,122 @@ test('fair order rotates one place per day', () => {
   expect(rotateStalls([], now)).toEqual([]);
 });
 
-test('filters', () => {
+describe('filters', () => {
   const ctx = { profile: veg, stalls: STALLS, updates: [], now };
-  expect(ids(filterDishes(DISHES, { ...none, under50: true }, ctx))).not.toContain('pho-bo');
-  const fits = ids(filterDishes(DISHES, { ...none, fitsMe: true }, ctx));
-  expect(fits).toEqual(expect.arrayContaining(['com-chay', 'banh-mi-chay', 'xoi-xeo']));
-  expect(fits).not.toContain('pho-bo');
-  // 08:00: s01–s04 and s11 usually open; s05, s07, s15 not yet
-  const open = ids(filterDishes(DISHES, { ...none, openNow: true }, ctx));
-  expect(open).toEqual(expect.arrayContaining(['pho-bo', 'banh-mi-chay', 'xoi-xeo', 'banh-cuon', 'ca-phe-trung']));
-  expect(open).not.toContain('com-chay');
-  // a sold-out message today removes the stall's dishes
-  const soldOut = [{ stallId: 's01', status: 'sold_out' as const, at: '2026-11-23T00:40:00Z', source: 'vendor' as const }];
-  expect(ids(filterDishes(DISHES, { ...none, openNow: true }, { ...ctx, updates: soldOut }))).not.toContain('pho-bo');
-  // empty profile: "fits me" changes nothing
-  expect(filterDishes(DISHES, { ...none, fitsMe: true }, { ...ctx, profile: { avoid: [], allergies: [] } })).toHaveLength(12);
+  const sids = (ss: { id: string }[]) => ss.map((s) => s.id);
+  const stallIds = (f: Filters, c: Parameters<typeof filterStalls>[3] = ctx) => sids(filterStalls(STALLS, DISHES, f, c));
+  // West of the market: s01 and s05 are within 500 m, every stall within 1 km.
+  const here = { lat: 21.0348, lng: 105.845 };
+  const within = (m: number) => STALLS.filter((s) => distanceM(here, s.geo) <= m).map((s) => s.id);
+  const all: Filters = { openNow: true, fitsMe: true, priceUnder: 50, kinds: ['bowl', 'glass'], withinM: 1000 };
+
+  test('with nothing on, every dish and every stall passes, in the order given', () => {
+    expect(filterDishes(DISHES, none, ctx)).toEqual(DISHES);
+    expect(filterStalls(STALLS, DISHES, none, ctx)).toEqual(STALLS);
+    expect(activeFilters(none, { profile: veg, here })).toEqual([]);
+  });
+
+  test('price: a dish passes when its highest price is at most the one chosen', () => {
+    const under30 = ids(filterDishes(DISHES, { ...none, priceUnder: 30 }, ctx));
+    expect(under30).toEqual(DISHES.filter((d) => d.price.max <= 30).map((d) => d.id));
+    expect(under30).toContain('ca-phe-trung'); // 25–30k
+    expect(under30).not.toContain('banh-cuon'); // 30–35k
+    expect(ids(filterDishes(DISHES, { ...none, priceUnder: 50 }, ctx))).not.toContain('pho-bo'); // 45–55k
+    expect(ids(filterDishes(DISHES, { ...none, priceUnder: 50 }, ctx))).toContain('pho-ga'); // 40–50k
+    expect(filterDishes(DISHES, { ...none, priceUnder: 100 }, ctx)).toHaveLength(12);
+  });
+
+  test('fits my diet hides what is not for you, and changes nothing with an empty profile', () => {
+    const fits = ids(filterDishes(DISHES, { ...none, fitsMe: true }, ctx));
+    expect(fits).toEqual(expect.arrayContaining(['com-chay', 'banh-mi-chay', 'xoi-xeo']));
+    expect(fits).not.toContain('pho-bo');
+    expect(fits).toEqual(DISHES.filter((d) => dietFit(d, veg).fit !== 'not_for_you').map((d) => d.id));
+    expect(filterDishes(DISHES, { ...none, fitsMe: true }, { ...ctx, profile: { avoid: [], allergies: [] } })).toHaveLength(12);
+  });
+
+  test('open now keeps the dishes of stalls open or usually open now that are sold today', () => {
+    // 08:00: s01–s04 and s11 usually open; s05, s07, s15 not yet
+    const open = ids(filterDishes(DISHES, { ...none, openNow: true }, ctx));
+    expect(open).toEqual(expect.arrayContaining(['pho-bo', 'banh-mi-chay', 'xoi-xeo', 'banh-cuon', 'ca-phe-trung']));
+    expect(open).not.toContain('com-chay');
+    expect(stallIds({ ...none, openNow: true })).toEqual(['s01', 's02', 's03', 's04', 's11']);
+    // a sold-out message today removes the stall's dishes
+    const soldOut = [{ stallId: 's01', status: 'sold_out' as const, at: '2026-11-23T00:40:00Z', source: 'vendor' as const }];
+    expect(ids(filterDishes(DISHES, { ...none, openNow: true }, { ...ctx, updates: soldOut }))).not.toContain('pho-bo');
+  });
+
+  test('kind of food keeps the stalls of the kinds chosen, and their dishes', () => {
+    expect(stallIds({ ...none, kinds: ['baguette'] })).toEqual(['s02']);
+    expect(stallIds({ ...none, kinds: ['plate', 'glass'] })).toEqual(['s04', 's05', 's11']);
+    expect(ids(filterDishes(DISHES, { ...none, kinds: ['glass'] }, ctx))).toEqual(['ca-phe-trung']);
+  });
+
+  test('kind of food with none chosen shows every kind', () => {
+    expect(stallIds({ ...none, kinds: [] })).toEqual(sids(STALLS));
+    expect(filterDishes(DISHES, { ...none, kinds: [] }, ctx)).toEqual(DISHES);
+  });
+
+  test('distance keeps the stalls within that many metres of the visitor', () => {
+    expect(within(500)).toEqual(['s01', 's05']);
+    expect(stallIds({ ...none, withinM: 500 }, { ...ctx, here })).toEqual(within(500));
+    expect(stallIds({ ...none, withinM: 1000 }, { ...ctx, here })).toEqual(within(1000));
+    expect(ids(filterDishes(DISHES, { ...none, withinM: 500 }, { ...ctx, here })))
+      .toEqual(['pho-bo', 'pho-ga', 'com-chay', 'pho-chay']);
+  });
+
+  test('distance without a location is ignored', () => {
+    expect(stallIds({ ...none, withinM: 500 })).toEqual(sids(STALLS));
+    expect(stallIds({ ...none, withinM: 500 }, { ...ctx, here: null })).toEqual(sids(STALLS));
+    expect(filterDishes(DISHES, { ...none, withinM: 500 }, { ...ctx, here: null })).toEqual(DISHES);
+    expect(activeFilters({ ...none, withinM: 500 }, { profile: veg, here: null })).toEqual([]);
+  });
+
+  test('two filters together: a dish must pass both', () => {
+    // Noodles and soups under 30k: xôi and the two chè; phở and bún chả cost more.
+    expect(ids(filterDishes(DISHES, { ...none, kinds: ['bowl'], priceUnder: 30 }, ctx))).toEqual(['xoi-xeo', 'che-bon-mua', 'che-dau-den']);
+    expect(stallIds({ ...none, kinds: ['bowl'], priceUnder: 30 })).toEqual(['s03', 's15']);
+    expect(stallIds({ ...none, kinds: ['bowl'], openNow: true })).toEqual(['s01', 's03']);
+    const fitsAndCheap = ids(filterDishes(DISHES, { ...none, fitsMe: true, priceUnder: 30 }, ctx));
+    expect(fitsAndCheap).toEqual(DISHES.filter((d) => d.price.max <= 30 && dietFit(d, veg).fit !== 'not_for_you').map((d) => d.id));
+  });
+
+  test('a stall with no dish that passes is not shown, even when the stall itself passes', () => {
+    // s01 is a noodle stall, but both its phở cost more than 30k.
+    expect(stallIds({ ...none, kinds: ['bowl'], priceUnder: 30 })).not.toContain('s01');
+    // s01 and s05 are within 500 m, but none of their dishes is under 30k.
+    expect(stallIds({ ...none, withinM: 500, priceUnder: 30 }, { ...ctx, here })).toEqual([]);
+  });
+
+  test('the stalls keep the order they were given in', () => {
+    const rotated = rotateStalls(STALLS, now);
+    expect(sids(filterStalls(rotated, DISHES, { ...none, openNow: true }, ctx))).toEqual(['s11', 's01', 's02', 's03', 's04']);
+  });
+
+  test('activeFilters lists one removable entry per filter in effect', () => {
+    expect(activeFilters(all, { profile: veg, here })).toEqual([
+      { key: 'openNow' }, { key: 'fitsMe' }, { key: 'price', cap: 50 },
+      { key: 'kind', art: 'bowl' }, { key: 'kind', art: 'glass' }, { key: 'distance', m: 1000 },
+    ]);
+    // "Fits my diet" is not in effect without a profile, nor a distance without a location.
+    expect(activeFilters(all, { profile: { avoid: [], allergies: [] }, here: null })).toEqual([
+      { key: 'openNow' }, { key: 'price', cap: 50 }, { key: 'kind', art: 'bowl' }, { key: 'kind', art: 'glass' },
+    ]);
+  });
+
+  test('withoutFilter turns one filter off and leaves the others', () => {
+    expect(withoutFilter(all, { key: 'openNow' })).toEqual({ ...all, openNow: false });
+    expect(withoutFilter(all, { key: 'fitsMe' })).toEqual({ ...all, fitsMe: false });
+    expect(withoutFilter(all, { key: 'price', cap: 50 })).toEqual({ ...all, priceUnder: null });
+    expect(withoutFilter(all, { key: 'kind', art: 'bowl' })).toEqual({ ...all, kinds: ['glass'] });
+    expect(withoutFilter(all, { key: 'distance', m: 1000 })).toEqual({ ...all, withinM: null });
+  });
+
+  test('orderStalls: the order given (the fair one), or nearest first once the location is known', () => {
+    const rotated = rotateStalls(STALLS, now);
+    expect(orderStalls(rotated, 'fair', here)).toEqual(rotated);
+    expect(orderStalls(rotated, 'nearest', null)).toEqual(rotated);
+    expect(orderStalls(rotated, 'nearest', here)).toEqual(sortByDistance(rotated, here));
+  });
 });
 
 describe('sortForNow', () => {

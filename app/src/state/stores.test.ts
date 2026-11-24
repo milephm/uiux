@@ -39,11 +39,16 @@ test('storage that throws does not break the stores', () => {
   set.mockRestore(); get.mockRestore();
 });
 
-test('resetAllStores also clears the filter chips', async () => {
+test('resetAllStores also clears the filters, the order and the known location', async () => {
   const { useFilters } = await import('./useFilters');
   useFilters.getState().toggle('openNow');
+  useFilters.getState().toggleKind('glass');
+  useFilters.setState({ order: 'nearest', here: { lat: 21, lng: 105 } });
   resetAllStores();
-  expect(useFilters.getState().filters).toEqual({ openNow: false, fitsMe: false, under50: false });
+  expect(useFilters.getState()).toEqual(expect.objectContaining({
+    filters: { openNow: false, fitsMe: false, priceUnder: null, kinds: [], withinM: null },
+    order: 'fair', here: null, locating: null, locationOff: null,
+  }));
 });
 
 describe('C15: a stored order that does not make sense falls back to the empty order', () => {

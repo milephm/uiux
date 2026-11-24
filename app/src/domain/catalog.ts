@@ -1,4 +1,4 @@
-import type { Dish, Photo, Profile, Stall, StatusUpdate } from './types';
+import type { Dish, Photo, Profile, Stall, StallArt, StatusUpdate } from './types';
 import { displayStatus, isOpenCandidate, latestUpdate } from './status';
 import { dietFit, isProfileEmpty, isSoldToday } from './diet';
 import { vnEpochDay } from './time';
@@ -67,25 +67,107 @@ export function rotateStalls(stalls: Stall[], now: Date): Stall[] {
   return [...sorted.slice(shift), ...sorted.slice(0, shift)];
 }
 
-export interface Filters { openNow: boolean; fitsMe: boolean; under50: boolean }
+/** The price choices, in thousand đồng: a dish passes when its highest price is at most this. */
+export const PRICE_CAPS = [30, 50, 100] as const;
+export type PriceCap = (typeof PRICE_CAPS)[number];
+/** The distance choices, in metres from the visitor. */
+export const DISTANCES = [500, 1000] as const;
+export type Distance = (typeof DISTANCES)[number];
+/** The kinds of food, one per drawing a stall carries: the only category the data has. */
+export const FOOD_KINDS: readonly StallArt[] = ['bowl', 'baguette', 'plate', 'glass'];
+/** How a list of stalls is ordered. There is no other order: stalls are never ranked. */
+export type StallOrder = 'fair' | 'nearest';
 
-export function filterDishes(
-  dishes: Dish[],
-  f: Filters,
-  ctx: { profile: Profile; stalls: Stall[]; updates: StatusUpdate[]; now: Date },
-): Dish[] {
-  const { profile, stalls, updates, now } = ctx;
-  return dishes.filter((d) => {
-    if (f.under50 && d.price.max > 50) return false;
-    if (f.fitsMe && !isProfileEmpty(profile) && dietFit(d, profile).fit === 'not_for_you') return false;
-    if (f.openNow) {
-      const stall = stalls.find((s) => s.id === d.stallId);
-      if (!stall) return false;
-      const state = displayStatus(stall, latestUpdate(updates, stall.id), now).state;
-      if (!isOpenCandidate(state) || !isSoldToday(d, now)) return false;
+/**
+ * The filters shared by Home and Explore. `null` (or no kind chosen) means "any".
+ * A dish passes when it passes every filter in effect; see `filterDishes` and `filterStalls`.
+ */
+export interface Filters {
+  openNow: boolean;
+  fitsMe: boolean;
+  priceUnder: PriceCap | null;
+  kinds: StallArt[];
+  withinM: Distance | null;
+}
+
+export const NO_FILTERS: Filters = { openNow: false, fitsMe: false, priceUnder: null, kinds: [], withinM: null };
+
+export interface FilterContext {
+  profile: Profile; stalls: Stall[]; updates: StatusUpdate[]; now: Date;
+  /** The visitor's location, once they have shared it. Without it the distance filter is ignored. */
+  here?: LatLng | null;
+}
+
+/** One filter in effect, as the filter bar shows it: each can be turned off on its own. */
+export type ActiveFilter =
+  | { key: 'openNow' } | { key: 'fitsMe' } | { key: 'price'; cap: PriceCap }
+  | { key: 'kind'; art: StallArt } | { key: 'distance'; m: Distance };
+
+/** The filters that change what is shown: "Fits my diet" needs a profile, a distance needs the location. */
+export function activeFilters(f: Filters, ctx: { profile: Profile; here?: LatLng | null }): ActiveFilter[] {
+  const on: ActiveFilter[] = [];
+  if (f.openNow) on.push({ key: 'openNow' });
+  if (f.fitsMe && !isProfileEmpty(ctx.profile)) on.push({ key: 'fitsMe' });
+  if (f.priceUnder !== null) on.push({ key: 'price', cap: f.priceUnder });
+  for (const art of FOOD_KINDS) if (f.kinds.includes(art)) on.push({ key: 'kind', art });
+  if (f.withinM !== null && ctx.here) on.push({ key: 'distance', m: f.withinM });
+  return on;
+}
+
+/** `f` with one filter turned off. */
+export function withoutFilter(f: Filters, which: ActiveFilter): Filters {
+  switch (which.key) {
+    case 'openNow': return { ...f, openNow: false };
+    case 'fitsMe': return { ...f, fitsMe: false };
+    case 'price': return { ...f, priceUnder: null };
+    case 'kind': return { ...f, kinds: f.kinds.filter((k) => k !== which.art) };
+    case 'distance': return { ...f, withinM: null };
+  }
+}
+
+/** The stall-level filters: kind of food, distance (only with a location) and open now. */
+function stallPasses(stall: Stall, f: Filters, ctx: FilterContext): boolean {
+  if (f.kinds.length > 0 && !f.kinds.includes(stall.art)) return false;
+  if (f.withinM !== null && ctx.here && distanceM(ctx.here, stall.geo) > f.withinM) return false;
+  if (f.openNow && !isOpenCandidate(displayStatus(stall, latestUpdate(ctx.updates, stall.id), ctx.now).state)) return false;
+  return true;
+}
+
+/** The dishes, in the order given, that pass every filter in effect, their stall's included. */
+export function filterDishes(dishes: Dish[], f: Filters, ctx: FilterContext): Dish[] {
+  const { profile, stalls, now } = ctx;
+  const byStall = f.openNow || f.kinds.length > 0 || (f.withinM !== null && !!ctx.here);
+  const passing = new Map<string, boolean>();
+  const stallOk = (id: string) => {
+    let ok = passing.get(id);
+    if (ok === undefined) {
+      const stall = stalls.find((s) => s.id === id);
+      ok = stall !== undefined && stallPasses(stall, f, ctx);
+      passing.set(id, ok);
     }
-    return true;
+    return ok;
+  };
+  return dishes.filter((d) => {
+    if (f.priceUnder !== null && d.price.max > f.priceUnder) return false;
+    if (f.fitsMe && !isProfileEmpty(profile) && dietFit(d, profile).fit === 'not_for_you') return false;
+    if (f.openNow && !isSoldToday(d, now)) return false;
+    return !byStall || stallOk(d.stallId);
   });
+}
+
+/**
+ * The stalls, in the order given, that pass the stall-level filters and have at least one of `dishes`
+ * that passes every filter. With no filter in effect, all of them.
+ */
+export function filterStalls(stalls: Stall[], dishes: Dish[], f: Filters, ctx: FilterContext): Stall[] {
+  if (activeFilters(f, ctx).length === 0) return stalls;
+  const ids = new Set(filterDishes(dishes, f, ctx).map((d) => d.stallId));
+  return stalls.filter((s) => ids.has(s.id));
+}
+
+/** `stalls` as given (the fair order), or nearest first when that is chosen and the location is known. */
+export function orderStalls(stalls: Stall[], order: StallOrder, here: LatLng | null | undefined): Stall[] {
+  return order === 'nearest' && here ? sortByDistance(stalls, here) : stalls;
 }
 
 const FIT_RANK = { fits: 0, ask_first: 1, not_for_you: 2 } as const;
