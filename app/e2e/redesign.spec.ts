@@ -292,7 +292,8 @@ test.describe('the fair order', () => {
       const now = new Date(`${local}:00+07:00`);
       const expected = splitByOpen(rotateStalls(listed, now), [], now);
       const rows = (name: RegExp) => page.getByRole('region', { name }).getByRole('link').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-      expect(await rows(/^Open now/)).toEqual(hrefs(expected.open));
+      // The phone reads the shared clock within its next sync (every 10 s).
+      await expect.poll(() => rows(/^Open now/), { timeout: 15_000 }).toEqual(hrefs(expected.open));
       expect(await rows(/^Not open now/)).toEqual(hrefs(expected.rest));
     });
   }
@@ -327,4 +328,14 @@ test('map tiles are kept in their own cache, not in the one for photos from othe
   }, name);
   await expect.poll(() => hosts('osm-tiles')).toContain('tile.openstreetmap.org');
   expect(await hosts('photos-remote')).not.toContain('tile.openstreetmap.org');
+});
+
+test('a walking route names where it starts and is drawn to the stall', async ({ page }) => {
+  await onboard(page);
+  await page.goto('/stall/s05');
+  await page.getByRole('button', { name: 'Show walking route' }).click();
+  // No location in the test browser: the route starts from the lake, and the map says so beside the dot.
+  await expect(page.locator('.stall-map__start')).toBeVisible();
+  await expect(page.locator('.stall-map__start-label')).toHaveText('Start: Hoàn Kiếm Lake');
+  await expect(page.locator('path.stall-map__route')).toHaveCount(2); // the street route and the dashed steps to the door
 });

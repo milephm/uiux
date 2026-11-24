@@ -388,7 +388,9 @@ describe('the card a vendor reads stays black on white', () => {
     prepare();
     renderApp(path);
     expect(document.documentElement).toHaveClass('dark');
-    expect(screen.getByTestId('vendor-area')).toHaveClass('paper');
+    // The whole page is the light "paper", not a white card on a dark page.
+    expect(screen.getByRole('main')).toHaveClass('paper');
+    expect(screen.getByTestId('vendor-area').closest('.paper')).toBe(screen.getByRole('main'));
   });
 
   test('the vendor area carries no photo', () => {
@@ -413,5 +415,46 @@ describe('Saved (redesign)', () => {
     renderApp('/saved');
     expect(screen.getByText('No saved stalls yet.')).toBeInTheDocument();
     expect(within(screen.getByRole('main')).getAllByRole('link')).toHaveLength(1);
+  });
+});
+
+describe('after the vendor answers the order card', () => {
+  beforeEach(() => { useOrder.getState().add(dishById('bun-cha')!); });
+
+  test('before any answer there is no next step', () => {
+    renderApp('/order/card');
+    expect(screen.queryByRole('button', { name: 'Done · clear my order' })).toBeNull();
+  });
+
+  test('"Có": the page says what to do next and offers to finish', async () => {
+    renderApp('/order/card');
+    await userEvent.click(screen.getByRole('button', { name: 'Có' }));
+    expect(screen.getByText('The vendor says: yes, we have it')).toBeInTheDocument();
+    expect(screen.getByText('Take a seat. You pay the vendor when you have eaten.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Done · clear my order' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'How to eat at a stall' })).toHaveAttribute('href', '/guide');
+  });
+
+  test('"Done" empties the order and goes back to Home', async () => {
+    renderApp('/order/card');
+    await userEvent.click(screen.getByRole('button', { name: 'Có' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Done · clear my order' }));
+    expect(useOrder.getState().lines).toEqual([]);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Old Quarter, Hà Nội' })).toBeInTheDocument();
+  });
+
+  test('"Hết món" still leads to another dish, and offers no "Done"', async () => {
+    renderApp('/order/card');
+    await userEvent.click(screen.getByRole('button', { name: 'Hết món' }));
+    expect(screen.getByRole('link', { name: 'Find another dish' })).toHaveAttribute('href', '/explore');
+    expect(screen.queryByRole('button', { name: 'Done · clear my order' })).toBeNull();
+  });
+
+  test('the next step is worded in Vietnamese too', async () => {
+    useSettings.getState().setLang('vi');
+    renderApp('/order/card');
+    await userEvent.click(screen.getByRole('button', { name: 'Có' }));
+    expect(screen.getByText('Mời bạn ngồi. Ăn xong bạn trả tiền cho chủ quán.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Xong · xoá đơn' })).toBeInTheDocument();
   });
 });

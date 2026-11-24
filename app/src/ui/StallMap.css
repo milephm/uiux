@@ -40,3 +40,19 @@
 
 .stall-map .leaflet-control-attribution { font-size: 0.75rem; }
 .stall-map .leaflet-control-attribution a { color: #1C1C1A; }
+
+/* The last steps from the street to the stall's door. */
+.stall-map__route--door { stroke-width: 4; stroke-dasharray: 2 8; stroke-linecap: round; }
+
+/* Where the walking route starts: a dot with its name above it. */
+.stall-map__start {
+  background: #FFFFFF; border: 5px solid #CE221B; border-radius: 50%;
+  box-shadow: 0 0 0 2px #FFFFFF, 0 1px 4px rgb(0 0 0 / 0.4);
+}
+.stall-map .stall-map__start-label {
+  padding: 2px 8px; border: 0; border-radius: 999px;
+  background: #1C1C1A; color: #FFFFFF;
+  font: inherit; font-size: 0.75rem; line-height: 1.25rem; font-weight: 700;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
+.stall-map .stall-map__start-label::before { display: none; }

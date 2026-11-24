@@ -87,15 +87,15 @@ Top to bottom:
 - Where: the address or landmark, with **Directions** (opens Maps, online only, in the same tab so Back returns to the app).
 - Links to the three sections of the page: Menu · Good to know · Map.
 - **Menu**: a row per dish with name, description, price, fit label and photo. The row opens the dish; a round **+** adds one to the order, through the same warnings as "Add to order". A dish that is *Not for you* has no +.
-- **Good to know**: the usual-hours sentence ("Opens about 05:00, until sold out, usually before 11:30"), the busy-hours chart when there is data, cash only, extra charges, "Please ask before filming" / "No photos of the owner, please", the date the data was confirmed, and the demo line for a demo stall.
-- **Map**: the map, "Show walking route" and its result.
+- **Good to know**: the usual-hours sentence ("Opens about 05:00, until sold out, usually before 11:30"), the busy-hours chart when there is data, cash only, extra charges, "Please ask before filming" / "No photos of the owner, please", the date the data was confirmed, and for a stall whose data is not confirmed the line "Ingredients follow the usual recipe · not yet confirmed by this stall".
+- **Map**: the map, "Show walking route" and its result. The route is drawn with a named dot where it starts ("You are here", or "Start: Hoàn Kiếm Lake" when the visitor's place is unknown or more than 3 km away) and reaches the stall's pin.
 - "Report wrong information" as a text link at the end.
 
 ### V4 Dish — FR-07 to FR-11, FR-14
 - Photo across the screen with its credit and a Back button; the drawing when there is no photo.
 - Vietnamese name, "Say it: …", the stall (a link), the English description.
 - Price range, with "confirmed 12 Nov 2026" or the price's source and date.
-- **Fit panel**, tinted by the label: the label with its reason ("Contains bone broth", "Not confirmed by the vendor yet", "Can be made without pâté — ask"), the confirmation badge or "Not confirmed yet", and **Ask the vendor** (→ V7) when the label is *Ask first*, or "Change what I avoid" (→ V0) when it is *Not for you*.
+- **Fit panel**, tinted by the label: the label with its reason ("Contains bone broth", "Not confirmed by the vendor yet", "Can be made without pâté — ask"), the confirmation badge, or "Not confirmed yet" when the reason does not already say so, and **Ask the vendor** (→ V7) when the label is *Ask first*, or "Change what I avoid" (→ V0) when it is *Not for you*.
 - **Four facts**: fish sauce (yes / no / in the dipping sauce / not confirmed), broth, spice level, contains. "May contain: …" follows as one line when there is something to say.
 - Availability note for lunar-day dishes, including whether today qualifies.
 - **Ingredients** (Vietnamese name with English gloss; no quantities) and **How to eat** (numbered steps), folded away at first.
@@ -113,7 +113,8 @@ Top to bottom:
 ### V6 Show-to-vendor card — FR-12
 - Top bar (small, English): stall name, close.
 - Vendor area (Vietnamese, very large): greeting, lines, option notes, warning block, thanks.
-- Vendor answer buttons: **Có** and **Hết món**. Tapping one shows the visitor an English explanation ("The vendor says: yes, we have it" / "The vendor says: sold out").
+- Vendor answer buttons: **Có** and **Hết món**. Tapping one shows the visitor an English explanation and the next step. After **Có**: "The vendor says: yes, we have it", "Take a seat. You pay the vendor when you have eaten.", **Done · clear my order** (empties the order and returns to V1) and a link to V11. After **Hết món**: "The vendor says: sold out" and "Find another dish" (→ V2).
+- The whole page is light in every mode, dark included.
 - Visitor area (small, English): the same order as a sentence.
 - Flip 180° rotates only the vendor area.
 - Disclaimer at the bottom.

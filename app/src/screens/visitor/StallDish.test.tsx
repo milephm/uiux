@@ -329,7 +329,7 @@ test('C12: starting offline shows no Maps link', () => {
 });
 
 describe('demo places', () => {
-  const DEMO_LINE = 'Demo data · ingredients follow the usual recipe and are not confirmed by this stall';
+  const DEMO_LINE = 'Ingredients follow the usual recipe · not yet confirmed by this stall';
 
   test('a demo stall and its dish page show the demo line; a fixture stall does not', () => {
     const fixture = renderApp('/stall/s01');
@@ -352,7 +352,7 @@ describe('demo places', () => {
     useSettings.getState().setLang('vi');
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     renderApp('/stall/d01');
-    expect(screen.getByText('Dữ liệu trình diễn · nguyên liệu theo công thức thông thường, quán chưa xác nhận')).toBeInTheDocument();
+    expect(screen.getByText('Nguyên liệu theo công thức thông thường · quán chưa xác nhận')).toBeInTheDocument();
   });
 
   test('a dish with a price source shows "Price from beFood, 24 Nov 2026 · may differ at the stall"', () => {
@@ -629,7 +629,7 @@ describe('dish page (redesign)', () => {
     for (const dish of DEMO.dishes.slice(0, 12)) {
       const page = renderApp(`/dish/${dish.id}`);
       expect(screen.queryByText('Fits you')).toBeNull();
-      expect(screen.getByText(/^Demo data · /)).toBeInTheDocument();
+      expect(screen.getByText('Ingredients follow the usual recipe · not yet confirmed by this stall')).toBeInTheDocument();
       page.unmount();
     }
   });
@@ -643,4 +643,43 @@ test('adding several portions at once keeps to the limit of 9 a line', () => {
   expect(useOrder.getState().lines[0].qty).toBe(9);
   useOrder.getState().replaceWith(DISHES.find((d) => d.id === 'pho-bo')!, 3);
   expect(useOrder.getState().lines).toEqual([{ dishId: 'pho-bo', qty: 3, optionIds: [] }]);
+});
+
+describe('plain wording about unconfirmed data', () => {
+  test('no visitor page uses the words "demo data"', () => {
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    for (const path of ['/', '/explore', '/stall/d04', '/dish/d04-bun-cha']) {
+      const page = renderApp(path);
+      expect(document.body).not.toHaveTextContent(/demo data/i);
+      page.unmount();
+    }
+    useSettings.getState().setLang('vi');
+    for (const path of ['/stall/d04', '/dish/d04-bun-cha']) {
+      const page = renderApp(path);
+      expect(document.body).not.toHaveTextContent(/dữ liệu trình diễn/i);
+      page.unmount();
+    }
+  });
+
+  test('the fit panel of an unconfirmed dish says "not confirmed" once, not twice', () => {
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    useProfile.getState().setProfile({ avoid: ['peanut'], allergies: ['peanut'] });
+    renderApp('/dish/d04-bun-cha');
+    const panel = screen.getByRole('region', { name: 'Does it fit you' });
+    expect(within(panel).getByText('Not confirmed by the vendor yet')).toBeInTheDocument();
+    expect(within(panel).queryByText('Not confirmed yet')).toBeNull();
+  });
+
+  test('a confirmed dish still shows who confirmed it', () => {
+    renderApp('/dish/com-chay');
+    expect(screen.getByText(/Confirmed by vendor · verified by association/)).toBeInTheDocument();
+  });
+
+  test('an unconfirmed dish whose panel gives another reason still says it is not confirmed', () => {
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    useProfile.getState().setProfile({ preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });
+    renderApp('/dish/d04-bun-cha'); // contains meat: the reason is "Contains …"
+    const panel = screen.getByRole('region', { name: 'Does it fit you' });
+    expect(within(panel).getByText('Not confirmed yet')).toBeInTheDocument();
+  });
 });

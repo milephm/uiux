@@ -177,7 +177,8 @@ function StallDetail({ stall }: { stall: Stall }) {
           <h2 id="stall-map-title" className={H2}>{tr('stall.where')}</h2>
           <div className="flex flex-col gap-3">
             <LazyStallMap stalls={[stall]} selectedId={stall.id} onSelect={noop}
-              route={view?.kind === 'route' ? view.route.line : undefined} />
+              route={view?.kind === 'route' ? view.route.line : undefined}
+              routeStartLabel={view?.kind === 'route' ? tr(view.route.fromKind === 'here' ? 'route.start.here' : 'route.start.entrance') : undefined} />
             {!online && <p className={HINT}>{tr('map.offline')}</p>}
             <Button variant="secondary" disabled={busy} aria-busy={busy} onClick={() => { void showRoute(); }}>{tr('route.show')}</Button>
             <p className={HINT}>{tr('route.privacy')}</p>

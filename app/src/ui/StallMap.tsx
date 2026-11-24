@@ -21,12 +21,14 @@ export interface StallMapProps {
   onSelect: (stallId: string) => void;
   /** A walking route to draw, as [lat, lng] pairs. */
   route?: [number, number][] | undefined;
+  /** What the route's first point is, said beside it: "You are here", "Start: Hoàn Kiếm Lake". */
+  routeStartLabel?: string | undefined;
   /** Picking a place (the back office): a tap on the map calls `onPick`; `label` names the map. */
   picker?: { value: LatLng | null; onPick: (p: LatLng) => void; label: string } | undefined;
 }
 
 /** A Leaflet map on OpenStreetMap tiles with a pin per stall; each pin is a real button. */
-export default function StallMap({ stalls, selectedId, onSelect, route, picker }: StallMapProps) {
+export default function StallMap({ stalls, selectedId, onSelect, route, routeStartLabel, picker }: StallMapProps) {
   const tr = useT();
   const box = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<L.Map | null>(null);
@@ -66,9 +68,19 @@ export default function StallMap({ stalls, selectedId, onSelect, route, picker }
 
   useEffect(() => {
     if (!map || !route || route.length < 2) return;
-    const line = L.polyline(route, { className: 'stall-map__route', interactive: false }).addTo(map);
-    return () => { line.remove(); };
-  }, [map, route]);
+    const drawn: L.Layer[] = [L.polyline(route, { className: 'stall-map__route', interactive: false }).addTo(map)];
+    // The routing server ends the line on the street; a dashed line takes it to the stall's door.
+    const end = route[route.length - 1]!;
+    const stall = places.length === 1 ? places[0] : undefined;
+    if (stall) drawn.push(L.polyline([end, [stall.lat, stall.lng]], { className: 'stall-map__route stall-map__route--door', interactive: false }).addTo(map));
+    // Where the route starts, so the line does not seem to begin nowhere.
+    const start = L.marker(route[0]!, {
+      icon: L.divIcon({ className: 'stall-map__start', html: '', iconSize: [18, 18] }), interactive: false, keyboard: false,
+    }).addTo(map);
+    if (routeStartLabel) start.bindTooltip(routeStartLabel, { permanent: true, direction: 'top', offset: [0, -10], className: 'stall-map__start-label' });
+    drawn.push(start);
+    return () => { for (const layer of drawn) layer.remove(); };
+  }, [map, route, places, routeStartLabel]);
 
   const pickedLat = picker?.value?.lat;
   const pickedLng = picker?.value?.lng;

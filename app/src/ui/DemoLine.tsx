@@ -1,7 +1,7 @@
 import { Info } from 'lucide-react';
 import { useT } from '../i18n';
 
-/** "Demo data · ingredients follow the usual recipe…" on the pages of a stall marked `demo`. */
+/** "Ingredients follow the usual recipe · not yet confirmed by this stall", on the pages of a stall marked `demo`. */
 export function DemoLine() {
   const tr = useT();
   return (

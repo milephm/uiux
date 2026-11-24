@@ -5,12 +5,12 @@ import { useT } from '../i18n';
 
 /**
  * The part of V6/V7 the vendor reads: Vietnamese only, no photo, rotates 180° when flipped.
- * `paper` pins it to black on white in every mode (theme.css): a vendor reads it in daylight.
+ * Its page carries `paper` (theme.css), so the card and everything around it is light in every mode.
  */
 export function VendorCard({ flipped, children }: { flipped: boolean; children: ReactNode }) {
   return (
     <div data-testid="vendor-area" lang="vi"
-      className={`paper flex flex-col gap-4 bg-paper p-4 text-paper-ink transition-transform duration-400 [overflow-wrap:anywhere] motion-reduce:transition-none${flipped ? ' flipped rotate-180' : ''}`}>
+      className={`flex flex-col gap-4 rounded-2xl border-2 border-foreground bg-paper p-4 text-paper-ink transition-transform duration-400 [overflow-wrap:anywhere] motion-reduce:transition-none${flipped ? ' flipped rotate-180' : ''}`}>
       {children}
     </div>
   );

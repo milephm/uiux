@@ -106,7 +106,7 @@ function DishDetail({ dish }: { dish: Dish }) {
         <section data-fit={fit} aria-label={tr('dish.fitPanel')}
           className={`outline-sun flex flex-col items-start gap-2 rounded-2xl p-3 ${TINT[fit]}`}>
           <FitBadge dish={dish} showReason />
-          <ConfirmBadge dish={dish} />
+          {(confirmed || verdict?.reason !== 'unconfirmed') && <ConfirmBadge dish={dish} />}
           {dish.availability === 'on_request' && <p className="text-sm">{tr('dish.onRequest')}</p>}
           {fit === 'ask_first' && <ButtonLink to={`/diet-card/${dish.id}`} variant="secondary" size="sm">{tr('dish.askVendor')}</ButtonLink>}
           {fit === 'not_for_you' && <ButtonLink to="/welcome" variant="secondary" size="sm">{tr('dish.changeProfile')}</ButtonLink>}

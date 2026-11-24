@@ -84,6 +84,8 @@ test('tapping it shows distance and minutes and stores the route', async () => {
   // Now that the visitor's place is known, the summary says how far the stall is.
   expect(screen.getByTestId('stall-summary')).toHaveTextContent('about 600 m');
   expect(screen.getByTestId('stall-summary')).toHaveTextContent('8 min walk');
+  // The map names where the line starts.
+  expect(screen.getByText('route starts: You are here')).toBeInTheDocument();
 });
 
 test('the result is in Vietnamese when the visitor reads Vietnamese', async () => {
@@ -103,6 +105,7 @@ test('location refused: the route starts from the entrance and says so', async (
   expect(routingCalls()[0]).toContain(`/foot/${String(ENTRANCE.lng)},${String(ENTRANCE.lat)};`);
   // A route from the entrance is not the visitor's distance: the summary shows none.
   expect(screen.getByTestId('stall-summary')).not.toHaveTextContent(/min walk/);
+  expect(screen.getByText('route starts: Start: Hoàn Kiếm Lake')).toBeInTheDocument();
   expect(useRoutes.getState().byStall['s05']).toMatchObject({ fromKind: 'entrance' });
   expect(localStorage.getItem('streetbite.v2.routes')).not.toContain('"from"');
 });

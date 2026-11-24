@@ -43,7 +43,7 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
 
   if (isProfileEmpty(profile)) {
     return (
-      <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
+      <main className="paper flex min-h-dvh flex-col gap-4 px-4 pt-2 pb-6">
         <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight">{tr('diet.needProfile')}</h1>
         <p className="text-sm text-muted-foreground">{tr('diet.needProfileBody')}</p>
         <ButtonLink to="/welcome">{tr('diet.setProfile')}</ButtonLink>
@@ -53,7 +53,7 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
   const fit = dietFit(dish, profile);
   if (fit.fit === 'not_for_you') {
     return (
-      <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
+      <main className="paper flex min-h-dvh flex-col gap-4 px-4 pt-2 pb-6">
         <CardTopBar stallName={stall.name} fallback={`/dish/${dish.id}`} />
         <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight" lang="vi">{dish.nameVi}</h1>
         <p className="text-sm text-muted-foreground">{tr('diet.notForYou', { list: fit.substances.map((s) => SUBSTANCES[s][lang]).join(', ') })}</p>
@@ -64,7 +64,7 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
   const questions = buildDietQuestions(stall, dish, profile);
   if (questions.length === 0) {
     return (
-      <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
+      <main className="paper flex min-h-dvh flex-col gap-4 px-4 pt-2 pb-6">
         <CardTopBar stallName={stall.name} fallback={`/dish/${dish.id}`} />
         <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight" lang="vi">{dish.nameVi}</h1>
         <p className="text-sm text-muted-foreground">{tr('diet.nothingToAsk')}</p>
@@ -91,7 +91,7 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
   const restart = () => { setStep(0); setOutcome(null); setFeedback(null); setEarlier([]); };
 
   return (
-    <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
+    <main className="paper flex min-h-dvh flex-col gap-4 px-4 pt-2 pb-6">
       <CardTopBar stallName={stall.name} fallback={`/dish/${dish.id}`} />
       {questions.length > 1 && outcome === null && (
         <p className="text-sm font-bold text-muted-foreground">{tr('diet.step', { n: step + 1, total: questions.length })}</p>

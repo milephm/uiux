@@ -19,7 +19,7 @@ The idea still comes from *STREETBITE — First Draft*: warm, friendly, one stro
 
 - **Tailwind CSS 4** for every style, through utility classes in the components.
 - **shadcn/ui** (on Radix primitives) for the base pieces. Their source is in the repository, in `app/src/components/ui/`, restyled to this system. StreetBite's own components are in `app/src/ui/`.
-- **One theme file**, `app/src/styles/theme.css`, holds every colour, radius and type token as a CSS variable, for the three modes. No component names a colour value of its own, with two exceptions that must look the same in every mode: the vendor's card (§5) and the pins on the map, whose tiles are always light.
+- **One theme file**, `app/src/styles/theme.css`, holds every colour, radius and type token as a CSS variable, for the three modes. No component names a colour value of its own, with two exceptions that must look the same in every mode: the pages shown to a vendor (§5) and what is drawn on the map (pins, the route, its start), whose tiles are always light.
 - Icons: Lucide, outline, 14–24px.
 
 ## 3. Colour tokens
@@ -32,42 +32,42 @@ Three modes share the same token names.
 
 | Token | Light | Dark | Sun | Use |
 |---|---|---|---|---|
-| `background` | `#FFFFFF` | `#141413` | `#FFFFFF` | The page |
-| `foreground` | `#1C1C1A` | `#F2F1EC` | `#000000` | Text |
-| `card` | `#FFFFFF` | `#1F1F1D` | `#FFFFFF` | Raised surfaces: summary card, sheets, bars |
-| `band` | `#F4F3EF` | `#1A1A18` | `#FFFFFF` | Pale band: chips, fact tiles, quiet panels, the back office's ground |
-| `muted-foreground` | `#6B6A64` | `#A8A69E` | `#333333` | Secondary text |
-| `border` | `#ECEBE6` | `#33322F` | `#000000` | Hairlines |
-| `input` | `#C9C8C1` | `#55534D` | `#000000` | Borders of inputs and secondary buttons |
-| `primary` | `#CE221B` | `#FF6B5E` | `#B01C15` | Primary button, current tab, "Not for you" |
+| `background` | `#FFFFFF` | `#1C1C1E` | `#FFFFFF` | The page |
+| `foreground` | `#1C1C1A` | `#F5F4F0` | `#000000` | Text |
+| `card` | `#FFFFFF` | `#2A2A2D` | `#FFFFFF` | Raised surfaces: summary card, sheets, bars |
+| `band` | `#F4F3EF` | `#252527` | `#FFFFFF` | Pale band: chips, fact tiles, quiet panels, the back office's ground |
+| `muted-foreground` | `#6B6A64` | `#BEBCB5` | `#333333` | Secondary text |
+| `border` | `#ECEBE6` | `#434347` | `#000000` | Hairlines |
+| `input` | `#C9C8C1` | `#707076` | `#000000` | Borders of inputs and secondary buttons |
+| `primary` | `#CE221B` | `#FF7A6E` | `#B01C15` | Primary button, current tab, "Not for you" |
 | `primary-foreground` | `#FFFFFF` | `#1A0503` | `#FFFFFF` | Text on `primary` |
-| `danger-tint` | `#FBE9E7` | `#3A1512` | `#FFFFFF` | Ground of "Not for you" |
-| `ok` | `#1F5F27` | `#6FCF7A` | `#1F5F27` | Open, "Fits you" (text and icons) |
-| `ok-solid` / `-foreground` | `#2A7A33` / `#FFFFFF` | `#6FCF7A` / `#06210A` | `#1F5F27` / `#FFFFFF` | Green fills: vendor "Có", the sun-mode switch |
-| `ok-tint` | `#E3F0E4` | `#16301A` | `#FFFFFF` | Ground of "Fits you" |
+| `danger-tint` | `#FBE9E7` | `#4A211D` | `#FFFFFF` | Ground of "Not for you" |
+| `ok` | `#1F5F27` | `#7DD887` | `#1F5F27` | Open, "Fits you" (text and icons) |
+| `ok-solid` / `-foreground` | `#2A7A33` / `#FFFFFF` | `#7DD887` / `#06210A` | `#1F5F27` / `#FFFFFF` | Green fills: vendor "Có", the sun-mode switch |
+| `ok-tint` | `#E3F0E4` | `#213F26` | `#FFFFFF` | Ground of "Fits you" |
 | `warn` / `-foreground` | `#F0A800` / `#1C1C1A` | same | same | The "?" disc of "Ask first" |
-| `warn-tint` | `#FBEFD0` | `#3A2E0A` | `#FFFFFF` | Ground of "Ask first", the stale-data line |
-| `art` | `#F9E3C4` | `#3A2E1E` | `#FFFFFF` | Ground of a drawing |
+| `warn-tint` | `#FBEFD0` | `#4A3C12` | `#FFFFFF` | Ground of "Ask first", the stale-data line |
+| `art` | `#F9E3C4` | `#4A3D2B` | `#FFFFFF` | Ground of a drawing |
 | `overlay` / `-foreground` | `#000000` / `#FFFFFF` | same | same | Behind text on a photo: a gradient, or a solid panel in sun mode |
-| `paper` / `paper-ink` | `#FFFFFF` / `#000000` | same | same | The vendor's card |
+| `paper` / `paper-ink` | `#FFFFFF` / `#000000` | same | same | The pages shown to a vendor (V6, V7) |
 
-In dark mode the red is lighter and carries dark text: white on red and red on near-black cannot both reach 4.5:1.
+Dark mode is a dark grey, not black: the page, the raised surfaces and the hairlines are each a clear step apart, so the screen stays easy to read. In dark mode the red is lighter and carries dark text: white on red and red on near-black cannot both reach 4.5:1.
 
 **Contrast** (text on ground; the test `app/src/styles/theme.test.ts` fails the build of any pair under 4.5:1):
 
 | Pair | Light | Dark | Sun |
 |---|---|---|---|
-| `foreground` on `background` | 17.1 | 16.3 | 21.0 |
-| `muted-foreground` on `background` | 5.4 | 7.6 | 12.6 |
-| `muted-foreground` on `band` | 4.9 | 7.1 | 12.6 |
-| `primary-foreground` on `primary` | 5.4 | 7.0 | 6.9 |
-| `primary` on `background` | 5.4 | 6.6 | 6.9 |
-| `primary` on `danger-tint` | 4.6 | 5.8 | 6.9 |
-| `ok` on `background` | 7.7 | 9.6 | 7.7 |
-| `ok` on `ok-tint` | 6.6 | 7.4 | 7.7 |
-| `ok-solid-foreground` on `ok-solid` | 5.3 | 8.8 | 7.7 |
+| `foreground` on `background` | 17.1 | 15.5 | 21.0 |
+| `muted-foreground` on `background` | 5.4 | 9.0 | 12.6 |
+| `muted-foreground` on `band` | 4.9 | 8.1 | 12.6 |
+| `primary-foreground` on `primary` | 5.4 | 7.7 | 6.9 |
+| `primary` on `background` | 5.4 | 6.7 | 6.9 |
+| `primary` on `danger-tint` | 4.6 | 5.4 | 6.9 |
+| `ok` on `background` | 7.7 | 9.8 | 7.7 |
+| `ok` on `ok-tint` | 6.6 | 6.7 | 7.7 |
+| `ok-solid-foreground` on `ok-solid` | 5.3 | 9.8 | 7.7 |
 | `warn-foreground` on `warn` | 8.4 | 8.4 | 8.4 |
-| `foreground` on `warn-tint` | 14.9 | 11.8 | 21.0 |
+| `foreground` on `warn-tint` | 14.9 | 9.8 | 21.0 |
 
 ## 4. Type, shape and spacing
 
@@ -118,9 +118,9 @@ StreetBite's own (`app/src/ui/`, and `app/src/screens/admin/` for the back offic
 | **Sheet** | A bottom sheet with a grab handle, a title and a close button; a modal dialog that keeps focus inside. |
 | **Stepper** | − value + with 44px round buttons. |
 | **BusyChart** | One bar per hour; busy hours in red. Has a text alternative. Shown only when the stall has busy hours. |
-| **ConfirmBadge**, **DemoLine**, **StaleLine** | Who confirmed a dish; the "Demo data" line; "Offline · showing what we knew at …". |
-| **VendorCard** | The card a vendor reads (V6, V7). Very large Vietnamese text, no photo, no decoration; the warning is a solid red panel. It is **black on white in every mode**, dark included, because a vendor reads it in daylight. Rotates 180° on request. |
-| **StallMap** | The Leaflet map with numbered pins that carry the status icon. |
+| **ConfirmBadge**, **DemoLine**, **StaleLine** | Who confirmed a dish; "Ingredients follow the usual recipe · not yet confirmed by this stall" on a stall or dish that is not confirmed; "Offline · showing what we knew at …". |
+| **VendorCard** | The card a vendor reads (V6, V7). Very large Vietnamese text, no photo, no decoration, a firm black frame; the warning is a solid red panel. **Its whole page is black on white in every mode**, dark included: it is read in daylight, and a white card on a dark page is hard on the eye. Rotates 180° on request. |
+| **StallMap** | The Leaflet map with numbered pins that carry the status icon. A walking route is a red line with a named dot where it starts ("You are here", or "Start: Hoàn Kiếm Lake" when the visitor's place is unknown or far away) and a dashed line from the street to the stall's pin. |
 | **AdminShell** | The frame of the back office: a sidebar from 900px wide, a row of tabs below that. |
 | **PhotoFields** | The "Ảnh" group of the stall and dish editors. |
 
@@ -137,6 +137,7 @@ StreetBite's own (`app/src/ui/`, and `app/src/screens/admin/` for the back offic
 
 ## 7. Voice
 
-- Visitor text: plain, calm, second person. Say what is known and how fresh it is; never promise ("Usually open until 21:00", not "Open until 21:00").
+- Visitor text: plain, calm, second person. No project words: a visitor never reads "demo data", "fixture" or "seed"; the app says what the fact is ("not yet confirmed by this stall"), and says it once on a screen.
+- Every step ends with what to do next: after the vendor answers "Có", the page says to take a seat and when to pay, and offers to finish. Say what is known and how fresh it is; never promise ("Usually open until 21:00", not "Open until 21:00").
 - Vendor and association text: short everyday Vietnamese, the words vendors use ("mở hàng", "hết hàng", "nghỉ").
 - Vietnamese dish and stall names are never translated; an English description sits beside them.

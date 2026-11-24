@@ -215,7 +215,8 @@ test.describe('the real map', () => {
     await visitor.goto('/stall/s01');
     await visitor.getByRole('button', { name: 'Show walking route' }).click();
     await expect(visitor.getByText(`about 400 m · about ${String(ROUTE.minutes)} min on foot`)).toBeVisible();
-    await expect(visitor.locator('path.stall-map__route')).toHaveCount(1);
+    await expect(visitor.locator('path.stall-map__route:not(.stall-map__route--door)')).toHaveCount(1);
+    await expect(visitor.locator('.stall-map__start')).toBeVisible();
     await expect(visitor.getByText('From Hoàn Kiếm Lake', { exact: false })).toHaveCount(0);
   });
 
@@ -226,7 +227,8 @@ test.describe('the real map', () => {
     await visitor.getByRole('button', { name: 'Show walking route' }).click();
     await expect(visitor.getByText('From Hoàn Kiếm Lake, because your location is off or far away.')).toBeVisible({ timeout: 15_000 });
     await expect(visitor.getByText(`about ${String(ROUTE.minutes)} min on foot`, { exact: false })).toBeVisible();
-    await expect(visitor.locator('path.stall-map__route')).toHaveCount(1);
+    await expect(visitor.locator('path.stall-map__route:not(.stall-map__route--door)')).toHaveCount(1);
+    await expect(visitor.locator('.stall-map__start')).toBeVisible();
   });
 
   test('in the stall editor, a tap on the map sets the latitude and longitude', async ({ page }) => {

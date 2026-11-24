@@ -3,11 +3,12 @@
 import type { StallMapProps } from '../StallMap';
 import { useStallPins } from '../stallPins';
 
-export default function StallMap({ stalls, selectedId, onSelect, route, picker }: StallMapProps) {
+export default function StallMap({ stalls, selectedId, onSelect, route, routeStartLabel, picker }: StallMapProps) {
   const pins = useStallPins(stalls);
   return (
     <div data-testid="map">
       <p>route points: {route?.length ?? 0}</p>
+      {route && routeStartLabel && <p>route starts: {routeStartLabel}</p>}
       {pins.map((p) => (
         <button key={p.stall.id} type="button" aria-label={p.label} aria-pressed={p.stall.id === selectedId}
           onClick={() => { onSelect(p.stall.id); }}>

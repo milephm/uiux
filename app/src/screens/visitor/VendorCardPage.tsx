@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { RotateCw } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { buildOrderCard } from '../../domain/orderCard';
 import { useT } from '../../i18n';
 import { useDishes, useStall } from '../../state/catalog';
@@ -20,10 +21,14 @@ export default function VendorCardPage() {
   const [answer, setAnswer] = useState<Answer>(null);
   const dishes = useDishes();
   const stall = useStall(stallId ?? '');
+  const clear = useOrder((s) => s.clear);
+  const navigate = useNavigate();
+  // The vendor has the order: the visitor is done with it.
+  const done = () => { clear(); void navigate('/', { replace: true }); };
 
   if (!stall || lines.length === 0) {
     return (
-      <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
+      <main className="paper flex min-h-dvh flex-col gap-4 px-4 pt-2 pb-6">
         <CardTopBar fallback="/order" />
         <EmptyOrder />
       </main>
@@ -32,7 +37,7 @@ export default function VendorCardPage() {
   const card = buildOrderCard(stall, lines, dishes, profile);
 
   return (
-    <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
+    <main className="paper flex min-h-dvh flex-col gap-4 px-4 pt-2 pb-6">
       <CardTopBar stallName={stall.name} fallback="/order" />
       <VendorCard flipped={flipped}>
         <p className="text-[2.25rem] leading-[2.625rem] font-bold">{card.greeting}</p>
@@ -56,6 +61,13 @@ export default function VendorCardPage() {
           {answer === 'yes' && tr('card.yes')}
           {answer === 'soldOut' && tr('card.soldOut')}
         </p>
+        {answer === 'yes' && (
+          <>
+            <p className="font-normal">{tr('card.yes.next')}</p>
+            <Button onClick={done}>{tr('card.done')}</Button>
+            <ButtonLink to="/guide" variant="secondary">{tr('home.guide')}</ButtonLink>
+          </>
+        )}
         {answer === 'soldOut' && <ButtonLink to="/explore" variant="secondary">{tr('card.findAnother')}</ButtonLink>}
       </div>
       <section className="outline-sun flex flex-col gap-2 rounded-2xl bg-band p-4">

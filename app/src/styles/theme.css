@@ -134,47 +134,47 @@
 }
 
 .dark {
-  --background: #141413;
-  --foreground: #F2F1EC;
-  --card: #1F1F1D;
-  --card-foreground: #F2F1EC;
-  --popover: #1F1F1D;
-  --popover-foreground: #F2F1EC;
-  --band: #1A1A18;
-  --art: #3A2E1E;
-  --muted: #262624;
-  --muted-foreground: #A8A69E;
-  --secondary: #262624;
-  --secondary-foreground: #F2F1EC;
-  --accent: #262624;
-  --accent-foreground: #F2F1EC;
-  --border: #33322F;
-  --input: #55534D;
-  --ring: #F2F1EC;
+  --background: #1C1C1E;
+  --foreground: #F5F4F0;
+  --card: #2A2A2D;
+  --card-foreground: #F5F4F0;
+  --popover: #2A2A2D;
+  --popover-foreground: #F5F4F0;
+  --band: #252527;
+  --muted: #323235;
+  --muted-foreground: #BEBCB5;
+  --secondary: #323235;
+  --secondary-foreground: #F5F4F0;
+  --accent: #323235;
+  --accent-foreground: #F5F4F0;
+  --border: #434347;
+  --input: #707076;
+  --ring: #F5F4F0;
 
-  --primary: #FF6B5E;
-  --primary-press: #FF8A7F;
+  --primary: #FF7A6E;
+  --primary-press: #FF978D;
   --primary-foreground: #1A0503;
-  --destructive: #FF6B5E;
-  --danger-tint: #3A1512;
+  --destructive: #FF7A6E;
+  --danger-tint: #4A211D;
 
-  --ok: #6FCF7A;
-  --ok-solid: #6FCF7A;
+  --ok: #7DD887;
+  --ok-solid: #7DD887;
   --ok-solid-foreground: #06210A;
-  --ok-tint: #16301A;
+  --ok-tint: #213F26;
   --warn: #F0A800;
-  --warn-tint: #3A2E0A;
+  --warn-tint: #4A3C12;
+  --art: #4A3D2B;
 
-  --sidebar: #1A1A18;
-  --sidebar-foreground: #F2F1EC;
-  --sidebar-primary: #FF6B5E;
+  --sidebar: #252527;
+  --sidebar-foreground: #F5F4F0;
+  --sidebar-primary: #FF7A6E;
   --sidebar-primary-foreground: #1A0503;
-  --sidebar-accent: #3A1512;
-  --sidebar-accent-foreground: #FF8A7F;
-  --sidebar-border: #33322F;
-  --sidebar-ring: #F2F1EC;
+  --sidebar-accent: #4A211D;
+  --sidebar-accent-foreground: #FF978D;
+  --sidebar-border: #434347;
+  --sidebar-ring: #F5F4F0;
 
-  --shadow-float: 0 4px 16px rgb(0 0 0 / 0.6);
+  --shadow-float: 0 4px 16px rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
 
@@ -215,19 +215,33 @@
   --shadow-float: 0 0 0 2px #000000;
 }
 
-/* The card a vendor reads (V6, V7): black on white in light, dark and sun mode alike. */
+/* The pages shown to a vendor (V6, V7) are light as a whole in every mode, dark included:
+   they are read in daylight, and a white card on a dark page is hard on the eye. */
 .paper {
-  --card: #FFFFFF;
+  --background: #FFFFFF;
   --foreground: #000000;
+  --card: #FFFFFF;
+  --card-foreground: #000000;
   --band: #F4F3EF;
+  --muted: #F4F3EF;
   --muted-foreground: #333333;
+  --secondary: #F4F3EF;
+  --secondary-foreground: #000000;
   --border: #000000;
   --input: #000000;
+  --ring: #000000;
   --primary: #B01C15;
   --primary-press: #8E150F;
   --primary-foreground: #FFFFFF;
+  --danger-tint: #FBE9E7;
+  --ok: #1F5F27;
   --ok-solid: #1F5F27;
   --ok-solid-foreground: #FFFFFF;
+  --ok-tint: #E3F0E4;
+  --warn-tint: #FBEFD0;
+  --shadow-float: 0 4px 16px rgb(0 0 0 / 0.14);
+  background: var(--paper);
+  color: var(--paper-ink);
   color-scheme: light;
 }
 
