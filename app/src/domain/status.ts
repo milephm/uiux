@@ -114,6 +114,32 @@ export function statusLine(lang: Lang, d: ReturnType<typeof displayStatus>): str
   return LINES[d.state][lang].replace('{t}', d.updatedAt ?? '');
 }
 
+const SHORT: Record<string, Record<Lang, string>> = {
+  open: { en: 'Open · updated {t}', vi: 'Đang mở · cập nhật {t}' },
+  sold_out: { en: 'Sold out · {t}', vi: 'Hết hàng · {t}' },
+  closed: { en: 'Closed today', vi: 'Hôm nay nghỉ' },
+  may_be_sold_out: { en: 'May be sold out', vi: 'Có thể đã hết' },
+  usually_open: { en: 'Usually open until {end}', vi: 'Thường mở đến {end}' },
+  usually_open_until_sold_out: { en: 'Usually open · until sold out', vi: 'Thường mở · bán đến khi hết' },
+  usually_opens: { en: 'Usually opens about {opens}', vi: 'Thường mở khoảng {opens}' },
+  usually_closed: { en: 'Usually closed now', vi: 'Thường nghỉ giờ này' },
+};
+
+/**
+ * The one short line shown for a stall in lists and in its summary (redesign §6.2).
+ * "Usually" is what says the stall has not confirmed today; no line promises an opening or closing time.
+ */
+export function shortStatusLine(lang: Lang, stall: Stall, d: ReturnType<typeof displayStatus>, now: Date): string {
+  const { opens, usuallyEndsBy, untilSoldOut } = stall.pattern;
+  let key: string = d.state;
+  if (d.state === 'usually_open' && untilSoldOut) key = 'usually_open_until_sold_out';
+  if (d.state === 'usually_closed' && vnMinutes(now) < hmToMinutes(opens)) key = 'usually_opens';
+  return SHORT[key][lang]
+    .replace('{t}', d.updatedAt ?? '')
+    .replace('{end}', usuallyEndsBy)
+    .replace('{opens}', opens);
+}
+
 export function patternSentence(lang: Lang, stall: Stall): string {
   const { opens, usuallyEndsBy, untilSoldOut } = stall.pattern;
   if (untilSoldOut) {

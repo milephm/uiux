@@ -47,9 +47,9 @@ test('fit badge words the label and the reason', () => {
 
 test('status line follows the catalog and the demo clock', async () => {
   wrap(<StatusLine stall={stallById('s01')!} />);
-  expect(screen.getByText('Usually open now · not confirmed today')).toBeInTheDocument();
+  expect(screen.getByText('Usually open · until sold out')).toBeInTheDocument();
   act(() => { seedCatalog({ demoNow: '2026-11-23T01:00:00Z', updates: [statusUpdate('s01', 'sold_out', '2026-11-23T00:40:00Z')] }); });
-  expect(await screen.findByText('Sold out · updated 07:40')).toBeInTheDocument();
+  expect(await screen.findByText('Sold out · 07:40')).toBeInTheDocument();
 });
 
 test('busy chart has a text alternative', () => {
@@ -88,7 +88,7 @@ test('stall row links to the stall and shows its status', () => {
   expect(screen.getByRole('link')).toHaveAttribute('href', '/stall/s01');
   expect(screen.getByText('Phở Cô Hồng')).toHaveAttribute('lang', 'vi');
   expect(screen.getByText('Stall #1 · Beef noodle soup')).toBeInTheDocument();
-  expect(screen.getByText('Usually open now · not confirmed today')).toBeInTheDocument();
+  expect(screen.getByText('Usually open · until sold out')).toBeInTheDocument();
 });
 
 test('chip toggles with aria-pressed', () => {

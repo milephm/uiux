@@ -51,7 +51,7 @@ test('a vendor sends 2 and a visitor\'s open stall page turns to "Sold out" with
   await vendor.getByLabel('Mã PIN').fill(pin); await vendor.getByRole('button', { name: 'Vào' }).click();
   await vendor.getByRole('button', { name: '2', exact: true }).click();
   await expect(vendor.getByText('Khách đang thấy:')).toBeVisible();
-  await expect(visitor.getByText('Sold out · updated 08:00').first()).toBeVisible({ timeout: 15_000 });
+  await expect(visitor.getByText('Sold out · 08:00').first()).toBeVisible({ timeout: 15_000 });
 });
 
 test('a visitor report is approved by editing the price, and the visitor sees the new price', async ({ browser }) => {

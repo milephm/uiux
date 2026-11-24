@@ -1,4 +1,4 @@
-import { displayStatus, statusLine } from '../domain/status';
+import { displayStatus, shortStatusLine } from '../domain/status';
 import { STATUS_LOOK } from './statusLook';
 import type { Stall } from '../domain/types';
 import { useLatestUpdate } from '../state/catalog';
@@ -15,7 +15,7 @@ export function StatusLine({ stall }: { stall: Stall }) {
   return (
     <span className={`status status--${tone}`}>
       <Icon size={16} aria-hidden="true" fill={filled ? 'currentColor' : 'none'} />
-      <span>{statusLine(lang, d)}</span>
+      <span>{shortStatusLine(lang, stall, d, now)}</span>
     </span>
   );
 }

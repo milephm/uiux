@@ -111,6 +111,27 @@ export function sortForNow(
   return keyed.map((k) => k.dish);
 }
 
+/** `stalls` in two lists, each in the order given: those open or usually open now, and the rest. */
+export function splitByOpen(stalls: Stall[], updates: StatusUpdate[], now: Date): { open: Stall[]; rest: Stall[] } {
+  const open: Stall[] = [];
+  const rest: Stall[] = [];
+  for (const stall of stalls) {
+    const state = displayStatus(stall, latestUpdate(updates, stall.id), now).state;
+    (isOpenCandidate(state) ? open : rest).push(stall);
+  }
+  return { open, rest };
+}
+
+/** The lowest and highest price (thousand đồng) over the listed dishes, or null when there are none. */
+export function stallPriceRange(dishes: Dish[]): { min: number; max: number } | null {
+  const listed = dishes.filter((d) => d.listed);
+  if (listed.length === 0) return null;
+  return {
+    min: Math.min(...listed.map((d) => d.price.min)),
+    max: Math.max(...listed.map((d) => d.price.max)),
+  };
+}
+
 /** The stalls that have at least one of the given dishes, in the order given. */
 export function stallsOfDishes(stalls: Stall[], dishes: Dish[]): Stall[] {
   return stalls.filter((s) => dishes.some((d) => d.stallId === s.id));

@@ -1,6 +1,6 @@
 import { fixtureStall as stallById } from '../fixtures/lookup';
 import { vnDate, vnTime, vnEpochDay } from './time';
-import { parseStatusMessage, replyFor, displayStatus, statusLine, patternSentence, isOpenCandidate, latestUpdate } from './status';
+import { parseStatusMessage, replyFor, displayStatus, statusLine, shortStatusLine, patternSentence, isOpenCandidate, latestUpdate } from './status';
 
 const s01 = stallById('s01')!;            // 05:00–11:30, until sold out
 const at = (iso: string) => new Date(iso); // Vietnam is UTC+7
@@ -155,4 +155,38 @@ test('an update stamped later than now is not shown (the demo clock was moved ba
   const later = upd('open', '2026-11-23T03:40:00Z');           // 10:40
   const d = displayStatus(s01, later, at('2026-11-23T00:40:00Z')); // now 07:40
   expect(d).toEqual({ state: 'usually_open', confirmed: false });
+});
+
+describe('short status line (redesign §6.2)', () => {
+  // 09:00–20:15, not "until sold out"
+  const stall = { ...s01, pattern: { opens: '09:00', usuallyEndsBy: '20:15', untilSoldOut: false } };
+  const day = (hm: string) => at(new Date(`2026-11-23T${hm}:00+07:00`).toISOString());
+  const line = (lang: 'en' | 'vi', st: typeof stall, latest: ReturnType<typeof upd> | undefined, now: Date) =>
+    shortStatusLine(lang, st, displayStatus(st, latest, now), now);
+  const utc = (hm: string) => new Date(`2026-11-23T${hm}:00+07:00`).toISOString();
+
+  test.each([
+    ['open', upd('open', utc('12:10')), '12:30', 'Open · updated 12:10', 'Đang mở · cập nhật 12:10'],
+    ['sold out', upd('sold_out', utc('11:40')), '12:30', 'Sold out · 11:40', 'Hết hàng · 11:40'],
+    ['closed', upd('closed', utc('08:00')), '12:30', 'Closed today', 'Hôm nay nghỉ'],
+    ['may be sold out', upd('open', utc('09:05')), '20:30', 'May be sold out', 'Có thể đã hết'],
+    ['usually open', undefined, '10:00', 'Usually open until 20:15', 'Thường mở đến 20:15'],
+    ['usually closed before opening', undefined, '07:00', 'Usually opens about 09:00', 'Thường mở khoảng 09:00'],
+    ['usually closed after closing', undefined, '21:00', 'Usually closed now', 'Thường nghỉ giờ này'],
+  ] as const)('%s', (_name, latest, hm, en, vi) => {
+    expect(line('en', stall, latest, day(hm))).toBe(en);
+    expect(line('vi', stall, latest, day(hm))).toBe(vi);
+  });
+
+  test('usually open at a stall that sells until sold out names no closing time', () => {
+    const untilSoldOut = { ...stall, pattern: { ...stall.pattern, untilSoldOut: true } };
+    expect(line('en', untilSoldOut, undefined, day('10:00'))).toBe('Usually open · until sold out');
+    expect(line('vi', untilSoldOut, undefined, day('10:00'))).toBe('Thường mở · bán đến khi hết');
+  });
+
+  test('no line ever promises: none starts with "Open until"', () => {
+    for (const hm of ['07:00', '10:00', '21:00']) {
+      expect(line('en', stall, undefined, day(hm))).not.toMatch(/^Open until/);
+    }
+  });
 });

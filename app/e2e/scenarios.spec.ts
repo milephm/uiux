@@ -80,7 +80,7 @@ test('S5: a vendor message changes what the visitor sees', async ({ page, reques
   await setDemoClock(page, CLOCK);
   await vendorSends(request, { id: 's01', number: 1 }, '2');
   await page.goto('/stall/s01');
-  await expect(page.getByText('Sold out · updated 08:00').first()).toBeVisible();
+  await expect(page.getByText('Sold out · 08:00').first()).toBeVisible();
 });
 
 test.describe('in another time zone', () => {
@@ -96,7 +96,7 @@ test.describe('in another time zone', () => {
     await page.getByRole('button', { name: '2', exact: true }).click();
     await expect(page.getByText('Đã ghi: HẾT HÀNG lúc 08:00. Nhắn nhầm? Nhắn 1 để mở lại.')).toBeVisible();
     await page.goto('/stall/s01');
-    await expect(page.getByText('Sold out · updated 08:00').first()).toBeVisible();
+    await expect(page.getByText('Sold out · 08:00').first()).toBeVisible();
   });
 });
 

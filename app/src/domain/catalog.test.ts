@@ -2,7 +2,7 @@ import { FIXTURE_STALLS as STALLS } from '../fixtures/stalls';
 import { FIXTURE_DISHES as DISHES } from '../fixtures/dishes';
 import { PRESETS } from './substances';
 import { dietFit } from './diet';
-import { normalise, searchDishes, rotateStalls, filterDishes, sortForNow, sortByDistance, stallsOfDishes } from './catalog';
+import { normalise, searchDishes, rotateStalls, filterDishes, sortForNow, sortByDistance, stallsOfDishes, splitByOpen, stallPriceRange } from './catalog';
 
 const ids = (ds: { id: string }[]) => ds.map((d) => d.id);
 const now = new Date('2026-11-23T01:00:00Z'); // 08:00 Vietnam
@@ -133,4 +133,49 @@ test('search: each word can match a different part of the dish, and common words
   expect(ids(searchDishes('pho chay Chi Mai', DISHES, STALLS))).toEqual(['pho-chay']);
   expect(searchDishes('zzz sandwich', DISHES, STALLS)).toEqual([]);
   expect(searchDishes('the cart', DISHES, STALLS)).toEqual([]);
+});
+
+describe('splitByOpen', () => {
+  const now = new Date('2026-11-23T01:00:00Z'); // 08:00 Vietnam
+  const order = ['s05', 's01', 's03', 's15', 's02'].map((id) => STALLS.find((s) => s.id === id)!);
+
+  test('keeps the given order in both halves', () => {
+    const { open, rest } = splitByOpen(order, [], now);
+    expect([...open, ...rest].map((s) => s.id).sort()).toEqual(order.map((s) => s.id).sort());
+    const pos = (id: string) => order.findIndex((s) => s.id === id);
+    for (const half of [open, rest]) {
+      const positions = half.map((s) => pos(s.id));
+      expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    }
+    expect(open.length).toBeGreaterThan(0);
+    expect(rest.length).toBeGreaterThan(0);
+  });
+
+  test('a stall that reported sold out today is not open', () => {
+    const before = splitByOpen(order, [], now);
+    expect(before.open.map((s) => s.id)).toContain('s01');
+    const after = splitByOpen(order, [{ stallId: 's01', status: 'sold_out', at: '2026-11-23T00:40:00Z', source: 'vendor' }], now);
+    expect(after.open.map((s) => s.id)).not.toContain('s01');
+    expect(after.rest.map((s) => s.id)).toContain('s01');
+  });
+
+  test('no stalls gives two empty lists', () => {
+    expect(splitByOpen([], [], now)).toEqual({ open: [], rest: [] });
+  });
+});
+
+describe('stallPriceRange', () => {
+  const dish = (min: number, max: number, listed = true) => ({ ...DISHES[0], price: { ...DISHES[0].price, min, max }, listed });
+
+  test('no dishes: no range', () => {
+    expect(stallPriceRange([])).toBeNull();
+  });
+
+  test('lowest to highest over listed dishes only', () => {
+    expect(stallPriceRange([dish(25, 25), dish(70, 80), dish(10, 10, false)])).toEqual({ min: 25, max: 80 });
+  });
+
+  test('only unlisted dishes: no range', () => {
+    expect(stallPriceRange([dish(10, 10, false)])).toBeNull();
+  });
 });
