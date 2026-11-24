@@ -65,6 +65,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test-setup.ts',
     globals: true,
+    // The server tests run on a real local D1; with every file in parallel the slowest ones pass 5 s on a busy machine.
+    testTimeout: 15_000,
     exclude: ['e2e/**', 'node_modules/**'],
   },
 })

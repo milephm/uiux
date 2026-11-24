@@ -4,7 +4,6 @@ import { inOrder, SUBSTANCES } from '../../domain/substances';
 import type { Substance } from '../../domain/types';
 import { Button } from '../../ui/Button';
 import type { FieldErrors } from './fieldErrors';
-import './admin.css';
 
 interface FieldProps { label: string; error?: string; hint?: string }
 
@@ -22,13 +21,13 @@ export function TextField({ label, value, onChange, error, hint, type = 'text', 
   const id = useId();
   const { errorId, hintId, describedBy } = useDescribed(error, hint);
   return (
-    <div className="adm-field">
+    <div className="flex flex-col gap-1 text-sm font-semibold">
       <label htmlFor={id}>{label}</label>
-      <input id={id} className="adm-input" type={type} inputMode={inputMode} value={value}
+      <input id={id} className="outline-sun min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-base font-normal text-foreground aria-invalid:border-2 aria-invalid:border-primary" type={type} inputMode={inputMode} value={value}
         aria-invalid={error === undefined ? undefined : true} aria-describedby={describedBy}
         onChange={(e) => { onChange(e.target.value); }} />
-      {hint !== undefined && <p id={hintId} className="adm-field__hint">{hint}</p>}
-      {error !== undefined && <p id={errorId} className="adm-field__error">{error}</p>}
+      {hint !== undefined && <p id={hintId} className="text-sm font-normal text-muted-foreground">{hint}</p>}
+      {error !== undefined && <p id={errorId} className="text-sm font-bold text-primary">{error}</p>}
     </div>
   );
 }
@@ -39,20 +38,20 @@ export function SelectField<V extends string>({ label, value, onChange, options,
   const id = useId();
   const { errorId, describedBy } = useDescribed(error, undefined);
   return (
-    <div className="adm-field">
+    <div className="flex flex-col gap-1 text-sm font-semibold">
       <label htmlFor={id}>{label}</label>
-      <select id={id} className="adm-input" value={value} aria-invalid={error === undefined ? undefined : true} aria-describedby={describedBy}
+      <select id={id} className="outline-sun min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-base font-normal text-foreground aria-invalid:border-2 aria-invalid:border-primary" value={value} aria-invalid={error === undefined ? undefined : true} aria-describedby={describedBy}
         onChange={(e) => { onChange(e.target.value as V); }}>
         {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
       </select>
-      {error !== undefined && <p id={errorId} className="adm-field__error">{error}</p>}
+      {error !== undefined && <p id={errorId} className="text-sm font-bold text-primary">{error}</p>}
     </div>
   );
 }
 
 export function CheckField({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="adm-check">
+    <label className="flex min-h-11 items-center gap-2 text-base font-normal [&>input]:size-6 [&>input]:shrink-0">
       <input type="checkbox" checked={checked} onChange={(e) => { onChange(e.target.checked); }} />
       <span>{label}</span>
     </label>
@@ -61,7 +60,7 @@ export function CheckField({ label, checked, onChange }: { label: string; checke
 
 export function FieldGroup({ legend, children }: { legend: string; children: ReactNode }) {
   return (
-    <fieldset className="adm-group">
+    <fieldset className="outline-sun m-0 flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-3 [&>legend]:px-2 [&>legend]:font-bold">
       <legend>{legend}</legend>
       {children}
     </fieldset>
@@ -73,7 +72,7 @@ export function SubstanceGroup({ legend, value, onChange }: { legend: string; va
   const toggle = (s: Substance, on: boolean) => { onChange(inOrder(on ? [...value, s] : value.filter((x) => x !== s))); };
   return (
     <FieldGroup legend={legend}>
-      <div className="adm-checks">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(13.75rem,1fr))] gap-x-3 gap-y-1">
         {(Object.keys(SUBSTANCES) as Substance[]).map((s) => (
           <CheckField key={s} label={SUBSTANCES[s].vi} checked={value.includes(s)} onChange={(on) => { toggle(s, on); }} />
         ))}
@@ -91,9 +90,9 @@ export function PairList<T extends { vi: string; en: string }>({ label, items, o
   };
   return (
     <FieldGroup legend={label}>
-      <ul className="adm-pairs">
+      <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {items.map((item, i) => (
-          <li key={i} className="adm-pair">
+          <li key={i} className="flex flex-col gap-2 border-b border-border pb-3">
             {order.map((side) => (
               <TextField key={side} label={`${label} ${i + 1} (${side.toUpperCase()})`} value={item[side]}
                 error={errors[`${path}.${i}.${side}`] ?? errors[`${path}.${i}`]} onChange={(text) => { edit(i, side, text); }} />
@@ -102,7 +101,7 @@ export function PairList<T extends { vi: string; en: string }>({ label, items, o
           </li>
         ))}
       </ul>
-      {errors[path] !== undefined && <p className="adm-field__error">{errors[path]}</p>}
+      {errors[path] !== undefined && <p className="text-sm font-bold text-primary">{errors[path]}</p>}
       <Button variant="secondary" aria-label={`Thêm ${label}`} onClick={() => { onChange([...items, make()]); }}>Thêm</Button>
     </FieldGroup>
   );

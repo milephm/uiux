@@ -5,7 +5,6 @@ import { ApiFailure } from '../../api/client';
 import { useAdmin } from '../../state/admin';
 import { Button } from '../../ui/Button';
 import { ScreenHeader } from '../../ui/ScreenHeader';
-import './admin.css';
 
 const GENERIC_ERROR = 'Chưa làm được. Thử lại sau.';
 
@@ -46,20 +45,23 @@ export default function AdminLogin() {
 
   const message = error ?? notice;
   return (
-    <main className="screen adm" lang="vi">
+    <main lang="vi" className="grid min-h-dvh place-items-center bg-band p-4">
+      <div className="outline-sun flex w-full max-w-[26rem] flex-col gap-4 rounded-2xl bg-card p-5 shadow-float">
+      <p className="text-xs font-semibold text-muted-foreground">StreetBite · Hội ẩm thực phường</p>
       <ScreenHeader title="Hội – Đăng nhập" />
-      <form className="adm-signin" onSubmit={(e) => { void submit(e); }}>
-        <div className="adm-field">
+      <form className="flex w-full max-w-[26rem] flex-col gap-4" onSubmit={(e) => { void submit(e); }}>
+        <div className="flex flex-col gap-1 text-sm font-semibold">
           <label htmlFor="admin-user">Tên đăng nhập</label>
-          <input id="admin-user" className="adm-input" autoComplete="username" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} />
+          <input id="admin-user" className="outline-sun min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-base font-normal text-foreground aria-invalid:border-2 aria-invalid:border-primary" autoComplete="username" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} />
         </div>
-        <div className="adm-field">
+        <div className="flex flex-col gap-1 text-sm font-semibold">
           <label htmlFor="admin-password">Mật khẩu</label>
-          <input id="admin-password" className="adm-input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input id="admin-password" className="outline-sun min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-base font-normal text-foreground aria-invalid:border-2 aria-invalid:border-primary" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
-        {message && <p role="alert" className="adm-error">{message}</p>}
+        {message && <p role="alert" className="text-sm font-bold text-primary">{message}</p>}
         <Button type="submit" disabled={busy || username.trim() === '' || password === ''}>Đăng nhập</Button>
       </form>
+      </div>
     </main>
   );
 }

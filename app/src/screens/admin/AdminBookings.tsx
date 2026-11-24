@@ -4,10 +4,8 @@ import type { BookingRequest } from '../../domain/types';
 import { useAdmin } from '../../state/admin';
 import { Button } from '../../ui/Button';
 import { formatDate } from '../../ui/format';
-import { ScreenHeader } from '../../ui/ScreenHeader';
-import { AdminNav } from './AdminNav';
+import { AdminShell } from './AdminShell';
 import { pendingFirst } from './pendingFirst';
-import './admin.css';
 
 const OUTCOME = { confirmed: 'Đã xác nhận', declined: 'Đã từ chối' } as const;
 const GENERIC_ERROR = 'Chưa làm được. Thử lại sau.';
@@ -34,31 +32,29 @@ export default function AdminBookings() {
   };
 
   return (
-    <main className="screen adm" lang="vi">
-      <ScreenHeader title="Yêu cầu đặt tour" back backLabel="Quay lại" />
-      <AdminNav />
-      {error && <p role="alert" className="adm-error">{error}</p>}
-      {!hasPending && <p className="adm-empty">Không có mục nào đang chờ.</p>}
-      <ul className="adm-list">
+    <AdminShell title="Yêu cầu đặt tour">
+      {error && <p role="alert" className="text-sm font-bold text-primary">{error}</p>}
+      {!hasPending && <p className="text-muted-foreground">Không có mục nào đang chờ.</p>}
+      <ul className="m-0 grid list-none gap-3 p-0 min-[900px]:grid-cols-2">
         {items.map((b) => (
-          <li key={b.id} className="adm-item">
-            <p className="adm-item__title">{formatDate('vi', b.date)} · {b.slot} · {b.groupSize} người</p>
+          <li key={b.id} className="outline-sun flex flex-col gap-2 rounded-2xl bg-card p-4">
+            <p className="font-bold">{formatDate('vi', b.date)} · {b.slot} · {b.groupSize} người</p>
             <p>{b.contactName} · {b.contact}</p>
-            {b.dietNote !== '' && <p className="adm-item__meta">Ghi chú về ăn uống: {b.dietNote}</p>}
+            {b.dietNote !== '' && <p className="text-sm text-muted-foreground">Ghi chú về ăn uống: {b.dietNote}</p>}
             {b.status === 'pending' ? (
-              <div className="adm-actions">
+              <div className="flex flex-wrap gap-2">
                 <Button variant="ok" disabled={busyId === b.id} onClick={() => { void resolve(b.id, 'confirmed'); }}>Xác nhận</Button>
                 <Button variant="danger-outline" disabled={busyId === b.id} onClick={() => { void resolve(b.id, 'declined'); }}>Từ chối</Button>
               </div>
             ) : (
-              <div className="adm-decided">
-                <p className={`adm-outcome${b.status === 'declined' ? ' adm-outcome--no' : ''}`}>{OUTCOME[b.status]}</p>
+              <div className="flex items-center justify-between gap-3">
+                <p className={`font-bold ${b.status === 'declined' ? 'text-muted-foreground' : 'text-ok'}`}>{OUTCOME[b.status]}</p>
                 <Button variant="secondary" disabled={busyId === b.id} onClick={() => { void resolve(b.id, 'pending'); }}>Hoàn tác</Button>
               </div>
             )}
           </li>
         ))}
       </ul>
-    </main>
+    </AdminShell>
   );
 }

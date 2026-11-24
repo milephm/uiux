@@ -3,10 +3,8 @@ import { ApiFailure, resetDemoData, setDemoClock } from '../../api/client';
 import { vnDate, vnTime } from '../../domain/time';
 import { useAdmin } from '../../state/admin';
 import { Button } from '../../ui/Button';
-import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Sheet } from '../../ui/Sheet';
-import { AdminNav } from './AdminNav';
-import './admin.css';
+import { AdminShell } from './AdminShell';
 
 const GENERIC_ERROR = 'Chưa làm được. Thử lại sau.';
 const CONFIRM_RESET = 'Xoá mọi trạng thái, tin nhắn, góp ý và yêu cầu tour, và đưa dữ liệu quán về ban đầu. Tiếp tục?';
@@ -65,34 +63,32 @@ export default function AdminTools() {
   };
 
   return (
-    <main className="screen adm" lang="vi">
-      <ScreenHeader title="Công cụ trình diễn" back backLabel="Quay lại" />
-      <AdminNav />
-      <section className="adm-section" aria-labelledby="tools-clock">
+    <AdminShell title="Công cụ trình diễn">
+      <section className="flex flex-col gap-3" aria-labelledby="tools-clock">
         <h2 id="tools-clock">Đồng hồ</h2>
-        <div className="adm-field">
+        <div className="flex flex-col gap-1 text-sm font-semibold">
           <label htmlFor="tools-now">Đồng hồ trình diễn (giờ Việt Nam)</label>
-          <input id="tools-now" type="datetime-local" className="adm-input" value={value} onChange={(e) => { setTyped(e.target.value); setError(null); }} />
-          <span className="adm-field__hint">Áp dụng cho mọi máy đang mở StreetBite.</span>
+          <input id="tools-now" type="datetime-local" className="outline-sun min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-base font-normal text-foreground aria-invalid:border-2 aria-invalid:border-primary" value={value} onChange={(e) => { setTyped(e.target.value); setError(null); }} />
+          <span className="text-sm font-normal text-muted-foreground">Áp dụng cho mọi máy đang mở StreetBite.</span>
         </div>
         <p>{demoNow === null ? 'Đang dùng giờ thật.' : `Đang đặt: ${isoToLine(demoNow)}.`}</p>
-        <div className="adm-actions">
+        <div className="flex flex-wrap gap-2">
           <Button disabled={busy} onClick={setClock}>Đặt giờ</Button>
           <Button variant="secondary" disabled={busy} onClick={() => { void run(() => setDemoClock(null)); }}>Dùng giờ thật</Button>
         </div>
       </section>
-      <section className="adm-section" aria-labelledby="tools-reset">
+      <section className="flex flex-col gap-3" aria-labelledby="tools-reset">
         <h2 id="tools-reset">Dữ liệu mẫu</h2>
         <Button variant="secondary" disabled={busy} onClick={() => { setAsking(true); }}>Đặt lại dữ liệu mẫu</Button>
         {done && <p role="status">Đã đặt lại dữ liệu mẫu.</p>}
       </section>
-      {error !== null && <p role="alert" className="adm-error">{error}</p>}
+      {error !== null && <p role="alert" className="text-sm font-bold text-primary">{error}</p>}
       <Sheet open={asking} onClose={() => { setAsking(false); }} title={CONFIRM_RESET}>
-        <div className="adm-actions">
+        <div className="flex flex-wrap gap-2">
           <Button disabled={busy} onClick={reset}>Đặt lại</Button>
           <Button variant="secondary" onClick={() => { setAsking(false); }}>Không</Button>
         </div>
       </Sheet>
-    </main>
+    </AdminShell>
   );
 }

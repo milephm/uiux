@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { createStall, saveStall } from '../../api/client';
-import type { Bilingual, OwnerTerm, Stall, StallArt } from '../../domain/types';
+import type { Bilingual, OwnerTerm, Photo, Stall, StallArt } from '../../domain/types';
 import { vnDate } from '../../domain/time';
 import { validateStall } from '../../domain/validate';
 import type { AdminStall } from '../../shared/api';
@@ -10,23 +10,23 @@ import { Button } from '../../ui/Button';
 import { ButtonLink } from '../../ui/ButtonLink';
 import { formatPrice } from '../../ui/format';
 import { MapPicker } from '../../ui/MapPicker';
-import { ScreenHeader } from '../../ui/ScreenHeader';
-import { AdminNav } from './AdminNav';
+import { AdminShell } from './AdminShell';
 import { CorrectionNote, PinBlock, SaveBar } from './EditParts';
 import { errorOf } from './fieldErrors';
 import { CheckField, PairList, SelectField, TextField } from './fields';
+import { PhotoFields } from './PhotoFields';
 import { useSave } from './useSave';
-import './admin.css';
 
 const OWNER_TERMS: readonly (readonly [OwnerTerm, string])[] = (['cô', 'chú', 'bác', 'bà', 'anh', 'chị', 'anh/chị'] as const).map((t) => [t, t] as const);
 const ARTS: readonly (readonly [StallArt, string])[] = [['bowl', 'Tô'], ['baguette', 'Bánh mì'], ['glass', 'Ly'], ['plate', 'Đĩa']];
-const KNOWN = ['number', 'name', 'ownerTerm', 'kind', 'art', 'landmark', 'geo', 'pattern', 'busyHours', 'cashOnly', 'extras', 'allowOwnerPhotos', 'listed', 'demo', 'dataConfirmedOn'];
+const KNOWN = ['number', 'name', 'ownerTerm', 'kind', 'art', 'landmark', 'geo', 'pattern', 'busyHours', 'cashOnly', 'extras', 'allowOwnerPhotos', 'listed', 'demo', 'dataConfirmedOn', 'photo'];
 
 /** Everything the form edits; numbers stay text until saving so a half-typed value is not lost. */
 interface StallForm {
   number: string; name: string; ownerTerm: OwnerTerm; kind: Bilingual; art: StallArt; landmark: Bilingual;
   lat: string; lng: string; opens: string; usuallyEndsBy: string; untilSoldOut: boolean; busyHours: string;
   cashOnly: boolean; extras: Bilingual[]; allowOwnerPhotos: boolean; listed: boolean; demo: boolean; dataConfirmedOn: string;
+  photo: Photo | undefined;
 }
 
 const toForm = (s: Stall | null, today: string): StallForm => ({
@@ -36,7 +36,7 @@ const toForm = (s: Stall | null, today: string): StallForm => ({
   opens: s?.pattern.opens ?? '', usuallyEndsBy: s?.pattern.usuallyEndsBy ?? '', untilSoldOut: s?.pattern.untilSoldOut ?? false,
   busyHours: s?.busyHours.join(', ') ?? '', cashOnly: s?.cashOnly ?? false, extras: s?.extras ?? [],
   allowOwnerPhotos: s?.allowOwnerPhotos ?? false, listed: s?.listed ?? false, demo: s?.demo ?? false,
-  dataConfirmedOn: s?.dataConfirmedOn ?? today,
+  dataConfirmedOn: s?.dataConfirmedOn ?? today, photo: s?.photo,
 });
 
 /** A typed number, or NaN (which the validator refuses) when the box is empty or not a number. */
@@ -57,6 +57,7 @@ function toDoc(f: StallForm, id: string, previous: Stall | null): unknown {
     busyHours: f.busyHours.split(',').map((h) => h.trim()).filter((h) => h !== '').map(num),
     cashOnly: f.cashOnly, extras: f.extras, allowOwnerPhotos: f.allowOwnerPhotos, listed: f.listed,
     dataConfirmedOn: f.dataConfirmedOn, ...(f.demo || previous?.demo !== undefined ? { demo: f.demo } : {}),
+    ...(f.photo ? { photo: f.photo } : {}),
   };
 }
 
@@ -70,20 +71,16 @@ export default function AdminStallEdit() {
 
   if (stallId !== undefined && !stall) {
     return (
-      <main className="screen adm" lang="vi">
-        <ScreenHeader title="Sửa quán" back backLabel="Quay lại" />
-        <AdminNav />
-        <p role="alert" className="adm-error">Không tìm thấy quán này.</p>
-      </main>
+      <AdminShell title="Sửa quán" back>
+        <p role="alert" className="text-sm font-bold text-primary">Không tìm thấy quán này.</p>
+      </AdminShell>
     );
   }
   return (
-    <main className="screen adm" lang="vi">
-      <ScreenHeader title={stall ? `Quán ${String(stall.number)} – ${stall.name}` : 'Thêm quán'} back backLabel="Quay lại" />
-      <AdminNav />
+    <AdminShell title={stall ? `Quán ${String(stall.number)} – ${stall.name}` : 'Thêm quán'} back>
       <StallForm key={`${stallId ?? 'new'}-${String(reloads)}`} stall={stall} onReload={stall ? () => { void reload(); } : undefined} />
       {stall && <StallExtras stall={stall} />}
-    </main>
+    </AdminShell>
   );
 }
 
@@ -118,7 +115,7 @@ function StallForm({ stall, onReload }: { stall: AdminStall | null; onReload?: (
   const e = (path: string) => errorOf(errors, path);
 
   return (
-    <form noValidate className="adm-form" onSubmit={(ev) => { ev.preventDefault(); void save.submit(); }}>
+    <form noValidate className="grid gap-4 min-[900px]:grid-cols-2 min-[900px]:items-start" onSubmit={(ev) => { ev.preventDefault(); void save.submit(); }}>
       {correction && <CorrectionNote correction={correction} />}
       <TextField label="Số quán" inputMode="numeric" value={form.number} error={e('number')} onChange={(v) => { set('number', v); }} />
       <TextField label="Tên quán" value={form.name} error={e('name')} onChange={(v) => { set('name', v); }} />
@@ -137,10 +134,11 @@ function StallForm({ stall, onReload }: { stall: AdminStall | null; onReload?: (
       <TextField label="Giờ đông khách" hint="Các giờ từ 0 đến 23, cách nhau bằng dấu phẩy. Ví dụ: 7, 8, 12" value={form.busyHours} error={e('busyHours')} onChange={(v) => { set('busyHours', v); }} />
       <CheckField label="Chỉ nhận tiền mặt" checked={form.cashOnly} onChange={(v) => { set('cashOnly', v); }} />
       <PairList label="Phụ thu" items={form.extras} errors={errors} path="extras" order={['en', 'vi']} make={() => ({ en: '', vi: '' })} onChange={(v) => { set('extras', v); }} />
+      <PhotoFields value={form.photo} errors={errors} allowLogo today={today} onChange={(v) => { set('photo', v); }} />
       <CheckField label="Cho phép ảnh chủ quán" checked={form.allowOwnerPhotos} onChange={(v) => { set('allowOwnerPhotos', v); }} />
       <CheckField label="Đang hiển thị cho khách" checked={form.listed} onChange={(v) => { set('listed', v); }} />
       <CheckField label="Dữ liệu trình diễn" checked={form.demo} onChange={(v) => { set('demo', v); }} />
-      <div className="adm-field-row">
+      <div className="flex flex-wrap items-end gap-3 [&>*]:min-w-40 [&>*]:flex-1">
         <TextField label="Ngày xác nhận" type="date" value={form.dataConfirmedOn} error={e('dataConfirmedOn')} onChange={(v) => { set('dataConfirmedOn', v); }} />
         <Button variant="secondary" onClick={() => { set('dataConfirmedOn', today); }}>Xác nhận hôm nay</Button>
       </div>
@@ -155,11 +153,11 @@ function StallExtras({ stall }: { stall: AdminStall }) {
   const dishes = (all ?? []).filter((d) => d.stallId === stall.id);
   return (
     <>
-      <section className="adm-block" aria-labelledby="adm-dishes-title">
-        <h2 id="adm-dishes-title" className="adm-block__title">Các món của quán</h2>
-        <ul className="adm-list">
+      <section className="flex flex-col gap-3" aria-labelledby="adm-dishes-title">
+        <h2 id="adm-dishes-title" className="text-lg font-extrabold">Các món của quán</h2>
+        <ul className="m-0 grid list-none gap-3 p-0 min-[900px]:grid-cols-2">
           {dishes.map((d) => (
-            <li key={d.id} className="adm-item adm-item--row">
+            <li key={d.id} className="outline-sun flex flex-row items-center justify-between gap-2 rounded-2xl bg-card p-4">
               <span>{d.nameVi} · {formatPrice(d.price)}{!d.listed && ' · Đang ẩn'}</span>
               <ButtonLink variant="secondary" to={`/admin/dishes/${encodeURIComponent(d.id)}`} aria-label={`Sửa ${d.nameVi}`}>Sửa</ButtonLink>
             </li>

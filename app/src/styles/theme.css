@@ -127,8 +127,6 @@
   --sidebar-border: #ECEBE6;
   --sidebar-ring: #1C1C1A;
 
-  /* Cards, chips and inputs get an outline only in sun mode. */
-  --sun-outline-w: 0px;
   --shadow-float: 0 4px 16px rgb(0 0 0 / 0.14);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   /* Height of whatever is pinned to the bottom of the screen; App sets it. */
@@ -214,7 +212,6 @@
   --sidebar-accent-foreground: #B01C15;
   --sidebar-border: #000000;
 
-  --sun-outline-w: 2px;
   --shadow-float: 0 0 0 2px #000000;
 }
 
@@ -263,9 +260,12 @@
 }
 
 @utility outline-sun {
-  /* An outline that exists only in sun mode, where shadows and hairlines vanish. */
-  border-width: var(--sun-outline-w);
-  border-color: var(--foreground);
+  /* An outline that exists only in sun mode, where shadows and hairlines vanish. It leaves any border the element has in the other modes alone. */
+  [data-sun="true"] & {
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--foreground);
+  }
 }
 
 @utility pb-bottom {

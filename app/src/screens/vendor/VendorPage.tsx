@@ -9,8 +9,6 @@ import type { ThreadMessage, VendorMe } from '../../shared/api';
 import { useOnline } from '../../state/useOnline';
 import { Button } from '../../ui/Button';
 import { ScreenHeader } from '../../ui/ScreenHeader';
-import '../admin/admin.css';
-import './vendor.css';
 
 const QUICK = [
   { key: '1', caption: 'Mở hàng' },
@@ -121,23 +119,23 @@ export default function VendorPage() {
   }, [thread.length]);
 
   if (phase === 'loading') {
-    return <main className="screen adm vendor" lang="vi"><p role="status">Đang mở…</p></main>;
+    return <main className="mx-auto w-full max-w-[30rem] p-4 flex flex-col gap-4 text-[max(18px,1rem)]" lang="vi"><p role="status">Đang mở…</p></main>;
   }
 
   if (phase === 'out' || !me) {
     return (
-      <main className="screen adm vendor" lang="vi">
+      <main className="mx-auto w-full max-w-[30rem] p-4 flex flex-col gap-4 text-[max(18px,1rem)]" lang="vi">
         <ScreenHeader title="Dành cho chủ quán" />
-        <form className="vendor-signin" onSubmit={(e) => { void signIn(e); }}>
-          <div className="adm-field">
+        <form className="flex flex-col gap-4" onSubmit={(e) => { void signIn(e); }}>
+          <div className="flex flex-col gap-1 text-sm font-semibold">
             <label htmlFor="vendor-stall">Số quán</label>
-            <input id="vendor-stall" className="adm-input" inputMode="numeric" autoComplete="off" value={stallNumber} onChange={(e) => setStallNumber(e.target.value)} />
+            <input id="vendor-stall" className="outline-sun min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-base font-normal text-foreground aria-invalid:border-2 aria-invalid:border-primary" inputMode="numeric" autoComplete="off" value={stallNumber} onChange={(e) => setStallNumber(e.target.value)} />
           </div>
-          <div className="adm-field">
+          <div className="flex flex-col gap-1 text-sm font-semibold">
             <label htmlFor="vendor-pin">Mã PIN</label>
-            <input id="vendor-pin" className="adm-input" type="password" inputMode="numeric" autoComplete="one-time-code" value={pin} onChange={(e) => setPin(e.target.value)} />
+            <input id="vendor-pin" className="outline-sun min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-base font-normal text-foreground aria-invalid:border-2 aria-invalid:border-primary" type="password" inputMode="numeric" autoComplete="one-time-code" value={pin} onChange={(e) => setPin(e.target.value)} />
           </div>
-          {error && <p role="alert" className="vendor-error">{error}</p>}
+          {error && <p role="alert" className="font-bold text-primary">{error}</p>}
           <Button type="submit" disabled={busy || stallNumber.trim() === '' || pin === ''}>Vào</Button>
           <p>Chưa có mã? Hỏi Hội.</p>
         </form>
@@ -149,38 +147,38 @@ export default function VendorPage() {
   const line = statusLine('vi', displayStatus(me.stall, latest ?? undefined, now));
   const cannotSend = !online || busy;
   return (
-    <main className="screen adm vendor" lang="vi">
-      <div className="vendor-bar">
+    <main className="mx-auto w-full max-w-[30rem] p-4 flex flex-col gap-4 text-[max(18px,1rem)]" lang="vi">
+      <div className="flex items-center justify-between gap-3 [&>.screen-header]:flex-1">
         <ScreenHeader title={`#${String(me.stall.number)} ${me.stall.name}`} />
         <Button variant="secondary" disabled={busy} onClick={() => { void signOut(); }}>Thoát</Button>
       </div>
-      <section className="adm-seen">
-        <h2 className="adm-seen__title">Khách đang thấy:</h2>
+      <section className="outline-sun rounded-2xl bg-danger-tint p-4">
+        <h2 className="text-lg font-extrabold">Khách đang thấy:</h2>
         <p>{line}</p>
       </section>
       <div role="log" aria-label="Tin nhắn trao đổi">
-        <ul className="adm-thread" ref={threadRef}>
+        <ul className="outline-sun m-0 flex max-h-[38vh] min-h-30 list-none flex-col gap-2 overflow-y-auto rounded-2xl border border-border bg-background p-3" ref={threadRef}>
           {thread.map((m) => (
-            <li key={m.id} className="vendor-pair">
-              <p className="adm-msg adm-msg--vendor"><span>{m.text}</span><span className="adm-msg__time">{vnTime(new Date(m.at))}</span></p>
-              <p className="adm-msg adm-msg--service"><span>{m.reply}</span><span className="adm-msg__time">{vnTime(new Date(m.at))}</span></p>
+            <li key={m.id} className="flex flex-col gap-2">
+              <p className="outline-sun flex max-w-[90%] flex-col rounded-xl border border-border px-3 py-2 text-lg leading-6 self-end bg-ok-tint"><span>{m.text}</span><span className="text-sm text-muted-foreground">{vnTime(new Date(m.at))}</span></p>
+              <p className="outline-sun flex max-w-[90%] flex-col rounded-xl border border-border px-3 py-2 text-lg leading-6 self-start bg-card"><span>{m.reply}</span><span className="text-sm text-muted-foreground">{vnTime(new Date(m.at))}</span></p>
             </li>
           ))}
         </ul>
       </div>
-      {!online && <p className="vendor-offline">Không có mạng. Tin nhắn chưa gửi được.</p>}
-      {error && <p role="alert" className="vendor-error">{error}</p>}
-      <div className="adm-quick">
+      {!online && <p className="outline-sun rounded-xl bg-band p-3 font-bold">Không có mạng. Tin nhắn chưa gửi được.</p>}
+      {error && <p role="alert" className="font-bold text-primary">{error}</p>}
+      <div className="flex gap-3">
         {QUICK.map((q) => (
-          <div key={q.key} className="adm-quick__item">
-            <Button variant="secondary" aria-describedby={`vendor-key-${q.key}`} disabled={cannotSend} onClick={() => { void send(q.key, false); }}>{q.key}</Button>
-            <span id={`vendor-key-${q.key}`} className="adm-quick__caption">{q.caption}</span>
+          <div key={q.key} className="flex flex-1 flex-col items-stretch gap-1 text-center">
+            <Button variant="secondary" className="min-h-16 text-2xl" aria-describedby={`vendor-key-${q.key}`} disabled={cannotSend} onClick={() => { void send(q.key, false); }}>{q.key}</Button>
+            <span id={`vendor-key-${q.key}`} className="text-base text-muted-foreground">{q.caption}</span>
           </div>
         ))}
       </div>
-      <form className="adm-compose" onSubmit={(e) => { e.preventDefault(); void send(draft, true); }}>
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(draft, true); }}>
         <label htmlFor="vendor-msg" className="sr-only">Soạn tin nhắn</label>
-        <input id="vendor-msg" className="adm-input" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" placeholder="Soạn tin nhắn" disabled={!online} />
+        <input id="vendor-msg" className="outline-sun min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-base font-normal text-foreground aria-invalid:border-2 aria-invalid:border-primary" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" placeholder="Soạn tin nhắn" disabled={!online} />
         <Button type="submit" disabled={cannotSend}>Gửi</Button>
       </form>
     </main>

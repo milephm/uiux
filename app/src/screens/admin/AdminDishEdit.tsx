@@ -6,19 +6,18 @@ import { vnDate } from '../../domain/time';
 import { validateDish } from '../../domain/validate';
 import type { AdminDish } from '../../shared/api';
 import { useAdmin, useAdminNow } from '../../state/admin';
-import { ScreenHeader } from '../../ui/ScreenHeader';
-import { AdminNav } from './AdminNav';
+import { AdminShell } from './AdminShell';
 import { CorrectionNote, SaveBar } from './EditParts';
 import { errorOf } from './fieldErrors';
 import { CheckField, PairList, SelectField, SubstanceGroup, TextField } from './fields';
+import { PhotoFields } from './PhotoFields';
 import { useSave } from './useSave';
-import './admin.css';
 
 const AVAILABILITY: readonly (readonly [Dish['availability'], string])[] = [
   ['daily', 'Hằng ngày'], ['lunar_1_15', 'Mùng 1 và rằm'], ['on_request', 'Khi khách hỏi'],
 ];
 const SPICE: readonly (readonly [`${0 | 1 | 2 | 3}`, string])[] = [['0', '0'], ['1', '1'], ['2', '2'], ['3', '3']];
-const KNOWN = ['nameVi', 'sayIt', 'desc', 'price', 'spice', 'ingredients', 'contains', 'mayContain', 'removable', 'options', 'availability', 'vendorConfirmedOn', 'associationVerifiedOn', 'howToEat', 'listed'];
+const KNOWN = ['nameVi', 'sayIt', 'desc', 'price', 'spice', 'ingredients', 'contains', 'mayContain', 'removable', 'options', 'availability', 'vendorConfirmedOn', 'associationVerifiedOn', 'howToEat', 'listed', 'photo'];
 
 /** Everything the form edits; numbers stay text until saving so a half-typed value is not lost. */
 interface DishForm {
@@ -27,7 +26,7 @@ interface DishForm {
   datePrecision?: Dish['price']['datePrecision'];
   ingredients: Dish['ingredients']; contains: Substance[]; mayContain: Substance[]; removable: Substance[];
   options: OrderOption[]; availability: Dish['availability']; vendorConfirmedOn: string; associationVerifiedOn: string;
-  howToEat: Dish['howToEat']; listed: boolean;
+  howToEat: Dish['howToEat']; listed: boolean; photo: Dish['photo'];
 }
 
 const toForm = (d: Dish | null, today: string): DishForm => ({
@@ -36,7 +35,7 @@ const toForm = (d: Dish | null, today: string): DishForm => ({
   ...(d?.price.datePrecision !== undefined ? { datePrecision: d.price.datePrecision } : {}),
   spice: d ? `${d.spice}` : '0', ingredients: d?.ingredients ?? [], contains: d?.contains ?? [], mayContain: d?.mayContain ?? [], removable: d?.removable ?? [],
   options: d?.options ?? [], availability: d?.availability ?? 'daily', vendorConfirmedOn: d?.vendorConfirmedOn ?? '',
-  associationVerifiedOn: d?.associationVerifiedOn ?? '', howToEat: d?.howToEat ?? [], listed: d?.listed ?? false,
+  associationVerifiedOn: d?.associationVerifiedOn ?? '', howToEat: d?.howToEat ?? [], listed: d?.listed ?? false, photo: d?.photo,
 });
 
 /** A typed number, or NaN (which the validator refuses) when the box is empty or not a number. */
@@ -65,7 +64,7 @@ function toDoc(f: DishForm, id: string, stallId: string): unknown {
     options: withOptionIds(f.options), availability: f.availability,
     ...(f.vendorConfirmedOn === '' ? {} : { vendorConfirmedOn: f.vendorConfirmedOn }),
     ...(f.associationVerifiedOn === '' ? {} : { associationVerifiedOn: f.associationVerifiedOn }),
-    howToEat: f.howToEat, listed: f.listed,
+    howToEat: f.howToEat, listed: f.listed, ...(f.photo ? { photo: f.photo } : {}),
   };
 }
 
@@ -82,19 +81,15 @@ export default function AdminDishEdit() {
 
   if (!stall || (dishId !== undefined && !dish)) {
     return (
-      <main className="screen adm" lang="vi">
-        <ScreenHeader title="Sửa món" back backLabel="Quay lại" />
-        <AdminNav />
-        <p role="alert" className="adm-error">{dishId === undefined ? 'Không tìm thấy quán này.' : 'Không tìm thấy món này.'}</p>
-      </main>
+      <AdminShell title="Sửa món" back>
+        <p role="alert" className="text-sm font-bold text-primary">{dishId === undefined ? 'Không tìm thấy quán này.' : 'Không tìm thấy món này.'}</p>
+      </AdminShell>
     );
   }
   return (
-    <main className="screen adm" lang="vi">
-      <ScreenHeader title={dish ? `${dish.nameVi} – ${stall.name}` : `Thêm món – ${stall.name}`} back backLabel="Quay lại" />
-      <AdminNav />
+    <AdminShell title={dish ? `${dish.nameVi} – ${stall.name}` : `Thêm món – ${stall.name}`} back>
       <DishForm key={`${dishId ?? 'new'}-${String(reloads)}`} dish={dish} stallId={stall.id} onReload={dish ? () => { void reload(); } : undefined} />
-    </main>
+    </AdminShell>
   );
 }
 
@@ -127,7 +122,7 @@ function DishForm({ dish, stallId, onReload }: { dish: AdminDish | null; stallId
   const e = (path: string) => errorOf(errors, path);
 
   return (
-    <form noValidate className="adm-form" onSubmit={(ev) => { ev.preventDefault(); void save.submit(); }}>
+    <form noValidate className="grid gap-4 min-[900px]:grid-cols-2 min-[900px]:items-start" onSubmit={(ev) => { ev.preventDefault(); void save.submit(); }}>
       {correction && <CorrectionNote correction={correction} />}
       <TextField label="Tên món (VI)" value={form.nameVi} error={e('nameVi')} onChange={(v) => { set('nameVi', v); }} />
       <TextField label="Cách đọc" value={form.sayIt} error={e('sayIt')} onChange={(v) => { set('sayIt', v); }} />
@@ -147,6 +142,7 @@ function DishForm({ dish, stallId, onReload }: { dish: AdminDish | null; stallId
       <TextField label="Ngày quán xác nhận" type="date" value={form.vendorConfirmedOn} error={e('vendorConfirmedOn')} onChange={(v) => { set('vendorConfirmedOn', v); }} />
       <TextField label="Ngày Hội kiểm tra" type="date" value={form.associationVerifiedOn} error={e('associationVerifiedOn')} onChange={(v) => { set('associationVerifiedOn', v); }} />
       <PairList label="Cách ăn" items={form.howToEat} errors={errors} path="howToEat" order={['en', 'vi']} make={() => ({ en: '', vi: '' })} onChange={(v) => { set('howToEat', v); }} />
+      <PhotoFields value={form.photo} errors={errors} allowLogo={false} today={today} onChange={(v) => { set('photo', v); }} />
       <CheckField label="Đang hiển thị cho khách" checked={form.listed} onChange={(v) => { set('listed', v); }} />
       <SaveBar save={save} known={KNOWN} onReload={onReload} />
     </form>

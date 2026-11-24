@@ -1,38 +1,42 @@
-/* StallMap: Leaflet's own layers stay inside the map (their z-indexes reach 1000). */
+/* StallMap: Leaflet builds these elements itself, so they are styled here, from the theme's tokens.
+   Leaflet's own layers stay inside the map (their z-indexes reach 1000). */
 .stall-map {
   position: relative; isolation: isolate; z-index: 0;
   width: 100%; aspect-ratio: 1 / 1;
-  background: var(--surface-warm); border: var(--outline); border-radius: var(--radius-card); overflow: hidden;
+  background: var(--band); border: 1px solid var(--border); border-radius: 1rem; overflow: hidden;
   font: inherit;
 }
+[data-sun="true"] .stall-map { border: 2px solid var(--foreground); }
 .stall-map--picker { aspect-ratio: 4 / 3; cursor: crosshair; }
-.stall-map:focus-visible { outline: var(--focus-w) solid var(--ink); outline-offset: 2px; }
+.stall-map:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 
 /* The marker element is only a holder; the pin is the button inside it. */
 .stall-map__marker { background: none; border: 0; }
+/* The map's tiles are light in every mode, so a pin keeps light values too. */
 .stall-map__pin {
   pointer-events: auto;
   display: inline-flex; align-items: center; justify-content: center; gap: 2px;
-  min-width: var(--touch-min); min-height: var(--touch-min);
-  padding: 0 var(--space-2);
+  min-width: 44px; min-height: 44px;
+  padding: 0 0.5rem;
   transform: translate(calc(-50% + 22px), 0); /* centred on the place even when wider than 44 px */
-  border: var(--outline); border-radius: var(--radius-pill);
-  background: var(--surface); color: var(--ink);
-  font: inherit; font-size: var(--t-label); line-height: var(--t-label-lh); font-weight: var(--w-bold);
+  border: 2px solid #1C1C1A; border-radius: 999px;
+  background: #FFFFFF; color: #1C1C1A;
+  font: inherit; font-size: 0.875rem; line-height: 1.25rem; font-weight: 700;
   white-space: nowrap; cursor: pointer;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
 }
-.stall-map__pin:focus-visible { outline: var(--focus-w) solid var(--ink); outline-offset: 2px; }
-.stall-map__pin--open { border-color: var(--ok); }
-.stall-map__pin--open svg { color: var(--ok); }
-.stall-map__pin--on { background: var(--ink); color: var(--surface); }
+.stall-map__pin:focus-visible { outline: 3px solid #1C1C1A; outline-offset: 2px; }
+.stall-map__pin--open { border-color: #1F5F27; }
+.stall-map__pin--open svg { color: #1F5F27; }
+.stall-map__pin--on { background: #1C1C1A; color: #FFFFFF; }
 .stall-map__pin--on svg { color: inherit; }
 
-.stall-map__route { stroke: var(--primary); stroke-width: 5; stroke-opacity: 0.85; fill: none; }
+.stall-map__route { stroke: #CE221B; stroke-width: 5; stroke-opacity: 0.85; fill: none; }
 
 .stall-map__picked {
-  background: var(--primary); border: 3px solid var(--surface); border-radius: 50%;
-  box-shadow: 0 0 0 var(--outline-w) var(--ink);
+  background: #CE221B; border: 3px solid #FFFFFF; border-radius: 50%;
+  box-shadow: 0 0 0 2px #1C1C1A;
 }
 
-.stall-map .leaflet-control-attribution { font-size: var(--t-small); }
-.stall-map .leaflet-control-attribution a { color: var(--ink); }
+.stall-map .leaflet-control-attribution { font-size: 0.75rem; }
+.stall-map .leaflet-control-attribution a { color: #1C1C1A; }

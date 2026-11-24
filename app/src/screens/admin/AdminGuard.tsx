@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAdmin } from '../../state/admin';
 import { Button } from '../../ui/Button';
-import './admin.css';
 
 const EVERY_MS = 10_000;
 
@@ -24,7 +23,7 @@ export function AdminGuard({ children }: { children: ReactNode }) {
   if (status === 'out') return <Navigate to="/admin/login" replace state={{ from: location.pathname + location.search }} />;
   if (hasOverview) return <>{children}</>;
   return (
-    <main className="screen adm" lang="vi">
+    <main lang="vi" className="mx-auto flex min-h-dvh w-full max-w-[30rem] flex-col items-start gap-4 p-4">
       {loadFailed ? (
         <>
           <p role="alert">Chưa tải được dữ liệu. Thử lại sau.</p>

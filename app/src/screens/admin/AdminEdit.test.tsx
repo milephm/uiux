@@ -267,13 +267,130 @@ test('ticking "Có chứa: lạc (đậu phộng)" adds peanut to contains', asy
   expect(bodyOf('PUT /api/admin/dishes/pho-bo').dish.mayContain).toEqual([]);
 });
 
-test('the stalls table has "Sửa", "Hiển thị" and "Thêm quán"', async () => {
+test('the stalls list opens each editor, says which stall is hidden from visitors, and has "Thêm quán"', async () => {
   const base = overview();
   mockApi('GET /api/admin/overview', 200, { ...base, stalls: base.stalls.map((s) => (s.id === 's02' ? { ...s, listed: false } : s)) });
   renderApp('/admin');
-  const row = await screen.findByRole('row', { name: /Bánh mì Anh Phúc/ });
-  expect(within(row).getByText('Không')).toBeInTheDocument();
-  expect(within(row).getByRole('link', { name: 'Sửa quán Bánh mì Anh Phúc' })).toHaveAttribute('href', '/admin/stalls/s02');
-  expect(within(screen.getByRole('row', { name: /Phở Cô Hồng/ })).getByText('Có')).toBeInTheDocument();
+  const hidden = await screen.findByRole('link', { name: /Bánh mì Anh Phúc/ });
+  expect(hidden).toHaveAttribute('href', '/admin/stalls/s02');
+  expect(hidden).toHaveTextContent('đang ẩn với khách');
+  expect(screen.getByRole('link', { name: /Phở Cô Hồng/ })).not.toHaveTextContent('đang ẩn với khách');
   expect(screen.getByRole('link', { name: 'Thêm quán' })).toHaveAttribute('href', '/admin/stalls/new');
+});
+
+// --- photos in the editors ---
+
+/** Signs in and mocks the save of stall `s01` (which has a fixture photo) or `s03` (which has none). */
+function stallPhotoSetup(id: 's01' | 's03') {
+  const o = overview();
+  const stall = o.stalls.find((s) => s.id === id)!;
+  mockApi('GET /api/admin/overview', 200, o);
+  mockApi(`PUT /api/admin/stalls/${id}`, 200, { stall: { ...stall, updatedAt: '2026-11-24T00:00:00.000Z' } });
+  return stall;
+}
+const savedStall = (id: string) => bodyOf(`PUT /api/admin/stalls/${id}`).stall as { photo?: Record<string, unknown> };
+
+test('saving a stall without touching the photo group keeps its photo', async () => {
+  const user = userEvent.setup();
+  const stall = stallPhotoSetup('s01');
+  renderApp('/admin/stalls/s01');
+  expect(await screen.findByLabelText('Địa chỉ ảnh')).toHaveValue('/photos/s01-large.webp');
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText('Đã lưu.')).toBeInTheDocument();
+  expect(savedStall('s01').photo).toEqual(stall.photo);
+});
+
+test('typing a photo address and a source saves them with today\'s date', async () => {
+  const user = userEvent.setup();
+  stallPhotoSetup('s03');
+  renderApp('/admin/stalls/s03');
+  const group = within(await screen.findByRole('group', { name: 'Ảnh' }));
+  expect(group.getByLabelText('Địa chỉ ảnh')).toHaveValue('');
+  await user.type(group.getByLabelText('Địa chỉ ảnh'), 'https://example.com/xoi.jpg');
+  await user.type(group.getByLabelText('Nguồn'), 'trang của quán');
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText('Đã lưu.')).toBeInTheDocument();
+  expect(savedStall('s03').photo).toEqual({ src: 'https://example.com/xoi.jpg', source: 'trang của quán', fetchedOn: '2026-11-24' });
+});
+
+test('emptying the address removes the photo', async () => {
+  const user = userEvent.setup();
+  stallPhotoSetup('s01');
+  renderApp('/admin/stalls/s01');
+  await user.clear(await screen.findByLabelText('Địa chỉ ảnh'));
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText('Đã lưu.')).toBeInTheDocument();
+  expect('photo' in savedStall('s01')).toBe(false);
+});
+
+test('changing the address drops the old thumbnail and width, which belonged to the old picture', async () => {
+  const user = userEvent.setup();
+  stallPhotoSetup('s01');
+  renderApp('/admin/stalls/s01');
+  const address = await screen.findByLabelText('Địa chỉ ảnh');
+  await user.clear(address);
+  await user.type(address, 'https://example.com/new.jpg');
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText('Đã lưu.')).toBeInTheDocument();
+  expect(savedStall('s01').photo).toEqual({ src: 'https://example.com/new.jpg', source: 'test image', fetchedOn: '2026-11-24' });
+});
+
+test('an address that is not a picture address is refused next to its field and nothing is sent', async () => {
+  const user = userEvent.setup();
+  stallPhotoSetup('s03');
+  renderApp('/admin/stalls/s03');
+  const address = await screen.findByLabelText('Địa chỉ ảnh');
+  await user.type(address, 'http://example.com/a.jpg');
+  await user.type(screen.getByLabelText('Nguồn'), 'x');
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(address).toHaveAttribute('aria-invalid', 'true');
+  expect(address).toHaveAccessibleDescription(/https:\/\/ hoặc \/photos\//);
+  expect(lastBody('PUT /api/admin/stalls/s03')).toBeUndefined();
+});
+
+test('a photo with no source is refused next to "Nguồn"', async () => {
+  const user = userEvent.setup();
+  stallPhotoSetup('s03');
+  renderApp('/admin/stalls/s03');
+  await user.type(await screen.findByLabelText('Địa chỉ ảnh'), 'https://example.com/a.jpg');
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(screen.getByLabelText('Nguồn')).toHaveAttribute('aria-invalid', 'true');
+  expect(lastBody('PUT /api/admin/stalls/s03')).toBeUndefined();
+});
+
+test('a stall can be marked as showing a logo; the dish editor has no such box', async () => {
+  const user = userEvent.setup();
+  stallPhotoSetup('s01');
+  const stallPage = renderApp('/admin/stalls/s01');
+  await user.click(await screen.findByRole('checkbox', { name: 'Đây là logo' }));
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText('Đã lưu.')).toBeInTheDocument();
+  expect(savedStall('s01').photo).toMatchObject({ kind: 'logo', src: '/photos/s01-large.webp', thumb: '/photos/s01-thumb.webp' });
+  stallPage.unmount();
+  dishSetup();
+  renderApp('/admin/dishes/pho-bo');
+  expect(await screen.findByLabelText('Địa chỉ ảnh')).toHaveValue('/photos/pho-bo-large.webp');
+  expect(screen.queryByRole('checkbox', { name: 'Đây là logo' })).toBeNull();
+});
+
+test('saving a dish keeps its photo, and the group shows a preview of it', async () => {
+  const user = userEvent.setup();
+  const o = dishSetup();
+  renderApp('/admin/dishes/pho-bo');
+  const group = within(await screen.findByRole('group', { name: 'Ảnh' }));
+  expect(group.getByRole('img', { name: 'Xem trước ảnh' })).toHaveAttribute('src', '/photos/pho-bo-thumb.webp');
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText('Đã lưu.')).toBeInTheDocument();
+  expect(bodyOf('PUT /api/admin/dishes/pho-bo').dish.photo).toEqual(o.dishes[0].photo);
+});
+
+test('a server refusal of the photo address shows under the address', async () => {
+  const user = userEvent.setup();
+  const o = overview();
+  mockApi('GET /api/admin/overview', 200, o);
+  mockApi('PUT /api/admin/stalls/s01', 400, { error: { code: 'invalid', message: 'x', fields: { 'photo.src': 'Địa chỉ ảnh không dùng được.' } } });
+  renderApp('/admin/stalls/s01');
+  await user.click(await screen.findByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText('Địa chỉ ảnh không dùng được.')).toBeInTheDocument();
+  expect(screen.getByLabelText('Địa chỉ ảnh')).toHaveAttribute('aria-invalid', 'true');
 });

@@ -8,10 +8,8 @@ import { formatDate, formatPrice } from '../../ui/format';
 import { useAdmin } from '../../state/admin';
 import { Button } from '../../ui/Button';
 import { ButtonLink } from '../../ui/ButtonLink';
-import { ScreenHeader } from '../../ui/ScreenHeader';
-import { AdminNav } from './AdminNav';
+import { AdminShell } from './AdminShell';
 import { pendingFirst } from './pendingFirst';
-import './admin.css';
 
 const CATEGORY: Record<NonNullable<Correction['category']>, string> = {
   price: 'Giá', hours: 'Giờ bán', ingredients: 'Nguyên liệu', other: 'Khác',
@@ -62,37 +60,35 @@ export default function AdminCorrections() {
   };
 
   return (
-    <main className="screen adm" lang="vi">
-      <ScreenHeader title="Góp ý sửa thông tin" back backLabel="Quay lại" />
-      <AdminNav />
-      {error && <p role="alert" className="adm-error">{error}</p>}
-      {!hasPending && <p className="adm-empty">Không có mục nào đang chờ.</p>}
-      <ul className="adm-list">
+    <AdminShell title="Góp ý sửa thông tin">
+      {error && <p role="alert" className="text-sm font-bold text-primary">{error}</p>}
+      {!hasPending && <p className="text-muted-foreground">Không có mục nào đang chờ.</p>}
+      <ul className="m-0 grid list-none gap-3 p-0 min-[900px]:grid-cols-2">
         {items.map((c) => (
-          <li key={c.id} className="adm-item">
-            <p className="adm-item__title">
+          <li key={c.id} className="outline-sun flex flex-col gap-2 rounded-2xl bg-card p-4">
+            <p className="font-bold">
               {stallName(c.stallId)}
               {c.dishId && ` · ${dishName(c.dishId)}`}
             </p>
             <p>{c.text}</p>
-            <p className="adm-item__meta">
+            <p className="text-sm text-muted-foreground">
               <span>{c.source === 'regular' ? 'Khách quen' : 'Du khách'}</span>
               {c.category && <span> · {CATEGORY[c.category]}</span>}
               <span> · {when(c.createdAt)}</span>
             </p>
             {c.status === 'pending' ? (
               <>
-                <p className="adm-item__meta">Khách đang thấy: {currentValues(c, overview)}</p>
-                <div className="adm-actions">
+                <p className="text-sm text-muted-foreground">Khách đang thấy: {currentValues(c, overview)}</p>
+                <div className="flex flex-wrap gap-2">
                   <ButtonLink variant="ok" to={editorOf(c)}>Sửa và duyệt</ButtonLink>
                   <Button variant="danger-outline" disabled={busyId === c.id} onClick={() => { void decide(c.id, 'rejected'); }}>Từ chối</Button>
                 </div>
               </>
             ) : (
-              <div className="adm-decided">
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className={`adm-outcome${c.status === 'rejected' ? ' adm-outcome--no' : ''}`}>{OUTCOME[c.status]}</p>
-                  {c.resolvedAt && <p className="adm-item__meta">{c.resolvedBy ?? ''} · {when(c.resolvedAt)}</p>}
+                  <p className={`font-bold ${c.status === 'rejected' ? 'text-muted-foreground' : 'text-ok'}`}>{OUTCOME[c.status]}</p>
+                  {c.resolvedAt && <p className="text-sm text-muted-foreground">{c.resolvedBy ?? ''} · {when(c.resolvedAt)}</p>}
                 </div>
                 {/* An approved item has no undo: the edit it came with is not rolled back. */}
                 {c.status === 'rejected' && (
@@ -103,6 +99,6 @@ export default function AdminCorrections() {
           </li>
         ))}
       </ul>
-    </main>
+    </AdminShell>
   );
 }

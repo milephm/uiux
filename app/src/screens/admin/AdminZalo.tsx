@@ -5,9 +5,7 @@ import { displayStatus, latestUpdate, statusLine } from '../../domain/status';
 import { vnTime } from '../../domain/time';
 import { useAdmin, useAdminNow } from '../../state/admin';
 import { Button } from '../../ui/Button';
-import { ScreenHeader } from '../../ui/ScreenHeader';
-import { AdminNav } from './AdminNav';
-import './admin.css';
+import { AdminShell } from './AdminShell';
 
 const GENERIC_ERROR = 'Chưa gửi được. Thử lại sau.';
 const QUICK = [
@@ -67,68 +65,66 @@ export default function AdminZalo() {
   const line = stall && statusLine('vi', displayStatus(stall, latestUpdate(overview?.latestUpdates ?? [], stall.id), now));
 
   return (
-    <main className="screen adm" lang="vi">
-      <ScreenHeader title="Zalo (giả lập)" back backLabel="Quay lại" />
-      <AdminNav />
-      <section className="adm-section" aria-labelledby="zalo-vendor">
+    <AdminShell title="Zalo (giả lập)">
+      <section className="flex flex-col gap-3" aria-labelledby="zalo-vendor">
         <h2 id="zalo-vendor">Chủ quán nhắn Hội</h2>
-        <div className="adm-field">
+        <div className="flex flex-col gap-1 text-sm font-semibold">
           <label htmlFor="zalo-stall">Quán</label>
-          <select id="zalo-stall" className="adm-input" value={stallId ?? ''} onChange={(e) => { setChosen(e.target.value); setError(null); }}>
+          <select id="zalo-stall" className="outline-sun min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-base font-normal text-foreground aria-invalid:border-2 aria-invalid:border-primary" value={stallId ?? ''} onChange={(e) => { setChosen(e.target.value); setError(null); }}>
             {stalls.map((s) => <option key={s.id} value={s.id}>#{s.number} {s.name}</option>)}
           </select>
         </div>
         <div role="log" aria-label="Tin nhắn trao đổi">
-          <ul className="adm-thread" ref={threadRef}>
+          <ul className="outline-sun m-0 flex max-h-[38vh] min-h-30 list-none flex-col gap-2 overflow-y-auto rounded-2xl border border-border bg-background p-3" ref={threadRef}>
             {thread.flatMap((m) => [
-              <li key={`${m.id}-v`} className="adm-msg adm-msg--vendor">
+              <li key={`${m.id}-v`} className="outline-sun flex max-w-[90%] flex-col rounded-xl border border-border px-3 py-2 text-lg leading-6 self-end bg-ok-tint">
                 <span>{m.text}</span>
-                <span className="adm-msg__time">{vnTime(new Date(m.at))}</span>
+                <span className="text-sm text-muted-foreground">{vnTime(new Date(m.at))}</span>
               </li>,
-              <li key={`${m.id}-s`} className="adm-msg adm-msg--service">
+              <li key={`${m.id}-s`} className="outline-sun flex max-w-[90%] flex-col rounded-xl border border-border px-3 py-2 text-lg leading-6 self-start bg-card">
                 <span>{m.reply}</span>
-                <span className="adm-msg__time">{vnTime(new Date(m.at))}</span>
+                <span className="text-sm text-muted-foreground">{vnTime(new Date(m.at))}</span>
               </li>,
             ])}
           </ul>
         </div>
-        <div className="adm-quick">
+        <div className="flex gap-3">
           {QUICK.map((q) => (
-            <div key={q.key} className="adm-quick__item">
+            <div key={q.key} className="flex flex-1 flex-col items-stretch gap-1 text-center">
               <Button variant="secondary" aria-describedby={`zalo-key-${q.key}`} disabled={busy} onClick={() => { void send(q.key); }}>{q.key}</Button>
-              <span id={`zalo-key-${q.key}`} className="adm-quick__caption">{q.caption}</span>
+              <span id={`zalo-key-${q.key}`} className="text-base text-muted-foreground">{q.caption}</span>
             </div>
           ))}
         </div>
-        <form className="adm-compose" onSubmit={submit}>
+        <form className="flex gap-2" onSubmit={submit}>
           <label htmlFor="zalo-msg" className="sr-only">Tin nhắn</label>
-          <input id="zalo-msg" className="adm-input" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" placeholder="Soạn tin nhắn" />
+          <input id="zalo-msg" className="outline-sun min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-base font-normal text-foreground aria-invalid:border-2 aria-invalid:border-primary" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" placeholder="Soạn tin nhắn" />
           <Button type="submit" disabled={busy}>Gửi</Button>
         </form>
-        {error !== null && <p role="alert" className="adm-error">{error}</p>}
+        {error !== null && <p role="alert" className="text-sm font-bold text-primary">{error}</p>}
         {stall && (
-          <section className="adm-seen">
-            <h3 className="adm-seen__title">Khách đang thấy:</h3>
-            <p className="adm-item__title">{stall.name}</p>
+          <section className="outline-sun rounded-2xl bg-danger-tint p-4">
+            <h3 className="text-lg font-extrabold">Khách đang thấy:</h3>
+            <p className="font-bold">{stall.name}</p>
             <p>{line}</p>
           </section>
         )}
       </section>
-      <section className="adm-section" aria-labelledby="zalo-oa">
+      <section className="flex flex-col gap-3" aria-labelledby="zalo-oa">
         <h2 id="zalo-oa">Zalo của Hội</h2>
         {association.length === 0 ? (
           <p>Chưa có tin nào.</p>
         ) : (
-          <ul className="adm-list">
+          <ul className="m-0 grid list-none gap-3 p-0 min-[900px]:grid-cols-2">
             {association.map((m) => (
-              <li key={m.id} className="adm-msg adm-msg--service">
+              <li key={m.id} className="outline-sun flex max-w-[90%] flex-col rounded-xl border border-border px-3 py-2 text-lg leading-6 self-start bg-card">
                 <span>{m.text}</span>
-                <span className="adm-msg__time">{vnTime(new Date(m.createdAt))}</span>
+                <span className="text-sm text-muted-foreground">{vnTime(new Date(m.createdAt))}</span>
               </li>
             ))}
           </ul>
         )}
       </section>
-    </main>
+    </AdminShell>
   );
 }
