@@ -1,4 +1,5 @@
 import type { Bilingual, Dataset, Dish, Ingredient, OwnerTerm, Stall, StallArt, Substance } from '../domain/types';
+import { DEMO_PHOTOS } from './photos.ts';
 
 // The 12 demo places: real places in Hanoi's Old Quarter (docs/demo-data/README.md).
 // Name, address, position, hours, dish names and prices come from the files in docs/demo-data/ and nowhere else.
@@ -756,4 +757,7 @@ export const DEMO_DISHES: Dish[] = [
   }),
 ];
 
-export const DEMO: Dataset = { stalls: DEMO_STALLS, dishes: DEMO_DISHES };
+/** Attaches the photo fetched for a stall or dish (docs/demo-data/photos.json), when there is one. */
+const withPhoto = <T extends { id: string }>(x: T): T => (DEMO_PHOTOS[x.id] ? { ...x, photo: DEMO_PHOTOS[x.id] } : x);
+
+export const DEMO: Dataset = { stalls: DEMO_STALLS.map(withPhoto), dishes: DEMO_DISHES.map(withPhoto) };

@@ -42,3 +42,22 @@ Every fact about a place in it comes from the files in this folder. Collected in
 - **Nothing is confirmed.** Demo dishes have no `vendorConfirmedOn` or `associationVerifiedOn`, so no demo dish is ever labelled "Fits"; the best is "Ask first". Every demo stall and dish page shows "Demo data · ingredients follow the usual recipe and are not confirmed by this stall".
 - **Neutral where no source speaks.** `busyHours` and `extras` empty, `cashOnly` false (no source says cash only for these 12), `allowOwnerPhotos` false, `untilSoldOut` false, `howToEat` only where a source describes it. `ownerTerm` is "cô" for Cô Là, "bà" for Bà Thìn and the neutral "anh/chị" for the rest. `kind`, `desc`, `sayIt` and `art` are written by us and describe the dish, not the place.
 - The places have not opted in. This is acceptable for a course demonstration with the demo line shown, not for a public launch.
+
+## Photos
+
+Added on 24 November 2026 for the redesign. The product owner's decision: photos come from beFood and from each shop's own official channels, because the plan is to partner with these shops later.
+
+| File | What it is |
+|---|---|
+| `photos.json` | The manifest: for each stall or dish with a photo, its `source` ("beFood" or "shop website"), the `page` it was found on and the `image` address; `item` is the menu item's name for a dish. `notFound` lists every stall and dish without a photo, what was looked for and where. `fetched` is the date. |
+| `app/public/photos/{id}-thumb.webp`, `{id}-large.webp` | The photos as the app serves them: about 240 px and at most 800 px on the long side, never enlarged, the large one at most 80 KB. |
+| `app/src/demo/photos.ts` | The photo record of each stall and dish, written by the script and attached in `places.ts`. |
+
+Rules:
+
+- **Only two kinds of source.** The public beFood restaurant page of the place (the address in its extract's `source`; one request per place, no search API, no account) and the shop's own website. Press, guide and review photos are not used: they are not the shop's own.
+- **A dish photo is that menu item at that shop.** On beFood the item is matched to the dish by name, the same way prices are (trimmed, case-folded); an item that shows beFood's placeholder picture has no photo. On a shop's site a photo is used only when the site itself says which dish it shows, as on a product page.
+- **A stall's photo is the shop's logo or banner.** For a beFood place it is the restaurant image of its listing (stored as a banner that fills its frame); for a shop with a website it is the site's logo (`"kind": "logo"`, shown whole on white).
+- **Not found** (see `notFound` in `photos.json`): Bánh Cuốn Thanh Vân has no beFood page in our data and no website of its own, so the stall and its three dishes keep the drawing. Bún Chả Ta's site has a logo, but its dish photos sit in an uncaptioned gallery, so its four dishes keep the drawing.
+- **To refresh**, from `app/`: `npm run photos:manifest`, then `npm run photos:fetch`. Both are run by hand; nothing is fetched during a build, a test or at run time.
+- **Whose they are.** The photos belong to beFood or to the shops. Like the rest of the demo data, this is acceptable for a course demonstration with the demo line shown, not for a public launch: each shop must give permission first (`docs/roadmap.md`).

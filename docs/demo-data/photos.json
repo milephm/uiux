@@ -1,0 +1,511 @@
+{
+ "fetched": "2026-11-24",
+ "photos": [
+  {
+   "id": "d01",
+   "type": "stall",
+   "kind": "logo",
+   "source": "shop website",
+   "page": "https://www.bunchata.com/",
+   "image": "https://www.bunchata.com/Logo/Bun_cha_ta_hanoi.jpg"
+  },
+  {
+   "id": "d02",
+   "type": "stall",
+   "kind": "logo",
+   "source": "shop website",
+   "page": "https://cafegiang.vn/",
+   "image": "https://cdn.hstatic.net/themes/200001193925/1001500650/14/logo.png"
+  },
+  {
+   "id": "d02-cafe-trung",
+   "type": "dish",
+   "item": "Cafe trứng",
+   "source": "shop website",
+   "page": "https://cafegiang.vn/products/cafe-trung",
+   "image": "https://cdn.hstatic.net/products/200001193925/cafe_tr_ng_611c069c79724dbb92365996e178ae59_grande.png"
+  },
+  {
+   "id": "d02-cacao-trung",
+   "type": "dish",
+   "item": "Cacao trứng",
+   "source": "shop website",
+   "page": "https://cafegiang.vn/products/cacao-trung",
+   "image": "https://cdn.hstatic.net/products/200001193925/cacao_tr_ng_582a69fe7f1249339816aa4e86c06675_grande.png"
+  },
+  {
+   "id": "d02-kem-trung",
+   "type": "dish",
+   "item": "Kem trứng (chọn vị)",
+   "source": "shop website",
+   "page": "https://cafegiang.vn/products/kem-trung-chon-vi",
+   "image": "https://cdn.hstatic.net/products/200001193925/ctn09449_7768a72391c64276a5016d6d8fca7f6c_grande.png"
+  },
+  {
+   "id": "d02-que-trung-cafe",
+   "type": "dish",
+   "item": "Quế trứng cafe",
+   "source": "shop website",
+   "page": "https://cafegiang.vn/products/que-trung-cafe",
+   "image": "https://cdn.hstatic.net/products/200001193925/ctn09421_1fe8ac404bf948c3ba3a77195a842db6_grande.png"
+  },
+  {
+   "id": "d02-matcha-trung",
+   "type": "dish",
+   "item": "Matcha trứng",
+   "source": "shop website",
+   "page": "https://cafegiang.vn/products/matcha-trung",
+   "image": "https://cdn.hstatic.net/products/200001193925/ctn09577_a1a8f14e45d84c82a27b2ab2642d9b9b_grande.png"
+  },
+  {
+   "id": "d02-cafe-sua",
+   "type": "dish",
+   "item": "Cafe sữa",
+   "source": "shop website",
+   "page": "https://cafegiang.vn/products/cafe-sua",
+   "image": "https://cdn.hstatic.net/products/200001193925/ctn09342_fefd11c50b884167a98c842bfefa7243_grande.png"
+  },
+  {
+   "id": "d04",
+   "type": "stall",
+   "kind": "photo",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bun-cha-dac-kim-duong-thanh-1286",
+   "image": "https://media.be.com.vn/bizops/image/e2ec3798-e304-11f0-8021-922c9d42c616/resized_thumbnail_w480_h480"
+  },
+  {
+   "id": "d04-bun-cha",
+   "type": "dish",
+   "item": "Bún chả",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bun-cha-dac-kim-duong-thanh-1286",
+   "image": "https://media.be.com.vn/bizops/image/60ed2785-40cf-11ee-bfaa-82e52b34e173/original"
+  },
+  {
+   "id": "d04-nem-cua-be",
+   "type": "dish",
+   "item": "Nem cua bể",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bun-cha-dac-kim-duong-thanh-1286",
+   "image": "https://media.be.com.vn/bizops/image/6dd52be6-40cf-11ee-b2af-3ea2e1c5510b/original"
+  },
+  {
+   "id": "d04-bun-nem",
+   "type": "dish",
+   "item": "Bún nem",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bun-cha-dac-kim-duong-thanh-1286",
+   "image": "https://media.be.com.vn/bizops/image/7877169b-40cf-11ee-b2af-3ea2e1c5510b/original"
+  },
+  {
+   "id": "d05",
+   "type": "stall",
+   "kind": "photo",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bach-phuong-bun-bo-nam-bo-hang-dieu-1254",
+   "image": "https://media.be.com.vn/bizops/image/f86e4516-e855-11f0-9063-66448d787802/resized_thumbnail_w480_h480"
+  },
+  {
+   "id": "d05-bun-bo-nam-bo",
+   "type": "dish",
+   "item": "Bún bò Nam Bộ",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bach-phuong-bun-bo-nam-bo-hang-dieu-1254",
+   "image": "https://media.be.com.vn/bizops/image/fd2beb4c-a64f-11ef-8510-8ea7808cbcf4/original"
+  },
+  {
+   "id": "d05-bun-bo-nam-bo-dac-biet",
+   "type": "dish",
+   "item": "Bún bò Nam Bộ đặc biệt",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bach-phuong-bun-bo-nam-bo-hang-dieu-1254",
+   "image": "https://media.be.com.vn/bizops/image/fba1d649-a64f-11ef-81cc-d24fde1987a0/original"
+  },
+  {
+   "id": "d05-ga-ac-tan",
+   "type": "dish",
+   "item": "Gà ác tần thuốc bắc",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bach-phuong-bun-bo-nam-bo-hang-dieu-1254",
+   "image": "https://media.be.com.vn/bizops/image/06f9ba00-a650-11ef-8510-8ea7808cbcf4/original"
+  },
+  {
+   "id": "d05-nem-chua-ran",
+   "type": "dish",
+   "item": "Nem chua rán",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bach-phuong-bun-bo-nam-bo-hang-dieu-1254",
+   "image": "https://media.be.com.vn/bizops/image/9c27231c-a650-11ef-8510-8ea7808cbcf4/original"
+  },
+  {
+   "id": "d05-nem-chua",
+   "type": "dish",
+   "item": "Nem chua - 1 cặp",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bach-phuong-bun-bo-nam-bo-hang-dieu-1254",
+   "image": "https://media.be.com.vn/bizops/image/355adc34-a650-11ef-bd66-b239c83a8124/original"
+  },
+  {
+   "id": "d05-gio",
+   "type": "dish",
+   "item": "Giò - 1 cặp",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bach-phuong-bun-bo-nam-bo-hang-dieu-1254",
+   "image": "https://media.be.com.vn/bizops/image/2c84f4f5-a650-11ef-8d88-0695c6df6d37/original"
+  },
+  {
+   "id": "d06",
+   "type": "stall",
+   "kind": "photo",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/banh-mi-bami-bread-hang-bac-25618",
+   "image": "https://media.be.com.vn/bizops/image/63354372-a296-11f0-8021-922c9d42c616/resized_thumbnail_w480_h480"
+  },
+  {
+   "id": "d06-pate-ruoc-hanh-phi",
+   "type": "dish",
+   "item": "Bánh mì pate ruốc hành phi",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/banh-mi-bami-bread-hang-bac-25618",
+   "image": "https://media.be.com.vn/bizops/image/9a2c670c-df0a-11f1-8db8-3e6660809d72/original"
+  },
+  {
+   "id": "d06-hoi-an-dac-biet",
+   "type": "dish",
+   "item": "Bánh mì Hội An đặc biệt",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/banh-mi-bami-bread-hang-bac-25618",
+   "image": "https://media.be.com.vn/bizops/image/75261bcc-df0a-11f1-8db8-3e6660809d72/original"
+  },
+  {
+   "id": "d06-pho-mai-hoi-an",
+   "type": "dish",
+   "item": "Bánh mì phô mai Hội An",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/banh-mi-bami-bread-hang-bac-25618",
+   "image": "https://media.be.com.vn/bizops/image/f16ebd0c-4b85-11f1-b197-ce3d3ce291c1/original"
+  },
+  {
+   "id": "d06-pate-trung",
+   "type": "dish",
+   "item": "Bánh mì pate trứng",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/banh-mi-bami-bread-hang-bac-25618",
+   "image": "https://media.be.com.vn/bizops/image/7f4ed894-df0a-11f1-8d18-dadbc64f7918/original"
+  },
+  {
+   "id": "d06-ga-nuong-sa",
+   "type": "dish",
+   "item": "Bánh mì gà nướng sả",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/banh-mi-bami-bread-hang-bac-25618",
+   "image": "https://media.be.com.vn/bizops/image/f6683218-df0a-11f1-8683-3a351028b633/original"
+  },
+  {
+   "id": "d06-pate-cha",
+   "type": "dish",
+   "item": "Bánh pate chả",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/banh-mi-bami-bread-hang-bac-25618",
+   "image": "https://media.be.com.vn/bizops/image/26a4359b-df0b-11f1-ad42-166496a6b8bb/original"
+  },
+  {
+   "id": "d07",
+   "type": "stall",
+   "kind": "photo",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/che-huong-hai-85-hang-bac-1721",
+   "image": "https://media.be.com.vn/bizops/image/a5648807-e855-11f0-8b11-e6e7ca75c48c/resized_thumbnail_w480_h480"
+  },
+  {
+   "id": "d07-che-buoi",
+   "type": "dish",
+   "item": "Chè bưởi",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/che-huong-hai-85-hang-bac-1721",
+   "image": "https://media.be.com.vn/bizops/image/c0af7d0c-cf3e-11ef-81cc-d24fde1987a0/original"
+  },
+  {
+   "id": "d07-thai-buoi",
+   "type": "dish",
+   "item": "Thái bưởi",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/che-huong-hai-85-hang-bac-1721",
+   "image": "https://media.be.com.vn/bizops/image/560c2677-cf3b-11ef-8d88-0695c6df6d37/original"
+  },
+  {
+   "id": "d07-che-thap-cam",
+   "type": "dish",
+   "item": "Chè thập cẩm",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/che-huong-hai-85-hang-bac-1721",
+   "image": "https://media.be.com.vn/bizops/image/e16289f1-c38b-11f0-b84b-3a4f2a37a94e/original"
+  },
+  {
+   "id": "d07-banh-troi-tau",
+   "type": "dish",
+   "item": "Bánh trôi tàu",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/che-huong-hai-85-hang-bac-1721",
+   "image": "https://media.be.com.vn/bizops/image/1628cc0f-cf36-11ef-8d88-0695c6df6d37/original"
+  },
+  {
+   "id": "d07-che-san-nong",
+   "type": "dish",
+   "item": "Chè sắn nóng",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/che-huong-hai-85-hang-bac-1721",
+   "image": "https://media.be.com.vn/bizops/image/39b6f45a-cf3c-11ef-8510-8ea7808cbcf4/original"
+  },
+  {
+   "id": "d08",
+   "type": "stall",
+   "kind": "photo",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bun-rieu-hang-bac-1665",
+   "image": "https://media.be.com.vn/bizops/image/4511bcc7-e86d-11f0-b84b-3a4f2a37a94e/resized_thumbnail_w480_h480"
+  },
+  {
+   "id": "d08-bun-rieu",
+   "type": "dish",
+   "item": "Bún riêu",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bun-rieu-hang-bac-1665",
+   "image": "https://media.be.com.vn/bizops/image/379d4bfc-5636-11f0-8021-922c9d42c616/original"
+  },
+  {
+   "id": "d08-bun-rieu-dac-biet",
+   "type": "dish",
+   "item": "Bún riêu đặc biệt",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bun-rieu-hang-bac-1665",
+   "image": "https://media.be.com.vn/bizops/image/6aa326b5-5636-11f0-9063-66448d787802/original"
+  },
+  {
+   "id": "d08-bun-bo-dau",
+   "type": "dish",
+   "item": "Bún bò đậu",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bun-rieu-hang-bac-1665",
+   "image": "https://media.be.com.vn/bizops/image/5d56251d-5636-11f0-9063-66448d787802/original"
+  },
+  {
+   "id": "d08-bun-bo-gio-dau",
+   "type": "dish",
+   "item": "Bún bò - giò - đậu",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bun-rieu-hang-bac-1665",
+   "image": "https://media.be.com.vn/bizops/image/4dfc65ab-5636-11f0-9063-66448d787802/original"
+  },
+  {
+   "id": "d09",
+   "type": "stall",
+   "kind": "photo",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/ba-thin-xoi-che-banh-troi-bat-dan-15764",
+   "image": "https://media.be.com.vn/bizops/image/f8ae7200-e858-11f0-9063-66448d787802/resized_thumbnail_w480_h480"
+  },
+  {
+   "id": "d09-xoi-che-hoa-cau",
+   "type": "dish",
+   "item": "Xôi chè hoa cau",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/ba-thin-xoi-che-banh-troi-bat-dan-15764",
+   "image": "https://media.be.com.vn/bizops/image/2b635bbe-f8a7-11ee-b972-a27b06ef25f3/original"
+  },
+  {
+   "id": "d09-xoi-che-ba-cot",
+   "type": "dish",
+   "item": "Xôi chè bà cốt",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/ba-thin-xoi-che-banh-troi-bat-dan-15764",
+   "image": "https://media.be.com.vn/bizops/image/41ecbc11-f8a9-11ee-9c4b-1e44d33cc6fa/original"
+  },
+  {
+   "id": "d09-banh-troi-tau",
+   "type": "dish",
+   "item": "Bánh trôi tàu",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/ba-thin-xoi-che-banh-troi-bat-dan-15764",
+   "image": "https://media.be.com.vn/be-food/image/66dbac7d-063d-11ef-99b1-a2959d9e08fd/original"
+  },
+  {
+   "id": "d09-banh-troi",
+   "type": "dish",
+   "item": "Bánh trôi",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/ba-thin-xoi-che-banh-troi-bat-dan-15764",
+   "image": "https://media.be.com.vn/bizops/image/d484c799-f8a9-11ee-99b1-a2959d9e08fd/original"
+  },
+  {
+   "id": "d09-banh-chay",
+   "type": "dish",
+   "item": "Bánh chay",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/ba-thin-xoi-che-banh-troi-bat-dan-15764",
+   "image": "https://media.be.com.vn/bizops/image/fbabc414-f8a9-11ee-8673-82f2a81174be/original"
+  },
+  {
+   "id": "d09-che-do-den",
+   "type": "dish",
+   "item": "Chè đỗ đen",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/ba-thin-xoi-che-banh-troi-bat-dan-15764",
+   "image": "https://media.be.com.vn/bizops/image/4b94ebce-f8aa-11ee-9c4b-1e44d33cc6fa/original"
+  },
+  {
+   "id": "d10",
+   "type": "stall",
+   "kind": "photo",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/chao-suon-co-la-ly-quoc-su-1484",
+   "image": "https://media.be.com.vn/bizops/image/dd9d14fe-e85d-11f0-b84b-3a4f2a37a94e/resized_thumbnail_w480_h480"
+  },
+  {
+   "id": "d10-chao-suon-ruoc",
+   "type": "dish",
+   "item": "Cháo sườn ruốc",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/chao-suon-co-la-ly-quoc-su-1484",
+   "image": "https://media.be.com.vn/bizops/image/4c4e465f-4e16-11ef-ba6d-1220605d9522/original"
+  },
+  {
+   "id": "d10-chao-trang",
+   "type": "dish",
+   "item": "Cháo trắng (có thịt, không đồ ăn kèm)",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/chao-suon-co-la-ly-quoc-su-1484",
+   "image": "https://media.be.com.vn/bizops/image/9e2978fc-a3fb-11f0-b84b-3a4f2a37a94e/original"
+  },
+  {
+   "id": "d10-chao-suon-quay",
+   "type": "dish",
+   "item": "Cháo sườn quẩy",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/chao-suon-co-la-ly-quoc-su-1484",
+   "image": "https://media.be.com.vn/bizops/image/2e3f4149-4e16-11ef-8dc5-12c0bf7afddb/original"
+  },
+  {
+   "id": "d10-chao-suon-quay-ruoc",
+   "type": "dish",
+   "item": "Cháo sườn quẩy ruốc",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/chao-suon-co-la-ly-quoc-su-1484",
+   "image": "https://media.be.com.vn/bizops/image/0b76d7f7-4e16-11ef-8dc5-12c0bf7afddb/original"
+  },
+  {
+   "id": "d11",
+   "type": "stall",
+   "kind": "photo",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bun-dau-mam-tom-goc-da-ngo-gach-2202",
+   "image": "https://media.be.com.vn/bizops/image/be55a437-e86a-11f0-8b11-e6e7ca75c48c/resized_thumbnail_w480_h480"
+  },
+  {
+   "id": "d11-bun-dau-cha-com",
+   "type": "dish",
+   "item": "Bún đậu chả cốm",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bun-dau-mam-tom-goc-da-ngo-gach-2202",
+   "image": "https://media.be.com.vn/bizops/image/943d948b-159f-11ee-8e31-f638ae20f033/original"
+  },
+  {
+   "id": "d11-bun-dau-cha-com-chan-gio",
+   "type": "dish",
+   "item": "Bún đậu chả cốm - Chân giò",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bun-dau-mam-tom-goc-da-ngo-gach-2202",
+   "image": "https://media.be.com.vn/bizops/image/aa1b205d-00cb-11f1-b63c-1ec8367384f0/original"
+  },
+  {
+   "id": "d11-bun-dau-day-du",
+   "type": "dish",
+   "item": "Bún đậu đầy đủ",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/bun-dau-mam-tom-goc-da-ngo-gach-2202",
+   "image": "https://media.be.com.vn/bizops/image/79632b69-159f-11ee-8e31-f638ae20f033/original"
+  },
+  {
+   "id": "d12",
+   "type": "stall",
+   "kind": "photo",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/banh-ran-co-truyen-52-hang-chieu-15793",
+   "image": "https://media.be.com.vn/bizops/image/764d2115-d3bc-11ef-81cc-d24fde1987a0/resized_thumbnail_w480_h480"
+  },
+  {
+   "id": "d12-banh-ran-duong",
+   "type": "dish",
+   "item": "Bánh rán đường",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/banh-ran-co-truyen-52-hang-chieu-15793",
+   "image": "https://media.be.com.vn/bizops/image/984a8d63-d3bc-11ef-8510-8ea7808cbcf4/original"
+  },
+  {
+   "id": "d12-banh-ran-mat",
+   "type": "dish",
+   "item": "Bánh rán mật",
+   "source": "beFood",
+   "page": "https://food.be.com.vn/ha-noi/banh-ran-co-truyen-52-hang-chieu-15793",
+   "image": "https://media.be.com.vn/bizops/image/92d83c0f-d3bc-11ef-8510-8ea7808cbcf4/original"
+  }
+ ],
+ "notFound": [
+  {
+   "id": "d01-bun-cha-ta",
+   "lookedFor": "a photo of this dish that the shop's site labels as this dish; its gallery photos carry no captions",
+   "where": [
+    "https://www.bunchata.com/"
+   ]
+  },
+  {
+   "id": "d01-bun-nem-ta",
+   "lookedFor": "a photo of this dish that the shop's site labels as this dish; its gallery photos carry no captions",
+   "where": [
+    "https://www.bunchata.com/"
+   ]
+  },
+  {
+   "id": "d01-bun-nem-chay-ta",
+   "lookedFor": "a photo of this dish that the shop's site labels as this dish; its gallery photos carry no captions",
+   "where": [
+    "https://www.bunchata.com/"
+   ]
+  },
+  {
+   "id": "d01-bun-dau-chay-ta",
+   "lookedFor": "a photo of this dish that the shop's site labels as this dish; its gallery photos carry no captions",
+   "where": [
+    "https://www.bunchata.com/"
+   ]
+  },
+  {
+   "id": "d03",
+   "lookedFor": "the shop's own website or official page (none found; press photos are not the shop's own)",
+   "where": [
+    "https://vietnamnet.vn/en/53-year-old-banh-cuon-shop-attracts-foreigners-praised-by-michelin-2524498.html"
+   ]
+  },
+  {
+   "id": "d03-banh-cuon-thit-lon",
+   "lookedFor": "the shop's own website or official page (none found; press photos are not the shop's own)",
+   "where": [
+    "https://vietnamnet.vn/en/53-year-old-banh-cuon-shop-attracts-foreigners-praised-by-michelin-2524498.html"
+   ]
+  },
+  {
+   "id": "d03-banh-cuon-thit-ga",
+   "lookedFor": "the shop's own website or official page (none found; press photos are not the shop's own)",
+   "where": [
+    "https://vietnamnet.vn/en/53-year-old-banh-cuon-shop-attracts-foreigners-praised-by-michelin-2524498.html"
+   ]
+  },
+  {
+   "id": "d03-banh-cuon-tom",
+   "lookedFor": "the shop's own website or official page (none found; press photos are not the shop's own)",
+   "where": [
+    "https://vietnamnet.vn/en/53-year-old-banh-cuon-shop-attracts-foreigners-praised-by-michelin-2524498.html"
+   ]
+  }
+ ]
+}

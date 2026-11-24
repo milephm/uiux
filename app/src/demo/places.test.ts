@@ -1,11 +1,12 @@
 /// <reference types="node" />
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { dietFit } from '../domain/diet';
 import type { Dish, Substance } from '../domain/types';
 import { validateDish, validateStall } from '../domain/validate';
 import { DEMO } from './places';
+import { DEMO_PHOTOS } from './photos';
 
 const BEFOOD_DIR = join(process.cwd(), '../docs/demo-data/befood');
 
@@ -207,5 +208,94 @@ test('price dates carry no more precision than the source gives', () => {
     if (d.stallId === 'd01') expect(d.price).toMatchObject({ confirmedOn: '2026-01-01', datePrecision: 'year' });
     else if (d.stallId === 'd02') expect(d.price).toMatchObject({ confirmedOn: '2026-07-01', datePrecision: 'month' });
     else expect(d.price.datePrecision).toBeUndefined();
+  }
+});
+
+// --- photos (docs/demo-data/photos.json → public/photos → src/demo/photos.ts) ---
+
+interface ManifestEntry {
+  id: string; type: 'stall' | 'dish'; kind?: 'photo' | 'logo'; item?: string;
+  source: string; page: string; image: string;
+}
+interface Manifest { fetched: string; photos: ManifestEntry[]; notFound: { id: string; lookedFor: string; where: string[] }[] }
+const MANIFEST = JSON.parse(readFileSync(join(process.cwd(), '../docs/demo-data/photos.json'), 'utf8')) as Manifest;
+const PUBLIC = join(process.cwd(), 'public');
+const withPhoto = [...DEMO.stalls, ...DEMO.dishes].filter((x) => x.photo);
+
+test('every demo photo is one of our own files and the file exists', () => {
+  expect(withPhoto.length).toBeGreaterThan(30);
+  for (const x of withPhoto) {
+    const { src, thumb } = x.photo!;
+    expect(src, x.id).toBe(`/photos/${x.id}-large.webp`);
+    expect(thumb, x.id).toBe(`/photos/${x.id}-thumb.webp`);
+    expect(existsSync(join(PUBLIC, src)), src).toBe(true);
+    expect(existsSync(join(PUBLIC, thumb!)), thumb).toBe(true);
+  }
+});
+
+test('every photo record belongs to a demo stall or dish and names where it came from', () => {
+  const ids = new Set([...DEMO.stalls, ...DEMO.dishes].map((x) => x.id));
+  for (const id of Object.keys(DEMO_PHOTOS)) expect(ids.has(id), id).toBe(true);
+  for (const x of withPhoto) {
+    const entry = MANIFEST.photos.find((p) => p.id === x.id);
+    expect(entry, x.id).toBeDefined();
+    expect(x.photo!.source).toBe(entry!.source);
+    expect(x.photo!.sourceUrl).toBe(entry!.page);
+    expect(x.photo!.fetchedOn).toBe(MANIFEST.fetched);
+    expect(x.photo!.width, x.id).toBeGreaterThan(0);
+    expect(x.photo!.width, x.id).toBeLessThanOrEqual(800);
+  }
+});
+
+test('a beFood dish photo is the photo of the menu item with the same name at that place', () => {
+  const beFoodDishes = MANIFEST.photos.filter((p) => p.type === 'dish' && p.source === 'beFood');
+  expect(beFoodDishes.length).toBeGreaterThan(20);
+  for (const p of beFoodDishes) {
+    const d = DEMO.dishes.find((x) => x.id === p.id)!;
+    expect(d, p.id).toBeDefined();
+    expect(key(p.item!), p.id).toBe(key(d.nameVi));
+    const ex = extract(d.stallId);
+    expect(ex.items.some((i) => key(i.name) === key(p.item!)), p.id).toBe(true);
+    expect(p.page, p.id).toBe((ex as unknown as { source: string }).source);
+  }
+});
+
+test('photos come only from beFood restaurant pages or the shop\'s own site', () => {
+  const OWN_SITES: Record<string, string> = { d01: 'https://www.bunchata.com/', d02: 'https://cafegiang.vn/' };
+  for (const p of MANIFEST.photos) {
+    const stallId = p.type === 'stall' ? p.id : DEMO.dishes.find((d) => d.id === p.id)!.stallId;
+    if (p.source === 'beFood') {
+      expect(p.page, p.id).toMatch(/^https:\/\/food\.be\.com\.vn\/ha-noi\//);
+      expect(p.image, p.id).not.toContain('default_item_image');
+    } else {
+      expect(p.source, p.id).toBe('shop website');
+      expect(p.page.startsWith(OWN_SITES[stallId]), p.id).toBe(true);
+    }
+  }
+});
+
+test('a stall photo is the shop\'s logo or banner', () => {
+  for (const p of MANIFEST.photos.filter((x) => x.type === 'stall')) {
+    expect(['photo', 'logo'], p.id).toContain(p.kind);
+    expect(DEMO.stalls.find((s) => s.id === p.id)!.photo!.kind ?? 'photo').toBe(p.kind);
+  }
+});
+
+test('the photo files keep to the size budget', () => {
+  const files = readdirSync(join(PUBLIC, 'photos'));
+  const size = (f: string) => statSync(join(PUBLIC, 'photos', f)).size;
+  const thumbs = files.filter((f) => f.endsWith('-thumb.webp'));
+  expect(thumbs.reduce((n, f) => n + size(f), 0)).toBeLessThan(700_000);
+  for (const f of files.filter((x) => x.endsWith('-large.webp'))) expect(size(f), f).toBeLessThanOrEqual(80_000);
+});
+
+test('every demo stall and dish either has a photo or is listed as not found', () => {
+  const missing = new Set(MANIFEST.notFound.map((n) => n.id));
+  for (const x of [...DEMO.stalls, ...DEMO.dishes]) {
+    expect(Boolean(x.photo) !== missing.has(x.id), `${x.id}: exactly one of photo / notFound`).toBe(true);
+  }
+  for (const n of MANIFEST.notFound) {
+    expect(n.lookedFor.length, n.id).toBeGreaterThan(0);
+    expect(n.where.length, n.id).toBeGreaterThan(0);
   }
 });

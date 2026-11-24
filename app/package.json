@@ -14,6 +14,8 @@
     "e2e": "npm run build && playwright test",
     "icons": "node scripts/make-icons.mjs",
     "photos:fixtures": "node scripts/make-fixture-photos.ts",
+    "photos:manifest": "node scripts/fetch-photos.ts manifest",
+    "photos:fetch": "node scripts/fetch-photos.ts",
     "admin:password": "node scripts/set-admin-password.ts"
   },
   "dependencies": {
