@@ -1,0 +1,192 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  .sb-row { display: flex; gap: 30px; flex-wrap: wrap; align-items: flex-start; margin-top: 20px; }
+  .sb-col { width: 344px; }
+  .sb-col h3 { margin: 14px 4px 4px; }
+  .sb-col ul { margin: 4px 0 0 20px; padding: 0; font-size: 13px; line-height: 1.5; opacity: .85; }
+  .ph { width: 328px; height: 700px; overflow: hidden; border-radius: 28px; position: relative; background: #fff;
+        font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #1C1C1A; text-align: left;
+        box-shadow: 0 0 0 8px #1a1a14, 0 18px 40px rgba(0,0,0,.25); margin: 8px; font-size: 13px; line-height: 1.35; }
+  .ph * { box-sizing: border-box; }
+  .ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ph .scroll { height: 100%; overflow: hidden; }
+  .soft { color: #73726C; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #2A7A33; margin-right: 5px; }
+  .dot.off { background: #A3A29D; }
+  .open { color: #1F5F27; font-weight: 600; }
+  .fit { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 10.5px; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .fit.ask { background: #FBEFD0; } .fit.ok { background: #E3F0E4; color: #1F5F27; } .fit.no { background: #FBE9E7; color: #B01C15; }
+  .rb { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.95); display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  .sep { height: 8px; background: #F4F3EF; margin: 14px 0 0; }
+  .h { font-size: 17px; font-weight: 800; letter-spacing: -.2px; margin: 16px 0 10px; display: flex; justify-content: space-between; align-items: baseline; }
+  .h small { font-size: 11.5px; font-weight: 600; color: #73726C; }
+  .pad { padding: 0 16px; }
+
+  /* nav + order bar */
+  .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; display: flex; align-items: center; justify-content: space-around; font-size: 10px; font-weight: 600; background: #fff; border-top: 1px solid #ECEBE6; }
+  .nav span { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #8B8A84; }
+  .nav span.on { color: #CE221B; }
+  .nav i { width: 20px; height: 20px; border-radius: 6px; border: 2px solid currentColor; display: block; }
+  .bar { position: absolute; left: 12px; right: 12px; bottom: 66px; background: #CE221B; color: #fff; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; box-shadow: 0 6px 16px rgba(206,34,27,.35); }
+  .bar .c { background: #fff; color: #CE221B; border-radius: 6px; padding: 1px 7px; margin-right: 8px; font-size: 12px; }
+
+  /* Home */
+  .hero { height: 232px; position: relative; color: #fff; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.5) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,.78) 100%); }
+  .hero .o { position: absolute; z-index: 1; left: 16px; right: 16px; }
+  .hero .top { top: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .hero .loc { font-weight: 800; font-size: 15px; } .hero .loc small { display: block; font-weight: 500; font-size: 11px; opacity: .9; }
+  .hero .prof { background: rgba(255,255,255,.95); color: #1C1C1A; padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .hero .bot { bottom: 30px; }
+  .hero .lbl { font-size: 10.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; }
+  .hero .n { font-size: 25px; font-weight: 800; letter-spacing: -.4px; line-height: 1.1; margin: 2px 0 4px; }
+  .search { position: relative; z-index: 2; margin: -22px 16px 0; background: #fff; border-radius: 12px; padding: 13px 14px; color: #73726C; box-shadow: 0 4px 14px rgba(0,0,0,.14); }
+  .chips { display: flex; gap: 6px; margin-top: 12px; }
+  .chip { background: #F4F3EF; border-radius: 999px; padding: 7px 12px; font-weight: 600; font-size: 12px; white-space: nowrap; }
+  .chip.on { background: #1C1C1A; color: #fff; }
+  .hs { display: flex; gap: 10px; overflow: hidden; }
+  .tile { flex: 0 0 128px; } .tile .img { height: 128px; border-radius: 12px; overflow: hidden; position: relative; }
+  .tile .fit { position: absolute; left: 6px; bottom: 6px; background: rgba(255,255,255,.95); color: #1C1C1A; }
+  .tile .n { font-weight: 700; font-size: 13.5px; margin-top: 6px; } .tile .d { font-size: 11.5px; }
+  .row { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #ECEBE6; }
+  .row .t { width: 76px; height: 76px; border-radius: 12px; overflow: hidden; flex: none; }
+  .row .n { font-weight: 700; font-size: 14.5px; } .row .k { font-size: 11.5px; margin: 1px 0 3px; } .row .s { font-size: 11.5px; }
+  .row .m { font-size: 11.5px; margin-top: 3px; }
+
+  /* Stall */
+  .cover { height: 170px; position: relative; }
+  .cover .btns { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; }
+  .cover .btns div { display: flex; gap: 8px; }
+  .info { position: relative; margin: -34px 12px 0; background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+  .info .n { font-size: 19px; font-weight: 800; letter-spacing: -.3px; }
+  .facts { display: flex; margin-top: 12px; border-top: 1px solid #ECEBE6; padding-top: 10px; }
+  .facts div { flex: 1; text-align: center; border-right: 1px solid #ECEBE6; font-size: 11px; color: #73726C; }
+  .facts div:last-child { border: 0; } .facts b { display: block; color: #1C1C1A; font-size: 13px; }
+  .where { display: flex; align-items: center; gap: 10px; padding: 12px 16px 0; font-size: 12px; }
+  .where .go { margin-left: auto; border: 1.5px solid #CE221B; color: #CE221B; font-weight: 700; border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+  .tabs { display: flex; gap: 20px; padding: 0 16px; border-bottom: 1px solid #ECEBE6; font-weight: 700; margin-top: 12px; }
+  .tabs span { padding: 10px 0; color: #73726C; } .tabs span.on { color: #CE221B; box-shadow: inset 0 -2.5px 0 #CE221B; }
+  .dish { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #ECEBE6; }
+  .dish .x { flex: 1; } .dish .n { font-weight: 700; font-size: 14.5px; } .dish .d { font-size: 11.5px; margin: 2px 0 6px; }
+  .dish .p { font-weight: 700; margin-right: 8px; }
+  .dish .t { width: 84px; height: 84px; border-radius: 12px; overflow: hidden; flex: none; position: relative; }
+  .plus { position: absolute; right: 5px; bottom: 5px; width: 28px; height: 28px; border-radius: 50%; background: #CE221B; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+
+  /* Dish */
+  .photo { height: 236px; position: relative; }
+  .photo .btns { position: absolute; top: 12px; left: 12px; }
+  .photo .credit { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.55); color: #fff; font-size: 10px; padding: 2px 7px; border-radius: 999px; }
+  .dn { font-size: 22px; font-weight: 800; letter-spacing: -.3px; margin-top: 14px; }
+  .price { font-size: 18px; font-weight: 800; margin-top: 8px; } .price small { font-size: 11px; font-weight: 500; color: #73726C; }
+  .panel { background: #FBEFD0; border-radius: 14px; padding: 12px; margin-top: 12px; }
+  .panel .tt { font-weight: 800; font-size: 14px; } .panel p { margin: 3px 0 10px; font-size: 12px; }
+  .panel .btn { display: inline-block; background: #1C1C1A; color: #fff; font-weight: 700; padding: 8px 14px; border-radius: 999px; font-size: 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .grid div { background: #F4F3EF; border-radius: 12px; padding: 9px 11px; font-size: 11px; color: #73726C; }
+  .grid b { display: block; color: #1C1C1A; font-size: 13px; }
+  .acc { display: flex; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid #ECEBE6; font-weight: 700; }
+  .add { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #ECEBE6; padding: 10px 12px; display: flex; gap: 10px; align-items: center; }
+  .step { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
+  .step span { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #D5D4CE; display: flex; align-items: center; justify-content: center; }
+  .add .go { flex: 1; background: #CE221B; color: #fff; font-weight: 700; text-align: center; padding: 13px; border-radius: 14px; }
+</style>
+
+<h2>Bố cục B theo kiểu app đặt đồ ăn</h2>
+<p class="subtitle">Ba màn hình chính: trang chủ, trang quán, trang món. Hồ sơ mẫu là "No peanuts". Icon thanh dưới là ô giữ chỗ; trạng thái và khoảng cách là số liệu minh hoạ.</p>
+
+<div class="sb-row">
+
+  <!-- HOME -->
+  <div class="sb-col">
+    <div class="ph"><div class="scroll">
+      <div class="hero"><img src="https://media.be.com.vn/bizops/image/e2ec3798-e304-11f0-8021-922c9d42c616/original">
+        <div class="o top"><div class="loc">Old Quarter, Hà Nội<small>12 stalls · saved offline</small></div><div class="prof">No peanuts</div></div>
+        <div class="o bot"><div class="lbl">Good right now · lunch</div><div class="n">Bún chả</div><div style="font-size:12px">Bún Chả Đắc Kim · 70k &nbsp;<span class="fit ask">? Ask first</span></div></div>
+      </div>
+      <div class="search">Search dishes or stalls</div>
+      <div class="pad">
+        <div class="chips"><div class="chip on">Open now</div><div class="chip">Fits my diet</div><div class="chip">Under 50k</div><div class="chip">Nearest</div></div>
+        <div class="h">More to try <small>See all</small></div>
+        <div class="hs">
+          <div class="tile"><div class="img"><img src="https://media.be.com.vn/bizops/image/0b76d7f7-4e16-11ef-8dc5-12c0bf7afddb/thumbnail"><span class="fit">? Ask first</span></div><div class="n">Cháo sườn quẩy</div><div class="d soft">Cô Là · 35k</div></div>
+          <div class="tile"><div class="img"><img src="https://media.be.com.vn/bizops/image/75261bcc-df0a-11f1-8db8-3e6660809d72/thumbnail"><span class="fit">? Ask first</span></div><div class="n">Bánh mì Hội An</div><div class="d soft">Bami Bread · 45k</div></div>
+          <div class="tile"><div class="img"><img src="https://media.be.com.vn/bizops/image/379d4bfc-5636-11f0-8021-922c9d42c616/thumbnail"></div><div class="n">Bún riêu</div><div class="d soft">Hàng Bạc · 35k</div></div>
+        </div>
+        <div class="h">Open now <small>5 stalls</small></div>
+        <div class="row"><div class="t"><img src="https://media.be.com.vn/bizops/image/63354372-a296-11f0-8021-922c9d42c616/resized_thumbnail_w480_h480"></div>
+          <div><div class="n">Bánh Mì Bami Bread</div><div class="k soft">Baguette sandwiches · 34–45k</div><div class="s open"><span class="dot"></span>Open · updated 12:10</div><div class="m soft">#6 · 98 Hàng Bạc · 350 m</div></div></div>
+        <div class="row"><div class="t"><img src="https://media.be.com.vn/bizops/image/4511bcc7-e86d-11f0-b84b-3a4f2a37a94e/resized_thumbnail_w480_h480"></div>
+          <div><div class="n">Bún Riêu Hàng Bạc</div><div class="k soft">Crab noodle soup · 35–55k</div><div class="s open"><span class="dot"></span>Usually open until 14:00</div><div class="m soft">#8 · 11 Hàng Bạc · 420 m</div></div></div>
+      </div>
+    </div>
+    <div class="nav"><span class="on"><i></i>Home</span><span><i></i>Explore</span><span><i></i>Order</span><span><i></i>Tour</span><span><i></i>Saved</span></div></div>
+    <h3>Trang chủ</h3>
+    <ul>
+      <li>Lời chào dài thay bằng một ảnh món nổi bật, ô tìm kiếm nổi đè lên ảnh.</li>
+      <li>Quán chia nhóm <b>Open now</b> rồi <b>Closed now</b>, vẫn theo thứ tự công bằng trong mỗi nhóm.</li>
+      <li>Mỗi quán: tên, loại và khoảng giá, một dòng trạng thái ngắn, số quán và địa chỉ.</li>
+      <li>Không có sao đánh giá, khuyến mãi hay "bán chạy": app không xếp hạng quán.</li>
+    </ul>
+  </div>
+
+  <!-- STALL -->
+  <div class="sb-col">
+    <div class="ph"><div class="scroll">
+      <div class="cover"><img src="https://media.be.com.vn/bizops/image/e2ec3798-e304-11f0-8021-922c9d42c616/original">
+        <div class="btns"><div class="rb">←</div><div><div class="rb">♡</div><div class="rb">↗</div></div></div></div>
+      <div class="info">
+        <div class="n">Bún Chả Đắc Kim</div>
+        <div class="soft" style="font-size:12px;margin:2px 0 6px">Stall #4 · Grilled pork with noodles</div>
+        <div class="open" style="font-size:12.5px"><span class="dot"></span>Usually open until 21:00</div>
+        <div class="facts"><div><b>70–115k</b>per dish</div><div><b>350 m</b>5 min walk</div><div><b>Quiet now</b>busy 12–13h</div></div>
+      </div>
+      <div class="where"><span>📍</span><span>67 Đường Thành<br><span class="soft">Opposite the market gate</span></span><span class="go">Directions</span></div>
+      <div class="tabs"><span class="on">Menu</span><span>Good to know</span><span>Map</span></div>
+      <div class="pad">
+        <div class="dish"><div class="x"><div class="n">Bún chả</div><div class="d soft">Grilled pork patties in a warm dipping broth, with rice noodles</div><span class="p">70k</span><span class="fit ask">? Ask first</span></div>
+          <div class="t"><img src="https://media.be.com.vn/bizops/image/60ed2785-40cf-11ee-bfaa-82e52b34e173/original"><div class="plus">+</div></div></div>
+        <div class="dish"><div class="x"><div class="n">Bún nem</div><div class="d soft">Fried spring rolls with rice noodles and herbs</div><span class="p">80k</span><span class="fit ask">? Ask first</span></div>
+          <div class="t"><img src="https://media.be.com.vn/bizops/image/7877169b-40cf-11ee-b2af-3ea2e1c5510b/thumbnail"><div class="plus">+</div></div></div>
+        <div class="dish"><div class="x"><div class="n">Nem cua bể</div><div class="d soft">Square crab spring roll</div><span class="p">25k</span><span class="fit no">✕ Not for you</span></div>
+          <div class="t"><img src="https://media.be.com.vn/bizops/image/6dd52be6-40cf-11ee-b2af-3ea2e1c5510b/thumbnail"></div></div>
+      </div>
+    </div>
+    <div class="bar"><span><span class="c">1</span>View order</span><span>70k</span></div>
+    <div class="nav"><span><i></i>Home</span><span class="on"><i></i>Explore</span><span><i></i>Order</span><span><i></i>Tour</span><span><i></i>Saved</span></div></div>
+    <h3>Trang quán</h3>
+    <ul>
+      <li>Ảnh bìa, thẻ tóm tắt đè lên ảnh: trạng thái, giá, khoảng cách, giờ đông.</li>
+      <li>Save và Share thành nút tròn trên ảnh; <b>Directions</b> nằm cạnh địa chỉ; Report thành dòng nhỏ cuối trang. Hết 4 nút xếp chồng.</li>
+      <li>Thực đơn có ảnh và nút <b>+</b> thêm thẳng vào đơn; món "Not for you" không có nút +.</li>
+      <li>Thanh <b>View order</b> đỏ hiện khi đơn có món, thay cho nút Order tròn nổi.</li>
+    </ul>
+  </div>
+
+  <!-- DISH -->
+  <div class="sb-col">
+    <div class="ph"><div class="scroll">
+      <div class="photo"><img src="https://media.be.com.vn/bizops/image/60ed2785-40cf-11ee-bfaa-82e52b34e173/original">
+        <div class="btns"><div class="rb">←</div></div><div class="credit">Photo: beFood</div></div>
+      <div class="pad">
+        <div class="dn">Bún chả</div>
+        <div class="soft" style="font-size:12px">Say it: <b style="color:#1C1C1A">boon cha</b> · Bún Chả Đắc Kim</div>
+        <div style="margin-top:6px">Grilled pork patties in a warm dipping broth, with rice noodles and herbs.</div>
+        <div class="price">70k <small>· beFood price, 24 Nov · may differ at the stall</small></div>
+        <div class="panel"><div class="tt">? Ask first</div><p>May contain peanuts. Not confirmed by this stall.</p><span class="btn">Ask the vendor</span></div>
+        <div class="grid"><div><b>Fish sauce</b>In the dipping broth</div><div><b>No bone broth</b>Broth</div><div><b>Mild</b>Spice</div><div><b>Pork, fish</b>Contains</div></div>
+        <div class="acc" style="margin-top:8px"><span>Ingredients · 7</span><span>⌄</span></div>
+        <div class="acc"><span>How to eat</span><span>⌄</span></div>
+      </div>
+    </div>
+    <div class="add"><div class="step"><span>−</span>1<span>+</span></div><div class="go">Add to order · 70k</div></div></div>
+    <h3>Trang món</h3>
+    <ul>
+      <li>Ảnh thật có ghi nguồn; tên, cách đọc, mô tả, giá gom lại ngay dưới ảnh.</li>
+      <li>Độ phù hợp là một khối màu duy nhất, kèm nút <b>Ask the vendor</b>.</li>
+      <li>Nước dùng, nước mắm, độ cay, thành phần chính thành 4 ô nhìn một lần là thấy.</li>
+      <li>Nguyên liệu và cách ăn gập lại; nút <b>Add to order</b> kèm số lượng luôn ở đáy.</li>
+    </ul>
+  </div>
+
+</div>

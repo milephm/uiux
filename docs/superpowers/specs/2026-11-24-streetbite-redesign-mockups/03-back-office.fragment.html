@@ -1,0 +1,100 @@
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  .bo-row { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; margin-top: 20px; }
+  .bo, .bo * { box-sizing: border-box; }
+  .bo { font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #1C1C1A; text-align: left; font-size: 13px; line-height: 1.35; background: #F4F3EF; overflow: hidden; }
+  .bo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .soft { color: #73726C; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #2A7A33; margin-right: 6px; }
+  .dot.off { background: #A3A29D; } .dot.out { background: #CE221B; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .pill.warn { background: #FBE9E7; color: #B01C15; } .pill.n { background: #CE221B; color: #fff; }
+  .btn { display: inline-block; font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 10px; border: 1px solid #D5D4CE; background: #fff; }
+  .btn.p { background: #CE221B; border-color: #CE221B; color: #fff; }
+
+  /* desktop */
+  .desk { width: 820px; height: 560px; border-radius: 12px; box-shadow: 0 0 0 1px #cfcec8, 0 18px 40px rgba(0,0,0,.18); display: flex; }
+  .side { width: 190px; background: #fff; border-right: 1px solid #ECEBE6; padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .side .brand { font-weight: 800; font-size: 15px; padding: 0 10px 14px; } .side .brand small { display: block; font-weight: 500; font-size: 11px; color: #73726C; }
+  .side a { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; border-radius: 10px; font-weight: 600; color: #4A4944; }
+  .side a.on { background: #FBE9E7; color: #B01C15; }
+  .side .sp { flex: 1; }
+  .main { flex: 1; padding: 18px 22px; overflow: hidden; }
+  .main h1 { font-size: 20px; font-weight: 800; margin: 0; letter-spacing: -.3px; }
+  .head { display: flex; justify-content: space-between; align-items: center; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
+  .stat { background: #fff; border-radius: 12px; padding: 11px 13px; font-size: 11.5px; color: #73726C; }
+  .stat b { display: block; font-size: 21px; font-weight: 800; color: #1C1C1A; } .stat.al b { color: #B01C15; }
+  .tbl { background: #fff; border-radius: 12px; overflow: hidden; }
+  .tr { display: grid; grid-template-columns: 34px 1.5fr 1.25fr 1.35fr 1fr 54px; gap: 10px; align-items: center; padding: 9px 14px; border-bottom: 1px solid #F0EFEA; }
+  .tr.th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #73726C; background: #FAFAF7; }
+  .tr .nm { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .tr .th36 { width: 36px; height: 36px; border-radius: 8px; overflow: hidden; flex: none; }
+  .tr .ed { color: #B01C15; font-weight: 700; text-align: right; }
+
+  /* phone */
+  .phone { width: 328px; height: 560px; border-radius: 28px; box-shadow: 0 0 0 8px #1a1a14, 0 18px 40px rgba(0,0,0,.25); margin: 8px; position: relative; }
+  .phone .top { background: #fff; padding: 14px 16px 0; border-bottom: 1px solid #ECEBE6; }
+  .phone .top h1 { font-size: 18px; font-weight: 800; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+  .ptabs { display: flex; gap: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  .ptabs span { padding: 9px 0; color: #73726C; } .ptabs span.on { color: #B01C15; box-shadow: inset 0 -2.5px 0 #CE221B; }
+  .phone .body { padding: 12px; }
+  .card { background: #fff; border-radius: 14px; padding: 12px; margin-bottom: 8px; display: flex; gap: 12px; }
+  .card .th48 { width: 48px; height: 48px; border-radius: 10px; overflow: hidden; flex: none; }
+  .card .x { flex: 1; } .card .n { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; gap: 6px; }
+  .card .l { font-size: 11.5px; margin-top: 2px; }
+</style>
+
+<h2>Back office: bảng trên máy tính, thẻ trên điện thoại</h2>
+<p class="subtitle">Cùng trang "Quán" (A1) ở hai cỡ màn hình. Các trang còn lại (Góp ý sửa, Đặt tour, Zalo, Công cụ, form sửa quán và món) dùng chung khung này.</p>
+
+<div class="bo-row">
+  <div>
+    <div class="bo desk">
+      <div class="side">
+        <div class="brand">StreetBite<small>Hội ẩm thực phường</small></div>
+        <a class="on">Quán</a>
+        <a>Góp ý sửa <span class="pill n">2</span></a>
+        <a>Đặt tour <span class="pill n">1</span></a>
+        <a>Zalo (giả lập)</a>
+        <a>Công cụ</a>
+        <div class="sp"></div>
+        <a>Đăng xuất</a>
+      </div>
+      <div class="main">
+        <div class="head"><h1>Quán</h1><span class="btn p">+ Thêm quán</span></div>
+        <div class="stats">
+          <div class="stat"><b>12</b>Quán đang hiển thị</div>
+          <div class="stat"><b>5</b>Đang mở</div>
+          <div class="stat al"><b>1</b>Cần kiểm tra dữ liệu</div>
+          <div class="stat al"><b>3</b>Việc chờ xử lý</div>
+        </div>
+        <div class="tbl">
+          <div class="tr th"><span>Số</span><span>Quán</span><span>Khách đang thấy</span><span>Tin nhắn cuối</span><span>Xác nhận dữ liệu</span><span></span></div>
+          <div class="tr"><span>9</span><span class="nm"><span class="th36"><img src="https://media.be.com.vn/bizops/image/dd9d14fe-e85d-11f0-b84b-3a4f2a37a94e/resized_thumbnail_w480_h480"></span>Bà Thìn – Xôi Chè</span><span><span class="dot"></span>Thường mở</span><span class="soft">Chưa có</span><span>53 ngày trước <span class="pill warn">Cần kiểm tra</span></span><span class="ed">Sửa</span></div>
+          <div class="tr"><span>4</span><span class="nm"><span class="th36"><img src="https://media.be.com.vn/bizops/image/e2ec3798-e304-11f0-8021-922c9d42c616/resized_thumbnail_w480_h480"></span>Bún Chả Đắc Kim</span><span><span class="dot"></span>Đang mở · 12:10</span><span>"1" · 12:10</span><span>11 ngày trước</span><span class="ed">Sửa</span></div>
+          <div class="tr"><span>6</span><span class="nm"><span class="th36"><img src="https://media.be.com.vn/bizops/image/63354372-a296-11f0-8021-922c9d42c616/resized_thumbnail_w480_h480"></span>Bánh Mì Bami Bread</span><span><span class="dot out"></span>Hết hàng · 11:40</span><span>"2" · 11:40</span><span>11 ngày trước</span><span class="ed">Sửa</span></div>
+          <div class="tr"><span>8</span><span class="nm"><span class="th36"><img src="https://media.be.com.vn/bizops/image/4511bcc7-e86d-11f0-b84b-3a4f2a37a94e/resized_thumbnail_w480_h480"></span>Bún Riêu Hàng Bạc</span><span><span class="dot"></span>Thường mở</span><span class="soft">Chưa có</span><span>11 ngày trước</span><span class="ed">Sửa</span></div>
+          <div class="tr"><span>7</span><span class="nm"><span class="th36"><img src="https://media.be.com.vn/bizops/image/a5648807-e855-11f0-8b11-e6e7ca75c48c/resized_thumbnail_w480_h480"></span>Chè Hương Hải</span><span><span class="dot off"></span>Thường nghỉ giờ này</span><span class="soft">Chưa có</span><span>11 ngày trước</span><span class="ed">Sửa</span></div>
+        </div>
+      </div>
+    </div>
+    <h3 style="margin:14px 4px 4px">Máy tính (từ 900px)</h3>
+    <p style="margin:0 4px;font-size:13px;opacity:.85;max-width:800px">Thanh bên cố định có số việc chờ. Bốn ô tóm tắt ở trên. Bảng đủ cột, quán cần kiểm tra xếp trên cùng.</p>
+  </div>
+
+  <div>
+    <div class="bo phone">
+      <div class="top"><h1>Quán <span class="btn p">+ Thêm</span></h1>
+        <div class="ptabs"><span class="on">Quán</span><span>Góp ý <span class="pill n">2</span></span><span>Tour <span class="pill n">1</span></span><span>Zalo</span><span>Công cụ</span></div></div>
+      <div class="body">
+        <div class="card"><div class="th48"><img src="https://media.be.com.vn/bizops/image/dd9d14fe-e85d-11f0-b84b-3a4f2a37a94e/resized_thumbnail_w480_h480"></div><div class="x"><div class="n">#9 Bà Thìn – Xôi Chè <span class="pill warn">Cần kiểm tra</span></div><div class="l"><span class="dot"></span>Thường mở</div><div class="l soft">Xác nhận 53 ngày trước · chưa có tin nhắn</div></div></div>
+        <div class="card"><div class="th48"><img src="https://media.be.com.vn/bizops/image/e2ec3798-e304-11f0-8021-922c9d42c616/resized_thumbnail_w480_h480"></div><div class="x"><div class="n">#4 Bún Chả Đắc Kim</div><div class="l"><span class="dot"></span>Đang mở · 12:10</div><div class="l soft">Xác nhận 11 ngày trước · tin "1" lúc 12:10</div></div></div>
+        <div class="card"><div class="th48"><img src="https://media.be.com.vn/bizops/image/63354372-a296-11f0-8021-922c9d42c616/resized_thumbnail_w480_h480"></div><div class="x"><div class="n">#6 Bánh Mì Bami Bread</div><div class="l"><span class="dot out"></span>Hết hàng · 11:40</div><div class="l soft">Xác nhận 11 ngày trước · tin "2" lúc 11:40</div></div></div>
+        <div class="card"><div class="th48"><img src="https://media.be.com.vn/bizops/image/4511bcc7-e86d-11f0-b84b-3a4f2a37a94e/resized_thumbnail_w480_h480"></div><div class="x"><div class="n">#8 Bún Riêu Hàng Bạc</div><div class="l"><span class="dot"></span>Thường mở</div><div class="l soft">Xác nhận 11 ngày trước · chưa có tin nhắn</div></div></div>
+      </div>
+    </div>
+    <h3 style="margin:14px 4px 4px">Điện thoại</h3>
+    <p style="margin:0 4px;font-size:13px;opacity:.85;max-width:330px">Mỗi quán là một thẻ, không còn bảng tràn ngang. Chạm vào thẻ để sửa.</p>
+  </div>
+</div>
