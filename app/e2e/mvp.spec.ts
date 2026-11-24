@@ -56,7 +56,7 @@ test('a vendor sends 2 and a visitor\'s open stall page turns to "Sold out" with
 
 test('a visitor report is approved by editing the price, and the visitor sees the new price', async ({ browser }) => {
   const visitor = await newDevice(browser); await onboard(visitor); await visitor.goto('/dish/pho-bo');
-  await expect(visitor.locator('.vis-price')).toHaveText(/^45–55k/);
+  await expect(visitor.getByText(/^45–55k/).first()).toBeVisible();
   await visitor.getByRole('button', { name: 'Report wrong information' }).click();
   await visitor.getByLabel('Tell us what you saw (up to 280 characters)').fill('The board says 55k for every bowl.');
   await visitor.getByRole('button', { name: 'Send', exact: true }).click();
@@ -75,7 +75,7 @@ test('a visitor report is approved by editing the price, and the visitor sees th
   await expect(office.getByText('Đã duyệt')).toBeVisible();
   await expect(office.getByRole('link', { name: 'Góp ý sửa (0)' })).toBeVisible();
 
-  await expect(visitor.locator('.vis-price')).toHaveText(/^55k/, { timeout: 15_000 });
+  await expect(visitor.getByText(/^55k/).first()).toBeVisible({ timeout: 15_000 });
 });
 
 test('a tour request reaches "Zalo của Hội", is confirmed, and the visitor sees Confirmed', async ({ browser }) => {

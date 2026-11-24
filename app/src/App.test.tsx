@@ -36,7 +36,6 @@ describe('where the bottom bar shows and which tab is current (doc 03 §2)', () 
     ['/tour', ['Tour']],
     ['/saved', ['Saved']],
     ['/stall/s01', ['Explore']],
-    ['/dish/pho-bo', ['Explore']],
     ['/guide', []],
     ['/settings', []],
     ['/welcome', []],
@@ -53,7 +52,7 @@ describe('where the bottom bar shows and which tab is current (doc 03 §2)', () 
     expect(current()).toEqual(['Tour']);
   });
 
-  test.each(['/order/card', '/diet-card/pho-bo', '/admin', '/admin/corrections', '/admin/bookings'])(
+  test.each(['/order/card', '/diet-card/pho-bo', '/dish/pho-bo', '/admin', '/admin/corrections', '/admin/bookings'])(
     '%s has no bottom bar', (path) => {
       renderApp(path);
       expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();

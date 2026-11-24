@@ -1,26 +1,32 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Flame, Flag } from 'lucide-react';
+import { Flag } from 'lucide-react';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { dietFit, isConfirmed, isProfileEmpty, isSoldToday } from '../../domain/diet';
 import { SUBSTANCES, inOrder } from '../../domain/substances';
-import type { Dish, Substance } from '../../domain/types';
+import type { Dish } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
 import { useDish, useStall } from '../../state/catalog';
 import { useOrder, useProfile, useSettings } from '../../state/stores';
 import { useNow } from '../../state/useNow';
-import { ConfirmBadge } from '../../ui/ConfirmBadge';
 import { Button } from '../../ui/Button';
+import { ButtonLink } from '../../ui/ButtonLink';
+import { ConfirmBadge } from '../../ui/ConfirmBadge';
 import { DemoLine } from '../../ui/DemoLine';
 import { DishArt } from '../../ui/DishArt';
+import { FactGrid } from '../../ui/FactGrid';
 import { FitBadge } from '../../ui/FitBadge';
 import { formatPrice, formatPriceDate } from '../../ui/format';
+import { Photo } from '../../ui/Photo';
 import { ScreenHeader } from '../../ui/ScreenHeader';
+import { Stepper } from '../../ui/Stepper';
 import NotFound from './NotFound';
-import { useAddToOrder } from './useAddToOrder';
 import { ReportSheet } from './ReportSheet';
-import { ButtonLink } from '../../ui/ButtonLink';
-import './visitor.css';
+import { useAddToOrder } from './useAddToOrder';
+
+const MAX_QTY = 9;
+const HINT = 'text-sm text-muted-foreground';
 
 export default function DishPage() {
   const { dishId } = useParams();
@@ -43,45 +49,23 @@ function PriceLine({ price }: { price: Dish['price'] }) {
   const lang = useSettings((s) => s.lang);
   const date = formatPriceDate(lang, price.confirmedOn, price.datePrecision);
   if (price.source === undefined) {
-    return <p className="vis-price">{tr('dish.price', { price: formatPrice(price), date })}</p>;
+    return <p className="text-lg font-extrabold">{tr('dish.price', { price: formatPrice(price), date })}</p>;
   }
   const key = SOURCE_KEYS.get(price.source);
   return (
-    <>
-      <p className="vis-price">{formatPrice(price)}</p>
-      <p className="vis-hint">{tr('price.from', { source: key ? tr(key) : price.source, date })}</p>
-    </>
+    <div>
+      <p className="text-lg font-extrabold">{formatPrice(price)}</p>
+      <p className={HINT}>{tr('price.from', { source: key ? tr(key) : price.source, date })}</p>
+    </div>
   );
 }
 
-function brothKey(dish: Dish): TKey {
-  if (!isConfirmed(dish)) return 'dish.broth.unknown';
-  return dish.contains.includes('bone_broth') ? 'dish.broth.yes' : 'dish.broth.no';
-}
-
-function fishSauceKey(dish: Dish): TKey {
-  if (!isConfirmed(dish)) return 'dish.fishSauce.unknown';
-  if (!dish.contains.includes('fish_sauce')) return 'dish.fishSauce.no';
-  return dish.removable.includes('fish_sauce') ? 'dish.fishSauce.removable' : 'dish.fishSauce.yes';
-}
-
-/** FR-07: what the dish contains, whatever the visitor's profile. */
-function Allergens({ dish }: { dish: Dish }) {
-  const tr = useT();
-  const lang = useSettings((s) => s.lang);
-  const confirmed = isConfirmed(dish);
-  const names = (items: Substance[]) => inOrder(items).map((s) => SUBSTANCES[s][lang]).join(', ');
-  const suffix = confirmed ? '' : ` ${tr('dish.notConfirmed')}`;
-  if (!confirmed && dish.contains.length === 0 && dish.mayContain.length === 0) {
-    return <p>{tr('dish.contains.unknown')}</p>;
-  }
-  return (
-    <>
-      {dish.contains.length > 0 && <p>{tr('dish.contains', { list: names(dish.contains) })}{suffix}</p>}
-      {dish.mayContain.length > 0 && <p>{tr('dish.mayContain', { list: names(dish.mayContain) })}{suffix}</p>}
-    </>
-  );
-}
+const TINT = {
+  none: 'bg-band',
+  fits: 'bg-ok-tint',
+  ask_first: 'bg-warn-tint',
+  not_for_you: 'bg-danger-tint',
+} as const;
 
 function DishDetail({ dish }: { dish: Dish }) {
   const tr = useT();
@@ -90,71 +74,110 @@ function DishDetail({ dish }: { dish: Dish }) {
   const now = useNow();
   const [added, setAdded] = useState(false);
   const [reporting, setReporting] = useState(false);
+  const [qty, setQty] = useState(1);
   const stall = useStall(dish.stallId);
-  const fit = isProfileEmpty(profile) ? 'none' : dietFit(dish, profile).fit;
-  const askFirst = fit === 'ask_first';
+  const verdict = isProfileEmpty(profile) ? null : dietFit(dish, profile);
+  const fit = verdict?.fit ?? 'none';
 
-  const { start: onAdd, sheets, kept } = useAddToOrder(dish, () => setAdded(true));
-  const qty = useOrder((s) => s.lines.find((l) => l.dishId === dish.id)?.qty ?? 0);
+  const { start: onAdd, sheets, kept } = useAddToOrder(dish, () => { setAdded(true); setQty(1); }, qty);
+  const inOrderQty = useOrder((s) => s.lines.find((l) => l.dishId === dish.id)?.qty ?? 0);
+  const confirmed = isConfirmed(dish);
+  const mayContain = inOrder(dish.mayContain).map((s) => SUBSTANCES[s][lang]).join(', ');
+  const avoidedHere = verdict ? verdict.substances.map((s) => SUBSTANCES[s][lang]).join(', ') : '';
 
   return (
-    <main className="screen vis vis-dish">
-      <ScreenHeader title={dish.nameVi} titleLang="vi" back />
-      {stall?.demo && <DemoLine />}
-      <DishArt dish={dish} />
-      <p>{dish.desc[lang]}</p>
-      <p className="vis-say">{tr('dish.say', { sayIt: dish.sayIt })}</p>
-      <PriceLine price={dish.price} />
-      <p className="vis-spice">
-        {Array.from({ length: dish.spice }, (_, i) => <Flame key={i} size={20} aria-hidden="true" />)}
-        {tr(`dish.spice.${dish.spice}` as TKey)}
-      </p>
-      {stall && <Link to={`/stall/${stall.id}`} lang="vi" className="vis-link">{stall.name}</Link>}
+    <main className="flex min-h-dvh flex-col">
+      <div className="relative" data-testid="dish-photo">
+        <Photo photo={dish.photo} alt={dish.nameVi} size="large" credit fallback={<DishArt dish={dish} />} className="h-60 w-full" />
+        <ScreenHeader back overPhoto />
+      </div>
 
-      <section className={`vis-fit vis-fit--${fit}`}>
-        <FitBadge dish={dish} showReason />
-        <ConfirmBadge dish={dish} />
-        {dish.availability === 'lunar_1_15' && (
-          <p>{tr(isSoldToday(dish, now) ? 'dish.lunar.yes' : 'dish.lunar.no')}</p>
+      <div className="flex flex-1 flex-col gap-3 px-4 pt-3 pb-6">
+        <div>
+          <h1 className="text-[1.375rem] leading-tight font-extrabold tracking-tight" lang="vi">{dish.nameVi}</h1>
+          <p className={`mt-0.5 ${HINT}`}>
+            <span className="font-semibold text-foreground">{tr('dish.say', { sayIt: dish.sayIt })}</span>
+            {stall && <>{' · '}<Link to={`/stall/${stall.id}`} lang="vi" className="font-semibold text-foreground underline underline-offset-4">{stall.name}</Link></>}
+          </p>
+        </div>
+        <p>{dish.desc[lang]}</p>
+        <PriceLine price={dish.price} />
+
+        <section data-fit={fit} aria-label={tr('dish.fitPanel')}
+          className={`outline-sun flex flex-col items-start gap-2 rounded-2xl p-3 ${TINT[fit]}`}>
+          <FitBadge dish={dish} showReason />
+          <ConfirmBadge dish={dish} />
+          {dish.availability === 'on_request' && <p className="text-sm">{tr('dish.onRequest')}</p>}
+          {fit === 'ask_first' && <ButtonLink to={`/diet-card/${dish.id}`} variant="secondary" size="sm">{tr('dish.askVendor')}</ButtonLink>}
+          {fit === 'not_for_you' && <ButtonLink to="/welcome" variant="secondary" size="sm">{tr('dish.changeProfile')}</ButtonLink>}
+        </section>
+
+        <FactGrid dish={dish} />
+        {dish.mayContain.length > 0 && (
+          <p className="text-sm">{tr('dish.mayContain', { list: mayContain })}{confirmed ? '' : ` ${tr('dish.notConfirmed')}`}</p>
         )}
-        {dish.availability === 'on_request' && <p>{tr('dish.onRequest')}</p>}
-        {askFirst && <ButtonLink to={`/diet-card/${dish.id}`} variant="secondary">{tr('dish.askVendor')}</ButtonLink>}
-        {fit === 'not_for_you' && <ButtonLink to="/welcome" variant="secondary">{tr('dish.changeProfile')}</ButtonLink>}
-      </section>
+        {dish.availability === 'lunar_1_15' && (
+          <p className="text-sm font-semibold">{tr(isSoldToday(dish, now) ? 'dish.lunar.yes' : 'dish.lunar.no')}</p>
+        )}
 
-      <section aria-labelledby="dish-ingredients">
-        <h2 id="dish-ingredients" className="vis-section-title">{tr('dish.ingredients')}</h2>
-        <ul className="vis-ingredients vis-plain">
-          {dish.ingredients.map((i) => (
-            <li key={i.vi}><strong lang="vi">{i.vi}</strong>{lang === 'en' && <span className="vis-soft">{i.en}</span>}</li>
-          ))}
-        </ul>
-        <p>{tr(brothKey(dish))}</p>
-        <p>{tr(fishSauceKey(dish))}</p>
-        <Allergens dish={dish} />
-      </section>
+        <Accordion type="multiple" className="border-t border-border sun:border-t-2">
+          <AccordionItem value="ingredients" className="border-b border-border sun:border-b-2">
+            <AccordionTrigger className="min-h-12 items-center py-3 text-base font-bold hover:no-underline">
+              {tr('dish.ingredients')} · {dish.ingredients.length}
+            </AccordionTrigger>
+            <AccordionContent>
+              <ul className="flex flex-col gap-1.5 pb-2 text-sm">
+                {dish.ingredients.map((i) => (
+                  <li key={i.vi} className="flex flex-wrap justify-between gap-x-3">
+                    <strong lang="vi">{i.vi}</strong>
+                    {lang === 'en' && <span className="text-muted-foreground">{i.en}</span>}
+                  </li>
+                ))}
+              </ul>
+            </AccordionContent>
+          </AccordionItem>
+          {dish.howToEat.length > 0 && (
+            <AccordionItem value="how" className="border-b border-border sun:border-b-2">
+              <AccordionTrigger className="min-h-12 items-center py-3 text-base font-bold hover:no-underline">
+                {tr('dish.howToEat')}
+              </AccordionTrigger>
+              <AccordionContent>
+                <ol className="flex list-decimal flex-col gap-1.5 pb-2 pl-5 text-sm">
+                  {dish.howToEat.map((step) => <li key={step.en}>{step[lang]}</li>)}
+                </ol>
+              </AccordionContent>
+            </AccordionItem>
+          )}
+        </Accordion>
 
-      <section aria-labelledby="dish-how">
-        <h2 id="dish-how" className="vis-section-title">{tr('dish.howToEat')}</h2>
-        <ol className="vis-steps">
-          {dish.howToEat.map((step) => <li key={step.en}>{step[lang]}</li>)}
-        </ol>
-      </section>
+        {stall?.demo && <DemoLine />}
+        <Button variant="link" onClick={() => setReporting(true)}>
+          <Flag size={18} aria-hidden="true" />{tr('stall.report')}
+        </Button>
+      </div>
 
-      <Button variant="secondary" onClick={() => setReporting(true)}>
-        <Flag size={20} aria-hidden="true" />{tr('stall.report')}
-      </Button>
-
-      <div className="vis-pinned">
-        <p role="status" className="vis-added">{added ? tr('dish.added') : kept ? tr('dish.kept') : ''}</p>
-        {qty > 0 && <p className="vis-in-order">{tr('dish.inOrder', { n: qty })}</p>}
-        {qty > 0 ? (
-          <div className="vis-pinned__row">
-            <ButtonLink to="/order">{tr('dish.viewOrder')}</ButtonLink>
-            <Button variant="secondary" onClick={onAdd}>{tr('dish.addMore')}</Button>
+      {/* Pinned at the bottom of the screen: the page has no bottom bar. */}
+      <div data-pinned-bottom
+        className="sticky bottom-0 z-30 flex flex-col gap-2 border-t border-border bg-card px-3 pt-2 pb-[calc(0.5rem+var(--safe-bottom))] sun:border-t-2 sun:border-foreground">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm empty:hidden">
+          <p role="status" className="font-semibold text-ok empty:hidden">{added ? tr('dish.added') : kept ? tr('dish.kept') : ''}</p>
+          {inOrderQty > 0 && <p>{tr('dish.inOrder', { n: inOrderQty })}</p>}
+          {inOrderQty > 0 && <Link to="/order" className="ml-auto inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4">{tr('dish.viewOrder')}</Link>}
+        </div>
+        {fit === 'not_for_you' ? (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-semibold">{tr('diet.notForYou', { list: avoidedHere })}</p>
+            <ButtonLink to="/explore">{tr('card.findAnother')}</ButtonLink>
+            {/* Still the visitor's choice: adding it goes through the "Add this dish anyway?" warning. */}
+            <Button variant="link" className="self-center" onClick={onAdd}>{tr('dish.add')}</Button>
           </div>
         ) : (
-          <Button onClick={onAdd}>{tr('dish.add')}</Button>
+          <div className="flex items-center gap-3">
+            <Stepper value={qty} min={1} max={MAX_QTY} onChange={setQty} label={tr('dish.quantity')} />
+            <Button className="flex-1" onClick={onAdd}>
+              {tr('dish.add')} · {formatPrice({ min: dish.price.min * qty, max: dish.price.max * qty })}
+            </Button>
+          </div>
         )}
       </div>
 

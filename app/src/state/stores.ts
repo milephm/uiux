@@ -86,8 +86,9 @@ export const useSaved = create<{ ids: string[]; toggle(stallId: string): void; i
 
 interface OrderData { stallId: string | null; lines: OrderLine[] }
 interface OrderActions {
-  add(dish: Dish): 'added' | 'other_stall';
-  replaceWith(dish: Dish): void;
+  /** Adds `qty` portions (1 when omitted), up to 9 a line. */
+  add(dish: Dish, qty?: number): 'added' | 'other_stall';
+  replaceWith(dish: Dish, qty?: number): void;
   setQty(dishId: string, qty: number): void;
   toggleOption(dishId: string, optionId: string): void;
   clear(): void;
@@ -103,23 +104,24 @@ const isOrder = (v: unknown): v is OrderData =>
   isRec(v) && (v.stallId === null || isStr(v.stallId)) && arrayOf(isOrderLine)(v.lines)
   && (v.stallId !== null) === (v.lines.length > 0);
 
-const newLine = (dish: Dish): OrderLine => ({ dishId: dish.id, qty: 1, optionIds: [] });
+const clampQty = (qty: number): number => Math.max(1, Math.min(MAX_QTY, Math.trunc(qty)));
+const newLine = (dish: Dish, qty = 1): OrderLine => ({ dishId: dish.id, qty: clampQty(qty), optionIds: [] });
 
 export const useOrder = create<OrderData & OrderActions>()((set, get) => ({
   ...readJson(KEY.order, emptyOrder, isOrder),
-  add: (dish) => {
+  add: (dish, qty = 1) => {
     const { stallId, lines } = get();
     if (stallId !== null && lines.length > 0 && stallId !== dish.stallId) return 'other_stall';
     const existing = lines.find((l) => l.dishId === dish.id);
     set({
       stallId: dish.stallId,
       lines: existing
-        ? lines.map((l) => (l === existing ? { ...l, qty: Math.min(MAX_QTY, l.qty + 1) } : l))
-        : [...lines, newLine(dish)],
+        ? lines.map((l) => (l === existing ? { ...l, qty: Math.min(MAX_QTY, l.qty + clampQty(qty)) } : l))
+        : [...lines, newLine(dish, qty)],
     });
     return 'added';
   },
-  replaceWith: (dish) => set({ stallId: dish.stallId, lines: [newLine(dish)] }),
+  replaceWith: (dish, qty = 1) => set({ stallId: dish.stallId, lines: [newLine(dish, qty)] }),
   setQty: (dishId, qty) => {
     const q = Math.max(0, Math.min(MAX_QTY, Math.trunc(qty)));
     const lines = get().lines

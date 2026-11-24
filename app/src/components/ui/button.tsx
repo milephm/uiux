@@ -5,7 +5,7 @@ import { Slot } from 'radix-ui';
 
 /** StreetBite's button looks. `sb-btn` is a hook for layout rules only; it carries no style of its own. */
 const buttonVariants = cva(
-  'sb-btn inline-flex shrink-0 items-center justify-center gap-2 rounded-xl text-center text-base font-bold no-underline transition-colors select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'sb-btn inline-flex shrink-0 items-center justify-center gap-2 rounded-xl text-center text-base font-bold no-underline transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {

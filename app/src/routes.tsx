@@ -71,16 +71,16 @@ export function normalizePath(pathname: string): string {
 }
 
 /**
- * Doc 03 §2: the bottom bar is on every visitor page except the two vendor cards, first-launch
+ * Doc 03 §2: the bottom bar is on every visitor page except the two vendor cards, a dish page, first-launch
  * Safety Profile, the vendor page and the back office. `active` is the tab to mark, or null.
  */
 export function bottomBarFor(rawPath: string, onboarded: boolean, cameFrom = '/explore'): { active: string | null } | null {
   const pathname = normalizePath(rawPath);
   const inArea = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
-  if (inArea('/order/card') || inArea('/diet-card') || inArea('/vendor') || inArea('/admin')) return null;
+  if (inArea('/order/card') || inArea('/diet-card') || inArea('/dish') || inArea('/vendor') || inArea('/admin')) return null;
   if (pathname === '/welcome') return onboarded ? { active: null } : null;
   if (TAB_PATHS.includes(pathname)) return { active: pathname };
-  if (inArea('/stall') || inArea('/dish')) return { active: cameFrom };
+  if (inArea('/stall')) return { active: cameFrom };
   if (inArea('/tour/requests')) return { active: '/tour' };
   return { active: null }; // guide, settings and the Not-found page
 }

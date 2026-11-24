@@ -10,9 +10,9 @@ import { ReplaceOrderSheet } from './ReplaceOrderSheet';
 
 /**
  * "Add to order" for one dish, shared by the dish page and the diet card: warns first when something
- * is off, asks before replacing an order from another stall, then calls `onAdded`.
+ * is off, asks before replacing an order from another stall, then calls `onAdded`. `qty`: how many portions.
  */
-export function useAddToOrder(dish: Dish, onAdded: () => void): { start: () => void; sheets: ReactNode; kept: boolean } {
+export function useAddToOrder(dish: Dish, onAdded: () => void, qty = 1): { start: () => void; sheets: ReactNode; kept: boolean } {
   const profile = useProfile((s) => s.profile);
   const latest = useLatestUpdate(dish.stallId);
   const add = useOrder((s) => s.add);
@@ -26,7 +26,7 @@ export function useAddToOrder(dish: Dish, onAdded: () => void): { start: () => v
   const warnings = stall ? orderWarnings(dish, stall, profile, latest, now) : [];
 
   const addNow = () => {
-    if (add(dish) === 'added') onAdded();
+    if (add(dish, qty) === 'added') onAdded();
     else setReplacing(true);
   };
   const start = () => { setKept(false); if (warnings.length > 0) setWarning(true); else addNow(); };
@@ -36,7 +36,7 @@ export function useAddToOrder(dish: Dish, onAdded: () => void): { start: () => v
       <AddWarningSheet open={warning} warnings={warnings} onClose={() => setWarning(false)}
         onAdd={() => { setWarning(false); addNow(); }} />
       <ReplaceOrderSheet open={replacing} dish={dish} onClose={() => { setReplacing(false); setKept(true); }}
-        onConfirm={() => { replaceWith(dish); setReplacing(false); onAdded(); }} />
+        onConfirm={() => { replaceWith(dish, qty); setReplacing(false); onAdded(); }} />
     </>
   );
   return { start, sheets, kept };

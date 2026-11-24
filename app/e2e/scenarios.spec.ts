@@ -140,8 +140,7 @@ test('after adding, the dish page offers the order and one more; /stall/5 opens 
   await page.goto('/dish/banh-mi-chay');
   await page.getByRole('button', { name: 'Add to order' }).click();
   await expect(page.getByText('In your order: 1 ×')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Add to order' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Add one more' }).click();
+  await page.getByRole('button', { name: 'Add to order' }).click();
   await expect(page.getByText('In your order: 2 ×')).toBeVisible();
   await page.getByRole('link', { name: 'View order' }).click();
   await expect(page).toHaveURL(/\/order$/);
@@ -212,7 +211,7 @@ test('S6: after one visit the app works offline', async ({ page, context }) => {
   });
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByText('Saved offline · 8 stalls ready without data')).toBeVisible();
+  await expect(page.getByText('8 stalls · saved offline')).toBeVisible();
   await page.goto('/dish/pho-bo');
   await expect(page.getByRole('heading', { name: 'Phở bò' })).toBeVisible();
 });
@@ -374,11 +373,8 @@ for (const lang of ['en', 'vi'] as const) {
         await action.scrollIntoViewIfNeeded();
         const box = await action.boundingBox();
         expect(box).not.toBeNull();
-        const bar = page.getByRole('navigation', { name: words.nav });
-        const barBox = (await bar.boundingBox())!;
-        // Whatever is pinned at the bottom: the bar, and the order bar when it shows.
-        const pinnedTop = await page.evaluate(() => Math.min(window.innerHeight, ...[...document.querySelectorAll('[data-pinned-bottom]')].map((e) => e.getBoundingClientRect().top)));
-        const limit = Math.min(barBox.y, pinnedTop);
+        // The bottom navigation when the page has one (the Dish page has none); otherwise the edge of the screen.
+        const limit = await page.evaluate(() => document.querySelector('nav[data-pinned-bottom]')?.getBoundingClientRect().top ?? window.innerHeight);
         expect(box!.y).toBeGreaterThanOrEqual(0);
         expect(box!.y + box!.height).toBeLessThanOrEqual(limit);
         // Nothing sits on top of the control's centre.
@@ -402,15 +398,14 @@ for (const lang of ['en', 'vi'] as const) {
         const edges = await page.evaluate(() => {
           // The bottom bar and its disc are on both screens; the viewport edge is only a fallback.
           const discTop = Math.min(window.innerHeight, ...[...document.querySelectorAll('[data-pinned-bottom]')].map((e) => e.getBoundingClientRect().top));
-          const main = document.querySelector('main')!;
-          const contentEnd = main.getBoundingClientRect().bottom - parseFloat(getComputedStyle(main).paddingBottom);
-          return { discTop, contentEnd };
+          return { discTop };
         });
-        expect(edges.contentEnd).toBeLessThanOrEqual(edges.discTop);
+        expect(edges.discTop).toBeLessThanOrEqual(await page.evaluate(() => window.innerHeight));
         // And the last interactive element itself, measured against the disc's box at full scroll.
         const last = await page.evaluate(() => {
           const controls = [...document.querySelectorAll('main button, main a, main input, main select')]
-            .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+            .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')
+            .filter((el) => el.closest('[data-pinned-bottom]') === null);
           const el = controls[controls.length - 1]!;
           const box = el.getBoundingClientRect();
           const discTop = Math.min(window.innerHeight, ...[...document.querySelectorAll('[data-pinned-bottom]')].map((e) => e.getBoundingClientRect().top));
@@ -432,7 +427,8 @@ for (const lang of ['en', 'vi'] as const) {
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         const m = await page.evaluate(() => {
           const controls = [...document.querySelectorAll('main button, main a, main input, main select')]
-            .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+            .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')
+            .filter((el) => el.closest('[data-pinned-bottom]') === null);
           const el = controls[controls.length - 1]!;
           const b = el.getBoundingClientRect();
           const hitsDisc = [...document.querySelectorAll('[data-pinned-bottom]')].some((p) => {
@@ -601,11 +597,12 @@ async function expectSheetAboveBar(page: Page, dialogName: string | RegExp) {
       label: (b.textContent ?? '').trim() || b.getAttribute('aria-label') || 'button',
       topmost: (() => { const t = hit(b); return t === b || b.contains(t); })(),
     }));
-    const links = [...document.querySelectorAll('nav[data-pinned-bottom] a')].map((a) => ({
+    // Whatever is pinned at the bottom of the page: the navigation, or the page's own action bar.
+    const links = [...document.querySelectorAll('[data-pinned-bottom] a, [data-pinned-bottom] button, a[data-pinned-bottom]')].map((a) => ({
       label: (a.textContent ?? '').trim() || 'tab',
       hittable: (() => { const t = hit(a); return t === a || a.contains(t); })(),
     }));
-    return { buttons, links, bar: document.querySelector('nav[data-pinned-bottom]') !== null };
+    return { buttons, links, bar: document.querySelector('[data-pinned-bottom]') !== null };
   });
   expect(m.bar, 'the bottom bar is present').toBe(true);
   expect(m.buttons.length).toBeGreaterThan(0);

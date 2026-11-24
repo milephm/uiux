@@ -23,8 +23,8 @@ test('S2: the dish page answers the diet questions', () => {
   expect(screen.getByText('Say it: fuh baw')).toBeInTheDocument();
   expect(screen.getByText('45–55k · confirmed 12 Nov 2026')).toBeInTheDocument();
   expect(screen.getByText('Not for you')).toBeInTheDocument();
-  expect(screen.getByText('Broth: bone broth')).toBeInTheDocument();
-  expect(screen.getByText('Fish sauce: yes')).toBeInTheDocument();
+  expect(screen.getByTestId('fact-broth')).toHaveTextContent('BrothBone broth');
+  expect(screen.getByTestId('fact-fish-sauce')).toHaveTextContent('Fish sauceYes');
 });
 
 test('lunar-only dish says today is a chay day', () => {
@@ -66,7 +66,7 @@ test.each(['/dish/nope', '/stall/nope', '/no/such/page'])('%s shows Not found, n
 
 test('Add to order confirms inline and a dish from another stall asks first', async () => {
   renderApp('/dish/com-chay');
-  await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Add to order/ }));
   expect(useOrder.getState().lines).toHaveLength(1);
   expect(screen.getByText('Added to your order')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'View order' })).toHaveAttribute('href', '/order');
@@ -75,7 +75,7 @@ test('Add to order confirms inline and a dish from another stall asks first', as
 test('another stall: confirmation sheet, then replace', async () => {
   useOrder.getState().add(DISHES.find((d) => d.id === 'pho-bo')!);
   renderApp('/dish/com-chay');
-  await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Add to order/ }));
   expect(screen.getByText(/Your current order will be cleared/)).toBeInTheDocument();
   const title = screen.getByRole('heading', { name: 'Start a new order at Cơm chay Chị Mai?' });
   expect(within(title).getByText('Cơm chay Chị Mai')).toHaveAttribute('lang', 'vi');
@@ -86,13 +86,13 @@ test('another stall: confirmation sheet, then replace', async () => {
 describe('Add to order warns first', () => {
   test('a dish that is not for you: Cancel adds nothing, Add anyway adds', async () => {
     renderApp('/dish/pho-bo');
-    await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Add to order/ }));
     const sheet = screen.getByRole('dialog', { name: 'Add this dish anyway?' });
     expect(within(sheet).getByText('It contains meat, bone broth, fish sauce, which you avoid.')).toBeInTheDocument();
     await userEvent.click(within(sheet).getByRole('button', { name: 'Cancel' }));
     expect(useOrder.getState().lines).toHaveLength(0);
     expect(screen.queryByRole('dialog')).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Add to order/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
     expect(useOrder.getState().lines.map((l) => l.dishId)).toEqual(['pho-bo']);
     expect(screen.getByText('Added to your order')).toBeInTheDocument();
@@ -101,7 +101,7 @@ describe('Add to order warns first', () => {
   test('a dish that is not sold today', async () => {
     seedCatalog({ demoNow: '2026-09-26T05:00:00Z' }); // lunar 16th
     renderApp('/dish/pho-chay');
-    await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Add to order/ }));
     expect(screen.getByText('It is only sold on the 1st and 15th of the lunar month, and today is not one of them.')).toBeInTheDocument();
     expect(useOrder.getState().lines).toHaveLength(0);
   });
@@ -109,20 +109,20 @@ describe('Add to order warns first', () => {
   test('a stall that reported sold out', async () => {
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', updates: [statusUpdate('s05', 'sold_out', '2026-11-23T00:40:00Z')] });
     renderApp('/dish/com-chay');
-    await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Add to order/ }));
     expect(screen.getByText('The stall reported sold out at 07:40.')).toBeInTheDocument();
   });
 
   test('a stall that is closed today', async () => {
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', updates: [statusUpdate('s05', 'closed', '2026-11-23T00:10:00Z')] });
     renderApp('/dish/com-chay');
-    await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Add to order/ }));
     expect(screen.getByText('The stall is closed today (reported at 07:10).')).toBeInTheDocument();
   });
 
   test('a dish that fits on an ordinary day adds without a sheet', async () => {
     renderApp('/dish/com-chay');
-    await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Add to order/ }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(useOrder.getState().lines).toHaveLength(1);
   });
@@ -130,7 +130,7 @@ describe('Add to order warns first', () => {
   test('Add anyway still asks before replacing an order from another stall', async () => {
     useOrder.getState().add(DISHES.find((d) => d.id === 'com-chay')!);
     renderApp('/dish/pho-bo');
-    await userEvent.click(screen.getByRole('button', { name: 'Add to order' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Add to order/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
     expect(screen.getByText(/Your current order will be cleared/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Start new order' }));
@@ -244,7 +244,7 @@ test('stall that allows photos says to ask before filming', () => {
 test('spice shows one flame per level, none at level 0', () => {
   renderApp('/dish/pho-chay');
   expect(screen.getByText('Not spicy')).toBeInTheDocument();
-  expect(document.querySelectorAll('.vis-spice svg')).toHaveLength(0);
+  expect(screen.getByTestId('fact-spice').querySelectorAll('svg')).toHaveLength(0);
 });
 
 test('Saved list has no Share button', () => {
@@ -262,18 +262,17 @@ test('failed share tells the visitor what to do; copied message clears', async (
 
 test('the dish fit panel is tinted by the diet fit: amber for ask first, green for fits', () => {
   const { unmount } = renderApp('/dish/banh-mi-chay');
-  expect(screen.getByText('Ask first').closest('section')).toHaveClass('vis-fit--ask_first');
+  expect(screen.getByText('Ask first').closest('section')).toHaveAttribute('data-fit', 'ask_first');
   unmount();
   renderApp('/dish/com-chay');
-  expect(screen.getByText('Fits you').closest('section')).toHaveClass('vis-fit--fits');
+  expect(screen.getByText('Fits you').closest('section')).toHaveAttribute('data-fit', 'fits');
 });
 
 test('F2: an unconfirmed dish does not claim broth or fish sauce are absent', () => {
   renderApp('/dish/xoi-xeo');
-  expect(screen.getByText('Broth: not confirmed')).toBeInTheDocument();
-  expect(screen.getByText('Fish sauce: not confirmed')).toBeInTheDocument();
-  expect(screen.queryByText('Broth: no bone broth')).toBeNull();
-  expect(screen.queryByText('Fish sauce: no')).toBeNull();
+  expect(screen.getByTestId('fact-broth')).toHaveTextContent('BrothNot confirmed');
+  expect(screen.getByTestId('fact-fish-sauce')).toHaveTextContent('Fish sauceNot confirmed');
+  expect(screen.queryByText(/no bone broth/i)).toBeNull();
 });
 
 test('F4: the dish page lists allergens whatever the profile', () => {
@@ -286,13 +285,13 @@ test('F4: the dish page lists allergens whatever the profile', () => {
 test('F4: contains and may-contain use the language and declaration order', () => {
   useProfile.getState().setProfile({ avoid: [], allergies: [] });
   renderApp('/dish/pho-bo');
-  expect(screen.getByText(/^Contains: .*meat.*bone broth.*fish sauce/)).toBeInTheDocument();
+  expect(screen.getByTestId('fact-contains')).toHaveTextContent(/^Contains.*meat.*bone broth.*fish sauce/i);
 });
 
 test('F4: an unconfirmed dish says its lists are not confirmed', () => {
   useProfile.getState().setProfile({ avoid: [], allergies: [] });
   renderApp('/dish/xoi-xeo');
-  expect(screen.getByText('Contains: not confirmed')).toBeInTheDocument();
+  expect(screen.getByTestId('fact-contains')).toHaveTextContent('ContainsNot confirmed');
 });
 
 test('F13: extra charges carry no star', () => {
@@ -516,4 +515,132 @@ describe('stall page (redesign)', () => {
     expect(cover.querySelector('[data-art="bowl"]')).not.toBeNull();
     expect(within(cover).queryByText(/^Photo:/)).toBeNull();
   });
+});
+
+describe('dish page (redesign)', () => {
+  const add = () => screen.getByRole('button', { name: /^Add to order/ });
+
+  test('has no bottom navigation: the bar at the bottom is the stepper and "Add to order"', () => {
+    renderApp('/dish/com-chay');
+    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+    expect(screen.getByRole('group', { name: 'Quantity' })).toBeInTheDocument();
+    expect(add()).toHaveTextContent('Add to order · 30–40k');
+  });
+
+  test('the button shows the price for the chosen quantity, and adds that many', async () => {
+    renderApp('/dish/com-chay');
+    await userEvent.click(screen.getByRole('button', { name: 'Increase Quantity' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Increase Quantity' }));
+    expect(add()).toHaveTextContent('Add to order · 90–120k');
+    await userEvent.click(add());
+    expect(useOrder.getState().lines).toEqual([{ dishId: 'com-chay', qty: 3, optionIds: [] }]);
+  });
+
+  test('the quantity starts at 1 and stops at 9', async () => {
+    renderApp('/dish/com-chay');
+    expect(screen.getByRole('button', { name: 'Decrease Quantity' })).toBeDisabled();
+    for (let i = 0; i < 8; i++) await userEvent.click(screen.getByRole('button', { name: 'Increase Quantity' }));
+    expect(screen.getByRole('button', { name: 'Increase Quantity' })).toBeDisabled();
+  });
+
+  test('after adding, the page says so, offers the order, and one more can still be added', async () => {
+    renderApp('/dish/com-chay');
+    await userEvent.click(add());
+    expect(screen.getByText('Added to your order')).toBeInTheDocument();
+    expect(screen.getByText('In your order: 1 ×')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View order' })).toHaveAttribute('href', '/order');
+    await userEvent.click(add());
+    expect(screen.getByText('In your order: 2 ×')).toBeInTheDocument();
+  });
+
+  test('for a dish that is not for the visitor the bar says why and leads to another dish; adding stays possible, quietly', () => {
+    renderApp('/dish/pho-bo');
+    expect(screen.queryByRole('group', { name: 'Quantity' })).toBeNull();
+    // The way to add it anyway is a plain text button with no price; it warns first (see "Add to order warns first").
+    expect(screen.getByRole('button', { name: 'Add to order' })).toHaveAttribute('data-variant', 'link');
+    expect(screen.getByText('This dish contains meat, bone broth, fish sauce, which you avoid.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Find another dish' })).toHaveAttribute('href', '/explore');
+    expect(screen.getByRole('link', { name: 'Change what I avoid' })).toHaveAttribute('href', '/welcome');
+  });
+
+  test('the four facts: fish sauce, broth, spice and what it contains', () => {
+    renderApp('/dish/pho-bo');
+    expect(screen.getByTestId('fact-fish-sauce')).toHaveTextContent(/Fish sauce.*Yes/i);
+    expect(screen.getByTestId('fact-broth')).toHaveTextContent(/Broth.*Bone broth/i);
+    expect(screen.getByTestId('fact-spice')).toHaveTextContent(/Spice/);
+    expect(screen.getByTestId('fact-contains')).toHaveTextContent(/Contains.*meat.*bone broth.*fish sauce/i);
+  });
+
+  test('"May contain" follows the facts as one line, only when there is something to say', () => {
+    useProfile.getState().setProfile({ avoid: [], allergies: [] });
+    const first = renderApp('/dish/che-bon-mua');
+    expect(screen.getByText('May contain: peanuts')).toBeInTheDocument();
+    first.unmount();
+    renderApp('/dish/pho-bo');
+    expect(screen.queryByText(/^May contain:/)).toBeNull();
+  });
+
+  test('ingredients are folded away at first and list the Vietnamese name with its English gloss', async () => {
+    renderApp('/dish/pho-bo');
+    const toggle = screen.getByRole('button', { name: /^Ingredients/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const first = DISHES.find((d) => d.id === 'pho-bo')!.ingredients[0];
+    expect(screen.getByText(first.vi)).toHaveAttribute('lang', 'vi');
+    expect(screen.getByText(first.en)).toBeInTheDocument();
+  });
+
+  test('"How to eat" is folded away at first too', async () => {
+    renderApp('/dish/pho-bo');
+    const toggle = screen.getByRole('button', { name: /^How to eat/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggle);
+    expect(screen.getByText(DISHES.find((d) => d.id === 'pho-bo')!.howToEat[0].en)).toBeInTheDocument();
+  });
+
+  test('a dish with a photo shows it with its credit; one without shows the drawing and no credit', () => {
+    const withPhoto = renderApp('/dish/pho-bo');
+    const cover = screen.getByTestId('dish-photo');
+    expect(within(cover).getAllByRole('img', { name: 'Phở bò' }).length).toBeGreaterThan(0);
+    expect(within(cover).getByText('Photo: test image')).toBeInTheDocument();
+    withPhoto.unmount();
+    renderApp('/dish/xoi-xeo');
+    const drawing = screen.getByTestId('dish-photo');
+    expect(drawing.querySelector('img')).toBeNull();
+    expect(drawing.querySelector('[data-art]')).not.toBeNull();
+    expect(within(drawing).queryByText(/^Photo:/)).toBeNull();
+  });
+
+  test('the stall is named under the dish and links to it', () => {
+    renderApp('/dish/pho-bo');
+    expect(screen.getByRole('link', { name: 'Phở Cô Hồng' })).toHaveAttribute('href', '/stall/s01');
+  });
+
+  test('"Report wrong information" opens the report sheet for this dish', async () => {
+    renderApp('/dish/com-chay');
+    await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
+    expect(screen.getByRole('dialog', { name: 'Report wrong information' })).toBeInTheDocument();
+  });
+
+  test('a demo dish is never "Fits you" and carries the demo line', () => {
+    useProfile.getState().setProfile({ avoid: ['peanut'], allergies: ['peanut'] });
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    for (const dish of DEMO.dishes.slice(0, 12)) {
+      const page = renderApp(`/dish/${dish.id}`);
+      expect(screen.queryByText('Fits you')).toBeNull();
+      expect(screen.getByText(/^Demo data · /)).toBeInTheDocument();
+      page.unmount();
+    }
+  });
+});
+
+test('adding several portions at once keeps to the limit of 9 a line', () => {
+  const dish = DISHES.find((d) => d.id === 'com-chay')!;
+  expect(useOrder.getState().add(dish, 4)).toBe('added');
+  expect(useOrder.getState().lines).toEqual([{ dishId: 'com-chay', qty: 4, optionIds: [] }]);
+  useOrder.getState().add(dish, 7);
+  expect(useOrder.getState().lines[0].qty).toBe(9);
+  useOrder.getState().replaceWith(DISHES.find((d) => d.id === 'pho-bo')!, 3);
+  expect(useOrder.getState().lines).toEqual([{ dishId: 'pho-bo', qty: 3, optionIds: [] }]);
 });
