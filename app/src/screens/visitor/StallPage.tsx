@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Banknote, Camera, Flag, HandCoins, MapPin, Share2 } from 'lucide-react';
+import { useParams } from 'react-router-dom';
+import { Banknote, Camera, Flag, HandCoins, Heart, MapPin, Navigation, Share2 } from 'lucide-react';
+import { stallPhoto } from '../../domain/catalog';
 import { distanceM, routeStart } from '../../domain/geo';
 import type { LatLng } from '../../domain/geo';
 import type { Stall } from '../../domain/types';
@@ -11,98 +12,34 @@ import { useCatalog, useDishesOfStall, useStall } from '../../state/catalog';
 import { fetchWalkRoute, useRoutes } from '../../state/routes';
 import type { RouteFrom, WalkRoute } from '../../state/routes';
 import { useSaved, useSettings } from '../../state/stores';
+import { useOnline } from '../../state/useOnline';
 import { BusyChart } from '../../ui/BusyChart';
 import { Button } from '../../ui/Button';
 import { DemoLine } from '../../ui/DemoLine';
 import { DishArt } from '../../ui/DishArt';
-import { FitBadge } from '../../ui/FitBadge';
-import { formatDate, formatDistanceIn, formatPrice } from '../../ui/format';
+import { formatDate, formatDistanceIn } from '../../ui/format';
 import { LazyStallMap } from '../../ui/LazyStallMap';
-import { ScreenHeader } from '../../ui/ScreenHeader';
+import { MenuRow } from '../../ui/MenuRow';
+import { Photo } from '../../ui/Photo';
+import { ON_PHOTO_BTN, ScreenHeader } from '../../ui/ScreenHeader';
 import { StaleLine } from '../../ui/StaleLine';
-import { StatusLine } from '../../ui/StatusLine';
+import { StallSummary } from '../../ui/StallSummary';
 import NotFound from './NotFound';
 import { ReportSheet } from './ReportSheet';
 import { useShare } from './share';
-import { useOnline } from '../../state/useOnline';
-import './visitor.css';
 
 const noop = () => undefined;
 const LOCATION_TIMEOUT_MS = 8000;
+const HINT = 'text-sm text-muted-foreground';
+const H2 = 'mb-1 pt-5 text-lg leading-6 font-extrabold tracking-tight';
+/** A section the links at the top jump to; it stops clear of those links, which stay at the top of the screen. */
+const SECTION = 'scroll-mt-14';
 
 export default function StallPage() {
   const { stallId } = useParams();
   const stall = useStall(stallId ?? '');
   if (!stall || !stall.listed) return <NotFound />;
   return <StallDetail stall={stall} />;
-}
-
-function StallDetail({ stall }: { stall: Stall }) {
-  const tr = useT();
-  const lang = useSettings((s) => s.lang);
-  const saved = useSaved((s) => s.ids.includes(stall.id));
-  const toggle = useSaved((s) => s.toggle);
-  const [reporting, setReporting] = useState(false);
-  const { feedback, share } = useShare(stall.name);
-  const dishes = useDishesOfStall(stall.id);
-
-  return (
-    <main className="screen vis">
-      <ScreenHeader title={stall.name} titleLang="vi" back />
-      <StaleLine />
-      {stall.demo && <DemoLine />}
-      <p className="vis-intro">{tr('stall.line', { n: stall.number, kind: stall.kind[lang] })}</p>
-      <StatusLine stall={stall} />
-      <p>{patternSentence(lang, stall)}</p>
-      <p className="vis-hint">{tr(stall.demo ? 'stall.collectedOn' : 'stall.confirmedOn', { date: formatDate(lang, stall.dataConfirmedOn) })}</p>
-      <BusyChart stall={stall} />
-
-      <section aria-labelledby="stall-dishes" className="vis">
-        <h2 id="stall-dishes" className="vis-section-title">{tr('stall.dishes')}</h2>
-        <ul className="vis-list vis-plain">
-          {dishes.map((dish) => (
-            <li key={dish.id}>
-              <Link to={`/dish/${dish.id}`} className="vis-dish-row">
-                <span className="vis-dish-row__art"><DishArt dish={dish} /></span>
-                <span className="vis-dish-row__body">
-                  <span className="vis-dish-row__name" lang="vi">{dish.nameVi}</span>
-                  <span>{formatPrice(dish.price)}</span>
-                  <FitBadge dish={dish} />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="stall-know" className="vis">
-        <h2 id="stall-know" className="vis-section-title">{tr('stall.goodToKnow')}</h2>
-        <ul className="vis-facts vis-plain">
-          {stall.cashOnly && <li><Banknote size={20} aria-hidden="true" /><span>{tr('stall.cashOnly')}</span></li>}
-          {stall.extras.map((x) => <li key={x.en}><HandCoins size={20} aria-hidden="true" /><span>{x[lang]}</span></li>)}
-          <li>
-            <Camera size={20} aria-hidden="true" />
-            <span>{tr(stall.allowOwnerPhotos ? 'stall.photos.ask' : 'stall.photos.no')}</span>
-          </li>
-        </ul>
-      </section>
-
-      <WhereSection stall={stall} />
-
-      <div className="vis-actions">
-        <Button variant="secondary" aria-pressed={saved} onClick={() => toggle(stall.id)}>
-          {tr(saved ? 'stall.saved' : 'stall.save')}
-        </Button>
-        <Button variant="secondary" onClick={() => void share()}><Share2 size={20} aria-hidden="true" />{tr('stall.share')}</Button>
-        <Button variant="secondary" onClick={() => setReporting(true)}><Flag size={20} aria-hidden="true" />{tr('stall.report')}</Button>
-      </div>
-      <p role="status" className="vis-hint">
-        {feedback === 'copied' && tr('stall.linkCopied')}
-        {feedback === 'failed' && tr('stall.shareFailed')}
-      </p>
-      <ReportSheet open={reporting} onClose={() => setReporting(false)} stallId={stall.id} />
-    </main>
-  );
 }
 
 /** What the route area shows: a street route (just fetched, or the one saved earlier) or the straight line. */
@@ -122,28 +59,34 @@ function locate(): Promise<LatLng | null> {
   });
 }
 
-function WhereSection({ stall }: { stall: Stall }) {
-  const online = useOnline();
+function StallDetail({ stall }: { stall: Stall }) {
   const tr = useT();
   const lang = useSettings((s) => s.lang);
+  const online = useOnline();
+  const saved = useSaved((s) => s.ids.includes(stall.id));
+  const toggle = useSaved((s) => s.toggle);
+  const [reporting, setReporting] = useState(false);
+  const { feedback, share } = useShare(stall.name);
+  const dishes = useDishesOfStall(stall.id);
+  const photo = stallPhoto(stall, dishes);
+
   // The stall comes from the snapshot, so the entrance is there too; the stall's own place is only a type-level fallback.
   const entrance = useCatalog((s) => s.snapshot?.entrance) ?? stall.geo;
-  const saved = useRoutes((s) => s.byStall[stall.id]);
-  const save = useRoutes((s) => s.save);
+  const savedRoute = useRoutes((s) => s.byStall[stall.id]);
+  const saveRoute = useRoutes((s) => s.save);
   const [shown, setShown] = useState<Shown | null>(null);
   const [busy, setBusy] = useState(false);
-  const view: Shown | null = shown ?? (saved ? { kind: 'route', route: saved, fresh: false } : null);
-  const { lat, lng } = stall.geo;
+  const view: Shown | null = shown ?? (savedRoute ? { kind: 'route', route: savedRoute, fresh: false } : null);
 
   const showRoute = async () => {
-    if (!online && saved) { setShown({ kind: 'route', route: saved, fresh: false }); return; }
+    if (!online && savedRoute) { setShown({ kind: 'route', route: savedRoute, fresh: false }); return; }
     setBusy(true);
     const start = routeStart(await locate(), stall.geo, entrance);
     let next: Shown = { kind: 'line', fromKind: start.kind, distanceM: distanceM(start.from, stall.geo) };
     if (online) {
       try {
         const route = await fetchWalkRoute(stall, start.from, start.kind);
-        save(route);
+        saveRoute(route);
         next = { kind: 'route', route, fresh: true };
       } catch {
         // The routing server is down, slow or answered nonsense: the straight line it is.
@@ -154,31 +97,108 @@ function WhereSection({ stall }: { stall: Stall }) {
   };
 
   const fromKind = view?.kind === 'route' ? view.route.fromKind : view?.fromKind;
+  // How far the stall is from the visitor: known only from a walking route that starts where they are.
+  const walk = view?.kind === 'route' && view.route.fromKind === 'here'
+    ? { distanceM: view.route.distanceM, minutes: view.route.minutes } : undefined;
+  const { lat, lng } = stall.geo;
+
   return (
-    <section aria-labelledby="stall-where" className="vis">
-      <h2 id="stall-where" className="vis-section-title">{tr('stall.where')}</h2>
-      <p><MapPin size={20} aria-hidden="true" /> {stall.landmark[lang]}</p>
-      <LazyStallMap stalls={[stall]} selectedId={stall.id} onSelect={noop}
-        route={view?.kind === 'route' ? view.route.line : undefined} />
-      {!online && <p className="vis-hint">{tr('map.offline')}</p>}
-      <Button variant="secondary" disabled={busy} aria-busy={busy} onClick={() => { void showRoute(); }}>{tr('route.show')}</Button>
-      <p className="vis-hint">{tr('route.privacy')}</p>
-      <div role="status" className="vis">
-        {view?.kind === 'route' && (
-          <p>{tr('route.result', { d: formatDistanceIn(lang, view.route.distanceM), m: view.route.minutes })}</p>
-        )}
-        {view?.kind === 'line' && <p>{tr('route.fallback', { d: formatDistanceIn(lang, view.distanceM) })}</p>}
-        {fromKind === 'entrance' && <p className="vis-hint">{tr('route.fromEntrance')}</p>}
-        {view?.kind === 'route' && !view.fresh && (
-          <p className="vis-hint">{tr('route.saved', { t: vnTime(new Date(view.route.fetchedAt)) })}</p>
-        )}
+    <main className="pb-bottom">
+      <div className="relative" data-testid="stall-cover">
+        <Photo photo={photo} alt={stall.name} size="large" credit fallback={<DishArt art={stall.art} />}
+          className="h-44 w-full" creditClassName="bottom-11" />
+        <ScreenHeader back overPhoto>
+          <button type="button" className={ON_PHOTO_BTN} aria-pressed={saved}
+            aria-label={tr(saved ? 'stall.saved' : 'stall.save')} onClick={() => toggle(stall.id)}>
+            <Heart size={20} aria-hidden="true" fill={saved ? 'currentColor' : 'none'} />
+          </button>
+          <button type="button" className={ON_PHOTO_BTN} aria-label={tr('stall.share')} onClick={() => void share()}>
+            <Share2 size={20} aria-hidden="true" />
+          </button>
+        </ScreenHeader>
       </div>
-      {online && (
-        <a data-variant="secondary" className="sb-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-input bg-card px-4 py-2 text-base font-bold text-foreground no-underline sun:border-2"
-          href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`}>
-          {tr('stall.maps')}
-        </a>
-      )}
-    </section>
+      <StallSummary stall={stall} walk={walk} />
+
+      <div className="px-4">
+        <div className="mt-3 flex flex-col gap-2">
+          <StaleLine />
+          <p role="status" className={`empty:hidden ${HINT}`}>
+            {feedback === 'copied' && tr('stall.linkCopied')}
+            {feedback === 'failed' && tr('stall.shareFailed')}
+          </p>
+        </div>
+
+        <div className="mt-2 flex items-center gap-3">
+          <MapPin size={20} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+          <p className="min-w-0 flex-1 text-sm">{stall.landmark[lang]}</p>
+          {online && (
+            <a href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`}
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-primary px-3.5 text-sm font-bold text-primary no-underline">
+              <Navigation size={16} aria-hidden="true" />{tr('stall.directions')}
+            </a>
+          )}
+        </div>
+      </div>
+
+      <nav aria-label={tr('stall.sections')}
+        className="sticky top-0 z-20 mt-3 flex gap-5 border-b border-border bg-background px-4 sun:border-b-2">
+        {([['stall-menu', 'stall.menu'], ['stall-know', 'stall.goodToKnow'], ['stall-map', 'explore.map']] as const).map(([id, key]) => (
+          <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center text-sm font-bold text-foreground no-underline">{tr(key)}</a>
+        ))}
+      </nav>
+
+      <div className="px-4">
+        <section id="stall-menu" aria-labelledby="stall-menu-title" className={SECTION}>
+          <h2 id="stall-menu-title" className={H2}>{tr('stall.menu')}</h2>
+          {dishes.map((dish) => <MenuRow key={dish.id} dish={dish} />)}
+        </section>
+
+        <section id="stall-know" aria-labelledby="stall-know-title" className={SECTION}>
+          <h2 id="stall-know-title" className={H2}>{tr('stall.goodToKnow')}</h2>
+          <div className="flex flex-col gap-3">
+            <p>{patternSentence(lang, stall)}</p>
+            <BusyChart stall={stall} />
+            <ul className="flex flex-col gap-2">
+              {stall.cashOnly && <li className="flex items-start gap-2"><Banknote size={20} className="shrink-0" aria-hidden="true" /><span>{tr('stall.cashOnly')}</span></li>}
+              {stall.extras.map((x) => (
+                <li key={x.en} className="flex items-start gap-2"><HandCoins size={20} className="shrink-0" aria-hidden="true" /><span>{x[lang]}</span></li>
+              ))}
+              <li className="flex items-start gap-2">
+                <Camera size={20} className="shrink-0" aria-hidden="true" />
+                <span>{tr(stall.allowOwnerPhotos ? 'stall.photos.ask' : 'stall.photos.no')}</span>
+              </li>
+            </ul>
+            <p className={HINT}>{tr(stall.demo ? 'stall.collectedOn' : 'stall.confirmedOn', { date: formatDate(lang, stall.dataConfirmedOn) })}</p>
+            {stall.demo && <DemoLine />}
+          </div>
+        </section>
+
+        <section id="stall-map" aria-labelledby="stall-map-title" className={SECTION}>
+          <h2 id="stall-map-title" className={H2}>{tr('stall.where')}</h2>
+          <div className="flex flex-col gap-3">
+            <LazyStallMap stalls={[stall]} selectedId={stall.id} onSelect={noop}
+              route={view?.kind === 'route' ? view.route.line : undefined} />
+            {!online && <p className={HINT}>{tr('map.offline')}</p>}
+            <Button variant="secondary" disabled={busy} aria-busy={busy} onClick={() => { void showRoute(); }}>{tr('route.show')}</Button>
+            <p className={HINT}>{tr('route.privacy')}</p>
+            <div role="status" className="flex flex-col gap-1 empty:hidden">
+              {view?.kind === 'route' && (
+                <p className="font-semibold">{tr('route.result', { d: formatDistanceIn(lang, view.route.distanceM), m: view.route.minutes })}</p>
+              )}
+              {view?.kind === 'line' && <p className="font-semibold">{tr('route.fallback', { d: formatDistanceIn(lang, view.distanceM) })}</p>}
+              {fromKind === 'entrance' && <p className={HINT}>{tr('route.fromEntrance')}</p>}
+              {view?.kind === 'route' && !view.fresh && (
+                <p className={HINT}>{tr('route.saved', { t: vnTime(new Date(view.route.fetchedAt)) })}</p>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <Button variant="link" className="mt-4" onClick={() => setReporting(true)}>
+          <Flag size={18} aria-hidden="true" />{tr('stall.report')}
+        </Button>
+      </div>
+      <ReportSheet open={reporting} onClose={() => setReporting(false)} stallId={stall.id} />
+    </main>
   );
 }

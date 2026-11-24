@@ -14,6 +14,8 @@ interface Props {
   fallback: ReactNode;
   /** "Photo: beFood" on the image. */
   credit?: boolean;
+  /** Moves the credit, for a cover whose lower edge is overlapped by a card. */
+  creditClassName?: string;
   /** Sets the size and shape of the box; the box never changes size while the image loads. */
   className?: string;
 }
@@ -30,7 +32,7 @@ export function Photo({ photo, className, fallback, ...rest }: Props) {
   );
 }
 
-function Loaded({ photo, alt, size, fallback, credit = false }: Omit<Props, 'className' | 'photo'> & { photo: PhotoData }) {
+function Loaded({ photo, alt, size, fallback, credit = false, creditClassName }: Omit<Props, 'className' | 'photo'> & { photo: PhotoData }) {
   const tr = useT();
   const thumb = photo.thumb ?? photo.src;
   const wantsLarge = size === 'large' && photo.src !== thumb;
@@ -56,7 +58,7 @@ function Loaded({ photo, alt, size, fallback, credit = false }: Omit<Props, 'cla
           onLoad={() => setLargeState('ready')} onError={() => setLargeState('failed')} />
       )}
       {credit && (
-        <span className="absolute right-2 bottom-2 rounded-full bg-overlay/70 px-2 py-0.5 text-[0.6875rem] font-medium text-overlay-foreground sun:bg-overlay">
+        <span className={cn('absolute right-2 bottom-2 rounded-full bg-overlay/70 px-2 py-0.5 text-[0.6875rem] font-medium text-overlay-foreground sun:bg-overlay', creditClassName)}>
           {tr('photo.credit', { source: photo.source })}
         </span>
       )}

@@ -2,6 +2,7 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { DEMO } from '../../demo/places';
+import { FIXTURES } from '../../fixtures';
 import { FIXTURE_DISHES as DISHES } from '../../fixtures/dishes';
 import { PRESETS } from '../../domain/substances';
 import { useOrder, useProfile, useSaved, useSettings } from '../../state/stores';
@@ -294,40 +295,38 @@ test('F4: an unconfirmed dish says its lists are not confirmed', () => {
   expect(screen.getByText('Contains: not confirmed')).toBeInTheDocument();
 });
 
-test('F13: "Open in Maps" is styled like the other link buttons and extra charges carry no star', () => {
+test('F13: extra charges carry no star', () => {
   renderApp('/stall/s01');
-  const maps = screen.getByRole('link', { name: 'Open in Maps' });
-  expect(maps).toHaveAttribute('data-variant', 'secondary');
   expect(screen.getByText(/Wet tissue 2k/).closest('li')!.querySelector('.lucide-star')).toBeNull();
 });
 
-test('"Open in Maps" opens in the same tab, so the browser Back button returns to the app', () => {
+test('"Directions" opens in the same tab, so the browser Back button returns to the app', () => {
   renderApp('/stall/s01');
-  const maps = screen.getByRole('link', { name: 'Open in Maps' });
+  const maps = screen.getByRole('link', { name: 'Directions' });
   expect(maps).not.toHaveAttribute('target');
   expect(maps).toHaveAttribute('href', expect.stringContaining('https://www.google.com/maps/dir/'));
 });
 
-test('C12: "Open in Maps" follows the online and offline events', () => {
+test('C12: "Directions" follows the online and offline events', () => {
   vi.stubGlobal('navigator', { ...navigator, onLine: true });
   renderApp('/stall/s01');
-  expect(screen.getByRole('link', { name: 'Open in Maps' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Directions' })).toBeInTheDocument();
   act(() => {
     vi.stubGlobal('navigator', { ...navigator, onLine: false });
     window.dispatchEvent(new Event('offline'));
   });
-  expect(screen.queryByRole('link', { name: 'Open in Maps' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Directions' })).toBeNull();
   act(() => {
     vi.stubGlobal('navigator', { ...navigator, onLine: true });
     window.dispatchEvent(new Event('online'));
   });
-  expect(screen.getByRole('link', { name: 'Open in Maps' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Directions' })).toBeInTheDocument();
 });
 
 test('C12: starting offline shows no Maps link', () => {
   vi.stubGlobal('navigator', { ...navigator, onLine: false });
   renderApp('/stall/s01');
-  expect(screen.queryByRole('link', { name: 'Open in Maps' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Directions' })).toBeNull();
 });
 
 describe('demo places', () => {
@@ -406,6 +405,115 @@ describe('demo places', () => {
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     renderApp('/stall/d01');
     expect(screen.queryByText(/^Usually busy/)).toBeNull();
-    expect(document.querySelector('.busy')).toBeNull();
+    expect(document.querySelector('figure')).toBeNull();
+  });
+});
+
+describe('stall page (redesign)', () => {
+  const summary = () => screen.getByTestId('stall-summary');
+
+  test('the summary names the stall, its number and kind, one status line and the price range', () => {
+    renderApp('/stall/s01');
+    expect(within(summary()).getByRole('heading', { level: 1, name: 'Phở Cô Hồng' })).toHaveAttribute('lang', 'vi');
+    expect(summary()).toHaveTextContent('Stall #1 · Beef noodle soup');
+    expect(summary()).toHaveTextContent('Usually open · until sold out');
+    expect(summary()).toHaveTextContent('40–55k');
+  });
+
+  test('Save and Share are named buttons on the cover, and Save says when it is on', async () => {
+    renderApp('/stall/s01');
+    const save = screen.getByRole('button', { name: 'Save' });
+    expect(save).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument();
+    await userEvent.click(save);
+    expect(screen.getByRole('button', { name: 'Saved' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('there is one Directions link and no "Open in Maps"', () => {
+    renderApp('/stall/s01');
+    expect(screen.getAllByRole('link', { name: 'Directions' })).toHaveLength(1);
+    expect(screen.queryByText('Open in Maps')).toBeNull();
+  });
+
+  test.each([
+    ['in a busy hour', 's01', '2026-11-22T23:30:00Z', ['Busy now', 'quieter after 08:00']],
+    ['before the busy hours', 's05', '2026-11-23T01:00:00Z', ['Quiet now', 'busy 11–13h']],
+  ])('%s the summary says so', (_when, stall, demoNow, words) => {
+    seedCatalog({ demoNow });
+    renderApp(`/stall/${stall}`);
+    for (const w of words) expect(summary()).toHaveTextContent(w);
+  });
+
+  test('after the last busy hour the summary has no busy fact', () => {
+    seedCatalog({ demoNow: '2026-11-23T02:00:00Z' }); // 09:00; s01 is busy 06:00–08:00
+    renderApp('/stall/s01');
+    expect(summary()).not.toHaveTextContent(/Busy now|Quiet now/);
+  });
+
+  test('a stall with no busy hours recorded shows neither the fact nor the chart', () => {
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    renderApp('/stall/d04');
+    expect(summary()).not.toHaveTextContent(/Busy now|Quiet now/);
+    expect(document.querySelector('figure')).toBeNull();
+  });
+
+  test('no distance is shown before the visitor asks for the route', () => {
+    renderApp('/stall/s01');
+    expect(summary()).not.toHaveTextContent(/min walk|about \d+ m/);
+  });
+
+  test('a stall with no dishes shows no price and does not break', () => {
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: { stalls: FIXTURES.stalls, dishes: [] } });
+    renderApp('/stall/s01');
+    expect(summary()).toHaveTextContent('Phở Cô Hồng');
+    expect(summary()).not.toHaveTextContent(/\dk/);
+  });
+
+  test('the menu lists the stall\'s dishes as rows that open the dish', () => {
+    useProfile.getState().setProfile({ avoid: [], allergies: [] });
+    renderApp('/stall/s01');
+    const menu = screen.getByRole('region', { name: 'Menu' });
+    expect(within(menu).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/dish/pho-bo', '/dish/pho-ga']);
+    expect(within(menu).getByRole('button', { name: 'Add Phở bò to order' })).toBeInTheDocument();
+  });
+
+  test('"Good to know" holds the usual hours, the charges, the photo rule and the confirmation date', () => {
+    renderApp('/stall/s01');
+    const know = screen.getByRole('region', { name: 'Good to know' });
+    for (const text of ['Opens about 05:00, until sold out, usually before 11:30', 'Cash only', 'Wet tissue 2k',
+      'No photos of the owner, please', 'Stall details confirmed 12 Nov 2026']) {
+      expect(within(know).getByText(text)).toBeInTheDocument();
+    }
+    expect(within(know).getByText(/^Usually busy 06:00–08:00/)).toBeInTheDocument();
+  });
+
+  test('the section links jump to the three sections of the page', () => {
+    renderApp('/stall/s01');
+    const links = within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('link');
+    expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Menu', '#stall-menu'], ['Good to know', '#stall-know'], ['Map', '#stall-map'],
+    ]);
+    for (const a of links) expect(document.getElementById(a.getAttribute('href')!.slice(1))).not.toBeNull();
+  });
+
+  test('"Report wrong information" at the end of the page opens the report sheet', async () => {
+    renderApp('/stall/s01');
+    await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
+    expect(screen.getByRole('dialog', { name: 'Report wrong information' })).toBeInTheDocument();
+  });
+
+  test('the cover is the stall photo with its credit', () => {
+    renderApp('/stall/s01');
+    const cover = screen.getByTestId('stall-cover');
+    expect(within(cover).getAllByRole('img', { name: 'Phở Cô Hồng' }).length).toBeGreaterThan(0);
+    expect(within(cover).getByText('Photo: test image')).toBeInTheDocument();
+  });
+
+  test('a stall with no photo of its own or of a dish shows the drawing, and no credit', () => {
+    renderApp('/stall/s03');
+    const cover = screen.getByTestId('stall-cover');
+    expect(cover.querySelector('img')).toBeNull();
+    expect(cover.querySelector('[data-art="bowl"]')).not.toBeNull();
+    expect(within(cover).queryByText(/^Photo:/)).toBeNull();
   });
 });
