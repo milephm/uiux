@@ -27,25 +27,37 @@ const arrayOf = <T>(guard: (v: unknown) => v is T) =>
 // --- settings ---
 
 export type TextSize = 'normal' | 'large' | 'larger';
-interface SettingsData { lang: Lang; textSize: TextSize; sunMode: boolean; onboarded: boolean }
+export type Appearance = 'system' | 'light' | 'dark';
+export interface SettingsData { lang: Lang; textSize: TextSize; sunMode: boolean; onboarded: boolean; appearance: Appearance }
 interface SettingsActions {
   setLang(lang: Lang): void;
   setTextSize(size: TextSize): void;
   setSunMode(on: boolean): void;
   setOnboarded(done: boolean): void;
+  setAppearance(appearance: Appearance): void;
 }
 
-export const defaultSettings: SettingsData = { lang: 'en', textSize: 'normal', sunMode: false, onboarded: false };
-const isSettings = (v: unknown): v is SettingsData =>
+export const defaultSettings: SettingsData = { lang: 'en', textSize: 'normal', sunMode: false, onboarded: false, appearance: 'system' };
+/** Settings as stored; `appearance` is absent on a phone that saved them before it existed. */
+type StoredSettings = Omit<SettingsData, 'appearance'> & { appearance?: Appearance };
+const isStoredSettings = (v: unknown): v is StoredSettings =>
   isRec(v) && oneOf(v.lang, ['en', 'vi']) && oneOf(v.textSize, ['normal', 'large', 'larger'])
-  && typeof v.sunMode === 'boolean' && typeof v.onboarded === 'boolean';
+  && typeof v.sunMode === 'boolean' && typeof v.onboarded === 'boolean'
+  && (v.appearance === undefined || oneOf(v.appearance, ['system', 'light', 'dark']));
+
+/** The saved settings, or the defaults. Settings saved before Appearance existed are kept and start on System. */
+export function readSettingsFromStorage(): SettingsData {
+  const stored: StoredSettings = readJson(KEY.settings, defaultSettings, isStoredSettings);
+  return { ...stored, appearance: stored.appearance ?? 'system' };
+}
 
 export const useSettings = create<SettingsData & SettingsActions>()((set) => ({
-  ...readJson(KEY.settings, defaultSettings, isSettings),
+  ...readSettingsFromStorage(),
   setLang: (lang) => set({ lang }),
   setTextSize: (textSize) => set({ textSize }),
   setSunMode: (sunMode) => set({ sunMode }),
   setOnboarded: (onboarded) => set({ onboarded }),
+  setAppearance: (appearance) => set({ appearance }),
 }));
 
 // --- profile ---
@@ -144,7 +156,7 @@ function persist<S>(store: StoreApi<S>, writes: Array<[string, (s: S) => unknown
 }
 
 persist(useSettings, [[KEY.settings, (s): SettingsData => ({
-  lang: s.lang, textSize: s.textSize, sunMode: s.sunMode, onboarded: s.onboarded,
+  lang: s.lang, textSize: s.textSize, sunMode: s.sunMode, onboarded: s.onboarded, appearance: s.appearance,
 })]]);
 persist(useProfile, [[KEY.profile, (s) => s.profile]]);
 persist(useSaved, [[KEY.saved, (s) => s.ids]]);

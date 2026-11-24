@@ -14,7 +14,7 @@
   --ok-tint: #E3F0E4;
   --warn: #F0A800;
   --warn-tint: #FBEFD0;
-  --muted: #6B6A68;
+  --muted-ink: #6B6A68;
 
   /* Type (doc 05 §2): font-size / line-height, rem on a 16px base */
   --font: 'Be Vietnam Pro', system-ui, sans-serif;

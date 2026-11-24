@@ -8,6 +8,7 @@ import BottomNav from './ui/BottomNav';
 import FirstLoad from './screens/visitor/FirstLoad';
 import { useCatalog } from './state/catalog';
 import { useSettings } from './state/stores';
+import { useResolvedDark } from './state/useAppearance';
 
 /** The vendor and back-office areas work without the catalog snapshot. */
 const needsCatalog = (path: string) => !['/vendor', '/admin'].some((base) => path === base || path.startsWith(`${base}/`));
@@ -16,14 +17,19 @@ export default function App() {
   const { pathname } = useLocation();
   const { lang, sunMode, textSize, onboarded } = useSettings();
   const hasCatalog = useCatalog((s) => s.snapshot !== null);
+  const dark = useResolvedDark() && !sunMode;
   useEffect(() => {
     const root = document.documentElement;
     root.lang = lang;
+    root.classList.toggle('dark', dark);
     if (sunMode) root.dataset.sun = 'true';
     else delete root.dataset.sun;
     if (textSize === 'normal') delete root.dataset.text;
     else root.dataset.text = textSize;
-  }, [lang, sunMode, textSize]);
+    // The browser's own bars take the page's ground colour in the active mode.
+    const ground = getComputedStyle(root).getPropertyValue('--background').trim();
+    if (ground) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ground);
+  }, [lang, sunMode, textSize, dark]);
   // A new page starts at its top; Back and Forward keep the browser's restored position.
   const navType = useNavigationType();
   useEffect(() => {

@@ -3,7 +3,7 @@ import { fixtureDish as dishById } from '../fixtures/lookup';
 import { useAdmin } from './admin';
 import { useBookingCache } from './bookingSync';
 import { readJson } from './storage';
-import { useMyBookings, useOrder, useSaved } from './stores';
+import { defaultSettings, readSettingsFromStorage, useMyBookings, useOrder, useSaved } from './stores';
 import { resetAllStores } from './reset';
 
 beforeEach(() => { localStorage.clear(); resetAllStores(); });
@@ -91,4 +91,16 @@ test('resetAllStores also clears the back-office state and the whole tour-reques
   resetAllStores();
   expect(useAdmin.getState()).toMatchObject({ status: 'unknown', overview: null, notice: null, loadFailed: false });
   expect(useBookingCache.getState()).toMatchObject({ byId: {}, gone: {} });
+});
+
+test('keeps settings saved before appearance existed and starts on system', () => {
+  localStorage.setItem('streetbite.v2.settings',
+    JSON.stringify({ lang: 'vi', textSize: 'large', sunMode: true, onboarded: true }));
+  expect(readSettingsFromStorage()).toEqual({ lang: 'vi', textSize: 'large', sunMode: true, onboarded: true, appearance: 'system' });
+});
+
+test('falls back to the defaults when appearance is not a known value', () => {
+  localStorage.setItem('streetbite.v2.settings',
+    JSON.stringify({ lang: 'vi', textSize: 'large', sunMode: false, onboarded: true, appearance: 'neon' }));
+  expect(readSettingsFromStorage()).toEqual(defaultSettings);
 });

@@ -102,3 +102,24 @@ describe('without a catalog snapshot', () => {
     expect(await screen.findByRole('navigation', { name: 'Hội' })).toBeInTheDocument();
   });
 });
+
+describe('appearance', () => {
+  test('dark appearance puts the dark class on the root', () => {
+    useSettings.setState({ onboarded: true, appearance: 'dark', sunMode: false });
+    renderApp('/');
+    expect(document.documentElement).toHaveClass('dark');
+  });
+
+  test('sun mode wins over dark appearance', () => {
+    useSettings.setState({ onboarded: true, appearance: 'dark', sunMode: true });
+    renderApp('/');
+    expect(document.documentElement).not.toHaveClass('dark');
+    expect(document.documentElement.dataset.sun).toBe('true');
+  });
+
+  test('light appearance has no dark class', () => {
+    useSettings.setState({ onboarded: true, appearance: 'light', sunMode: false });
+    renderApp('/');
+    expect(document.documentElement).not.toHaveClass('dark');
+  });
+});
