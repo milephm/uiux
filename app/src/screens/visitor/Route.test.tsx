@@ -1,6 +1,6 @@
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { FIXTURES } from '../../fixtures';
 import { resetAllStores } from '../../state/reset';
@@ -192,4 +192,107 @@ test('Explore → Map shows one pin per listed stall and selecting a pin shows i
   expect(screen.queryByText('The street map needs a connection. Pins and distances still work.')).toBeNull();
   act(() => { setOnline(false); });
   expect(screen.getByText('The street map needs a connection. Pins and distances still work.')).toBeInTheDocument();
+});
+
+// --- the route appears by itself only when location is already allowed ---
+
+type PermState = 'granted' | 'prompt' | 'denied';
+const stubPermissions = (query: Mock) => { Object.defineProperty(navigator, 'permissions', { configurable: true, value: { query } }); };
+const permissionIs = (state: PermState) => {
+  const query = vi.fn().mockResolvedValue({ state });
+  stubPermissions(query);
+  return query;
+};
+const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+
+describe('automatic route', () => {
+  afterEach(() => { Reflect.deleteProperty(navigator, 'permissions'); });
+
+  test('location already allowed: the route and its distance appear without a tap, asked once', async () => {
+    const query = permissionIs('granted');
+    allow();
+    renderApp('/stall/s05');
+    expect(await screen.findByText('about 600 m · about 8 min on foot')).toBeInTheDocument();
+    expect(query).toHaveBeenCalledWith({ name: 'geolocation' });
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(1);
+    expect(routingCalls()).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Show walking route' })).toBeInTheDocument();
+    expect(screen.getByText('Your location is sent to a routing service to draw the route. The route is kept on this phone.')).toBeInTheDocument();
+  });
+
+  test('tapping the button while the automatic route is loading does not fetch twice', async () => {
+    permissionIs('granted');
+    allow();
+    let release: (r: Response) => void = () => undefined;
+    fetchMock.mockImplementation(() => new Promise<Response>((resolve) => { release = resolve; }));
+    renderApp('/stall/s05');
+    const button = await screen.findByRole('button', { name: 'Show walking route' });
+    await vi.waitFor(() => { expect(routingCalls()).toHaveLength(1); });
+    await userEvent.click(button);
+    await act(async () => { release(new Response(JSON.stringify(answer), { status: 200 })); });
+    expect(await screen.findByText('about 600 m · about 8 min on foot')).toBeInTheDocument();
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(1);
+    expect(routingCalls()).toHaveLength(1);
+  });
+
+  test.each<PermState>(['prompt', 'denied'])('permission %s: nothing is asked until the button is tapped', async (state) => {
+    permissionIs(state);
+    allow();
+    renderApp('/stall/s05');
+    await screen.findByRole('button', { name: 'Show walking route' });
+    await settle();
+    expect(geo.getCurrentPosition).not.toHaveBeenCalled();
+    expect(routingCalls()).toEqual([]);
+    await userEvent.click(screen.getByRole('button', { name: 'Show walking route' }));
+    expect(await screen.findByText('about 600 m · about 8 min on foot')).toBeInTheDocument();
+    expect(routingCalls()).toHaveLength(1);
+  });
+
+  test('no Permissions API: nothing is asked until the button is tapped', async () => {
+    Reflect.deleteProperty(navigator, 'permissions');
+    allow();
+    renderApp('/stall/s05');
+    await screen.findByRole('button', { name: 'Show walking route' });
+    await settle();
+    expect(geo.getCurrentPosition).not.toHaveBeenCalled();
+    expect(routingCalls()).toEqual([]);
+    await userEvent.click(screen.getByRole('button', { name: 'Show walking route' }));
+    expect(await screen.findByText('about 600 m · about 8 min on foot')).toBeInTheDocument();
+  });
+
+  test('a query that rejects: nothing is asked until the button is tapped', async () => {
+    stubPermissions(vi.fn().mockRejectedValue(new TypeError('unsupported')));
+    allow();
+    renderApp('/stall/s05');
+    await screen.findByRole('button', { name: 'Show walking route' });
+    await settle();
+    expect(geo.getCurrentPosition).not.toHaveBeenCalled();
+    expect(routingCalls()).toEqual([]);
+    await userEvent.click(screen.getByRole('button', { name: 'Show walking route' }));
+    expect(await screen.findByText('about 600 m · about 8 min on foot')).toBeInTheDocument();
+  });
+
+  test('a query that throws at once: same', async () => {
+    stubPermissions(vi.fn(() => { throw new TypeError('unsupported'); }));
+    renderApp('/stall/s05');
+    await screen.findByRole('button', { name: 'Show walking route' });
+    await settle();
+    expect(geo.getCurrentPosition).not.toHaveBeenCalled();
+  });
+
+  test('offline with a saved route: the saved route shows and nothing is fetched', async () => {
+    const query = permissionIs('granted');
+    allow();
+    useRoutes.getState().save({
+      stallId: 's05', fromKind: 'entrance', distanceM: 1240, minutes: 17,
+      line: [[21.0335, 105.8497], [21.0341, 105.8486]], fetchedAt: Date.parse('2026-11-23T03:42:00Z'),
+    });
+    setOnline(false);
+    renderApp('/stall/s05');
+    expect(await screen.findByText('Route saved at 10:42')).toBeInTheDocument();
+    await settle();
+    expect(query).not.toHaveBeenCalled();
+    expect(geo.getCurrentPosition).not.toHaveBeenCalled();
+    expect(routingCalls()).toEqual([]);
+  });
 });

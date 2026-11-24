@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Banknote, Camera, Flag, HandCoins, Heart, MapPin, Navigation, Share2 } from 'lucide-react';
 import { stallPhoto } from '../../domain/catalog';
@@ -21,6 +21,7 @@ import { formatDate, formatDistanceIn } from '../../ui/format';
 import { LazyStallMap } from '../../ui/LazyStallMap';
 import { MenuRow } from '../../ui/MenuRow';
 import { Photo } from '../../ui/Photo';
+import { NotOpenBanner } from '../../ui/NotOpenBanner';
 import { ON_PHOTO_BTN, ScreenHeader } from '../../ui/ScreenHeader';
 import { StaleLine } from '../../ui/StaleLine';
 import { StallSummary } from '../../ui/StallSummary';
@@ -39,7 +40,7 @@ export default function StallPage() {
   const { stallId } = useParams();
   const stall = useStall(stallId ?? '');
   if (!stall || !stall.listed) return <NotFound />;
-  return <StallDetail stall={stall} />;
+  return <StallDetail key={stall.id} stall={stall} />;
 }
 
 /** What the route area shows: a street route (just fetched, or the one saved earlier) or the straight line. */
@@ -78,8 +79,11 @@ function StallDetail({ stall }: { stall: Stall }) {
   const [busy, setBusy] = useState(false);
   const view: Shown | null = shown ?? (savedRoute ? { kind: 'route', route: savedRoute, fresh: false } : null);
 
+  const running = useRef(false);
   const showRoute = async () => {
     if (!online && savedRoute) { setShown({ kind: 'route', route: savedRoute, fresh: false }); return; }
+    if (running.current) return; // the automatic route is already on its way: one request only
+    running.current = true;
     setBusy(true);
     const start = routeStart(await locate(), stall.geo, entrance);
     let next: Shown = { kind: 'line', fromKind: start.kind, distanceM: distanceM(start.from, stall.geo) };
@@ -94,7 +98,27 @@ function StallDetail({ stall }: { stall: Stall }) {
     }
     setShown(next);
     setBusy(false);
+    running.current = false;
   };
+
+  // When the visitor has already allowed location, draw the route on opening, once. This never asks:
+  // "prompt", "denied", no Permissions API or an error all leave the button as the only way.
+  // Offline nothing is fetched by itself: the saved route, if any, already shows.
+  const autoRoute = useEffectEvent(() => { if (online) void showRoute(); });
+  const canAuto = useEffectEvent(() => online);
+  useEffect(() => {
+    if (!canAuto()) return undefined;
+    let alive = true;
+    void (async () => {
+      try {
+        const status = await navigator.permissions.query({ name: 'geolocation' });
+        if (alive && status.state === 'granted') autoRoute();
+      } catch {
+        // No Permissions API, or it does not know "geolocation": do nothing by ourselves.
+      }
+    })();
+    return () => { alive = false; };
+  }, [stall.id]);
 
   const fromKind = view?.kind === 'route' ? view.route.fromKind : view?.fromKind;
   // How far the stall is from the visitor: known only from a walking route that starts where they are.
@@ -118,6 +142,7 @@ function StallDetail({ stall }: { stall: Stall }) {
         </ScreenHeader>
       </div>
       <StallSummary stall={stall} walk={walk} />
+      <NotOpenBanner stall={stall} />
 
       <div className="px-4">
         <div className="mt-3 flex flex-col gap-2">

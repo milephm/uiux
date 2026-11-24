@@ -84,11 +84,12 @@ Top to bottom:
 ### V3 Stall — FR-05, FR-15, FR-16, FR-17, FR-18, FR-23
 - **Cover**: the stall's photo (the shop's logo or banner; else a dish photo; else the drawing) with its credit, and round buttons on it: Back, Save, Share.
 - **Summary card** over the cover: name, "Stall #n · kind", one short status line, then up to three facts: the price range; the walk ("about 600 m · 8 min walk"), only once a walking route from the visitor's own place is known; how busy it is ("Busy now · quieter after 08:00" or "Quiet now · busy 11–13h"), only for a stall with busy hours recorded.
+- **Not-open banner**, directly under the summary card, only when the stall is not open and not usually open: an amber `role="status"` box with an icon and two lines. "Sold out today" / "Closed today" + "The stall reported it at {t}."; "May be sold out" + "It is past the time this stall usually sells out."; "Not open yet" + "Usually opens about {opens}." (before the usual opening time); otherwise "Not open now" + "Usually closed at this hour." The menu and the add-to-order warnings are unchanged.
 - Where: the address or landmark, with **Directions** (opens Maps, online only, in the same tab so Back returns to the app).
 - Links to the three sections of the page: Menu · Good to know · Map.
 - **Menu**: a row per dish with name, description, price, fit label and photo. The row opens the dish; a round **+** adds one to the order, through the same warnings as "Add to order". A dish that is *Not for you* has no +.
 - **Good to know**: the usual-hours sentence ("Opens about 05:00, until sold out, usually before 11:30"), the busy-hours chart when there is data, cash only, extra charges, "Please ask before filming" / "No photos of the owner, please", the date the data was confirmed, and for a stall whose data is not confirmed the line "Ingredients follow the usual recipe · not yet confirmed by this stall".
-- **Map**: the map, "Show walking route" and its result. The route is drawn with a named dot where it starts ("You are here", or "Start: Hoàn Kiếm Lake" when the visitor's place is unknown or more than 3 km away) and reaches the stall's pin.
+- **Map**: the map, "Show walking route" and its result. When the browser already lets this site use the visitor's location (Permissions API says `granted`) and the phone is online, the route is drawn by itself when the page opens, with one request; for "ask", "denied" or no Permissions API the page asks for nothing and the button is the only way. The route is drawn with a named dot where it starts ("You are here", or "Start: Hoàn Kiếm Lake" when the visitor's place is unknown or more than 3 km away) and reaches the stall's pin.
 - "Report wrong information" as a text link at the end.
 
 ### V4 Dish — FR-07 to FR-11, FR-14
