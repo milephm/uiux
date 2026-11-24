@@ -36,7 +36,7 @@ describe('where the bottom bar shows and which tab is current (doc 03 §2)', () 
     ['/tour', ['Tour']],
     ['/saved', ['Saved']],
     ['/stall/s01', ['Explore']],
-    ['/guide', []],
+    ['/guide', ['Home']], // /guide opens Home with the guide sheet over it
     ['/settings', []],
     ['/welcome', []],
     ['/nowhere', []],
@@ -147,7 +147,7 @@ describe('the order bar', () => {
     expect(bar()).toBeNull();
   });
 
-  test.each(['/order', '/order/card', '/tour', '/guide', '/settings', '/dish/bun-cha', '/vendor'])(
+  test.each(['/order', '/order/card', '/tour', '/settings', '/dish/bun-cha', '/vendor'])(
     '%s never shows it', (path) => {
       useOrder.getState().add(fixtureDish('bun-cha')!);
       renderApp(path);

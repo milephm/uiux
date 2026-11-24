@@ -18,7 +18,7 @@ StreetBite
 │   ├── V8  Tour                            /tour
 │   │   └── V9  Tour request                /tour/requests/:requestId
 │   ├── V10 Saved                           /saved
-│   ├── V11 Guide                           /guide
+│   ├── V11 Guide                           (sheet over any visitor screen; /guide opens V1 with it open)
 │   ├── V12 Settings                        /settings
 │   └── V13 Report wrong information        (sheet over V3 or V4)
 ├── Vendor
@@ -38,11 +38,12 @@ In the MVP (`mvp` branch) the prototype's vendor message simulator, `/sim/vendor
 
 ## 2. Navigation
 
-- **Bottom bar**: Home · Explore · Order · Tour · Saved, five equal tabs; Order carries the number of items as a badge. It is on every visitor screen except V4, V6, V7 and the first-launch V0 (see below): V1, V2, V3, V5, V8, V9, V10, V11, V12, V0 when opened in edit mode, and the Not-found page. Current tab: V1, V2, V5, V8 and V10 mark their own tab; V3 marks the list tab it was opened from (Explore by default); V9 marks Tour; V11, V12, V0 in edit mode and Not found mark none.
+- **Bottom bar**: Home · Explore · Order · Tour · Saved, five equal tabs; Order carries the number of items as a badge. It is on every visitor screen except V4, V6, V7 and the first-launch V0 (see below): V1, V2, V3, V5, V8, V9, V10, V12, V0 when opened in edit mode, and the Not-found page. Current tab: V1, V2, V5, V8 and V10 mark their own tab; V3 marks the list tab it was opened from (Explore by default); V9 marks Tour; V12, V0 in edit mode and Not found mark none.
 - **Order bar**: while the order has at least one item, a red bar "View order · {n} · {total}" floats above the bottom bar on V1, V2, V3 and V10 and opens V5. It is not on the vendor page or the back office (VD1, A0–A7).
 - V4 is a detail page with no bottom bar: its own bar, pinned to the bottom of the screen, holds the quantity and "Add to order". V5 pins its total and "Show to vendor" above the bottom bar. Every screen keeps its last content clear of whatever is pinned at the bottom.
 - **Header** on V1: the place ("Old Quarter, Hà Nội"), the offline line, the Safety Profile chip (opens V0 in edit mode) and the settings icon (V12), laid over the hero photo when there is one.
-- **Back arrow** on V3 and V4 (a round button on the photo), V6, V7, V9, V11, V12 and the two editors A4 and A5.
+- **Sheets** (V11, V13) open over the current screen and leave it as it was: Close, Escape or a tap outside puts them away, and focus returns to what opened them. V11 can be opened from V1 and V6; its open state is kept in one place and App draws it once, so it is the same sheet wherever it is opened, and it follows the app's normal mode even over the always-light V6. The old address `/guide` stays valid: it opens V1 with V11 open, and closing it leaves the visitor on `/`. Before the Safety Profile is done, `/guide` leads to V0 with no sheet.
+- **Back arrow** on V3 and V4 (a round button on the photo), V6, V7, V9, V12 and the two editors A4 and A5.
 - V6 and V7 are full-screen with no bottom bar: the vendor must see only the card. V0 on first launch has none either, because the visitor has to finish or skip it first.
 - VD1 and the back office are reached from V12 → "Prototype tools" → "For vendors" and "For the association". The back-office pages share one frame: from 900px wide a fixed sidebar ("StreetBite · Hội ẩm thực phường", then Quán (A1), Góp ý sửa (A2), Đặt tour (A3), Zalo (giả lập) (A6), Công cụ (A7), and Đăng xuất at the bottom); below that width the same links as a row of tabs under the page title. Góp ý sửa and Đặt tour show the number of items waiting.
 - The visitor app is a column at most 480px wide, centred on a wide screen; the vendor page too. The back office uses the width.
@@ -70,7 +71,7 @@ Top to bottom:
 - "More to try": the other "Good right now" dishes as square photo tiles with fit label, name, stall and price. (Headed "Good right now" when there is no hero.)
 - "Open now · n", then "Not open now · n": stall rows, each group in the fair rotating order. The second group is hidden while "Open now" is on.
 - A stall row: photo, name, kind and price range, one short status line, then number and place.
-- Links: "How to eat at a stall" → V11; "Walking food tour" → V8.
+- Links: "How to eat at a stall" (a button that opens V11 over Home); "Walking food tour" → V8.
 - Empty state when filters match nothing: "Nothing matches right now" plus a "Clear filters" button.
 - There is no greeting sentence, and nothing ranks, stars or promotes a stall.
 
@@ -113,7 +114,7 @@ Top to bottom:
 ### V6 Show-to-vendor card — FR-12
 - Top bar (small, English): stall name, close.
 - Vendor area (Vietnamese, very large): greeting, lines, option notes, warning block, thanks.
-- Vendor answer buttons: **Có** and **Hết món**. Tapping one shows the visitor an English explanation and the next step. After **Có**: "The vendor says: yes, we have it", "Take a seat. You pay the vendor when you have eaten.", **Done · clear my order** (empties the order and returns to V1) and a link to V11. After **Hết món**: "The vendor says: sold out" and "Find another dish" (→ V2).
+- Vendor answer buttons: **Có** and **Hết món**. Tapping one shows the visitor an English explanation and the next step. After **Có**: "The vendor says: yes, we have it", "Take a seat. You pay the vendor when you have eaten.", **Done · clear my order** (empties the order and returns to V1) and a button "How to eat at a stall" that opens V11 over the card (the order and the card are untouched). After **Hết món**: "The vendor says: sold out" and "Find another dish" (→ V2).
 - The whole page is light in every mode, dark included.
 - Visitor area (small, English): the same order as a sentence.
 - Flip 180° rotates only the vendor area.
@@ -139,7 +140,10 @@ Top to bottom:
 - Empty state: "No saved stalls yet."
 
 ### V11 Guide — FR-14
-- "At the stall" steps (ordered diagram), then tips grouped as: Ordering · Eating · Paying · Being a good guest.
+- A bottom sheet titled "How to eat at a stall" with a Close button, opened from V1 (the "How to eat at a stall" row) and from V6 (after **Có**).
+- "At the stall" steps (ordered diagram), then tips grouped as: Ordering · Eating · Paying · Being a good guest. In the visitor's language; quoted Vietnamese phrases inside English text are marked as Vietnamese for screen readers.
+- Long content scrolls inside the sheet; the title and Close stay in view.
+- Close, Escape or a tap outside closes it; the screen below is unchanged and focus returns to the opener.
 
 ### V12 Settings — FR-20, FR-21, FR-22
 - Language · Text size (Normal / Large / Larger) · Sun mode · Appearance (System / Light / Dark; while sun mode is on the app stays light and the page says so) · Edit Safety Profile.

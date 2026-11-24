@@ -48,8 +48,16 @@ async function visitorSetup(page: Page) {
 
 const VISITOR_PATHS = [
   '/', '/explore', '/stall/s01', '/stall/s03', '/dish/pho-bo', '/dish/banh-mi-chay', '/dish/com-chay', '/order', '/order/card',
-  '/diet-card/banh-mi-chay', '/tour', '/saved', '/guide', '/settings', '/welcome',
+  '/diet-card/banh-mi-chay', '/tour', '/saved', '/settings', '/welcome',
 ];
+
+/** The guide is a sheet over Home: open it there and check the page with the dialog on top. */
+async function openGuideSheet(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'How to eat at a stall' }).click();
+  await expect(page.getByRole('dialog', { name: 'How to eat at a stall' })).toBeVisible();
+  await page.waitForTimeout(400); // let the sheet finish sliding in
+}
 
 test.describe('accessibility in every mode', () => {
   test('dark mode: no violations on any visitor screen', async ({ page }) => {
@@ -62,6 +70,8 @@ test.describe('accessibility in every mode', () => {
       await expect(page.locator('html')).toHaveClass(/\bdark\b/);
       await expectNoViolations(page, `dark ${path}`);
     }
+    await openGuideSheet(page);
+    await expectNoViolations(page, 'dark guide sheet');
     // Explore's map view too.
     await page.goto('/explore');
     await page.getByRole('tab', { name: 'Map' }).click();
@@ -82,6 +92,8 @@ test.describe('accessibility in every mode', () => {
       await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
       await expectNoViolations(page, `sun ${path}`);
     }
+    await openGuideSheet(page);
+    await expectNoViolations(page, 'sun guide sheet');
   });
 
   test('Vietnamese: no violations on Home, a stall and a dish, in light and in dark', async ({ page }) => {

@@ -135,7 +135,7 @@ test('header shows the place, not a greeting sentence, with the profile summary 
   expect(screen.queryByText(/What would you like to eat/)).toBeNull();
   expect(screen.getByRole('link', { name: 'Vegetarian' })).toHaveAttribute('href', '/welcome');
   expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
-  expect(screen.getByRole('link', { name: 'How to eat at a stall' })).toHaveAttribute('href', '/guide');
+  expect(screen.getByRole('button', { name: 'How to eat at a stall' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Walking food tour' })).toHaveAttribute('href', '/tour');
 });
 

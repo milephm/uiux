@@ -4,6 +4,7 @@ import {
 import { useAdmin } from './admin';
 import { useBookingCache } from './bookingSync';
 import { useCatalog } from './catalog';
+import { useGuideSheet } from './guideSheet';
 import { useRoutes } from './routes';
 import { useFilters } from './useFilters';
 import { useTourDraft } from './useTourDraft';
@@ -21,4 +22,5 @@ export function resetAllStores(): void {
   useTourDraft.getState().clear();
   useCatalog.getState().clear();
   useRoutes.setState({ byStall: {} });
+  useGuideSheet.getState().setOpen(false);
 }

@@ -432,7 +432,7 @@ describe('after the vendor answers the order card', () => {
     expect(screen.getByText('The vendor says: yes, we have it')).toBeInTheDocument();
     expect(screen.getByText('Take a seat. You pay the vendor when you have eaten.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Done · clear my order' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'How to eat at a stall' })).toHaveAttribute('href', '/guide');
+    expect(screen.getByRole('button', { name: 'How to eat at a stall' })).toBeInTheDocument();
   });
 
   test('"Done" empties the order and goes back to Home', async () => {

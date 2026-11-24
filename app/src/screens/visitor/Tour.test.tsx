@@ -153,14 +153,6 @@ test('the request page shows the contact the visitor entered, and the diet note 
   expect(screen.queryByText('Diet notes')).toBeNull();
 });
 
-test('guide lists the five stall steps in order', () => {
-  renderApp('/guide');
-  const steps = within(screen.getByRole('list', { name: 'At the stall' })).getAllByRole('listitem');
-  expect(steps).toHaveLength(5);
-  expect(steps[0]).toHaveTextContent('Find a free stool and sit down');
-  expect(steps[2]).toHaveTextContent('Taste first');
-});
-
 test('F13: one person is "1 person", not "1 people"', async () => {
   mockApi('GET /api/bookings/b1', 200, booking({ groupSize: 1 }));
   renderApp('/tour/requests/b1');

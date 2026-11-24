@@ -11,7 +11,7 @@ import VendorCardPage from './screens/visitor/VendorCardPage';
 import DietCardPage from './screens/visitor/DietCardPage';
 import TourPage from './screens/visitor/TourPage';
 import TourRequestPage from './screens/visitor/TourRequestPage';
-import GuidePage from './screens/visitor/GuidePage';
+import GuideRedirect from './screens/visitor/GuideRedirect';
 import VendorPage from './screens/vendor/VendorPage';
 import { AdminGuard } from './screens/admin/AdminGuard';
 import AdminLogin from './screens/admin/AdminLogin';
@@ -43,7 +43,7 @@ const screens: Record<string, ReactElement> = {
   '/diet-card/:dishId': <DietCardPage />,
   '/tour': <TourPage />,
   '/tour/requests/:requestId': <TourRequestPage />,
-  '/guide': <GuidePage />,
+  '/guide': <GuideRedirect />, // a saved address: Home with the guide sheet (V11) open
   '/vendor': <VendorPage />,
   '/admin/login': <AdminLogin />,
   // Every other back-office page needs an admin session.
@@ -82,7 +82,7 @@ export function bottomBarFor(rawPath: string, onboarded: boolean, cameFrom = '/e
   if (TAB_PATHS.includes(pathname)) return { active: pathname };
   if (inArea('/stall')) return { active: cameFrom };
   if (inArea('/tour/requests')) return { active: '/tour' };
-  return { active: null }; // guide, settings and the Not-found page
+  return { active: null }; // settings and the Not-found page
 }
 
 /** The order bar floats above the bottom bar on the screens where the visitor is choosing: Home, Explore, a stall, Saved. */

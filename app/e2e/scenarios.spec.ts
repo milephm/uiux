@@ -100,17 +100,20 @@ test.describe('in another time zone', () => {
   });
 });
 
-test('a new page opens at its top; Back returns to where the visitor was', async ({ page }) => {
+test('the guide opens over Home and closing it leaves the visitor where they were', async ({ page }) => {
   await onboard(page);
-  const guide = page.getByRole('link', { name: 'How to eat at a stall' });
+  const guide = page.getByRole('button', { name: 'How to eat at a stall' });
   await guide.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);
   expect(before).toBeGreaterThan(100);
   await guide.click();
-  await expect(page.getByRole('heading', { level: 1, name: 'How to eat at a stall' })).toBeVisible();
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  await page.goBack();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  const dialog = page.getByRole('dialog', { name: 'How to eat at a stall' });
+  await expect(dialog).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test('search finds a dish from words that are not one phrase in the data', async ({ page }) => {
@@ -217,7 +220,7 @@ test('S6: after one visit the app works offline', async ({ page, context }) => {
 });
 
 const AXE_PATHS = [
-  '/', '/explore', '/stall/s01', '/dish/pho-bo', '/order/card', '/tour', '/guide', '/settings', '/admin',
+  '/', '/explore', '/stall/s01', '/dish/pho-bo', '/order/card', '/tour', '/settings', '/admin',
   '/order', '/saved', '/admin/corrections', '/admin/bookings',
 ];
 
@@ -232,6 +235,14 @@ for (const path of AXE_PATHS) {
     await expectNoViolations(page);
   });
 }
+
+test('no accessibility violations on the guide sheet over Home', async ({ page }) => {
+  await onboard(page);
+  await setDemoClock(page, CLOCK);
+  await page.getByRole('button', { name: 'How to eat at a stall' }).click();
+  await expect(page.getByRole('dialog', { name: 'How to eat at a stall' })).toBeVisible();
+  await expectNoViolations(page);
+});
 
 test('no accessibility violations on /welcome', async ({ page }) => {
   await page.goto('/welcome');
@@ -632,6 +643,17 @@ test('screenshots of the main screens', async ({ page }) => {
   test.setTimeout(120_000);
   await onboard(page, { preset: 'Vegetarian' });
   await setDemoClock(page, CLOCK);
+  /** The guide is a sheet over Home: open it from its row, let it slide in, shoot the viewport, close it. */
+  const shotGuide = async (name: string, file: string) => {
+    await page.goto('/');
+    await page.getByRole('button', { name }).click();
+    await expect(page.getByRole('dialog', { name })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(400); // let the sheet finish sliding in
+    await page.screenshot({ path: `${SHOTS}${file}.png` });
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name })).toBeHidden();
+  };
   const shot = async (path: string, name: string, fullPage = true) => {
     await page.goto(path);
     await expect(page.locator('main')).toBeVisible();
@@ -686,7 +708,7 @@ test('screenshots of the main screens', async ({ page }) => {
   };
   await sendRequest({ date: 'Date', name: 'Contact name', contact: 'Phone or email', diet: 'Diet notes (optional)', send: 'Send request' });
   await page.screenshot({ path: `${SHOTS}09b-tour-request.png`, fullPage: true });
-  await shot('/guide', '10-guide');
+  await shotGuide('How to eat at a stall', '10-guide');
   await shot('/settings', '11-settings');
   await shot('/vendor', '12-vendor-page');
   await signInAdmin(page);
@@ -716,7 +738,7 @@ test('screenshots of the main screens', async ({ page }) => {
   await shot('/tour', 'vi-09-tour');
   await sendRequest({ date: 'Ngày', name: 'Tên người liên hệ', contact: 'Điện thoại hoặc email', diet: 'Ghi chú về ăn uống (không bắt buộc)', send: 'Gửi yêu cầu' });
   await page.screenshot({ path: `${SHOTS}vi-09b-tour-request.png`, fullPage: true });
-  await shot('/guide', 'vi-10-guide');
+  await shotGuide('Cách ăn ở quán vỉa hè', 'vi-10-guide');
   await shot('/settings', 'vi-11-settings');
   await shot('/admin', 'vi-12-back-office');
 
