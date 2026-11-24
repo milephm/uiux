@@ -174,7 +174,7 @@ function WhereSection({ stall }: { stall: Stall }) {
         )}
       </div>
       {online && (
-        <a className="btn btn--secondary btn--link"
+        <a data-variant="secondary" className="sb-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-input bg-card px-4 py-2 text-base font-bold text-foreground no-underline sun:border-2"
           href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`}>
           {tr('stall.maps')}
         </a>

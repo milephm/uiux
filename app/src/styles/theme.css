@@ -51,6 +51,7 @@
   --color-band: var(--band);
   --color-ok: var(--ok);
   --color-ok-solid: var(--ok-solid);
+  --color-ok-solid-foreground: var(--ok-solid-foreground);
   --color-ok-tint: var(--ok-tint);
   --color-warn: var(--warn);
   --color-warn-foreground: var(--warn-foreground);
@@ -99,6 +100,7 @@
   /* `ok` is text and icons; `ok-solid` is a fill that carries white text. */
   --ok: #1F5F27;
   --ok-solid: #2A7A33;
+  --ok-solid-foreground: #FFFFFF;
   --ok-tint: #E3F0E4;
   --warn: #F0A800;
   --warn-foreground: #1C1C1A;
@@ -154,6 +156,7 @@
 
   --ok: #6FCF7A;
   --ok-solid: #6FCF7A;
+  --ok-solid-foreground: #06210A;
   --ok-tint: #16301A;
   --warn: #F0A800;
   --warn-tint: #3A2E0A;

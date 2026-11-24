@@ -1,9 +1,10 @@
 import type { ComponentProps } from 'react';
 import { Link } from 'react-router-dom';
-import type { ButtonVariant } from './Button';
-import './ui.css';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import type { ButtonSize, ButtonVariant } from './Button';
 
-/** A router link that looks like a Button. Colours come from the shared .btn classes only. */
-export function ButtonLink({ variant = 'primary', className, ...rest }: ComponentProps<typeof Link> & { variant?: ButtonVariant }) {
-  return <Link className={`btn btn--${variant} btn--link${className ? ` ${className}` : ''}`} {...rest} />;
+/** A router link that looks like a Button. */
+export function ButtonLink({ variant = 'primary', size = 'default', className, ...rest }: ComponentProps<typeof Link> & { variant?: ButtonVariant; size?: ButtonSize }) {
+  return <Link data-variant={variant} className={cn(buttonVariants({ variant, size }), className)} {...rest} />;
 }

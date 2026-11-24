@@ -1,10 +1,9 @@
-import type { ButtonHTMLAttributes } from 'react';
-import './ui.css';
+import type { ComponentProps } from 'react';
+import { Button as BaseButton } from '@/components/ui/button';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ok' | 'danger-outline';
+export type ButtonVariant = 'primary' | 'secondary' | 'ok' | 'danger-outline' | 'ghost' | 'link';
+export type ButtonSize = 'default' | 'sm' | 'lg' | 'icon';
 
-export function Button({
-  variant = 'primary', className, type = 'button', ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
-  return <button type={type} className={`btn btn--${variant}${className ? ` ${className}` : ''}`} {...rest} />;
+export function Button(props: Omit<ComponentProps<typeof BaseButton>, 'variant' | 'size' | 'asChild'> & { variant?: ButtonVariant; size?: ButtonSize }) {
+  return <BaseButton {...props} />;
 }

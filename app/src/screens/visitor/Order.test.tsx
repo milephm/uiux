@@ -98,12 +98,12 @@ test('links styled as buttons use the shared classes and never vis-link', () => 
   useOrder.getState().add(dishById('bun-cha')!);
   const { unmount } = renderApp('/order');
   const show = screen.getByRole('link', { name: 'Show to vendor' });
-  expect(show).toHaveClass('btn', 'btn--primary');
+  expect(show).toHaveAttribute('data-variant', 'primary');
   expect(show).not.toHaveClass('vis-link');
   unmount();
   renderApp('/settings');
   const profile = screen.getByRole('link', { name: 'Edit Safety Profile' });
-  expect(profile).toHaveClass('btn', 'btn--secondary');
+  expect(profile).toHaveAttribute('data-variant', 'secondary');
   expect(profile).not.toHaveClass('vis-link');
 });
 

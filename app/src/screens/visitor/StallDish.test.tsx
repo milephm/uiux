@@ -297,7 +297,7 @@ test('F4: an unconfirmed dish says its lists are not confirmed', () => {
 test('F13: "Open in Maps" is styled like the other link buttons and extra charges carry no star', () => {
   renderApp('/stall/s01');
   const maps = screen.getByRole('link', { name: 'Open in Maps' });
-  expect(maps).toHaveClass('btn', 'btn--secondary', 'btn--link');
+  expect(maps).toHaveAttribute('data-variant', 'secondary');
   expect(screen.getByText(/Wet tissue 2k/).closest('li')!.querySelector('.lucide-star')).toBeNull();
 });
 

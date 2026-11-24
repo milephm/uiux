@@ -22,6 +22,8 @@ import { Chip } from './Chip';
 import { Stepper } from './Stepper';
 import { Sheet } from './Sheet';
 import { Button } from './Button';
+import { ButtonLink } from './ButtonLink';
+import { ScreenHeader } from './ScreenHeader';
 
 const wrap = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>);
 beforeEach(() => {
@@ -117,9 +119,52 @@ test('sheet is a modal dialog that closes on Escape', () => {
   expect(onClose).toHaveBeenCalled();
 });
 
-test('button variants', () => {
-  wrap(<Button variant="danger-outline">Hết món</Button>);
-  expect(screen.getByRole('button', { name: 'Hết món' })).toHaveClass('btn', 'btn--danger-outline');
+test.each(['primary', 'secondary', 'ok', 'danger-outline', 'ghost', 'link'] as const)('button variant %s is a button with its text', (variant) => {
+  wrap(<Button variant={variant}>Hết món</Button>);
+  const button = screen.getByRole('button', { name: 'Hết món' });
+  expect(button).toHaveAttribute('type', 'button');
+  expect(button).toHaveAttribute('data-variant', variant);
+});
+
+test('button link is a link that looks like a button', () => {
+  wrap(<ButtonLink to="/explore" variant="secondary">Explore</ButtonLink>);
+  const link = screen.getByRole('link', { name: 'Explore' });
+  expect(link).toHaveAttribute('href', '/explore');
+  expect(link).toHaveAttribute('data-variant', 'secondary');
+});
+
+test('stepper stops at its upper bound', () => {
+  const onChange = vi.fn();
+  wrap(<Stepper value={9} min={1} max={9} onChange={onChange} label="Quantity" />);
+  expect(screen.getByRole('button', { name: 'Increase Quantity' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Decrease Quantity' }));
+  expect(onChange).toHaveBeenCalledWith(8);
+});
+
+test.each([
+  ['com-chay', 'fits', 'Fits you'],
+  ['xoi-xeo', 'ask_first', 'Ask first'],
+  ['pho-bo', 'not_for_you', 'Not for you'],
+])('fit badge for %s pairs an icon with the words (%s)', (dishId, fit, words) => {
+  useProfile.getState().setProfile({ avoid: PRESETS.vegetarian, allergies: [] });
+  const { container } = wrap(<FitBadge dish={dishById(dishId)!} />);
+  const pill = container.querySelector('[data-fit]')!;
+  expect(pill).toHaveAttribute('data-fit', fit);
+  expect(pill).toHaveTextContent(words);
+  expect(pill.querySelector('[aria-hidden="true"]')).not.toBeNull();
+});
+
+test('fit badge on a photo is marked so it stays readable over the image', () => {
+  useProfile.getState().setProfile({ avoid: PRESETS.vegetarian, allergies: [] });
+  const { container } = wrap(<FitBadge dish={dishById('pho-bo')!} onPhoto />);
+  expect(container.querySelector('[data-fit]')).toHaveAttribute('data-on-photo', 'true');
+});
+
+test('screen header over a photo keeps a named back button and renders its actions', () => {
+  wrap(<ScreenHeader back overPhoto><button type="button">Save</button></ScreenHeader>);
+  expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading')).toBeNull();
 });
 
 function SheetHarness() {

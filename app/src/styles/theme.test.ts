@@ -45,7 +45,7 @@ const PAIRS = [
   ['--primary-foreground', '--primary'], ['--primary', '--background'],
   ['--ok', '--background'], ['--ok', '--ok-tint'],
   ['--foreground', '--ok-tint'], ['--foreground', '--warn-tint'], ['--foreground', '--danger-tint'],
-  ['--warn-foreground', '--warn'],
+  ['--warn-foreground', '--warn'], ['--ok-solid-foreground', '--ok-solid'],
   ['--primary', '--danger-tint'], ['--overlay-foreground', '--overlay'],
 ] as const;
 
