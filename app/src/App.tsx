@@ -7,6 +7,7 @@ const LIST_TABS = ['/', '/explore', '/saved'];
 import BottomNav, { BAR_HEIGHT } from './ui/BottomNav';
 import { ORDER_BAR_SPACE, OrderBar } from './ui/OrderBar';
 import FirstLoad from './screens/visitor/FirstLoad';
+import GuideSheet from './screens/visitor/GuideSheet';
 import { useCatalog } from './state/catalog';
 import { useOrder, useSettings } from './state/stores';
 import { useResolvedDark } from './state/useAppearance';
@@ -61,6 +62,7 @@ export default function App() {
       </div>
       {hasOrderBar && <OrderBar />}
       {bar && <BottomNav active={bar.active} />}
+      <GuideSheet />
     </>
   );
 }

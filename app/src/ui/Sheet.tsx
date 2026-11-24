@@ -47,7 +47,8 @@ export function Sheet({ open, onClose, title, children }: {
         className="flex max-h-[85dvh] w-full max-w-[30rem] flex-col gap-3 overflow-y-auto rounded-t-2xl bg-card p-4 pb-[calc(1rem+var(--safe-bottom))] text-card-foreground shadow-float outline-none sun:border-2 sun:border-foreground"
         tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-input" aria-hidden="true" />
-        <div className="flex items-start justify-between gap-3">
+        {/* Sticky, so Close stays reachable while long content scrolls. */}
+        <div className="sticky top-0 z-10 -mt-1 flex items-start justify-between gap-3 bg-card">
           <h2 id={titleId} className="pt-2 text-xl leading-tight font-extrabold">{title}</h2>
           <button type="button" className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-band" aria-label={tr('ui.close')} onClick={onClose}>
             <X size={24} aria-hidden="true" />

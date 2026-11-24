@@ -7,6 +7,7 @@ import { vnMinutes } from '../../domain/time';
 import type { Lang, Profile } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
+import { useGuideSheet } from '../../state/guideSheet';
 import { useProfile, useSettings } from '../../state/stores';
 import { useFilteredDishes, useFilteredStalls, useFilters, useListedStalls, useSortedForNow } from '../../state/useFilters';
 import { useNow } from '../../state/useNow';
@@ -119,7 +120,9 @@ export default function Home() {
           : <p className="mt-6 text-lg font-bold">{tr('home.noStalls')}</p>}
 
         <nav className="mt-6" aria-label={tr('home.moreLinks')}>
-          <Link to="/guide" className={QUIET_ROW}>{tr('home.guide')}<ChevronRight size={20} aria-hidden="true" /></Link>
+          <button type="button" className={`${QUIET_ROW} w-full cursor-pointer text-left`} onClick={() => useGuideSheet.getState().setOpen(true)}>
+            {tr('home.guide')}<ChevronRight size={20} aria-hidden="true" />
+          </button>
           <Link to="/tour" className={QUIET_ROW}>{tr('home.tour')}<ChevronRight size={20} aria-hidden="true" /></Link>
         </nav>
       </div>

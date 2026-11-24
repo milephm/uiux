@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { buildOrderCard } from '../../domain/orderCard';
 import { useT } from '../../i18n';
 import { useDishes, useStall } from '../../state/catalog';
+import { useGuideSheet } from '../../state/guideSheet';
 import { useOrder, useProfile } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { CardTopBar, VendorCard, VendorWarning } from '../../ui/VendorCard';
@@ -65,7 +66,7 @@ export default function VendorCardPage() {
           <>
             <p className="font-normal">{tr('card.yes.next')}</p>
             <Button onClick={done}>{tr('card.done')}</Button>
-            <ButtonLink to="/guide" variant="secondary">{tr('home.guide')}</ButtonLink>
+            <Button variant="secondary" onClick={() => useGuideSheet.getState().setOpen(true)}>{tr('home.guide')}</Button>
           </>
         )}
         {answer === 'soldOut' && <ButtonLink to="/explore" variant="secondary">{tr('card.findAnother')}</ButtonLink>}

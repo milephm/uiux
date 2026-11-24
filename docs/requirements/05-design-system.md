@@ -115,7 +115,8 @@ StreetBite's own (`app/src/ui/`, and `app/src/screens/admin/` for the back offic
 | **FactGrid** | Four tiles on the Dish page: fish sauce, broth, spice, contains. |
 | **OrderBar** | "View order · n · total", floating above the bottom bar while the order has something in it. |
 | **BottomNav** | Five equal tabs; Order carries a count badge. The current tab is red and bold. |
-| **Sheet** | A bottom sheet with a grab handle, a title and a close button; a modal dialog that keeps focus inside. |
+| **Sheet** | A bottom sheet with a grab handle, a title and a close button; a modal dialog that keeps focus inside. Long content scrolls inside it while the title and close button stay in view. |
+| **GuideSheet** | V11 "How to eat at a stall": a Sheet with the numbered "At the stall" steps and the tips under Ordering, Eating, Paying and Being a good guest, in the visitor's language (quoted Vietnamese marked `lang="vi"`). Rendered once, in App; opened from Home's quiet row and from V6 after "Có". It follows the normal mode even over the always-light V6. |
 | **Stepper** | − value + with 44px round buttons. |
 | **BusyChart** | One bar per hour; busy hours in red. Has a text alternative. Shown only when the stall has busy hours. |
 | **ConfirmBadge**, **DemoLine**, **StaleLine** | Who confirmed a dish; "Ingredients follow the usual recipe · not yet confirmed by this stall" on a stall or dish that is not confirmed; "Offline · showing what we knew at …". |
