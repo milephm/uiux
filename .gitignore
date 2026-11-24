@@ -4,3 +4,6 @@ test-results
 playwright-report
 .superpowers
 .env
+.claude
+# Stray lockfile: the root has no package.json (the app lives in app/)
+/package-lock.json
