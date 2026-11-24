@@ -1,0 +1,110 @@
+{
+ "restaurant": {
+  "name": "Bánh Mì Bami Bread - Hàng Bạc",
+  "address": "98 Hàng Bạc, Hàng Buồm, Hoàn Kiếm, Hà Nội",
+  "geo": {
+   "lat": 21.034149169921875,
+   "lng": 105.8514404296875
+  },
+  "hours": [
+   "06:30-22:00"
+  ],
+  "priceRange": "25.000 ₫ - 60.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Bánh mì pate ruốc hành phi",
+   "price": 34000,
+   "oldPrice": 34000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Bánh mì Hội An đặc biệt",
+   "price": 45000,
+   "oldPrice": 58000,
+   "details": "Bánh được kết hợp bởi 10 loại nguyên liệu như: thịt heo ham, pate, dưa chuột, rau hung và 3 loại sốt: Số Hội An đặc biệt, sốt ớt trưng và sốt vàng béo ngậy",
+   "active": 1
+  },
+  {
+   "name": "Bánh mì phô mai Hội An",
+   "price": 45000,
+   "oldPrice": 45000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Combo bánh mì Hội An đặc biệt - đồ uống",
+   "price": 60000,
+   "oldPrice": 88000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Combo Bánh Mì Hội An Đặc Biệt + Trà tắc",
+   "price": 44000,
+   "oldPrice": 88000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Bánh mì pate trứng",
+   "price": 34000,
+   "oldPrice": 47000,
+   "details": "Được kết hợp từ pate, trứng, nước sốt thịt và sốt ớt",
+   "active": 1
+  },
+  {
+   "name": "Bánh mì gà nướng sả",
+   "price": 42000,
+   "oldPrice": 42000,
+   "details": "Bánh được kết hợp từ 10 loại nguyên liệu như gà nướng sả, pate, rau hung, dưa chuột và 3 loại sốt",
+   "active": 1
+  },
+  {
+   "name": "Bánh pate chả",
+   "price": 36000,
+   "oldPrice": 36000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Bánh mì trứng chả",
+   "price": 42000,
+   "details": ""
+  },
+  {
+   "name": "Combo bánh mì pate chả - đồ uống",
+   "price": 49000,
+   "details": ""
+  },
+  {
+   "name": "Combo bánh mì gà nướng sả - đồ uống",
+   "price": 57000,
+   "details": ""
+  },
+  {
+   "name": "Combo bánh mì pate trứng - đồ uống",
+   "price": 49000,
+   "details": ""
+  },
+  {
+   "name": "Combo bánh mì pate trứng chả - đồ uống",
+   "price": 57000,
+   "details": ""
+  },
+  {
+   "name": "Sữa đậu Bami",
+   "price": 25000,
+   "details": "Sữa đậu được pha sẵn với 1 chút đường"
+  },
+  {
+   "name": "Trà tắc Bami",
+   "price": 25000,
+   "details": ""
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/banh-mi-bami-bread-hang-bac-25618",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

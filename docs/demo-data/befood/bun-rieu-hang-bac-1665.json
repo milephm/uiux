@@ -1,0 +1,96 @@
+{
+ "restaurant": {
+  "name": "Bún Riêu - Hàng Bạc",
+  "address": "11 Hàng Bạc, Phường Hàng Bạc, Quận Hoàn Kiếm, Hà Nội",
+  "geo": {
+   "lat": 21.03377914428711,
+   "lng": 105.85356903076172
+  },
+  "hours": [
+   "07:00-20:00"
+  ],
+  "priceRange": "15.000 ₫ - 55.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Bún riêu đặc biệt",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "Đã bao gồm tiền hộp",
+   "active": 1
+  },
+  {
+   "name": "Bún bò đậu",
+   "price": 45000,
+   "oldPrice": 45000,
+   "details": "Đã bao gồm tiền hộp",
+   "active": 1
+  },
+  {
+   "name": "Bún bò - giò - đậu",
+   "price": 50000,
+   "oldPrice": 50000,
+   "details": "Đã bao gồm tiền hộp",
+   "active": 1
+  },
+  {
+   "name": "Bún riêu",
+   "price": 35000,
+   "oldPrice": 35000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Sữa đậu nành",
+   "price": 15000,
+   "oldPrice": 15000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Bún đậu",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "Đã bao gồm tiền hộp",
+   "active": 1
+  },
+  {
+   "name": "Sấu đá",
+   "price": 20000,
+   "oldPrice": 20000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Mận đá",
+   "price": 20000,
+   "oldPrice": 20000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Trà chanh",
+   "price": 20000,
+   "oldPrice": 20000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Trà quất",
+   "price": 20000,
+   "oldPrice": 20000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Nước gạo rang",
+   "price": 20000,
+   "oldPrice": 20000,
+   "details": "",
+   "active": 1
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/bun-rieu-hang-bac-1665",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

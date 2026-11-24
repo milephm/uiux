@@ -1,0 +1,33 @@
+{
+ "restaurant": {
+  "name": "Bánh Rán Cổ Truyền 52 - Hàng Chiếu",
+  "address": "52 Hàng Chiếu, Phường Đồng Xuân, Quận Hoàn Kiếm, Hà Nội",
+  "geo": {
+   "lat": 21.03717041015625,
+   "lng": 105.85093688964844
+  },
+  "hours": [
+   "07:30-21:00"
+  ],
+  "priceRange": "6.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Bánh rán đường",
+   "price": 6000,
+   "oldPrice": 6000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Bánh rán mật",
+   "price": 6000,
+   "oldPrice": 6000,
+   "details": "",
+   "active": 1
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/banh-ran-co-truyen-52-hang-chieu-15793",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

@@ -1,0 +1,97 @@
+[
+  {
+    "name": "Miến Lươn Đông Thịnh",
+    "osmId": 4381924889,
+    "geo": { "lat": 21.03185, "lng": 105.84691 },
+    "address": "87 Hàng Điếu, P. Cửa Đông, Hoàn Kiếm, Hà Nội",
+    "stillOperating": "yes",
+    "operatingSource": "https://joinpearl.co/restaurants/hanoi/mien-luon-ong-thinh (Nov 2026); https://mia.vn/cam-nang-du-lich/mien-luon-dong-thinh-16053 (2025-03-19); https://www.airbnb.com/things-to-do/places/1695643 (tips up to 2026-04-16)",
+    "hours": {
+      "published": "06:30-22:00 daily (MIA.vn 2025-03-19; Joinpearl Nov 2026). Foody: 06:30-21:30 (newest review 2021-05-13).",
+      "source": "https://mia.vn/cam-nang-du-lich/mien-luon-dong-thinh-16053 ; https://www.foody.vn/ha-noi/mien-luon-dong-thinh",
+      "osm": "Mo-Su 06:30-21:30",
+      "agreesWithOsm": false
+    },
+    "dishes": [
+      { "nameVi": "Miến lươn trộn", "en": "Dry tossed glass noodles with eel", "priceVnd": null, "priceObserved": null, "priceSource": null,
+        "ingredientsStated": ["crispy fried eel", "glass noodles (miến)", "soy sauce", "spicy chili sauce", "raw herbs", "roasted peanuts"],
+        "ingredientsSource": "https://www.grab.com/vn/food-blog/talk-of-the-town/hn-kham-pha-huong-vi-mien-luon-tron-hon-30-nam-gia-truyen-o-ha-noi/ (2020-06-29); https://www.airbnb.com/things-to-do/places/1695643" },
+      { "nameVi": "Miến lươn nước", "en": "Glass noodle soup with eel", "priceVnd": null, "priceObserved": null, "priceSource": null,
+        "ingredientsStated": ["eel, fried crisp or soft-boiled", "glass noodles", "hot broth", "fresh herbs and cucumber"],
+        "ingredientsSource": "https://mia.vn/cam-nang-du-lich/mien-luon-dong-thinh-16053 (2025-03-19)" },
+      { "nameVi": "Miến lươn xào", "en": "Stir-fried glass noodles with eel", "priceVnd": null, "priceObserved": null, "priceSource": null, "ingredientsStated": [], "ingredientsSource": "", "nameSource": "https://mia.vn/cam-nang-du-lich/mien-luon-dong-thinh-16053" },
+      { "nameVi": "Cháo lươn", "en": "Eel rice porridge (congee)", "priceVnd": null, "priceObserved": null, "priceSource": null, "ingredientsStated": [], "ingredientsSource": "", "nameSource": "https://mia.vn/cam-nang-du-lich/mien-luon-dong-thinh-16053" },
+      { "nameVi": "Súp lươn", "en": "Eel soup", "priceVnd": { "min": 40000, "max": 45000 }, "priceObserved": "2019-2020", "priceSource": "https://www.foody.vn/ha-noi/mien-luon-dong-thinh (user reviews 2019-03-16 to 2020-01-08; per takeaway box; stale)", "ingredientsStated": [], "ingredientsSource": "" },
+      { "nameVi": "Lươn khô", "en": "Dried eel, vacuum-packed, sold for delivery", "priceVnd": null, "priceObserved": null, "priceSource": null, "ingredientsStated": [], "ingredientsSource": "", "nameSource": "https://mia.vn/cam-nang-du-lich/mien-luon-dong-thinh-16053" }
+    ],
+    "vegetarianOptions": "not stated",
+    "payment": "not stated",
+    "visitorNotes": [
+      { "note": "Price range per portion 30,000-50,000 VND (2025), not broken down by dish", "source": "https://mia.vn/cam-nang-du-lich/mien-luon-dong-thinh-16053" },
+      { "note": "Listing price range 30,000-55,000 VND (Foody, undated; Grab blog 2020)", "source": "https://www.foody.vn/ha-noi/mien-luon-dong-thinh" },
+      { "note": "Table chili sauce is very spicy", "source": "https://mia.vn/cam-nang-du-lich/mien-luon-dong-thinh-16053" },
+      { "note": "Small frontage; offers delivery", "source": "https://mia.vn/cam-nang-du-lich/mien-luon-dong-thinh-16053" },
+      { "note": "Michelin Bib Gourmand 2024 (MIA.vn); 2024 and 2025 (Joinpearl). Not confirmed on Michelin's own page", "source": "https://mia.vn/cam-nang-du-lich/mien-luon-dong-thinh-16053 ; https://joinpearl.co/restaurants/hanoi/mien-luon-ong-thinh" }
+    ],
+    "notFound": [
+      "Per-dish prices from 2024-2026 (only place-wide ranges found)",
+      "Michelin Guide page content (blocked); snippet-only claims (cash only; pork sausage and shiitake in soup/congee) are unverified and left out",
+      "Facebook and TikTok returned no content",
+      "Payment method; English menu; vegetarian options; allergens"
+    ]
+  },
+  {
+    "name": "Bánh Cuốn Gia Truyền Thanh Vân",
+    "osmId": 4504646891,
+    "geo": { "lat": 21.03605, "lng": 105.84717 },
+    "address": "Hàng Gà, Hoàn Kiếm, Hà Nội. House number differs by source: 14 (Tablejourney, 2026-11-20; OSM), 12-14 (FPT Shop), 81-87 (MIA.vn, 2026-09-16)",
+    "stillOperating": "yes",
+    "operatingSource": "https://vietbao.vn/quan-banh-cuon-53-nam-khach-tay-dong-hon-khach-ta-duoc-michelin-khen-ngoi-594678.html (2026-06-08); https://vietnamnet.vn/en/53-year-old-banh-cuon-shop-attracts-foreigners-praised-by-michelin-2524498.html (2026-06-11); https://tablejourney.com/vietnam/hanoi/street-food/banh-cuon-gia-truyen-14-hang-ga/ (2026-11-20)",
+    "hours": {
+      "published": "06:30-14:00 and 17:00-22:00",
+      "source": "https://vietbao.vn/3-quan-banh-cuon-gia-truyen-ha-noi-duoc-michelin-khen-ngoi-co-gi-khac-nhau-595662.html (2026-06-16); https://fptshop.com.vn/tin-tuc/dien-may/nhung-tiem-banh-cuon-ngon-ha-noi-166706",
+      "osm": "Mo-Su 08:00-15:00",
+      "agreesWithOsm": false
+    },
+    "dishes": [
+      { "nameVi": "Bánh cuốn nhân thịt lợn", "en": "Steamed rice rolls with pork filling", "priceVnd": { "min": 45000, "max": 45000 }, "priceObserved": "2026-06",
+        "priceSource": "https://vietbao.vn/quan-banh-cuon-53-nam-khach-tay-dong-hon-khach-ta-duoc-michelin-khen-ngoi-594678.html ; https://mia.vn/cam-nang-du-lich/banh-cuon-gia-truyen-thanh-van-21523 (2026-09-16)",
+        "ingredientsStated": ["minced pork (shoulder per MIA)", "wood-ear mushroom", "shiitake mushroom", "fried shallots", "rice batter"],
+        "ingredientsSource": "https://vietbao.vn/quan-banh-cuon-53-nam-khach-tay-dong-hon-khach-ta-duoc-michelin-khen-ngoi-594678.html ; https://mia.vn/cam-nang-du-lich/banh-cuon-gia-truyen-thanh-van-21523" },
+      { "nameVi": "Bánh cuốn nhân thịt gà", "en": "Steamed rice rolls with chicken filling", "priceVnd": { "min": 50000, "max": 50000 }, "priceObserved": "2026-06",
+        "priceSource": "https://vietbao.vn/quan-banh-cuon-53-nam-khach-tay-dong-hon-khach-ta-duoc-michelin-khen-ngoi-594678.html ; MIA.vn 2026-09",
+        "ingredientsStated": ["chicken breast with chicken fat"], "ingredientsSource": "https://vietbao.vn/quan-banh-cuon-53-nam-khach-tay-dong-hon-khach-ta-duoc-michelin-khen-ngoi-594678.html" },
+      { "nameVi": "Bánh cuốn nhân tôm", "en": "Steamed rice rolls with shrimp filling", "priceVnd": { "min": 65000, "max": 65000 }, "priceObserved": "2026-06",
+        "priceSource": "https://vietbao.vn/quan-banh-cuon-53-nam-khach-tay-dong-hon-khach-ta-duoc-michelin-khen-ngoi-594678.html ; MIA.vn 2026-09",
+        "ingredientsStated": ["fresh shrimp, steamed, peeled, minced, stir-fried"], "ingredientsSource": "https://vietbao.vn/3-quan-banh-cuon-gia-truyen-ha-noi-duoc-michelin-khen-ngoi-co-gi-khac-nhau-595662.html" },
+      { "nameVi": "Chả quế / giò lụa / chả cốm (ăn kèm)", "en": "Side pork sausages: cinnamon pork roll, lean pork roll, green-rice pork patty", "priceVnd": { "min": 10000, "max": 12000 }, "priceObserved": "2026",
+        "priceSource": "10,000/piece: Vietbao 594678 (2026-06); 10,000-12,000/piece: https://mia.vn/cam-nang-du-lich/banh-cuon-gia-truyen-thanh-van-21523 (2026-09)",
+        "ingredientsStated": [], "ingredientsSource": "" },
+      { "nameVi": "Cà cuống (nguyên con)", "en": "Whole giant water bug, an aromatic add-on for the dipping sauce", "priceVnd": { "min": 50000, "max": 60000 }, "priceObserved": "2026",
+        "priceSource": "60,000: Vietbao 594678 (2026-06-08), https://vietnamnet.vn/en/53-year-old-banh-cuon-shop-attracts-foreigners-praised-by-michelin-2524498.html (2026-06-11); 50,000-60,000: MIA.vn (2026-09-16)",
+        "ingredientsStated": ["imported from Thailand"], "ingredientsSource": "https://vietnamnet.vn/en/53-year-old-banh-cuon-shop-attracts-foreigners-praised-by-michelin-2524498.html" },
+      { "nameVi": "Bánh cuốn trứng", "en": "Steamed rice rolls with egg", "priceVnd": null, "priceObserved": null, "priceSource": null, "ingredientsStated": [], "ingredientsSource": "", "nameSource": "https://mia.vn/cam-nang-du-lich/banh-cuon-gia-truyen-thanh-van-21523" }
+    ],
+    "vegetarianOptions": "not stated",
+    "payment": "not stated",
+    "visitorNotes": [
+      { "note": "Dipping sauce: fish sauce with bone broth (chicken bone per Vietbao 595662; pork bone per MIA), sugar and MSG", "source": "https://vietbao.vn/quan-banh-cuon-53-nam-khach-tay-dong-hon-khach-ta-duoc-michelin-khen-ngoi-594678.html ; https://vietbao.vn/3-quan-banh-cuon-gia-truyen-ha-noi-duoc-michelin-khen-ngoi-co-gi-khac-nhau-595662.html" },
+      { "note": "Michelin Bib Gourmand 2026", "source": "https://vietnamnet.vn/en/53-year-old-banh-cuon-shop-attracts-foreigners-praised-by-michelin-2524498.html" },
+      { "note": "Busiest about 8:30-12:30; quieter before 8:00 or 14:00-16:00", "source": "https://mia.vn/cam-nang-du-lich/banh-cuon-gia-truyen-thanh-van-21523" },
+      { "note": "Also serves bún thang (no price given)", "source": "https://fptshop.com.vn/tin-tuc/dien-may/nhung-tiem-banh-cuon-ngon-ha-noi-166706" }
+    ],
+    "notFound": [
+      "Definitive house number (14 vs 12-14 vs 81-87 Hàng Gà)",
+      "Michelin Guide page (blocked); official Facebook for the Hàng Gà shop",
+      "Price of bún thang and bánh cuốn trứng; payment method; English menu; vegetarian options; allergens"
+    ]
+  },
+  {
+    "name": "Jalus Vegan Kitchen & Café",
+    "osmId": 4759037451,
+    "address": "46 Hàng Trống, Hoàn Kiếm, Hà Nội",
+    "stillOperating": "no",
+    "operatingSource": "https://www.happycow.net/reviews/jalus-vegan-kitchen-and-cafe-hanoi-66258 ('Confirmed closed, Jul 2020'); https://wanderlog.com/place/details/1077870/jalus-vegan-kitchen ('Permanently Closed')",
+    "excluded": "Closed since 2020. Not to be seeded."
+  }
+]

@@ -1,0 +1,257 @@
+{
+ "restaurant": {
+  "name": "Bà Thìn - Xôi Chè - Bánh Trôi - Bát Đàn",
+  "address": "1 Bát Đàn, Phường Hàng Bồ,Hoàn Kiếm,Hà Nội",
+  "geo": {
+   "lat": 21.03373908996582,
+   "lng": 105.84770202636719
+  },
+  "hours": [
+   "08:15-22:40",
+   "08:15-22:30"
+  ],
+  "priceRange": "10.000 ₫ - 200.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Xôi chè hoa cau",
+   "price": 25000,
+   "oldPrice": 25000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Xôi chè bà cốt",
+   "price": 25000,
+   "oldPrice": 25000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Chè thập cẩm",
+   "price": 35000,
+   "oldPrice": 35000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Chè đỗ đen",
+   "price": 25000,
+   "oldPrice": 25000,
+   "details": "topping thạch trân châu",
+   "active": 1
+  },
+  {
+   "name": "bánh trôi tàu",
+   "price": 33000,
+   "oldPrice": 33000,
+   "details": "1 viên đậu xanh/1 viên vừng đen (k chọn nhân)",
+   "active": 1
+  },
+  {
+   "name": "Xôi vò hạt sen 1 kg",
+   "price": 140000,
+   "oldPrice": 140000,
+   "details": "Bán theo kg ( đặt trước 30 phút )",
+   "active": 1
+  },
+  {
+   "name": "Xôi vò 1kg",
+   "price": 110000,
+   "oldPrice": 110000,
+   "details": "1 kg",
+   "active": 1
+  },
+  {
+   "name": "Bánh chay",
+   "price": 20000,
+   "oldPrice": 20000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Bánh trôi",
+   "price": 20000,
+   "oldPrice": 20000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Chè bà cốt (không xôi)",
+   "price": 25000,
+   "oldPrice": 25000,
+   "details": "Không xôi",
+   "active": 1
+  },
+  {
+   "name": "Xôi vò 0.5kg",
+   "price": 55000,
+   "details": "0,5kg"
+  },
+  {
+   "name": "Chè hoa cau ( không xôi)",
+   "price": 25000,
+   "details": "Không xôi"
+  },
+  {
+   "name": "Xôi chè đỗ đen",
+   "price": 25000,
+   "details": ""
+  },
+  {
+   "name": "Chè đỗ đen nóng (không xôi)",
+   "price": 23000,
+   "details": ""
+  },
+  {
+   "name": "Sấu Hộp",
+   "price": 200000,
+   "oldPrice": 200000,
+   "details": "2kg",
+   "active": 1
+  },
+  {
+   "name": "Nếp cẩm",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "",
+   "active": 0
+  },
+  {
+   "name": "Nếp Trắng",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "",
+   "active": 0
+  },
+  {
+   "name": "Chè đỗ xanh đỗ đỏ",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Tào phớ đỗ đỏ",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "topping thạch trân châu",
+   "active": 1
+  },
+  {
+   "name": "Chè đỗ đỏ đỗ đen",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "topping thạch trân châu",
+   "active": 1
+  },
+  {
+   "name": "Chè đỗ đỏ",
+   "price": 25000,
+   "details": "topping thạch trân châu"
+  },
+  {
+   "name": "Chè đỗ đỏ hạt sen",
+   "price": 35000,
+   "details": "topping thạch trân châu"
+  },
+  {
+   "name": "Tào phớ đỗ đen",
+   "price": 30000,
+   "details": "topping thạch trân châu"
+  },
+  {
+   "name": "Tào phớ đỗ xanh sen",
+   "price": 30000,
+   "details": "topping thạch trân châu"
+  },
+  {
+   "name": "Tào phớ hạt sen",
+   "price": 30000,
+   "details": "topping thạch trân châu"
+  },
+  {
+   "name": "Chè đỗ xanh",
+   "price": 27000,
+   "details": "topping thạch trân châu"
+  },
+  {
+   "name": "Chè đỗ đen hạt sen",
+   "price": 30000,
+   "details": "topping thạchtrân châu"
+  },
+  {
+   "name": "Chè đỗ xanh đỗ đen",
+   "price": 30000,
+   "details": "topping thạch trân châu"
+  },
+  {
+   "name": "Chè sen",
+   "price": 35000,
+   "details": "topping thạch trân châu"
+  },
+  {
+   "name": "Thạch trân châu hoa nhài",
+   "price": 25000,
+   "details": ""
+  },
+  {
+   "name": "Chè đỗ xanh hạt sen",
+   "price": 30000,
+   "details": "topping thạch trân châu"
+  },
+  {
+   "name": "Tào phớ",
+   "price": 25000,
+   "details": "topping thạch trân châu"
+  },
+  {
+   "name": "Set Bánh Da Lợn lá nếp",
+   "price": 70000,
+   "details": ""
+  },
+  {
+   "name": "  2 bánh cốm nhân đậu xanh ",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "set 5 bánh cốm nhân đậu xanh",
+   "price": 80000,
+   "details": ""
+  },
+  {
+   "name": "set 5 bánh 9 tầng mây",
+   "price": 55000,
+   "details": "có hộp"
+  },
+  {
+   "name": "cốm xào dừa (có hộp)",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "kẹo lạc gión",
+   "price": 65000,
+   "details": ""
+  },
+  {
+   "name": "Chè con ong",
+   "price": 25000,
+   "details": ""
+  },
+  {
+   "name": "Bánh chín tầng mây",
+   "price": 10000,
+   "details": ""
+  },
+  {
+   "name": "Cốm xào",
+   "price": 40000,
+   "details": "Cốm tươi xào"
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/ba-thin-xoi-che-banh-troi-bat-dan-15764",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

@@ -1,0 +1,106 @@
+[
+  {
+    "name": "Bánh Mì 25",
+    "osmId": 3514125539,
+    "geo": { "lat": 21.03608, "lng": 105.84869 },
+    "address": "25 Hàng Cá, P. Hàng Đào, Hoàn Kiếm, Hà Nội",
+    "stillOperating": "yes",
+    "operatingSource": "https://www.vietnamtourism.com/vi/an-banh-mi-o-ha-noi-i-au-goi-gi-va-lua-chon-cua-anthony-bour (updated 2026-09-25); https://www.happycow.net/reviews/banh-mi-25-hanoi-124211 (reviews up to 2026-04); https://banhmi25.net",
+    "hours": {
+      "published": "Official site: 7:00-21:00 daily (site copyright 2018). HappyCow (2018): Mon-Sat 7:00-21:00, Sun 7:00-19:00. Foody: 07:00-20:15.",
+      "source": "https://banhmi25.net ; https://www.happycow.net/reviews/banh-mi-25-hanoi-124211 ; https://www.foody.vn/ha-noi/banh-mi-25-hang-ca",
+      "osm": "Mo-Sa 07:00-19:00, Su 07:00-17:00",
+      "agreesWithOsm": false
+    },
+    "menuSource": "Shop's own menu images, dated August 2020: https://banhmi25.net/images/menu-01.jpg ; https://banhmi25.net/images/menu-02.jpg. A 2026-09 article gives a 30,000-45,000 range.",
+    "dishes": [
+      { "nameVi": "Bánh mì Pâté Xá Xíu", "en": "Barbecued pork with or without pâté", "priceVnd": { "min": 30000, "max": 30000 }, "priceObserved": "2020-08", "priceSource": "https://banhmi25.net/images/menu-01.jpg",
+        "ingredientsStated": ["barbecued pork", "pâté (optional)"], "ingredientsSource": "https://banhmi25.net/images/menu-01.jpg" },
+      { "nameVi": "Bánh mì Thập Cẩm", "en": "Mixed banh mi", "priceVnd": { "min": 35000, "max": 35000 }, "priceObserved": "2020-08", "priceSource": "https://banhmi25.net/images/menu-01.jpg",
+        "ingredientsStated": ["pâté", "barbecued pork", "ham", "sausage"], "ingredientsSource": "https://banhmi25.net/images/menu-01.jpg" },
+      { "nameVi": "Bánh mì Gà Nướng Phô Mai", "en": "Honey grilled chicken with cheese", "priceVnd": { "min": 30000, "max": 30000 }, "priceObserved": "2020-08", "priceSource": "https://banhmi25.net/images/menu-01.jpg",
+        "ingredientsStated": ["honey grilled chicken", "cheese"], "ingredientsSource": "https://banhmi25.net/images/menu-01.jpg" },
+      { "nameVi": "Bánh mì Thịt Bò & Nấm", "en": "Sautéed beef with button and king oyster mushroom", "priceVnd": { "min": 40000, "max": 40000 }, "priceObserved": "2020-08", "priceSource": "https://banhmi25.net/images/menu-01.jpg",
+        "ingredientsStated": ["sautéed beef", "button mushroom", "king oyster mushroom"], "ingredientsSource": "https://banhmi25.net/images/menu-01.jpg" },
+      { "nameVi": "Bánh mì Đậu phụ & Nấm xào tỏi", "en": "Tofu and king oyster mushroom garlic stir-fry (vegetarian section)", "priceVnd": { "min": 30000, "max": 40000 }, "priceObserved": "30k on the 2020-08 menu; 40k reported by HappyCow reviewers 2024-08 and 2024-11 for a tofu/mushroom banh mi",
+        "priceSource": "https://banhmi25.net/images/menu-01.jpg ; https://www.happycow.net/reviews/banh-mi-25-hanoi-124211",
+        "ingredientsStated": ["tofu", "king oyster mushroom", "garlic"], "ingredientsSource": "https://banhmi25.net/images/menu-01.jpg" },
+      { "nameVi": "Bánh mì Trứng, Ruốc Nấm & Pho Mai", "en": "Egg, mushroom floss and cheese (vegetarian section)", "priceVnd": { "min": 30000, "max": 30000 }, "priceObserved": "2020-08", "priceSource": "https://banhmi25.net/images/menu-01.jpg",
+        "ingredientsStated": ["egg", "cheese", "mushroom floss"], "ingredientsSource": "https://banhmi25.net/images/menu-01.jpg" }
+    ],
+    "vegetarianOptions": "yes",
+    "payment": "Cash only per HappyCow listing (business info last updated 2018-06-27)",
+    "visitorNotes": [
+      { "note": "The 2020 menu has a 'CHAY | VEGETARIAN' section with 4 banh mi", "source": "https://banhmi25.net/images/menu-01.jpg" },
+      { "note": "A HappyCow reviewer (2025-03-28) with milk and egg allergies was told the bread contains milk and egg", "source": "https://www.happycow.net/reviews/banh-mi-25-hanoi-124211" },
+      { "note": "English menu; 15-20 min waits at peak; 2026 price range 30,000-45,000 VND", "source": "https://www.vietnamtourism.com/vi/an-banh-mi-o-ha-noi-i-au-goi-gi-va-lua-chon-cua-anthony-bour" },
+      { "note": "Drinks on the 2020 menu: Café nâu 25,000; Bạc Xỉu 30,000; juices 20,000-35,000", "source": "https://banhmi25.net/images/menu-02.jpg" }
+    ],
+    "notFound": ["Official 2024-2026 priced menu (the only official menu is dated 2020-08)", "Current hours from a dated official source", "Social pages", "Allergen statement from the business"]
+  },
+  {
+    "name": "Xôi Yến",
+    "osmId": 4210706604,
+    "geo": { "lat": 21.03377, "lng": 105.85454 },
+    "address": "35B Nguyễn Hữu Huân, Hoàn Kiếm, Hà Nội (sources say 35B; OSM says 35)",
+    "stillOperating": "yes",
+    "operatingSource": "https://www.foody.vn/ha-noi/xoi-yen-nguyen-huu-huan (review 2025-05-23); https://xoiyen.vn/ (copyright 2026)",
+    "hours": {
+      "published": "Sources conflict: Foody 06:30-23:00 and 05:30-23:59; mia.vn (2023-12) 6:00-23:59; menuqr.vn 5:00-22:00",
+      "source": "https://www.foody.vn/ha-noi/xoi-yen-nguyen-huu-huan ; https://www.foody.vn/ha-noi/xoi-yen-35b-nguyen-huu-huan ; https://mia.vn/cam-nang-du-lich/dac-san-xoi-yen-ha-noi-13933 ; https://menuqr.vn/ha-noi/xoi-yen-nguyen-huu-huan/",
+      "osm": "Mo-Su 07:00-23:00",
+      "agreesWithOsm": false
+    },
+    "menuSource": "https://xoiyen.vn/menu/ (2026; follows ShopeeFood, so these are probably delivery prices, higher than in the shop; the site may not be the shop's own)",
+    "dishes": [
+      { "nameVi": "Xôi Xéo Thập Cẩm", "en": "Turmeric sticky rice with mung bean and mixed toppings", "priceVnd": { "min": 83000, "max": 83000 }, "priceObserved": "2026 (delivery-based)", "priceSource": "https://xoiyen.vn/menu/",
+        "ingredientsStated": ["sticky rice", "mung bean", "fried shallots", "assorted savoury toppings"], "ingredientsSource": "https://xoiyen.vn/" },
+      { "nameVi": "Xôi Trắng Thập Cẩm", "en": "Plain sticky rice with mixed toppings", "priceVnd": { "min": 62000, "max": 83000 }, "priceObserved": "62k Foody reviewer 2020-11; 70k 2022-06; 83k xoiyen.vn 2026", "priceSource": "https://www.foody.vn/ha-noi/xoi-yen-nguyen-huu-huan ; https://xoiyen.vn/menu/",
+        "ingredientsStated": ["plain sticky rice", "savoury toppings"], "ingredientsSource": "https://xoiyen.vn/" },
+      { "nameVi": "Xôi Ngô Thập Cẩm", "en": "Corn sticky rice with mixed toppings", "priceVnd": { "min": 83000, "max": 83000 }, "priceObserved": "2026 (delivery-based)", "priceSource": "https://xoiyen.vn/menu/",
+        "ingredientsStated": ["corn sticky rice", "savoury toppings"], "ingredientsSource": "https://xoiyen.vn/" },
+      { "nameVi": "Xôi Xéo Gà Chả Lạp Sườn", "en": "Xôi xéo with chicken, pork roll and Chinese sausage", "priceVnd": { "min": 94000, "max": 94000 }, "priceObserved": "2026 (delivery-based)", "priceSource": "https://xoiyen.vn/menu/",
+        "ingredientsStated": ["chicken", "pork roll (chả)", "Chinese sausage (lạp sườn)"], "ingredientsSource": "https://xoiyen.vn/" },
+      { "nameVi": "Xôi Xéo Trứng Kho Chả", "en": "Xôi xéo with braised egg and pork roll", "priceVnd": { "min": 48000, "max": 57000 }, "priceObserved": "48k in the shop, Foody reviewer 2025-05; 57k xoiyen.vn 2026 (delivery-based)", "priceSource": "https://www.foody.vn/ha-noi/xoi-yen-nguyen-huu-huan ; https://xoiyen.vn/menu/",
+        "ingredientsStated": ["braised egg", "pork roll (chả)"], "ingredientsSource": "https://xoiyen.vn/" },
+      { "nameVi": "Xôi Tự Chọn", "en": "Build-your-own sticky rice", "priceVnd": { "min": 29000, "max": 29000 }, "priceObserved": "2026 (delivery-based)", "priceSource": "https://xoiyen.vn/menu/", "ingredientsStated": [], "ingredientsSource": "" }
+    ],
+    "vegetarianOptions": "not stated",
+    "payment": "not stated",
+    "visitorNotes": [
+      { "note": "Busy, long queues common; cramped at peak; staff serve at the table (2023-12)", "source": "https://mia.vn/cam-nang-du-lich/dac-san-xoi-yen-ha-noi-13933" },
+      { "note": "Drinks (2026 list): Sữa Đậu Nành 20,000; Trà Chanh 24,000", "source": "https://xoiyen.vn/menu/" }
+    ],
+    "notFound": ["A menu the shop itself publishes with in-store prices", "Opening hours from the business itself", "Payment methods", "Vegetarian options", "Social pages"]
+  },
+  {
+    "name": "Cà Phê Giảng",
+    "osmId": 4311854914,
+    "geo": { "lat": 21.03361, "lng": 105.85462 },
+    "address": "39 Nguyễn Hữu Huân, Hoàn Kiếm, Hà Nội (inside a small alley)",
+    "stillOperating": "yes",
+    "operatingSource": "https://cafegiang.vn/ (official; copyright 2026, products published 2026-07)",
+    "hours": { "published": "7:00-22:00 daily (official)", "source": "https://cafegiang.vn/", "osm": null, "agreesWithOsm": null },
+    "menuSource": "https://cafegiang.vn/collections/do-uong (prices read from the site's product option data, published 2026-07, not from a printed menu)",
+    "dishes": [
+      { "nameVi": "Cafe trứng", "en": "Egg coffee", "priceVnd": { "min": 55000, "max": 55000 }, "priceObserved": "2026-07 (30k reported by Foody reviewers 2020-10)", "priceSource": "https://cafegiang.vn/products/cafe-trung",
+        "ingredientsStated": ["coffee", "whipped egg cream", "per 2020 press: egg yolk, condensed milk, butter, cheese"], "ingredientsSource": "https://cafegiang.vn/products/cafe-trung ; https://vietnamnet.vn/en/wake-up-and-smell-the-egg-coffee-647728.html" },
+      { "nameVi": "Cacao trứng", "en": "Egg cocoa (hot or iced)", "priceVnd": { "min": 45000, "max": 45000 }, "priceObserved": "2026-07", "priceSource": "https://cafegiang.vn/products/cacao-trung",
+        "ingredientsStated": ["cocoa", "whipped egg cream"], "ingredientsSource": "https://cafegiang.vn/products/cacao-trung" },
+      { "nameVi": "Kem trứng (chọn vị)", "en": "Egg cream, choice of flavour", "priceVnd": { "min": 55000, "max": 55000 }, "priceObserved": "2026-07", "priceSource": "https://cafegiang.vn/products/kem-trung-chon-vi",
+        "ingredientsStated": ["egg cream", "chosen flavour topping"], "ingredientsSource": "https://cafegiang.vn/products/kem-trung-chon-vi" },
+      { "nameVi": "Quế trứng cafe", "en": "Cinnamon egg coffee", "priceVnd": { "min": 50000, "max": 50000 }, "priceObserved": "2026-07", "priceSource": "https://cafegiang.vn/products/que-trung-cafe",
+        "ingredientsStated": ["egg coffee", "cinnamon powder"], "ingredientsSource": "https://cafegiang.vn/products/que-trung-cafe" },
+      { "nameVi": "Matcha trứng", "en": "Matcha egg drink", "priceVnd": { "min": 55000, "max": 55000 }, "priceObserved": "2026-07", "priceSource": "https://cafegiang.vn/products/matcha-trung",
+        "ingredientsStated": ["egg cream", "matcha powder"], "ingredientsSource": "https://cafegiang.vn/products/matcha-trung" },
+      { "nameVi": "Cafe sữa", "en": "Coffee with condensed milk (hot or iced)", "priceVnd": { "min": 40000, "max": 40000 }, "priceObserved": "2026-07", "priceSource": "https://cafegiang.vn/products/cafe-sua", "ingredientsStated": [], "ingredientsSource": "" }
+    ],
+    "vegetarianOptions": "not stated",
+    "payment": "not stated",
+    "visitorNotes": [
+      { "note": "Inside a small alley at 39 Nguyễn Hữu Huân", "source": "https://vietnamnet.vn/en/wake-up-and-smell-the-egg-coffee-647728.html" },
+      { "note": "Hot egg coffee is served in a bowl of hot water to keep it warm (2019)", "source": "https://www.grab.com/vn/food-blog/merchant-story/hn-quan-ca-phe-trung-gay-bao-thuong-nho-dat-kinh-ky/" }
+    ],
+    "notFound": ["Prices shown visibly on the official site", "Payment methods", "Allergen statement from the business", "Social pages"]
+  }
+]

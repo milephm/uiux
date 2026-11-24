@@ -1,0 +1,47 @@
+{
+ "restaurant": {
+  "name": "Cháo Sườn Cô Là - Lý Quốc Sư",
+  "address": "2A Lý Quốc Sư, Phường Hàng Trống, Quận Hoàn Kiếm, Hà Nội",
+  "geo": {
+   "lat": 21.030790328979492,
+   "lng": 105.84848022460938
+  },
+  "hours": [
+   "07:00-20:00"
+  ],
+  "priceRange": "30.000 ₫ - 40.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Cháo sườn ruốc",
+   "price": 35000,
+   "oldPrice": 35000,
+   "details": "Cháo sườn truyền thống có thịt trong cháo. Ăn kèm ruốc (không quẩy)",
+   "active": 1
+  },
+  {
+   "name": "Cháo trắng (có thịt, không đồ ăn kèm)",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "Cháo thịt, không có quẩy ruốc. Giá đã bao gồm 5000VNĐ tiền hộp",
+   "active": 1
+  },
+  {
+   "name": "Cháo sườn quẩy",
+   "price": 35000,
+   "oldPrice": 35000,
+   "details": "Cháo sườn truyền thống có thịt bên trong cháo. Có kèm quẩy để riêng. Giá đã bao gồm 5000đ tiền hộp",
+   "active": 1
+  },
+  {
+   "name": "Cháo sườn quẩy ruốc",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "Cháo sườn truyền thống có thịt trong cháo, có ruốc quẩy để riêng. Đã bao gồm 5000đ tiền hộp",
+   "active": 1
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/chao-suon-co-la-ly-quoc-su-1484",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

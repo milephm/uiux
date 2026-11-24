@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Phở 10 Lý Quốc Sư",
+    "osmId": 773601261,
+    "geo": { "lat": 21.03047, "lng": 105.84885 },
+    "address": "10 Lý Quốc Sư, Hàng Trống, Hoàn Kiếm, Hà Nội",
+    "stillOperating": "yes",
+    "operatingSource": "https://vietbao.vn/10-quan-pho-noi-tieng-dong-khach-bac-nhat-phuong-hoan-kiem-ha-noi-603240.html (2026-08-15); https://www.timeout.com/hanoi/restaurants/pho-10-ly-quoc-su (2025-06-13)",
+    "hours": { "published": "Daily 06:00-22:00 (Time Out 2025-06-13). Foody (undated): 06:00-14:00 and 17:00-22:00.", "source": "https://www.timeout.com/hanoi/restaurants/pho-10-ly-quoc-su ; https://www.foody.vn/ha-noi/pho-10-ly-quoc-su", "osm": "Mo-Su 06:00-22:00", "agreesWithOsm": true },
+    "dishes": [
+      { "nameVi": "Phở tái gầu", "en": "Pho with rare beef and brisket", "priceVnd": { "min": 65000, "max": 65000 }, "priceObserved": "undated (Foody photo caption)", "priceSource": "https://www.foody.vn/ha-noi/pho-10-ly-quoc-su",
+        "ingredientsStated": ["beef broth", "slow-braised brisket", "rare beef", "served with lime, chilli, fish sauce, garlic vinegar"], "ingredientsSource": "https://www.timeout.com/hanoi/restaurants/pho-10-ly-quoc-su" },
+      { "nameVi": "Phở tái chín", "en": "Pho with rare and well-done beef", "priceVnd": { "min": 60000, "max": 60000 }, "priceObserved": "undated (Foody photo caption)", "priceSource": "https://www.foody.vn/ha-noi/pho-10-ly-quoc-su", "ingredientsStated": [], "ingredientsSource": "" },
+      { "nameVi": "Phở đặc biệt", "en": "Special bowl (mixed cuts)", "priceVnd": { "min": 85000, "max": 85000 }, "priceObserved": "2022-06", "priceSource": "https://www.foody.vn/ha-noi/pho-10-ly-quoc-su", "ingredientsStated": [], "ingredientsSource": "" },
+      { "nameVi": "Phở nạm gầu", "en": "Pho with flank and brisket", "priceVnd": null, "priceObserved": null, "priceSource": null, "ingredientsStated": [], "ingredientsSource": "", "nameSource": "https://www.foody.vn/ha-noi/pho-10-ly-quoc-su" },
+      { "nameVi": "Quẩy", "en": "Fried dough sticks (side)", "priceVnd": null, "priceObserved": null, "priceSource": null, "ingredientsStated": [], "ingredientsSource": "", "nameSource": "https://www.timeout.com/hanoi/restaurants/pho-10-ly-quoc-su" }
+    ],
+    "placeWidePrice": "Any bowl from 70,000 VND (vietbao.vn 2026-08-15); 50,000-80,000 (vinwonders 2025-08-11)",
+    "vegetarianOptions": "not stated",
+    "payment": "not stated",
+    "visitorNotes": [
+      { "note": "English menus are under the glass on each table", "source": "https://www.timeout.com/hanoi/restaurants/pho-10-ly-quoc-su" },
+      { "note": "Queues are common; tables are shared at busy times; service is fast", "source": "https://www.timeout.com/hanoi/restaurants/pho-10-ly-quoc-su" },
+      { "note": "Unaffiliated imitators use the same name and orange shopfront; the original is on Lý Quốc Sư", "source": "https://www.timeout.com/hanoi/restaurants/pho-10-ly-quoc-su" }
+    ],
+    "notFound": ["Price for each dish from 2024-2026", "Michelin page (blocked)", "Payment methods; vegetarian options", "pho10lyquocsu.com.vn lists dishes without prices and its branches do not include 10 Lý Quốc Sư; not used"]
+  },
+  {
+    "name": "Phở Gia Truyền Bát Đàn",
+    "osmId": 5116302421,
+    "geo": { "lat": 21.03364, "lng": 105.84638 },
+    "address": "49 Bát Đàn, Hoàn Kiếm, Hà Nội",
+    "stillOperating": "yes",
+    "operatingSource": "https://cafef.vn/da-ro-ly-do-pho-bat-dan-dong-cua-suot-1-thang-hoa-ra-ong-ba-chu-am-tham-sang-tay-mo-luon-chi-nhanh-hoanh-trang-188260731161059751.chn (2026-07-31); https://vietbao.vn/10-quan-pho-noi-tieng-dong-khach-bac-nhat-phuong-hoan-kiem-ha-noi-603240.html (2026-08-15)",
+    "hours": {
+      "published": "Sources disagree: 06:00-11:00 and 17:00-21:30 (mia.vn 2026-08-01); 06:00-10:00 and 18:00-20:30 (vinwonders 2025-08-11; Foody). Closes about one month each summer.",
+      "source": "https://mia.vn/cam-nang-du-lich/pho-bat-dan-pho-gia-truyen-100-nam-tuoi-tai-ha-noi-2638 ; https://vinwonders.com/vi/bai-viet-du-lich/luu-ngay-19-quan-pho-ha-noi-ngon-vang-danh-dat-kinh-ky/ ; https://www.foody.vn/ha-noi/pho-gia-truyen",
+      "osm": "Mo-Su 18:00-22:00", "agreesWithOsm": false
+    },
+    "dishes": [
+      { "nameVi": "Phở tái", "en": "Pho with rare beef", "priceVnd": null, "priceObserved": null, "priceSource": null,
+        "ingredientsStated": ["broth simmered from beef bones about 7 hours", "beef sliced to order", "vinegar served instead of lime"], "ingredientsSource": "https://cafef.vn/da-ro-ly-do-pho-bat-dan-dong-cua-suot-1-thang-hoa-ra-ong-ba-chu-am-tham-sang-tay-mo-luon-chi-nhanh-hoanh-trang-188260731161059751.chn", "nameSource": "https://vietbao.vn/10-quan-pho-noi-tieng-dong-khach-bac-nhat-phuong-hoan-kiem-ha-noi-603240.html" },
+      { "nameVi": "Phở chín", "en": "Pho with well-done beef", "priceVnd": null, "priceObserved": null, "priceSource": null, "ingredientsStated": ["beef-bone broth"], "ingredientsSource": "https://cafef.vn/da-ro-ly-do-pho-bat-dan-dong-cua-suot-1-thang-hoa-ra-ong-ba-chu-am-tham-sang-tay-mo-luon-chi-nhanh-hoanh-trang-188260731161059751.chn", "nameSource": "https://vietbao.vn/10-quan-pho-noi-tieng-dong-khach-bac-nhat-phuong-hoan-kiem-ha-noi-603240.html" },
+      { "nameVi": "Phở tái nạm", "en": "Pho with rare beef and flank", "priceVnd": null, "priceObserved": null, "priceSource": null, "ingredientsStated": ["beef-bone broth"], "ingredientsSource": "https://cafef.vn/da-ro-ly-do-pho-bat-dan-dong-cua-suot-1-thang-hoa-ra-ong-ba-chu-am-tham-sang-tay-mo-luon-chi-nhanh-hoanh-trang-188260731161059751.chn", "nameSource": "https://vietbao.vn/10-quan-pho-noi-tieng-dong-khach-bac-nhat-phuong-hoan-kiem-ha-noi-603240.html" },
+      { "nameVi": "Quẩy", "en": "Fried dough sticks (side)", "priceVnd": { "min": 10000, "max": 10000 }, "priceObserved": "2019-12", "priceSource": "https://www.foody.vn/ha-noi/pho-gia-truyen", "ingredientsStated": [], "ingredientsSource": "" }
+    ],
+    "placeWidePrice": "Any bowl 55,000-70,000 VND (CafeF 2026-04 via chogia.vn 2026-10-24; vietbao 2026-08-15; mia.vn 2026-08-01)",
+    "vegetarianOptions": "not stated",
+    "payment": "Pay at the counter before eating (CafeF 2026-07-31). Accepted methods not stated.",
+    "visitorNotes": [
+      { "note": "Self-service: queue to order, pay first, carry your own bowl to a seat", "source": "https://cafef.vn/da-ro-ly-do-pho-bat-dan-dong-cua-suot-1-thang-hoa-ra-ong-ba-chu-am-tham-sang-tay-mo-luon-chi-nhanh-hoanh-trang-188260731161059751.chn" },
+      { "note": "Long queues", "source": "https://mia.vn/cam-nang-du-lich/pho-bat-dan-pho-gia-truyen-100-nam-tuoi-tai-ha-noi-2638" },
+      { "note": "Closes about one month each summer (2026: July)", "source": "https://cafef.vn/da-ro-ly-do-pho-bat-dan-dong-cua-suot-1-thang-hoa-ra-ong-ba-chu-am-tham-sang-tay-mo-luon-chi-nhanh-hoanh-trang-188260731161059751.chn" }
+    ],
+    "notFound": ["Price for each dish in 2024-2026 (only the bowl range)", "Michelin page (blocked)", "Social pages", "Vegetarian options"]
+  },
+  {
+    "name": "Tư Lùn – Phở Gà & Bún Thang",
+    "osmId": 5474590921,
+    "address": "5 Hàng Trống, Hoàn Kiếm, Hà Nội (a Facebook snippet says 22 Hàng Trống; unresolved)",
+    "stillOperating": "unclear",
+    "operatingSource": "https://mytour.vn/vi/blog/bai-viet/nhung-quan-bun-thang-noi-tieng-o-ha-noi-khong-the-bo-qua-tan-huong-huong-vi-dac-trung.html (a listicle updated 2026-11-01; not proof it is open)",
+    "dishes": [
+      { "nameVi": "Bún thang", "en": "Hanoi rice-vermicelli soup with mixed toppings", "priceVnd": { "min": 25000, "max": 45000 }, "priceObserved": "2025-08", "priceSource": "https://vinwonders.com/vi/wonderpedia/news/bun-thang-ha-noi/", "ingredientsStated": [], "ingredientsSource": "" }
+    ],
+    "excluded": "Weak evidence: not confirmed open, address unresolved, phở gà has no source. Not to be seeded unless checked on the ground."
+  }
+]

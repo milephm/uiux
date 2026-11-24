@@ -1,0 +1,97 @@
+{
+ "restaurant": {
+  "name": "Bách Phương - Bún Bò Nam Bộ - Hàng Điếu",
+  "address": "75 Hàng Điếu, Phường Cửa Đông, Quận Hoàn Kiếm, Hà Nội",
+  "geo": {
+   "lat": 21.032119750976562,
+   "lng": 105.84687805175781
+  },
+  "hours": [
+   "07:30-22:15"
+  ],
+  "priceRange": "18.000 ₫ - 118.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Bún bò Nam Bộ",
+   "price": 89000,
+   "oldPrice": 89000,
+   "details": "Đã bao gồm 5000 tiền hộp giấy sạch sẽ bảo vệ môi trường",
+   "active": 1
+  },
+  {
+   "name": "Giò - 1 cặp",
+   "price": 18000,
+   "oldPrice": 18000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Nem chua - 1 cặp",
+   "price": 18000,
+   "oldPrice": 18000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Bánh bao - 1 cặp",
+   "price": 18000,
+   "oldPrice": 18000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Bún bò Nam Bộ đặc biệt",
+   "price": 118000,
+   "oldPrice": 118000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Combo 1 cặp Bánh bao và 1 Nước ép lựu",
+   "price": 75000,
+   "oldPrice": 153000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Giò rán",
+   "price": 71000,
+   "oldPrice": 71000,
+   "details": "6 chiếc",
+   "active": 1
+  },
+  {
+   "name": "Nem chua rán",
+   "price": 71000,
+   "oldPrice": 71000,
+   "details": "6 chiếc",
+   "active": 1
+  },
+  {
+   "name": "Gà ác tần thuốc bắc",
+   "price": 118000,
+   "oldPrice": 118000,
+   "details": "Đã bao gồm 5000 tiền hộp giấy sạch sẽ bảo vệ môi trường",
+   "active": 1
+  },
+  {
+   "name": "Nước ép ổi",
+   "price": 47000,
+   "details": ""
+  },
+  {
+   "name": "Nước ép dưa hấu",
+   "price": 47000,
+   "details": ""
+  },
+  {
+   "name": "Nước ép lựu",
+   "price": 59000,
+   "details": ""
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/bach-phuong-bun-bo-nam-bo-hang-dieu-1254",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

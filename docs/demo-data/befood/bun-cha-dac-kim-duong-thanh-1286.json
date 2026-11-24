@@ -1,0 +1,47 @@
+{
+ "restaurant": {
+  "name": "Bún Chả Đắc Kim - Đường Thành",
+  "address": "67 Đường Thành, P. Cửa Đông, Hoàn Kiếm, Hà Nội",
+  "geo": {
+   "lat": 21.03095054626465,
+   "lng": 105.84725189208984
+  },
+  "hours": [
+   "09:00-20:15"
+  ],
+  "priceRange": "25.000 ₫ - 115.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Bún chả",
+   "price": 70000,
+   "oldPrice": 70000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Nem cua bể",
+   "price": 25000,
+   "oldPrice": 25000,
+   "details": "Cái",
+   "active": 1
+  },
+  {
+   "name": "Bún nem",
+   "price": 80000,
+   "oldPrice": 80000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Bún chả và nem cua bể",
+   "price": 115000,
+   "oldPrice": 115000,
+   "details": "Bún chả và 2 nem cua bể",
+   "active": 1
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/bun-cha-dac-kim-duong-thanh-1286",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

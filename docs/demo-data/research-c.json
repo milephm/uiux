@@ -1,0 +1,101 @@
+[
+  {
+    "name": "Bún Chả Đắc Kim",
+    "osmId": 4151407589,
+    "geo": { "lat": 21.03106, "lng": 105.84728 },
+    "address": "67 Đường Thành, Hoàn Kiếm, Hà Nội (this OSM node). The official site lists 1 Hàng Mành (original shop) and 67 Đường Thành as two separate branches.",
+    "stillOperating": "yes",
+    "operatingSource": "http://bunchahangmanh.vn/ (official, undated); https://vietbao.vn/5-quan-bun-cha-noi-tieng-bac-nhat-phuong-hoan-kiem-khach-tay-khach-ta-dong-kin-604368.html (2026-08-24); https://mia.vn/cam-nang-du-lich/bun-cha-dac-kim-ha-noi-18002 (2025-03-15)",
+    "hours": {
+      "published": "Sources disagree. Official site, delivery only: 9:00-20:30. Wanderlog (67 Đường Thành): 9:00-20:30. Foody (undated): 07:00-20:00. Mia.vn (2025-03): 10:00-20:30.",
+      "source": "http://bunchahangmanh.vn/ ; https://wanderlog.com/place/details/1122460 ; https://www.foody.vn/ha-noi/bun-cha-dac-kim-duong-thanh ; https://mia.vn/cam-nang-du-lich/bun-cha-dac-kim-ha-noi-18002",
+      "osm": null,
+      "agreesWithOsm": null
+    },
+    "dishes": [
+      { "nameVi": "Bún chả (suất đầy đủ)", "en": "Grilled pork with rice vermicelli and dipping sauce (full portion)", "priceVnd": { "min": 70000, "max": 90000 }, "priceObserved": "2025-03",
+        "priceSource": "https://mia.vn/cam-nang-du-lich/bun-cha-dac-kim-ha-noi-18002 (approximate). Others: 50,000-100,000 (ngoisao.vn 2025-06-15); 70,000-120,000 (Vietnam Airlines guide, undated)",
+        "ingredientsStated": ["grilled pork patties and sliced grilled pork", "pork belly and shoulder", "marinade of fish sauce, shallot, garlic, sugar, pepper", "fish-sauce-based dipping sauce", "green papaya and carrot", "garlic and fresh chili", "rice noodles"],
+        "ingredientsSource": "https://mia.vn/cam-nang-du-lich/bun-cha-dac-kim-ha-noi-18002 ; https://vietbao.vn/5-quan-bun-cha-noi-tieng-bac-nhat-phuong-hoan-kiem-khach-tay-khach-ta-dong-kin-604368.html ; https://www.vietnamairlines.com/at/vi/plan-book/travel/travel-guide/bun-cha-ha-noi" },
+      { "nameVi": "Bún chả suất nhỏ", "en": "Grilled pork with rice vermicelli (small portion)", "priceVnd": { "min": 40000, "max": 40000 }, "priceObserved": "2025-03",
+        "priceSource": "https://mia.vn/cam-nang-du-lich/bun-cha-dac-kim-ha-noi-18002 (approximate)", "ingredientsStated": [], "ingredientsSource": "" },
+      { "nameVi": "Nem cua bể", "en": "Fried crab spring roll", "priceVnd": { "min": 15000, "max": 15000 }, "priceObserved": "2018-08",
+        "priceSource": "https://www.foody.vn/ha-noi/bun-cha-dac-kim-duong-thanh (user comment 2018-08-05; stale)",
+        "ingredientsStated": ["crab filling"], "ingredientsSource": "https://mia.vn/cam-nang-du-lich/bun-cha-dac-kim-ha-noi-18002" },
+      { "nameVi": "Nem rán truyền thống", "en": "Traditional fried spring roll", "priceVnd": null, "priceObserved": null, "priceSource": null, "ingredientsStated": [], "ingredientsSource": "", "nameSource": "https://mia.vn/cam-nang-du-lich/bun-cha-dac-kim-ha-noi-18002" }
+    ],
+    "vegetarianOptions": "not stated",
+    "payment": "Mia.vn (2025-03): may not accept cards, bring cash (hedged, not confirmed)",
+    "visitorNotes": [
+      { "note": "The official site warns that a shop opposite 1 Hàng Mành is an imitation", "source": "http://bunchahangmanh.vn/" },
+      { "note": "Busy at lunch and dinner; prices higher than many bún chả shops", "source": "https://mia.vn/cam-nang-du-lich/bun-cha-dac-kim-ha-noi-18002" }
+    ],
+    "notFound": ["An official menu or price list", "Any price dated 2026", "Opening hours from the business itself", "Michelin page (blocked)", "Social pages", "Vegetarian options and allergens"]
+  },
+  {
+    "name": "Bún Chả Ta",
+    "osmId": 4662691589,
+    "geo": { "lat": 21.03436, "lng": 105.85449 },
+    "address": "21 Nguyễn Hữu Huân, Hoàn Kiếm, Hà Nội",
+    "stillOperating": "yes",
+    "operatingSource": "https://www.bunchata.com/ (official; 2026 menu images); https://joinpearl.co/restaurants/hanoi/bun-cha-ta-nguyen-huu-huan-street (Nov 2026)",
+    "hours": { "published": "08:00-22:00 daily", "source": "https://www.bunchata.com/", "osm": "08:00-22:00", "agreesWithOsm": true },
+    "menuSource": "https://www.bunchata.com/menu-bun-cha-ta.html ; image https://www.bunchata.com/Menu/bun-cha-ta-2026-2.jpeg",
+    "dishes": [
+      { "nameVi": "Bún chả Ta", "en": "Grilled pork + rice noodle", "priceVnd": { "min": 80000, "max": 80000 }, "priceObserved": "2026",
+        "priceSource": "https://www.bunchata.com/Menu/bun-cha-ta-2026-2.jpeg (press figures differ: about 60,000, vietbao.vn 2026-08-24)",
+        "ingredientsStated": ["grilled pork patties and sliced pork belly", "rice noodle", "fresh herbs", "fish-sauce-based dipping broth"],
+        "ingredientsSource": "https://www.bunchata.com/menu-bun-cha-ta.html ; https://joinpearl.co/restaurants/hanoi/bun-cha-ta-nguyen-huu-huan-street" },
+      { "nameVi": "Bún chả Ta Full Option", "en": "Grilled pork + 2 traditional fried spring rolls + rice noodle", "priceVnd": { "min": 120000, "max": 120000 }, "priceObserved": "2026",
+        "priceSource": "https://www.bunchata.com/Menu/bun-cha-ta-2026-2.jpeg", "ingredientsStated": ["grilled pork", "2 traditional fried spring rolls", "rice noodle"], "ingredientsSource": "https://www.bunchata.com/Menu/bun-cha-ta-2026-2.jpeg" },
+      { "nameVi": "Bún nem Ta", "en": "3 traditional fried spring rolls + rice noodle", "priceVnd": { "min": 80000, "max": 80000 }, "priceObserved": "2026",
+        "priceSource": "https://www.bunchata.com/Menu/bun-cha-ta-2026-2.jpeg", "ingredientsStated": ["3 traditional fried spring rolls", "rice noodle"], "ingredientsSource": "https://www.bunchata.com/Menu/bun-cha-ta-2026-2.jpeg" },
+      { "nameVi": "Bún chả Ta + nem hải sản", "en": "Grilled pork + 2 seafood fried spring rolls + rice noodle", "priceVnd": { "min": 140000, "max": 140000 }, "priceObserved": "2026",
+        "priceSource": "https://www.bunchata.com/Menu/bun-cha-ta-2026-2.jpeg", "ingredientsStated": ["grilled pork", "2 seafood fried spring rolls", "rice noodle"], "ingredientsSource": "https://www.bunchata.com/Menu/bun-cha-ta-2026-2.jpeg" },
+      { "nameVi": "Bún nem chay Ta", "en": "3 vegetarian fried spring rolls + rice noodle", "priceVnd": { "min": 80000, "max": 80000 }, "priceObserved": "2026",
+        "priceSource": "https://www.bunchata.com/Menu/bun-cha-ta-2026-2.jpeg", "ingredientsStated": ["3 vegetarian fried spring rolls", "rice noodle"], "ingredientsSource": "https://www.bunchata.com/Menu/bun-cha-ta-2026-2.jpeg" },
+      { "nameVi": "Bún đậu chay Ta", "en": "Vegetarian: fried tofu with tomato sauce + rice noodle", "priceVnd": { "min": 100000, "max": 100000 }, "priceObserved": "2026",
+        "priceSource": "https://www.bunchata.com/Menu/bun-cha-ta-2026-2.jpeg", "ingredientsStated": ["fried tofu", "tomato sauce", "rice noodle"], "ingredientsSource": "https://www.bunchata.com/Menu/bun-cha-ta-2026-2.jpeg" }
+    ],
+    "vegetarianOptions": "yes",
+    "payment": "not stated (cash-only claim seen only in a search snippet; unverified)",
+    "visitorNotes": [
+      { "note": "The menu is printed in Vietnamese with English descriptions", "source": "https://www.bunchata.com/Menu/bun-cha-ta-2026-2.jpeg" },
+      { "note": "Extras: seafood or chicken spring roll +40,000 each; traditional or vegetarian spring roll +35,000 each; rice noodle +10,000. Cafe trứng 50,000; trà 15,000", "source": "https://www.bunchata.com/Menu/bun-cha-ta-2026-2.jpeg ; https://www.bunchata.com/Menu/Bun-cha-ta-2026-1.jpeg" }
+    ],
+    "notFound": ["Michelin page text (blocked)", "Allergen statements beyond dish components; what the vegetarian dishes' dipping sauce contains", "Social pages"]
+  },
+  {
+    "name": "Bách Phương – Bún Bò Nam Bộ",
+    "osmId": 4557999389,
+    "geo": { "lat": 21.03224, "lng": 105.84678 },
+    "address": "73-75 Hàng Điếu, Cửa Đông, Hoàn Kiếm, Hà Nội (menu board says 75; OSM says 73)",
+    "stillOperating": "yes",
+    "operatingSource": "https://www.bring-you.info/?p=299437 (2024-01-04, modified 2026-11-17); https://tablejourney.com/vietnam/hanoi/budget-eating/bun-bo-nam-bo-budget/ (checked 2026-11-20)",
+    "hours": { "published": "07:30-22:30", "source": "https://www.bring-you.info/?p=299437 ; http://www.foody.vn/ha-noi/bach-phuong-bun-bo-nam-bo", "osm": null, "agreesWithOsm": null },
+    "menuSource": "Menu board photo, about Dec 2023: https://www.bring-you.info/imgs/2023/12/bun-bo-nam-bo-2-768x1084.jpg",
+    "dishes": [
+      { "nameVi": "Bún bò Nam Bộ", "en": "Beef noodle salad", "priceVnd": { "min": 70000, "max": 70000 }, "priceObserved": "2023-12",
+        "priceSource": "https://www.bring-you.info/imgs/2023/12/bun-bo-nam-bo-2-768x1084.jpg",
+        "ingredientsStated": ["beef slices", "rice vermicelli", "garlic", "peanuts", "papaya slices", "herbs", "lettuce", "sweet-sour sauce", "lime on the table"],
+        "ingredientsSource": "https://www.bring-you.info/?p=299437" },
+      { "nameVi": "Bún bò đặc biệt", "en": "Special: extra beef", "priceVnd": { "min": 100000, "max": 100000 }, "priceObserved": "2023-12",
+        "priceSource": "https://www.bring-you.info/imgs/2023/12/bun-bo-nam-bo-2-768x1084.jpg", "ingredientsStated": ["extra beef"], "ingredientsSource": "https://www.bring-you.info/imgs/2023/12/bun-bo-nam-bo-2-768x1084.jpg" },
+      { "nameVi": "Gà ác tần thuốc bắc", "en": "Herbal black chicken stew", "priceVnd": { "min": 100000, "max": 100000 }, "priceObserved": "2023-12",
+        "priceSource": "https://www.bring-you.info/imgs/2023/12/bun-bo-nam-bo-2-768x1084.jpg", "ingredientsStated": ["black chicken", "herbal broth"], "ingredientsSource": "https://www.bring-you.info/imgs/2023/12/bun-bo-nam-bo-2-768x1084.jpg" },
+      { "nameVi": "Nem chua rán", "en": "Fried fermented pork roll (per plate)", "priceVnd": { "min": 60000, "max": 60000 }, "priceObserved": "2023-12",
+        "priceSource": "https://www.bring-you.info/imgs/2023/12/bun-bo-nam-bo-2-768x1084.jpg", "ingredientsStated": ["fermented pork"], "ingredientsSource": "https://www.bring-you.info/imgs/2023/12/bun-bo-nam-bo-2-768x1084.jpg" },
+      { "nameVi": "Nem chua", "en": "Fermented pork roll (per pair)", "priceVnd": { "min": 15000, "max": 15000 }, "priceObserved": "2023-12",
+        "priceSource": "https://www.bring-you.info/imgs/2023/12/bun-bo-nam-bo-2-768x1084.jpg", "ingredientsStated": ["fermented pork"], "ingredientsSource": "https://www.bring-you.info/imgs/2023/12/bun-bo-nam-bo-2-768x1084.jpg" },
+      { "nameVi": "Giò lụa", "en": "Steamed pork roll (per pair)", "priceVnd": { "min": 15000, "max": 15000 }, "priceObserved": "2023-12",
+        "priceSource": "https://www.bring-you.info/imgs/2023/12/bun-bo-nam-bo-2-768x1084.jpg", "ingredientsStated": ["pork"], "ingredientsSource": "https://www.bring-you.info/imgs/2023/12/bun-bo-nam-bo-2-768x1084.jpg" }
+    ],
+    "vegetarianOptions": "not stated",
+    "payment": "not stated",
+    "visitorNotes": [
+      { "note": "The menu board has English next to the Vietnamese names", "source": "https://www.bring-you.info/imgs/2023/12/bun-bo-nam-bo-2-768x1084.jpg" },
+      { "note": "The dish comes layered and should be mixed before eating", "source": "https://www.bring-you.info/?p=299437" }
+    ],
+    "notFound": ["Any price observed in 2025-2026 (menu photo is from about Dec 2023)", "Vegetarian options", "Payment method", "Social pages"]
+  }
+]

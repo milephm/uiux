@@ -1,0 +1,1053 @@
+{
+ "restaurant": {
+  "name": "Chè Hương Hải - 85 Hàng Bạc",
+  "address": "85 Hàng Bạc, Phường Hàng Bạc, Quận Hoàn Kiếm, Hà Nội",
+  "geo": {
+   "lat": 21.033859252929688,
+   "lng": 105.85227966308594
+  },
+  "hours": [
+   "08:00-23:59"
+  ],
+  "priceRange": "12.000 ₫ - 150.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Chè bưởi",
+   "price": 35000,
+   "oldPrice": 35000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Thái bưởi",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Bánh trôi tàu",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Chè sắn nóng",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Chè thập cẩm",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Tàu hũ phô mai sâm dứa",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Tàu hũ nếp mít nhãn",
+   "price": 45000,
+   "oldPrice": 45000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Tàu hũ nếp",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Tàu hũ nếp sầu riêng",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Tàu hũ bánh lọt hạt lựu",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Tàu hũ nếp caramen sầu riêng",
+   "price": 50000,
+   "oldPrice": 50000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Tàu hũ nếp caramen sương sa",
+   "price": 50000,
+   "details": ""
+  },
+  {
+   "name": "Tàu hũ nếp caramen thạch phô mai",
+   "price": 50000,
+   "details": "Chè Hương Hải"
+  },
+  {
+   "name": "Tàu hũ trân châu đường đen",
+   "price": 38000,
+   "details": ""
+  },
+  {
+   "name": "Bưởi chuối",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Bưởi đậu đỏ",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Bưởi sen",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Caramen bưởi",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Khoai bưởi",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Thái ngô bưởi",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "Chè hương hải",
+   "active": 1
+  },
+  {
+   "name": "Thái bưởi sầu riêng",
+   "price": 50000,
+   "details": ""
+  },
+  {
+   "name": "Chè Thái khoai chuối bưởi",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Khoai cốm",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Chè cốm",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Chè Thái ngô",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Thái ngô khoai",
+   "price": 40000,
+   "details": "Đá và nóng"
+  },
+  {
+   "name": "Chè ngô đá",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Nước cam",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Heo con tắm dừa",
+   "price": 55000,
+   "details": ""
+  },
+  {
+   "name": "Dứa ép",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Táo ép",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Dừa nước",
+   "price": 40000,
+   "details": "Để đảm bảo tài xế ship an toàn shop sẽ chặt quả dừa để vào cốc"
+  },
+  {
+   "name": "Thái sen",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ đậu đen",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Chanh leo",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Caramen đậu đỏ",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Dưa hấu ép",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua hoa quả sầu riêng",
+   "price": 60000,
+   "details": ""
+  },
+  {
+   "name": "Thốt nốt sen lồng nước dừa tươi",
+   "price": 60000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua trân châu xoài",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Dừa dầm sữa chua",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Dừa dầm tàu hũ nếp",
+   "price": 50000,
+   "details": ""
+  },
+  {
+   "name": "Sinh tố mãng cầu",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Chè Đà Nẵng thạch lá dứa",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Caramen hoa quả thạch phô mai",
+   "price": 60000,
+   "details": ""
+  },
+  {
+   "name": "Bơ dầm sữa chua",
+   "price": 50000,
+   "details": ""
+  },
+  {
+   "name": "Sinh tố mãng cầu bơ",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ thập cẩm",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Dừa dầm phô mai sâm dứa",
+   "price": 55000,
+   "details": ""
+  },
+  {
+   "name": "Dừa dầm caramen",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Ngô khoai chuối",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua mít thạch phô mai",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua trân châu mít",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Dừa dầm hạt đác",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Xôi mít",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Heo con tắm tiên",
+   "price": 50000,
+   "details": ""
+  },
+  {
+   "name": "Dừa dầm sầu riêng",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Sinh tố bơ",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Chè ngô nếp nóng",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Caramen sữa chua thập cẩm thạch phô mai",
+   "price": 55000,
+   "details": ""
+  },
+  {
+   "name": "Chè đậu xanh trân châu",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Phô mai sâm dứa bánh lọt hạt lựu",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Caramen sữa chua khúc bạch thạch phomai",
+   "price": 55000,
+   "details": ""
+  },
+  {
+   "name": "Hoa quả dầm",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Xôi xoài",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Dừa dầm",
+   "price": 40000,
+   "details": "Chè Hương Hải"
+  },
+  {
+   "name": "Bơ dầm kem",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "chè sắn mochi dẻo",
+   "price": 35000,
+   "details": "nhân đậu xanh nhuyễn thơm vỏ ngoài làm từ sắn nhuyễn mịn"
+  },
+  {
+   "name": "Xôi chè hoa cau",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Xôi chè đậu xanh",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Xôi chè đậu đen",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Trôi lục tào xá",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Trôi chí mà phù",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Xôi chè bà cốt",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Chè khoai nóng",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Đậu đen nóng",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Lục tàu xá",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Chí má phù",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ sầu riêng",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ socola",
+   "price": 25000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ hạt sen",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ đậu đỏ",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ nóng",
+   "price": 20000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ đậu xanh",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ thập cẩm",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ sen nhãn",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ",
+   "price": 15000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ caramen",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ trân châu đường đen",
+   "price": 25000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ caramen trân châu",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ thạch châu",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Tào phớ caramen trân châu đường đen",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Trứng đánh kem mè đen",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Trứng đánh kem vị macha",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Trứng đánh kem cacao",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Trứng đánh kem",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Dồi sụn nướng",
+   "price": 90000,
+   "details": ""
+  },
+  {
+   "name": "Sụn gà chiên mắm",
+   "price": 140000,
+   "details": ""
+  },
+  {
+   "name": "Chân gà cay tê Tứ Xuyên",
+   "price": 105000,
+   "details": ""
+  },
+  {
+   "name": "Chân gà chiên mắm",
+   "price": 105000,
+   "details": ""
+  },
+  {
+   "name": "Sụn gà cay tê Tứ Xuyên",
+   "price": 140000,
+   "details": ""
+  },
+  {
+   "name": "Khoai lắc phô mai",
+   "price": 55000,
+   "details": ""
+  },
+  {
+   "name": "Sụn gà rang muối",
+   "price": 140000,
+   "details": ""
+  },
+  {
+   "name": "Khoai tây ngào đường",
+   "price": 55000,
+   "details": ""
+  },
+  {
+   "name": "Bánh mì nem khoai",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Chân gà rang muối",
+   "price": 105000,
+   "details": ""
+  },
+  {
+   "name": "Bánh mỳ pate trứng",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Khoai chiên bơ tỏi",
+   "price": 55000,
+   "details": ""
+  },
+  {
+   "name": "Phô mai que 10 cái",
+   "price": 95000,
+   "details": ""
+  },
+  {
+   "name": "Nem chua rán 10 cái",
+   "price": 80000,
+   "details": ""
+  },
+  {
+   "name": "Cánh gà rang muối - 3 cái",
+   "price": 150000,
+   "details": ""
+  },
+  {
+   "name": "Chân gà chiên mắn 5 cái",
+   "price": 105000,
+   "details": ""
+  },
+  {
+   "name": "Cánh gà chiên mắm 3 cái",
+   "price": 150000,
+   "details": ""
+  },
+  {
+   "name": "Gà xiên que 5cái",
+   "price": 80000,
+   "details": ""
+  },
+  {
+   "name": "Nem chua nhân phô mai",
+   "price": 100000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua chanh leo",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua mít thạch phô mai",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua thốt nốt",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua cacao",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Kem chua mít",
+   "price": 50000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua lá nếp mít",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua lá nếp hoa quả",
+   "price": 50000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua lá nếp mít thạch phô mai",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua hoa quả thạch phô mai",
+   "price": 55000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua hoa quả",
+   "price": 50000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua lá nếp thạch phô mai",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua nếp cẩm",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua mít",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua thạch lá nếp",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Caramen dầm xoài",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Caramen sữa chua hoa quả",
+   "price": 60000,
+   "details": ""
+  },
+  {
+   "name": "Caramen nhãn",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Chè xoài caramen",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Caramen sữa chua nếp cẩm",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Chè Thái caramen",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Caramen sữa chua hoa quả thạch phô mai",
+   "price": 65000,
+   "details": ""
+  },
+  {
+   "name": "Caramen sữa chua khúc bạch thạch phô mai",
+   "price": 55000,
+   "details": ""
+  },
+  {
+   "name": "Caramen sữa chua khúc bạch",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Caramen sữa chua trân châu",
+   "price": 50000,
+   "details": ""
+  },
+  {
+   "name": "Caramen hoa quả",
+   "price": 50000,
+   "details": ""
+  },
+  {
+   "name": "Caramen khoai dẻo",
+   "price": 50000,
+   "details": ""
+  },
+  {
+   "name": "Caramen mít",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Caramen thập cẩm",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Caramen sữa chua thập cẩm",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Caramen",
+   "price": 12000,
+   "details": ""
+  },
+  {
+   "name": "Nhãn trân châu đậu xanh",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Chè đậu xanh trân châu cốt dừa",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Chè Thái sen",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Khúc bạch sữa chua",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Heo con - 1 heo",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Thái thạch",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Trôi nước",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Chè ba màu",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Đậu xanh trân châu",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Chè khoai",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Ngô cốm",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Đậu đen sen thạch châu",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Thái nhãn",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Chè xanh sen trân châu",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Chè Thái đậu đỏ",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Bưởi cốm",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua đậu đỏ",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Đậu đen hạt sen",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Xanh sen trân châu",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Sen nhãn nước dừa tươi",
+   "price": 60000,
+   "details": "Nhà hàng sẽ chặt cả quả đổ vào cốc cho tài xế di chuyển không bị đổ"
+  },
+  {
+   "name": "Xanh sen trân châu dừa non",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Chè Thái mít",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Khúc bạch hạt sen tươi",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Chè xoài",
+   "price": 40000,
+   "details": "Chè Hương Hải"
+  },
+  {
+   "name": "Chè thốt nốt",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Thái khoai",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Phô mai sâm dứa",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Chè sen thạch",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Đậu xanh - đậu đỏ",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Khúc bạch vị phô mai",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Khúc bạch trà xanh",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Chè đậu xanh sen trân châu",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Sen long nhãn",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Chè đậu đỏ",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Chè khúc bạch",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Chè khoai dẻo",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Chè đỗ đen",
+   "price": 30000,
+   "details": ""
+  },
+  {
+   "name": "Sương sa hạt lựu",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Trà sữa hồng trà",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Trà sữa trân châu socola",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Dừa dầm thốt nốt",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Dừa dầm khoai dẻo",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Đà Nẵng lá dứa",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Chè thốt nốt sầu riêng",
+   "price": 50000,
+   "details": ""
+  },
+  {
+   "name": "Thái sầu riêng",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Chè Đà Nẵng",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Kem hoa quả",
+   "price": 50000,
+   "details": ""
+  },
+  {
+   "name": "Kem xoài",
+   "price": 45000,
+   "details": ""
+  },
+  {
+   "name": "Kem xôi sầu riêng",
+   "price": 40000,
+   "details": ""
+  },
+  {
+   "name": "Kem xôi xoài",
+   "price": 55000,
+   "details": ""
+  },
+  {
+   "name": "Kem xôi",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Kem nếp cẩm",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua dẻo hoa quả",
+   "price": 50000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua trân châu",
+   "price": 35000,
+   "details": ""
+  },
+  {
+   "name": "Sữa chua trân châu đường đen",
+   "price": 35000,
+   "details": ""
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/che-huong-hai-85-hang-bac-1721",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

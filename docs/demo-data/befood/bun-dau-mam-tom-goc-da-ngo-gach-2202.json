@@ -1,0 +1,40 @@
+{
+ "restaurant": {
+  "name": "Bún Đậu Mắm Tôm Gốc Đa - Ngõ Gạch",
+  "address": "4 Ngõ Gạch, Phường Hàng Buồm, Quận Hoàn Kiếm, Hà Nội",
+  "geo": {
+   "lat": 21.03636932373047,
+   "lng": 105.85054779052734
+  },
+  "hours": [
+   "07:30-23:00"
+  ],
+  "priceRange": "35.000 ₫ - 47.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Bún đậu chả cốm",
+   "price": 35000,
+   "oldPrice": 35000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Bún đậu chả cốm - Chân giò",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "",
+   "active": 1
+  },
+  {
+   "name": "Bún đậu đầy đủ",
+   "price": 47000,
+   "oldPrice": 47000,
+   "details": "",
+   "active": 1
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/bun-dau-mam-tom-goc-da-ngo-gach-2202",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}
