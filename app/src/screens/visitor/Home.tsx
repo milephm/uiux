@@ -1,8 +1,9 @@
-import { ChevronRight, Info, Settings, WifiOff } from 'lucide-react';
+import { ChevronRight, Info, Search, Settings, WifiOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { rotateStalls } from '../../domain/catalog';
+import { heroDish, rotateStalls } from '../../domain/catalog';
 import { avoided, isProfileEmpty } from '../../domain/diet';
 import { PRESETS, SUBSTANCES } from '../../domain/substances';
+import { vnMinutes } from '../../domain/time';
 import type { Lang, Profile } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
@@ -10,20 +11,21 @@ import { useProfile, useSettings } from '../../state/stores';
 import { useFilteredDishes, useFilteredStalls, useFilters, useListedStalls, useSortedForNow } from '../../state/useFilters';
 import { useNow } from '../../state/useNow';
 import { useOfflineReady } from '../../state/useOfflineReady';
-import { vnMinutes } from '../../domain/time';
-import { DishCard } from '../../ui/DishCard';
-import { FilterChips } from '../../ui/FilterChips';
-import { StallRow } from '../../ui/StallRow';
 import { Button } from '../../ui/Button';
+import { DishTile } from '../../ui/DishTile';
+import { FilterChips } from '../../ui/FilterChips';
+import { HeroDish } from '../../ui/HeroDish';
+import type { Meal } from '../../ui/HeroDish';
 import { StaleLine } from '../../ui/StaleLine';
-import './visitor.css';
+import { StallGroups } from '../../ui/StallGroups';
+import { cn } from '@/lib/utils';
 
-function greetingKey(now: Date): TKey {
+function mealOf(now: Date): Meal {
   const m = vnMinutes(now);
-  if (m < 10 * 60 + 30) return 'home.greet.breakfast';
-  if (m < 14 * 60) return 'home.greet.lunch';
-  if (m < 17 * 60 + 30) return 'home.greet.snack';
-  return 'home.greet.dinner';
+  if (m < 10 * 60 + 30) return 'breakfast';
+  if (m < 14 * 60) return 'lunch';
+  if (m < 17 * 60 + 30) return 'snack';
+  return 'dinner';
 }
 
 /** "Vegetarian · No peanuts": the preset, then anything else avoided. */
@@ -37,78 +39,89 @@ function profileSummary(profile: Profile, lang: Lang, tr: ReturnType<typeof useT
   return parts.join(' · ');
 }
 
+const QUIET_ROW = 'flex min-h-12 items-center justify-between gap-3 border-b border-border py-3 font-semibold text-foreground no-underline sun:border-b-2';
+
 export default function Home() {
   const tr = useT();
   const navigate = useNavigate();
   const lang = useSettings((s) => s.lang);
   const profile = useProfile((s) => s.profile);
-  const clear = useFilters((s) => s.clear);
+  const { filters, clear } = useFilters();
   const now = useNow();
   const offlineReady = useOfflineReady();
   const listed = useListedStalls();
   const filtered = useFilteredDishes();
   const dishes = useSortedForNow(filtered);
   const stalls = useFilteredStalls(rotateStalls(listed, now), filtered);
+  const hero = heroDish(dishes);
+  const tiles = hero ? dishes.filter((d) => d.id !== hero.id) : dishes;
+  const toExplore = () => navigate('/explore', { state: { focus: true } });
+  const OfflineIcon = offlineReady ? WifiOff : Info;
 
   return (
-    <main className="screen vis">
-      <header className="vis-head">
-        <h1 className="vis-greeting">
-          <span>{tr(greetingKey(now))}</span> <span>{tr('home.craving')}</span>
-        </h1>
-        <div className="vis-head__side">
-          <Link to="/settings" className="vis-icon-link" aria-label={tr('settings.title')}>
-            <Settings size={24} aria-hidden="true" />
-          </Link>
-          <Link to="/welcome" className="vis-profile-chip">
-            {isProfileEmpty(profile) ? tr('home.profile.empty') : profileSummary(profile, lang, tr)}
-          </Link>
-        </div>
-      </header>
-      <p className={`vis-offline${offlineReady ? '' : ' vis-offline--pending'}`}>
-        {offlineReady ? <WifiOff size={16} aria-hidden="true" /> : <Info size={16} aria-hidden="true" />}
-        <span>{tr(offlineReady ? 'settings.offlineLine' : 'home.loaded', { n: listed.length })}</span>
-      </p>
-      <StaleLine />
-      <input
-        type="search" className="vis-search" readOnly
-        aria-label={tr('home.search')} placeholder={tr('home.search')}
-        onClick={() => navigate('/explore', { state: { focus: true } })}
-        onKeyDown={(e) => { if (e.key === 'Enter') navigate('/explore', { state: { focus: true } }); }}
-      />
-      <FilterChips />
+    <main className="pb-bottom">
+      <div className="relative">
+        {hero && <HeroDish dish={hero} meal={mealOf(now)} />}
+        {/* The header lies over the hero when there is one; the profile chip and Settings are links of their own. */}
+        <header className={cn('flex items-start justify-between gap-3 px-4 pt-3',
+          hero && 'absolute inset-x-0 top-0 text-overlay-foreground sun:bg-overlay sun:pb-3')}>
+          <div className="min-w-0">
+            <h1 className="text-[1.0625rem] leading-6 font-extrabold">{tr('home.place')}</h1>
+            <p className={cn('flex items-center gap-1.5 text-xs leading-4', !hero && 'text-muted-foreground')}>
+              <OfflineIcon size={14} className="shrink-0" aria-hidden="true" />
+              <span>{tr(offlineReady ? 'home.offline' : 'home.loaded', { n: listed.length })}</span>
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link to="/welcome"
+              className="outline-sun inline-flex min-h-11 max-w-40 items-center rounded-full bg-card px-3.5 text-xs leading-4 font-bold text-foreground no-underline shadow-float">
+              {isProfileEmpty(profile) ? tr('home.profile.empty') : profileSummary(profile, lang, tr)}
+            </Link>
+            <Link to="/settings" aria-label={tr('settings.title')}
+              className="outline-sun grid size-11 place-items-center rounded-full bg-card text-foreground shadow-float">
+              <Settings size={20} aria-hidden="true" />
+            </Link>
+          </div>
+        </header>
+      </div>
 
-      <section aria-labelledby="home-right">
-        <h2 id="home-right" className="vis-section-title">{tr('home.right')}</h2>
-        {dishes.length > 0 ? (
-          <>
-            <div className="vis-cards">
-              {dishes.map((d) => <DishCard key={d.id} dish={d} />)}
-            </div>
-            <p className="vis-hint">{tr('home.swipe')}</p>
-          </>
-        ) : (
-          <div className="vis-empty">
-            <p className="vis-empty__title">{tr('home.empty')}</p>
+      <div className="px-4">
+        {/* The search field overlaps the bottom of the hero. It hands over to Explore, which does the searching. */}
+        <div className={cn('relative z-10', hero ? '-mt-6' : 'mt-4')}>
+          <Search size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input type="search" readOnly aria-label={tr('home.search')} placeholder={tr('home.search')}
+            className="outline-sun block min-h-12 w-full cursor-pointer rounded-xl bg-card pr-4 pl-10 text-base text-foreground shadow-float placeholder:text-muted-foreground"
+            onClick={toExplore} onKeyDown={(e) => { if (e.key === 'Enter') toExplore(); }} />
+        </div>
+        <div className="mt-3 flex flex-col gap-3">
+          <StaleLine />
+          <FilterChips />
+        </div>
+
+        {dishes.length === 0 ? (
+          <div className="mt-6 flex flex-col items-start gap-3">
+            <p className="text-lg font-bold">{tr('home.empty')}</p>
             <Button variant="secondary" onClick={clear}>{tr('filter.clear')}</Button>
           </div>
+        ) : tiles.length > 0 && (
+          <section aria-labelledby="home-more">
+            <h2 id="home-more" className="mt-5 mb-2.5 text-lg leading-6 font-extrabold tracking-tight">
+              {tr(hero ? 'home.more' : 'home.right')}
+            </h2>
+            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+              {tiles.map((d) => <DishTile key={d.id} dish={d} />)}
+            </div>
+          </section>
         )}
-      </section>
 
-      <section aria-labelledby="home-stalls">
-        <h2 id="home-stalls" className="vis-section-title">{tr('home.stalls')}</h2>
-        {stalls.length > 0 ? (
-          <div className="vis-list">
-            {stalls.map((s) => <StallRow key={s.id} stall={s} />)}
-          </div>
-        ) : (
-          <p className="vis-empty__title">{tr('home.noStalls')}</p>
-        )}
-      </section>
+        {stalls.length > 0
+          ? <StallGroups stalls={stalls} hideRest={filters.openNow} />
+          : <p className="mt-6 text-lg font-bold">{tr('home.noStalls')}</p>}
 
-      <div className="vis-promos">
-        <Link to="/guide" className="vis-promo">{tr('home.guide')}<ChevronRight size={24} aria-hidden="true" /></Link>
-        <Link to="/tour" className="vis-promo">{tr('home.tour')}<ChevronRight size={24} aria-hidden="true" /></Link>
+        <nav className="mt-6" aria-label={tr('home.moreLinks')}>
+          <Link to="/guide" className={QUIET_ROW}>{tr('home.guide')}<ChevronRight size={20} aria-hidden="true" /></Link>
+          <Link to="/tour" className={QUIET_ROW}>{tr('home.tour')}<ChevronRight size={20} aria-hidden="true" /></Link>
+        </nav>
       </div>
     </main>
   );

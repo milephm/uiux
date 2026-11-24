@@ -13,8 +13,6 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--ink);
   font-family: var(--font);
   font-size: var(--t-body);
   line-height: var(--t-body-lh);

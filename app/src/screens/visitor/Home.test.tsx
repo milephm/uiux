@@ -2,6 +2,7 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { PRESETS } from '../../domain/substances';
+import { FIXTURES } from '../../fixtures';
 import { fixtureDish as dishById } from '../../fixtures/lookup';
 import { useCatalog } from '../../state/catalog';
 import { useOrder, useProfile, useSettings } from '../../state/stores';
@@ -35,21 +36,81 @@ function controlledPage() {
   });
 }
 
+/** The dish in the hero, then the tiles under "More to try" (or "Good right now" when there is no hero), as hrefs. */
+function goodNow(): { hero: string | null; more: string[] } {
+  const hero = screen.queryByTestId('hero-dish');
+  const region = screen.queryByRole('region', { name: hero ? 'More to try' : 'Good right now' });
+  return {
+    hero: hero?.getAttribute('href') ?? null,
+    more: region ? within(region).queryAllByRole('link').map((a) => a.getAttribute('href')!) : [],
+  };
+}
+const rowsOf = (name: string | RegExp) =>
+  within(screen.getByRole('region', { name })).getAllByRole('link').map((a) => a.getAttribute('href'));
+
 test('S1: two taps narrow Home to open dishes that fit', async () => {
   controlledPage();
   renderApp('/');
-  expect(screen.getByText('Saved offline · 8 stalls ready without data')).toBeInTheDocument();
+  expect(screen.getByText('8 stalls · saved offline')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Fits my diet' }));
   await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
-  const dishes = within(screen.getByRole('region', { name: 'Good right now' })).getAllByRole('link');
-  expect(dishes.map((a) => a.getAttribute('href'))).toEqual(['/dish/ca-phe-trung', '/dish/banh-mi-chay', '/dish/xoi-xeo']); // fits first, then ask first
+  // Of the three that fit and are open (fits first, then ask first), the first with a wide photo is the hero.
+  expect(goodNow()).toEqual({ hero: '/dish/banh-mi-chay', more: ['/dish/ca-phe-trung', '/dish/xoi-xeo'] });
 });
 
-test('stalls are listed in the fair order of the day', () => {
+test('the hero shows the dish, its stall, its price, its fit and the meal of the hour', () => {
+  seedCatalog({ demoNow: '2026-11-23T05:00:00Z' }); // 12:00 Vietnam
   renderApp('/');
-  const rows = within(screen.getByRole('region', { name: 'Stalls' })).getAllByRole('link');
-  expect(rows[0]).toHaveTextContent('Cơm chay Chị Mai'); // 23 Nov 2026 starts at stall 5
-  expect(rows).toHaveLength(8);
+  const hero = screen.getByTestId('hero-dish');
+  const dish = dishById(hero.getAttribute('href')!.replace('/dish/', ''))!;
+  expect(dish.photo!.width).toBeGreaterThanOrEqual(640);
+  expect(hero).toHaveTextContent('Good right now · lunch');
+  expect(within(hero).getByText(dish.nameVi)).toHaveAttribute('lang', 'vi');
+  expect(hero).toHaveTextContent(`${dish.price.min}–${dish.price.max}k`);
+  expect(within(hero).getByText(/Fits you|Ask first|Not for you/)).toBeInTheDocument();
+  expect(within(hero).getByRole('img', { name: dish.nameVi })).toBeInTheDocument();
+});
+
+test.each([
+  ['2026-11-23T01:00:00Z', 'breakfast'], ['2026-11-23T05:00:00Z', 'lunch'],
+  ['2026-11-23T08:00:00Z', 'afternoon snack'], ['2026-11-23T12:00:00Z', 'dinner'],
+])('at %s the hero names %s', (demoNow, meal) => {
+  seedCatalog({ demoNow });
+  renderApp('/');
+  expect(screen.getByTestId('hero-dish')).toHaveTextContent(`Good right now · ${meal}`);
+});
+
+test('the hero dish is not repeated under "More to try"', () => {
+  renderApp('/');
+  const { hero, more } = goodNow();
+  expect(hero).not.toBeNull();
+  expect(more).not.toContain(hero);
+  expect(more).toHaveLength(11);
+});
+
+test('with no wide photo there is no hero, and the header still has the place, the profile and Settings', () => {
+  const data = { stalls: FIXTURES.stalls, dishes: FIXTURES.dishes.map((d) => ({ ...d, photo: undefined })) };
+  seedCatalog({ demoNow: DEMO, data });
+  renderApp('/');
+  expect(screen.queryByTestId('hero-dish')).toBeNull();
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Old Quarter, Hà Nội');
+  expect(screen.getByRole('link', { name: 'Vegetarian' })).toHaveAttribute('href', '/welcome');
+  expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
+  expect(goodNow().more).toHaveLength(12);
+});
+
+test('the profile chip and Settings are links of their own, not inside the hero link', () => {
+  renderApp('/');
+  const hero = screen.getByTestId('hero-dish');
+  expect(hero.contains(screen.getByRole('link', { name: 'Vegetarian' }))).toBe(false);
+  expect(hero.contains(screen.getByRole('link', { name: 'Settings' }))).toBe(false);
+});
+
+test('stalls are in two groups, each in the fair order of the day', () => {
+  renderApp('/');
+  // 23 Nov 2026 starts at stall 5: 5, 7, 11, 15, 1, 2, 3, 4. At 08:00 stalls 11 and 1-4 are open.
+  expect(rowsOf('Open now · 5')).toEqual(['/stall/s11', '/stall/s01', '/stall/s02', '/stall/s03', '/stall/s04']);
+  expect(rowsOf('Not open now · 3')).toEqual(['/stall/s05', '/stall/s07', '/stall/s15']);
 });
 
 test('no match shows the empty state with a way out', async () => {
@@ -68,9 +129,10 @@ test('"Fits my diet" is absent without a profile', () => {
   expect(screen.queryByRole('button', { name: 'Fits my diet' })).toBeNull();
 });
 
-test('header shows greeting, profile summary and links', () => {
+test('header shows the place, not a greeting sentence, with the profile summary and links', () => {
   renderApp('/');
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("It's breakfast time. What would you like to eat?");
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Old Quarter, Hà Nội');
+  expect(screen.queryByText(/What would you like to eat/)).toBeNull();
   expect(screen.getByRole('link', { name: 'Vegetarian' })).toHaveAttribute('href', '/welcome');
   expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
   expect(screen.getByRole('link', { name: 'How to eat at a stall' })).toHaveAttribute('href', '/guide');
@@ -105,9 +167,9 @@ test('Explore: Nearest without location stays on the fair order and says why', a
 test('F3: chips narrow the Home stall list too, keeping the fair order', async () => {
   renderApp('/');
   await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
-  const rows = within(screen.getByRole('region', { name: 'Stalls' })).getAllByRole('link');
-  expect(rows).toHaveLength(5); // 08:00: stalls 1-4 and 11
-  expect(rows.map((r) => r.getAttribute('href'))).toEqual(['/stall/s11', '/stall/s01', '/stall/s02', '/stall/s03', '/stall/s04']);
+  // 08:00: stalls 1-4 and 11; with "Open now" on, the second group is not shown.
+  expect(rowsOf('Open now · 5')).toEqual(['/stall/s11', '/stall/s01', '/stall/s02', '/stall/s03', '/stall/s04']);
+  expect(screen.queryByRole('region', { name: /Not open now/ })).toBeNull();
 });
 
 test('F3: with no stall matching, Home says so', async () => {
@@ -116,15 +178,18 @@ test('F3: with no stall matching, Home says so', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Open now' }));
   act(() => { seedCatalog({ demoNow: DEMO, updates: NOTHING_FITS }); });
   expect(await screen.findByText('No stalls match right now')).toBeInTheDocument();
-  expect(within(screen.getByRole('region', { name: 'Stalls' })).queryAllByRole('link')).toHaveLength(0);
+  expect(screen.queryByRole('region', { name: /Open now|Not open now/ })).toBeNull();
 });
 
 test('F9: Good right now puts open, fitting dishes first and removes nothing', () => {
   renderApp('/');
-  const hrefs = within(screen.getByRole('region', { name: 'Good right now' })).getAllByRole('link').map((a) => a.getAttribute('href'));
-  expect(hrefs).toHaveLength(12);
-  expect(hrefs[0]).toBe('/dish/ca-phe-trung');
-  expect(hrefs.slice(0, 2)).not.toContain('/dish/pho-bo');
+  const { hero, more } = goodNow();
+  const hrefs = [hero, ...more];
+  expect(new Set(hrefs).size).toBe(12);
+  // The hero is the first in that order with a wide photo; the tiles keep the order.
+  expect(hero).toBe('/dish/banh-mi-chay');
+  expect(more[0]).toBe('/dish/ca-phe-trung');
+  expect(more.slice(0, 2)).not.toContain('/dish/pho-bo');
   // a vegetarian at 08:00 sees dishes of closed stalls after the open ones
   expect(hrefs.indexOf('/dish/com-chay')).toBeGreaterThan(hrefs.indexOf('/dish/pho-bo'));
 });
@@ -156,7 +221,6 @@ test('F8: no offline claim before a service worker controls the page', () => {
   renderApp('/');
   expect(screen.queryByText(/Saved offline/)).toBeNull();
   expect(screen.getByText('8 stalls loaded')).toBeInTheDocument();
-  expect(screen.getByText('8 stalls loaded').closest('p')).toHaveClass('vis-offline--pending');
 });
 
 test('F8: Settings says the offline copy is not ready yet', () => {
@@ -183,11 +247,13 @@ test('the vendor cards carry no "Works offline" pill, whether or not the page is
   expect(screen.queryByText(/offline/i)).toBeNull();
 });
 
-test('F6: dish cards describe the dish in the chosen language', () => {
+test('F6: Home is worded in the chosen language', () => {
   useSettings.getState().setLang('vi');
   renderApp('/');
-  expect(screen.getByText(dishById('pho-bo')!.desc.vi)).toBeInTheDocument();
-  expect(screen.queryByText(dishById('pho-bo')!.desc.en)).toBeNull();
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Phố cổ, Hà Nội');
+  expect(screen.getByTestId('hero-dish')).toHaveTextContent('Món hợp giờ này · bữa sáng');
+  expect(screen.getByRole('region', { name: 'Món khác nên thử' })).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Đang mở · 5' })).toBeInTheDocument();
 });
 
 test('with no snapshot the app shows the loading state, then the retry button when the load fails', async () => {
@@ -201,7 +267,7 @@ test('with no snapshot the app shows the loading state, then the retry button wh
   expect(screen.getByText('Could not load the stalls. Check your connection.')).toBeInTheDocument();
   fetchMock.mockImplementation(async () => snapshotResponse());
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-  expect(await screen.findByRole('region', { name: 'Stalls' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { level: 1, name: 'Old Quarter, Hà Nội' })).toBeInTheDocument();
   expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
