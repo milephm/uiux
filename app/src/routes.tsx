@@ -84,3 +84,15 @@ export function bottomBarFor(rawPath: string, onboarded: boolean, cameFrom = '/e
   if (inArea('/tour/requests')) return { active: '/tour' };
   return { active: null }; // guide, settings and the Not-found page
 }
+
+/** The order bar floats above the bottom bar on the screens where the visitor is choosing: Home, Explore, a stall, Saved. */
+export function showsOrderBar(rawPath: string): boolean {
+  const pathname = normalizePath(rawPath);
+  return ['/', '/explore', '/saved'].includes(pathname) || pathname.startsWith('/stall/');
+}
+
+/** The vendor page and the back office use the whole width; the visitor app is a phone-width column. */
+export function isWideArea(rawPath: string): boolean {
+  const pathname = normalizePath(rawPath);
+  return ['/vendor', '/admin'].some((base) => pathname === base || pathname.startsWith(`${base}/`));
+}

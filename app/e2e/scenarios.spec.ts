@@ -376,9 +376,9 @@ for (const lang of ['en', 'vi'] as const) {
         expect(box).not.toBeNull();
         const bar = page.getByRole('navigation', { name: words.nav });
         const barBox = (await bar.boundingBox())!;
-        const disc = (await page.locator('.bottom-nav__disc').boundingBox())!;
-        const ring = 4; // the disc's box-shadow ring, which is part of what the eye sees
-        const limit = Math.min(barBox.y, disc.y - ring);
+        // Whatever is pinned at the bottom: the bar, and the order bar when it shows.
+        const pinnedTop = await page.evaluate(() => Math.min(window.innerHeight, ...[...document.querySelectorAll('[data-pinned-bottom]')].map((e) => e.getBoundingClientRect().top)));
+        const limit = Math.min(barBox.y, pinnedTop);
         expect(box!.y).toBeGreaterThanOrEqual(0);
         expect(box!.y + box!.height).toBeLessThanOrEqual(limit);
         // Nothing sits on top of the control's centre.
@@ -392,7 +392,7 @@ for (const lang of ['en', 'vi'] as const) {
     }
 
     for (const path of ['/order', '/dish/pho-bo']) {
-      test(`at text size Larger the last control does not touch the Order disc on ${path}`, async ({ page }) => {
+      test(`at text size Larger the last control does not touch the bottom bar on ${path}`, async ({ page }) => {
         await layoutSetup(page, lang, { larger: true });
         await page.goto(path);
         await expect(page.locator('main')).toBeVisible();
@@ -401,9 +401,7 @@ for (const lang of ['en', 'vi'] as const) {
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         const edges = await page.evaluate(() => {
           // The bottom bar and its disc are on both screens; the viewport edge is only a fallback.
-          const found = document.querySelector('.bottom-nav__disc')?.getBoundingClientRect();
-          const ring = 4; // the disc's box-shadow ring, which is part of what the eye sees
-          const discTop = found ? found.top - ring : window.innerHeight;
+          const discTop = Math.min(window.innerHeight, ...[...document.querySelectorAll('[data-pinned-bottom]')].map((e) => e.getBoundingClientRect().top));
           const main = document.querySelector('main')!;
           const contentEnd = main.getBoundingClientRect().bottom - parseFloat(getComputedStyle(main).paddingBottom);
           return { discTop, contentEnd };
@@ -415,19 +413,18 @@ for (const lang of ['en', 'vi'] as const) {
             .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
           const el = controls[controls.length - 1]!;
           const box = el.getBoundingClientRect();
-          const disc = document.querySelector('.bottom-nav__disc')?.getBoundingClientRect();
-          const ring = 4;
+          const discTop = Math.min(window.innerHeight, ...[...document.querySelectorAll('[data-pinned-bottom]')].map((e) => e.getBoundingClientRect().top));
           return {
             label: `${el.tagName.toLowerCase()} ${(el.textContent ?? '').trim().slice(0, 30)}`,
-            bottom: box.bottom, discTop: disc ? disc.top - ring : window.innerHeight,
+            bottom: box.bottom, discTop,
           };
         });
-        expect(last.bottom, `${last.label} must end above the disc`).toBeLessThanOrEqual(last.discTop);
+        expect(last.bottom, `${last.label} must end above the bottom bar`).toBeLessThanOrEqual(last.discTop);
       });
     }
 
     for (const path of ['/order', '/dish/pho-bo']) {
-      test(`in a short viewport the last control on ${path} is reachable and clear of the Order disc, without any stretching`, async ({ page }) => {
+      test(`in a short viewport the last control on ${path} is reachable and clear of the bottom bar, without any stretching`, async ({ page }) => {
         await layoutSetup(page, lang, { larger: true });
         await page.setViewportSize({ width: 390, height: 520 }); // short enough that the real page must scroll
         await page.goto(path);
@@ -438,10 +435,10 @@ for (const lang of ['en', 'vi'] as const) {
             .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
           const el = controls[controls.length - 1]!;
           const b = el.getBoundingClientRect();
-          const d = document.querySelector('.bottom-nav__disc')?.getBoundingClientRect();
-          const ring = 4;
-          const hitsDisc = d !== undefined
-            && !(b.bottom <= d.top - ring || b.top >= d.bottom + ring || b.right <= d.left - ring || b.left >= d.right + ring);
+          const hitsDisc = [...document.querySelectorAll('[data-pinned-bottom]')].some((p) => {
+            const d = p.getBoundingClientRect();
+            return !(b.bottom <= d.top || b.top >= d.bottom || b.right <= d.left || b.left >= d.right);
+          });
           return {
             label: `${el.tagName.toLowerCase()} ${(el.textContent ?? '').trim().slice(0, 30)}`,
             top: b.top, bottom: b.bottom, inner: window.innerHeight, scrolls: document.documentElement.scrollHeight > window.innerHeight, hitsDisc,
@@ -450,7 +447,7 @@ for (const lang of ['en', 'vi'] as const) {
         expect(m.scrolls, 'the page must really scroll in this viewport').toBe(true);
         expect(m.top, `${m.label} must be inside the viewport`).toBeGreaterThanOrEqual(0);
         expect(m.bottom, `${m.label} must be inside the viewport`).toBeLessThanOrEqual(m.inner);
-        expect(m.hitsDisc, `${m.label} must not touch the Order disc`).toBe(false);
+        expect(m.hitsDisc, `${m.label} must not touch the bottom bar`).toBe(false);
       });
     }
 
@@ -521,7 +518,7 @@ test.describe('bottom bar labels', () => {
       await expect(page.locator('main')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       const m = await page.evaluate(() => {
-        const tabs = [...document.querySelectorAll<HTMLElement>('.bottom-nav__tab')];
+        const tabs = [...document.querySelectorAll<HTMLElement>('nav[data-pinned-bottom] a')];
         const rect = (r: DOMRect) => ({ l: r.left, r: r.right, t: r.top, b: r.bottom });
         return {
           overflow: document.documentElement.scrollWidth - window.innerWidth,
@@ -595,7 +592,7 @@ async function expectSheetAboveBar(page: Page, dialogName: string | RegExp) {
   await expect(dialog).toBeVisible();
   await page.waitForTimeout(400); // let the sheet finish sliding in
   const m = await page.evaluate(() => {
-    const sheet = document.querySelector('.sheet')!;
+    const sheet = document.querySelector('[role="dialog"]')!;
     const hit = (el: Element) => {
       const r = el.getBoundingClientRect();
       return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
@@ -604,11 +601,11 @@ async function expectSheetAboveBar(page: Page, dialogName: string | RegExp) {
       label: (b.textContent ?? '').trim() || b.getAttribute('aria-label') || 'button',
       topmost: (() => { const t = hit(b); return t === b || b.contains(t); })(),
     }));
-    const links = [...document.querySelectorAll('.bottom-nav__tab')].map((a) => ({
+    const links = [...document.querySelectorAll('nav[data-pinned-bottom] a')].map((a) => ({
       label: (a.textContent ?? '').trim() || 'tab',
       hittable: (() => { const t = hit(a); return t === a || a.contains(t); })(),
     }));
-    return { buttons, links, bar: document.querySelector('.bottom-nav') !== null };
+    return { buttons, links, bar: document.querySelector('nav[data-pinned-bottom]') !== null };
   });
   expect(m.bar, 'the bottom bar is present').toBe(true);
   expect(m.buttons.length).toBeGreaterThan(0);

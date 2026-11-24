@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
-import { bottomBarFor, normalizePath, routes } from './routes';
+import { bottomBarFor, isWideArea, normalizePath, routes, showsOrderBar } from './routes';
 
 /** Tabs that list dishes and stalls: a dish or stall page opened from one keeps it marked. */
 const LIST_TABS = ['/', '/explore', '/saved'];
-import BottomNav from './ui/BottomNav';
+import BottomNav, { BAR_HEIGHT } from './ui/BottomNav';
+import { ORDER_BAR_SPACE, OrderBar } from './ui/OrderBar';
 import FirstLoad from './screens/visitor/FirstLoad';
 import { useCatalog } from './state/catalog';
-import { useSettings } from './state/stores';
+import { useOrder, useSettings } from './state/stores';
 import { useResolvedDark } from './state/useAppearance';
 
 /** The vendor and back-office areas work without the catalog snapshot. */
@@ -36,6 +37,14 @@ export default function App() {
     if (navType !== 'POP') window.scrollTo(0, 0);
   }, [pathname, navType]);
   const here = normalizePath(pathname);
+  // What is pinned at the bottom of this page, so screens can keep their last content clear of it.
+  const hasBar = bottomBarFor(pathname, onboarded) !== null;
+  const hasOrderBar = useOrder((s) => s.count() > 0) && hasBar && showsOrderBar(pathname);
+  useEffect(() => {
+    const space = !hasBar ? '0px'
+      : `calc(${BAR_HEIGHT} + var(--safe-bottom)${hasOrderBar ? ` + ${ORDER_BAR_SPACE}` : ''})`;
+    document.documentElement.style.setProperty('--bottom-space', space);
+  }, [hasBar, hasOrderBar]);
   const [cameFrom, setCameFrom] = useState('/explore');
   if (LIST_TABS.includes(here) && here !== cameFrom) setCameFrom(here);
   if (here === '/' && !onboarded) return <Navigate to="/welcome" replace />;
@@ -43,11 +52,14 @@ export default function App() {
   const bar = bottomBarFor(pathname, onboarded, cameFrom);
   return (
     <>
-      <Routes>
-        {routes.map((r) => (
-          <Route key={r.path} path={r.path} element={r.element} />
-        ))}
-      </Routes>
+      <div className={isWideArea(pathname) ? undefined : 'mx-auto max-w-[30rem]'}>
+        <Routes>
+          {routes.map((r) => (
+            <Route key={r.path} path={r.path} element={r.element} />
+          ))}
+        </Routes>
+      </div>
+      {hasOrderBar && <OrderBar />}
       {bar && <BottomNav active={bar.active} />}
     </>
   );

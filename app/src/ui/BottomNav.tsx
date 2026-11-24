@@ -3,7 +3,6 @@ import { Compass, Home, Map, ShoppingBag, Star } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useT, type TKey } from '../i18n';
 import { useOrder } from '../state/stores';
-import './BottomNav.css';
 
 const tabs: { to: string; key: TKey; Icon: LucideIcon }[] = [
   { to: '/', key: 'nav.home', Icon: Home },
@@ -13,32 +12,37 @@ const tabs: { to: string; key: TKey; Icon: LucideIcon }[] = [
   { to: '/saved', key: 'nav.saved', Icon: Star },
 ];
 
+/** Height of the bar without the phone's safe area, for whatever has to sit above it. */
+export const BAR_HEIGHT = '3.5rem';
+
+const TAB = 'relative flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 text-muted-foreground no-underline aria-[current=page]:font-bold aria-[current=page]:text-primary';
+/* A label never wraps; it stops growing with the text-size setting once five of them would not fit. */
+const LABEL = 'text-[max(11px,min(0.75rem,3.5vw))] leading-4 whitespace-nowrap';
+
 /** `active` is the path of the tab to mark as current, or null when none belongs to the page. */
 export default function BottomNav({ active }: { active: string | null }) {
   const tr = useT();
   const count = useOrder((s) => s.count());
   return (
-    <nav className="bottom-nav" aria-label={tr('nav.label')}>
+    <nav aria-label={tr('nav.label')} data-pinned-bottom
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto flex h-[calc(3.5rem+var(--safe-bottom))] max-w-[30rem] border-t border-border bg-card pb-[var(--safe-bottom)] sun:border-t-2 sun:border-foreground">
       {tabs.map(({ to, key, Icon }) => {
-        const isOrder = to === '/order';
+        const badge = to === '/order' && count > 0;
         return (
-        <Link
-          key={to}
-          to={to}
-          {...(active === to ? { 'aria-current': 'page' as const } : {})}
-          className={`bottom-nav__tab${isOrder ? ' bottom-nav__tab--order' : ''}`}
-          {...(isOrder && count > 0 ? { 'aria-label': count === 1 ? tr('nav.orderCount.one') : tr('nav.orderCount', { n: count }) } : {})}
-        >
-          {isOrder ? (
-            <span className="bottom-nav__disc">
-              <Icon size={24} aria-hidden="true" />
-              {count > 0 && <span className="bottom-nav__badge" aria-hidden="true">{count}</span>}
+          <Link key={to} to={to} className={TAB}
+            {...(active === to ? { 'aria-current': 'page' as const } : {})}
+            {...(badge ? { 'aria-label': count === 1 ? tr('nav.orderCount.one') : tr('nav.orderCount', { n: count }) } : {})}>
+            <span className="relative">
+              <Icon size={22} aria-hidden="true" />
+              {badge && (
+                <span aria-hidden="true"
+                  className="absolute -top-1.5 left-3.5 min-w-5 rounded-full bg-primary px-1 text-center text-[0.6875rem] leading-5 font-bold text-primary-foreground">
+                  {count}
+                </span>
+              )}
             </span>
-          ) : (
-            <Icon size={22} aria-hidden="true" />
-          )}
-          <span className="bottom-nav__label">{tr(key)}</span>
-        </Link>
+            <span className={LABEL}>{tr(key)}</span>
+          </Link>
         );
       })}
     </nav>

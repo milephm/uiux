@@ -20,9 +20,6 @@ body {
   line-height: var(--t-body-lh);
 }
 
-h1, h2, h3, p { margin: 0; }
-button, input, select, textarea { font: inherit; color: inherit; }
-a { color: inherit; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -33,5 +30,5 @@ a { color: inherit; }
   max-width: 480px;
   margin: 0 auto;
   padding: var(--screen-pad);
-  padding-bottom: calc(var(--bar-h) + var(--safe-bottom) + var(--disc-rise) + var(--screen-pad));
+  padding-bottom: calc(max(var(--bar-h) + var(--safe-bottom) + var(--disc-rise), var(--bottom-space)) + var(--screen-pad));
 }

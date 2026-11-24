@@ -46,7 +46,7 @@ async function expectNoViolations(page: Page) {
 test('a vendor sends 2 and a visitor\'s open stall page turns to "Sold out" without a reload', async ({ browser, request }) => {
   const pin = await pinFor(request, 's05');
   const visitor = await newDevice(browser); await onboard(visitor); await visitor.goto('/stall/s05');
-  await expect(visitor.getByText('Usually closed now').first()).toBeVisible();
+  await expect(visitor.getByText(/Usually opens about/).first()).toBeVisible();
   const vendor = await newDevice(browser); await vendor.goto('/vendor?stall=5');
   await vendor.getByLabel('Mã PIN').fill(pin); await vendor.getByRole('button', { name: 'Vào' }).click();
   await vendor.getByRole('button', { name: '2', exact: true }).click();
@@ -105,7 +105,7 @@ test('a tour request reaches "Zalo của Hội", is confirmed, and the visitor s
 
 test('the demo clock set in the back office changes "Open now" on a visitor phone', async ({ browser }) => {
   const visitor = await newDevice(browser); await onboard(visitor); await visitor.goto('/stall/s01');
-  await expect(visitor.getByText('Usually open now · not confirmed today').first()).toBeVisible();
+  await expect(visitor.getByText('Usually open · until sold out').first()).toBeVisible();
 
   const office = await newDevice(browser); await signInAdmin(office);
   await office.getByRole('link', { name: 'Công cụ' }).click();

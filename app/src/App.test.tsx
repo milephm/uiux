@@ -5,7 +5,8 @@ import App from './App';
 import type { BookingRequest } from './domain/types';
 import { resetAllStores } from './state/reset';
 import { useBookingCache } from './state/bookingSync';
-import { useSettings } from './state/stores';
+import { useOrder, useSettings } from './state/stores';
+import { fixtureDish } from './fixtures/lookup';
 import { fixtureOverview, mockApi, renderApp, seedCatalog } from './test-utils';
 
 beforeEach(() => { localStorage.clear(); resetAllStores(); seedCatalog(); });
@@ -122,4 +123,77 @@ describe('appearance', () => {
     renderApp('/');
     expect(document.documentElement).not.toHaveClass('dark');
   });
+});
+
+describe('the order bar', () => {
+  beforeEach(() => { useSettings.getState().setOnboarded(true); });
+  const bar = () => screen.queryByRole('link', { name: /^View order, / });
+
+  test.each(['/', '/explore', '/stall/s01', '/saved'])('%s shows it once the order has an item, and it opens the order', (path) => {
+    useOrder.getState().add(fixtureDish('bun-cha')!);
+    renderApp(path);
+    expect(bar()).toHaveAccessibleName('View order, 1 item, 35–40k');
+    expect(bar()).toHaveAttribute('href', '/order');
+  });
+
+  test('it counts every portion and adds the prices up', () => {
+    useOrder.getState().add(fixtureDish('bun-cha')!);
+    useOrder.getState().add(fixtureDish('bun-cha')!);
+    renderApp('/');
+    expect(bar()).toHaveAccessibleName('View order, 2 items, 70–80k');
+  });
+
+  test.each(['/', '/explore', '/stall/s01', '/saved'])('%s has none while the order is empty', (path) => {
+    renderApp(path);
+    expect(bar()).toBeNull();
+  });
+
+  test.each(['/order', '/order/card', '/tour', '/guide', '/settings', '/dish/bun-cha', '/vendor'])(
+    '%s never shows it', (path) => {
+      useOrder.getState().add(fixtureDish('bun-cha')!);
+      renderApp(path);
+      expect(bar()).toBeNull();
+    });
+
+  test('it is worded in Vietnamese too', () => {
+    useSettings.getState().setLang('vi');
+    useOrder.getState().add(fixtureDish('bun-cha')!);
+    renderApp('/');
+    expect(screen.getByRole('link', { name: 'Xem đơn, 1 món, 35–40k' })).toBeInTheDocument();
+  });
+});
+
+describe('the Order tab', () => {
+  beforeEach(() => { useSettings.getState().setOnboarded(true); });
+
+  test('is a tab like the others, with no raised disc', () => {
+    renderApp('/explore');
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const [home, , order] = within(nav).getAllByRole('link');
+    expect(order.className).toBe(home.className);
+    expect(nav.querySelector('.bottom-nav__disc')).toBeNull();
+  });
+
+  test('carries the number of items as a badge and in its name', () => {
+    useOrder.getState().add(fixtureDish('bun-cha')!);
+    useOrder.getState().add(fixtureDish('bun-cha')!);
+    renderApp('/explore');
+    const order = screen.getByRole('link', { name: 'Order, 2 items' });
+    expect(within(order).getByText('2')).toHaveAttribute('aria-hidden', 'true');
+  });
+});
+
+test('the page keeps its last content clear of whatever is pinned at the bottom', () => {
+  useSettings.getState().setOnboarded(true);
+  const space = () => document.documentElement.style.getPropertyValue('--bottom-space');
+  const { unmount } = renderApp('/explore');
+  const barOnly = space();
+  expect(barOnly).not.toBe('0px');
+  unmount();
+  useOrder.getState().add(fixtureDish('bun-cha')!);
+  const withOrder = renderApp('/explore');
+  expect(space()).not.toBe(barOnly);
+  withOrder.unmount();
+  renderApp('/order/card');
+  expect(space()).toBe('0px');
 });
