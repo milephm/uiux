@@ -18,7 +18,6 @@ export interface Stall {
   kind: Bilingual;
   art: StallArt;
   landmark: Bilingual;
-  pos: { x: number; y: number };
   geo: { lat: number; lng: number };
   pattern: { opens: string; usuallyEndsBy: string; untilSoldOut: boolean };
   busyHours: number[];

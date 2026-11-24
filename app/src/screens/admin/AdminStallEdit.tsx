@@ -9,6 +9,7 @@ import { useAdmin, useAdminNow } from '../../state/admin';
 import { Button } from '../../ui/Button';
 import { ButtonLink } from '../../ui/ButtonLink';
 import { formatPrice } from '../../ui/format';
+import { MapPicker } from '../../ui/MapPicker';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { AdminNav } from './AdminNav';
 import { CorrectionNote, PinBlock, SaveBar } from './EditParts';
@@ -28,8 +29,6 @@ interface StallForm {
   cashOnly: boolean; extras: Bilingual[]; allowOwnerPhotos: boolean; listed: boolean; demo: boolean; dataConfirmedOn: string;
 }
 
-const NEW_STALL_POS = { x: 50, y: 50 };
-
 const toForm = (s: Stall | null, today: string): StallForm => ({
   number: s ? String(s.number) : '', name: s?.name ?? '', ownerTerm: s?.ownerTerm ?? 'cô',
   kind: s?.kind ?? { en: '', vi: '' }, art: s?.art ?? 'bowl', landmark: s?.landmark ?? { en: '', vi: '' },
@@ -43,11 +42,17 @@ const toForm = (s: Stall | null, today: string): StallForm => ({
 /** A typed number, or NaN (which the validator refuses) when the box is empty or not a number. */
 const num = (text: string): number => (text.trim() === '' ? Number.NaN : Number(text));
 
-/** The document to send: `previous` supplies what the form has no field for (`pos`, a `demo` flag that was set). */
+/** The place the lat/lng fields hold, or null while either is empty or not a number. */
+function placeOf(f: StallForm): { lat: number; lng: number } | null {
+  const lat = num(f.lat), lng = num(f.lng);
+  return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+}
+
+/** The document to send: `previous` supplies what the form has no field for (a `demo` flag that was set). */
 function toDoc(f: StallForm, id: string, previous: Stall | null): unknown {
   return {
     id, number: num(f.number), name: f.name, ownerTerm: f.ownerTerm, kind: f.kind, art: f.art, landmark: f.landmark,
-    pos: previous?.pos ?? NEW_STALL_POS, geo: { lat: num(f.lat), lng: num(f.lng) },
+    geo: { lat: num(f.lat), lng: num(f.lng) },
     pattern: { opens: f.opens, usuallyEndsBy: f.usuallyEndsBy, untilSoldOut: f.untilSoldOut },
     busyHours: f.busyHours.split(',').map((h) => h.trim()).filter((h) => h !== '').map(num),
     cashOnly: f.cashOnly, extras: f.extras, allowOwnerPhotos: f.allowOwnerPhotos, listed: f.listed,
@@ -123,6 +128,7 @@ function StallForm({ stall, onReload }: { stall: AdminStall | null; onReload?: (
       <SelectField label="Hình minh hoạ" value={form.art} options={ARTS} error={e('art')} onChange={(v) => { set('art', v); }} />
       <TextField label="Mốc tìm quán (EN)" value={form.landmark.en} error={e('landmark.en')} onChange={(v) => { set('landmark', { ...form.landmark, en: v }); }} />
       <TextField label="Mốc tìm quán (VI)" value={form.landmark.vi} error={e('landmark.vi')} onChange={(v) => { set('landmark', { ...form.landmark, vi: v }); }} />
+      <MapPicker value={placeOf(form)} onChange={(p) => { setForm((f) => ({ ...f, lat: String(p.lat), lng: String(p.lng) })); }} />
       <TextField label="Vĩ độ" inputMode="decimal" value={form.lat} error={e('geo.lat')} onChange={(v) => { set('lat', v); }} />
       <TextField label="Kinh độ" inputMode="decimal" value={form.lng} error={e('geo.lng')} onChange={(v) => { set('lng', v); }} />
       <TextField label="Giờ mở" type="time" value={form.opens} error={e('pattern.opens')} onChange={(v) => { set('opens', v); }} />

@@ -1,0 +1,38 @@
+/* StallMap: Leaflet's own layers stay inside the map (their z-indexes reach 1000). */
+.stall-map {
+  position: relative; isolation: isolate; z-index: 0;
+  width: 100%; aspect-ratio: 1 / 1;
+  background: var(--surface-warm); border: var(--outline); border-radius: var(--radius-card); overflow: hidden;
+  font: inherit;
+}
+.stall-map--picker { aspect-ratio: 4 / 3; cursor: crosshair; }
+.stall-map:focus-visible { outline: var(--focus-w) solid var(--ink); outline-offset: 2px; }
+
+/* The marker element is only a holder; the pin is the button inside it. */
+.stall-map__marker { background: none; border: 0; }
+.stall-map__pin {
+  pointer-events: auto;
+  display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  min-width: var(--touch-min); min-height: var(--touch-min);
+  padding: 0 var(--space-2);
+  transform: translate(calc(-50% + 22px), 0); /* centred on the place even when wider than 44 px */
+  border: var(--outline); border-radius: var(--radius-pill);
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-size: var(--t-label); line-height: var(--t-label-lh); font-weight: var(--w-bold);
+  white-space: nowrap; cursor: pointer;
+}
+.stall-map__pin:focus-visible { outline: var(--focus-w) solid var(--ink); outline-offset: 2px; }
+.stall-map__pin--open { border-color: var(--ok); }
+.stall-map__pin--open svg { color: var(--ok); }
+.stall-map__pin--on { background: var(--ink); color: var(--surface); }
+.stall-map__pin--on svg { color: inherit; }
+
+.stall-map__route { stroke: var(--primary); stroke-width: 5; stroke-opacity: 0.85; fill: none; }
+
+.stall-map__picked {
+  background: var(--primary); border: 3px solid var(--surface); border-radius: 50%;
+  box-shadow: 0 0 0 var(--outline-w) var(--ink);
+}
+
+.stall-map .leaflet-control-attribution { font-size: var(--t-small); }
+.stall-map .leaflet-control-attribution a { color: var(--ink); }

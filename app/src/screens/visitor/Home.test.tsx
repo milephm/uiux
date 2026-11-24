@@ -83,7 +83,7 @@ test('Explore: search lists dishes; map pins carry the status in words', async (
   expect(screen.getAllByRole('link', { name: /Bánh mì/ })).toHaveLength(2);
   await userEvent.clear(screen.getByRole('searchbox'));
   await userEvent.click(screen.getByRole('tab', { name: 'Map' }));
-  expect(screen.getByRole('button', { name: 'Phở Cô Hồng, Usually open now · not confirmed today' })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Stall 1: Phở Cô Hồng, Usually open now · not confirmed today' })).toBeInTheDocument();
 });
 
 test('Explore: tapping a pin shows its stall row; Home search hands focus to Explore', async () => {
@@ -92,7 +92,7 @@ test('Explore: tapping a pin shows its stall row; Home search hands focus to Exp
   expect(screen.getByRole('searchbox')).toHaveFocus();
   expect(screen.getByRole('tab', { name: 'List' })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('tab', { name: 'Map' }));
-  await userEvent.click(screen.getByRole('button', { name: /^Phở Cô Hồng,/ }));
+  await userEvent.click(await screen.findByRole('button', { name: /^Stall 1: Phở Cô Hồng,/ }));
   expect(screen.getByRole('link', { name: /Phở Cô Hồng/ })).toHaveAttribute('href', '/stall/s01');
 });
 
@@ -136,8 +136,8 @@ test('Explore: the chips filter the stall list and the map pins', async () => {
   expect(screen.queryByRole('link', { name: /Cơm chay Chị Mai/ })).toBeNull();
   expect(screen.getByRole('link', { name: /Phở Cô Hồng/ })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('tab', { name: 'Map' }));
-  expect(screen.queryByRole('button', { name: /^Cơm chay Chị Mai,/ })).toBeNull();
-  expect(screen.getByRole('button', { name: /^Phở Cô Hồng,/ })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: /^Stall 1: Phở Cô Hồng,/ })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^Stall 5: Cơm chay Chị Mai,/ })).toBeNull();
 });
 
 test('Explore: no stall matching shows an empty state, only when a chip is on', async () => {

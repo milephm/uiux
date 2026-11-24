@@ -1,4 +1,6 @@
+import { roundDistance } from '../domain/geo';
 import type { Lang } from '../domain/types';
+import { t } from '../i18n';
 import type { TKey } from '../i18n';
 
 export function formatPrice(price: { min: number; max: number }): string {
@@ -16,3 +18,10 @@ export function formatDate(lang: Lang, ymd: string): string {
 
 /** "1 person" / "{n} people". */
 export const peopleKey = (n: number): TKey => (n === 1 ? 'tour.request.person' : 'tour.request.people');
+
+/** "about 350 m" / "khoảng 1,2 km": the distance rounded as `roundDistance` does, in the visitor's language. */
+export function formatDistanceIn(lang: Lang, m: number): string {
+  const { value, unit } = roundDistance(m);
+  const n = lang === 'vi' ? String(value).replace('.', ',') : String(value);
+  return t(lang, unit === 'km' ? 'distance.km' : 'distance.m', { n });
+}

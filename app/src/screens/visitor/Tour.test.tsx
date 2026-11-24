@@ -39,8 +39,12 @@ test('S8: a sent request is added to My requests and opens its page showing Pend
   await fillForm();
   await userEvent.click(screen.getByRole('button', { name: 'Send request' }));
   expect(lastBody('POST /api/bookings')).toEqual({ date: '2026-11-28', slot: '08:30', groupSize: 6, contactName: 'Linh', contact: '0901234567', dietNote: '' });
-  expect(await screen.findByText('Pending')).toBeInTheDocument();
+  // Wait for the request's own page. The Tour page lists the new request ("Pending") for a moment before the
+  // navigation, which React Router runs as a transition, replaces it; a bare findByText('Pending') could grab that chip.
+  const summary = (await screen.findByRole('heading', { name: 'Your request' })).closest('section')!;
+  expect(within(summary).getByText('Pending')).toBeInTheDocument();
   expect(screen.getByText('The association will confirm by phone or email.')).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'My requests' })).toBeNull();
   expect(useMyBookings.getState().ids).toEqual(['b1']);
   expect(useTourDraft.getState().draft.contactName).toBe('');
 });

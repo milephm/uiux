@@ -13,6 +13,16 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
+        // Map tiles the visitor has looked at, so the map still shows them offline. Nothing is fetched ahead.
+        runtimeCaching: [{
+          urlPattern: /^https:\/\/tile\.openstreetmap\.org\//,
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'osm-tiles',
+            expiration: { maxEntries: 400, maxAgeSeconds: 2592000 },
+            cacheableResponse: { statuses: [200] },
+          },
+        }],
       },
       manifest: {
         name: 'StreetBite',

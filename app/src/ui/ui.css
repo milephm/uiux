@@ -193,28 +193,12 @@
 /* FilterChips */
 .filter-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
-/* DistrictMap */
-.map {
-  position: relative; width: 100%; aspect-ratio: 1 / 1;
-  background: var(--surface); border: var(--outline); border-radius: var(--radius-card); overflow: hidden;
+/* LazyStallMap: the frame shown while the map code loads (StallMap.css styles the map itself). */
+.stall-map-wait {
+  width: 100%; aspect-ratio: 1 / 1;
+  background: var(--surface-warm); border: var(--outline); border-radius: var(--radius-card);
 }
-.map__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.map__street { fill: var(--surface-warm); }
-.map__street--thin { fill: var(--line-soft); opacity: 0.5; }
-.map__pin {
-  position: absolute; transform: translate(-50%, -50%);
-  display: inline-flex; align-items: center; justify-content: center; gap: 2px;
-  min-width: var(--touch-min); min-height: var(--touch-min);
-  padding: 0 var(--space-2);
-  border: var(--outline); border-radius: var(--radius-pill);
-  background: var(--surface); color: var(--ink);
-  font-size: var(--t-label); line-height: var(--t-label-lh); font-weight: var(--w-bold);
-  cursor: pointer;
-}
-.map__pin--open { border-color: var(--ok); }
-.map__pin--open svg { color: var(--ok); }
-.map__pin--on { background: var(--ink); color: var(--surface); }
-.map__pin--on svg { color: inherit; }
+.stall-map-wait--picker { aspect-ratio: 4 / 3; }
 .btn--link { display: flex; align-items: center; justify-content: center; gap: var(--space-2); text-decoration: none; text-align: center; }
 
 /* PillOption: a pill-shaped radio or checkbox; the real input fills the pill so the whole pill is the target. */

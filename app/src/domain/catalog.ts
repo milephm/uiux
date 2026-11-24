@@ -3,6 +3,8 @@ import { displayStatus, isOpenCandidate, latestUpdate } from './status';
 import { dietFit, isProfileEmpty, isSoldToday } from './diet';
 import { vnEpochDay } from './time';
 import { normalise } from './text';
+import { distanceM } from './geo';
+import type { LatLng } from './geo';
 
 export { normalise };
 
@@ -114,8 +116,8 @@ export function stallsOfDishes(stalls: Stall[], dishes: Dish[]): Stall[] {
   return stalls.filter((s) => dishes.some((d) => d.stallId === s.id));
 }
 
-/** Stalls ordered from nearest to farthest from `here` (a flat approximation is enough at district scale). */
-export function sortByDistance(stalls: Stall[], here: { lat: number; lng: number }): Stall[] {
-  const d = (s: Stall) => (here.lat - s.geo.lat) ** 2 + (here.lng - s.geo.lng) ** 2;
-  return [...stalls].sort((a, b) => d(a) - d(b));
+/** Stalls ordered from nearest to farthest from `here`. */
+export function sortByDistance(stalls: Stall[], here: LatLng): Stall[] {
+  const away = new Map(stalls.map((s) => [s.id, distanceM(here, s.geo)]));
+  return [...stalls].sort((a, b) => (away.get(a.id) ?? 0) - (away.get(b.id) ?? 0));
 }

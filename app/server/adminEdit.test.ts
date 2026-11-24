@@ -85,7 +85,7 @@ function newStall(number: number, extra: Partial<Stall> = {}): Omit<Stall, 'id'>
     number, name: 'Bún riêu Cô Nga', ownerTerm: 'cô',
     kind: { en: 'Crab noodle soup', vi: 'Bún riêu' }, art: 'bowl',
     landmark: { en: 'By the tree', vi: 'Cạnh gốc cây' },
-    pos: { x: 40, y: 40 }, geo: { lat: 21.03, lng: 105.85 },
+    geo: { lat: 21.03, lng: 105.85 },
     pattern: { opens: '06:00', usuallyEndsBy: '10:00', untilSoldOut: true },
     busyHours: [7], cashOnly: true, extras: [], allowOwnerPhotos: false, listed: true,
     dataConfirmedOn: '2026-11-20', ...extra,

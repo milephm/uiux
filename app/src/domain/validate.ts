@@ -94,7 +94,6 @@ const done = <T>(c: Checker, value: T): Validated<T> =>
 export function validateStall(input: unknown): Validated<Stall> {
   const c = new Checker();
   if (!isRec(input)) return { ok: false, errors: { _: 'Dữ liệu không hợp lệ.' } };
-  const pos = c.obj(input.pos, 'pos');
   const geo = c.obj(input.geo, 'geo');
   const pattern = c.obj(input.pattern, 'pattern');
   const busy = c.array(input.busyHours, 'busyHours', 24);
@@ -107,7 +106,6 @@ export function validateStall(input: unknown): Validated<Stall> {
     kind: c.bilingual(input.kind, 'kind'),
     art: c.oneOf(input.art, 'art', ARTS),
     landmark: c.bilingual(input.landmark, 'landmark'),
-    pos: { x: c.num(pos.x, 'pos.x', 0, 100), y: c.num(pos.y, 'pos.y', 0, 100) },
     geo: { lat: c.num(geo.lat, 'geo.lat', 20.9, 21.2), lng: c.num(geo.lng, 'geo.lng', 105.7, 106.0) },
     pattern: {
       opens: c.time(pattern.opens, 'pattern.opens'),

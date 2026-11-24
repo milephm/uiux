@@ -1,9 +1,11 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import type { AdminCorrection } from '../../shared/api';
 import { resetAllStores } from '../../state/reset';
 import { fixtureOverview, lastBody, mockApi, renderApp } from '../../test-utils';
+
+vi.mock('../../ui/StallMap');
 
 const NOW = '2026-11-23T17:30:00.000Z'; // 00:30 on 2026-11-24 in Vietnam
 const CONFLICT = 'Có người vừa sửa mục này. Tải lại trang rồi sửa tiếp.';
@@ -121,9 +123,34 @@ test('"Xác nhận hôm nay" sets the confirmation date to the Vietnam date of t
   await user.click(screen.getByRole('button', { name: 'Lưu' }));
   expect(await screen.findByText('Đã lưu.')).toBeInTheDocument();
   const stall = bodyOf('PUT /api/admin/stalls/s01').stall;
-  expect(stall).toMatchObject({ id: 's01', dataConfirmedOn: '2026-11-24', pos: o.stalls[0].pos });
+  expect(stall).toMatchObject({ id: 's01', dataConfirmedOn: '2026-11-24', geo: o.stalls[0].geo });
+  expect(stall).not.toHaveProperty('pos');
   expect(stall).not.toHaveProperty('hasPin');
   expect(stall).not.toHaveProperty('updatedAt');
+});
+
+test('the stall editor has a map above the lat/lng fields; tapping it fills them, and typing moves the mark', async () => {
+  const user = userEvent.setup();
+  const o = overview();
+  mockApi('GET /api/admin/overview', 200, o);
+  mockApi('PUT /api/admin/stalls/s01', 200, { stall: { ...o.stalls[0], updatedAt: '2026-11-24T00:00:00.000Z' } });
+  renderApp('/admin/stalls/s01');
+  const lat = await screen.findByLabelText('Vĩ độ');
+  const map = await screen.findByTestId('map');
+  expect(map.compareDocumentPosition(lat) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(within(map).getByText(`picked: ${String(o.stalls[0].geo.lat)}, ${String(o.stalls[0].geo.lng)}`)).toBeInTheDocument();
+  await user.click(within(map).getByRole('button', { name: 'Chạm vào bản đồ để đặt vị trí quán' }));
+  expect(lat).toHaveValue('21.0333');
+  expect(screen.getByLabelText('Kinh độ')).toHaveValue('105.8512');
+  await user.clear(lat);
+  await user.type(lat, '21.034');
+  expect(within(map).getByText('picked: 21.034, 105.8512')).toBeInTheDocument();
+  await user.clear(lat);
+  expect(within(map).getByText('picked: none')).toBeInTheDocument();
+  await user.type(lat, '21.0333');
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText('Đã lưu.')).toBeInTheDocument();
+  expect(bodyOf('PUT /api/admin/stalls/s01').stall).toMatchObject({ geo: { lat: 21.0333, lng: 105.8512 } });
 });
 
 test('the stall editor lists its dishes with "Sửa" and "Thêm món"', async () => {
@@ -172,7 +199,8 @@ test('"Thêm quán" creates a stall with the defaults: listed off, photos off', 
   expect(await screen.findByRole('heading', { name: 'Quán 20 – Bún ốc Cô Ba' })).toBeInTheDocument();
   expect(screen.getByText('Đã lưu.')).toBeInTheDocument();
   const stall = bodyOf('POST /api/admin/stalls').stall;
-  expect(stall).toMatchObject({ number: 20, name: 'Bún ốc Cô Ba', listed: false, allowOwnerPhotos: false, cashOnly: false, pos: { x: 50, y: 50 }, geo: { lat: 21.0335, lng: 105.8497 } });
+  expect(stall).toMatchObject({ number: 20, name: 'Bún ốc Cô Ba', listed: false, allowOwnerPhotos: false, cashOnly: false, geo: { lat: 21.0335, lng: 105.8497 } });
+  expect(stall).not.toHaveProperty('pos');
   expect(stall.pattern).toMatchObject({ opens: '06:00', usuallyEndsBy: '11:00' });
 });
 

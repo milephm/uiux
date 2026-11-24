@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { rotateStalls, searchDishes, sortByDistance } from '../../domain/catalog';
+import type { LatLng } from '../../domain/geo';
 import { useT } from '../../i18n';
 import { useAnyFilter, useFilteredDishes, useFilteredStalls, useFilters, useListedDishes, useListedStalls } from '../../state/useFilters';
 import { useNow } from '../../state/useNow';
+import { useOnline } from '../../state/useOnline';
 import { Button } from '../../ui/Button';
 import { DishCard } from '../../ui/DishCard';
-import { DistrictMap } from '../../ui/DistrictMap';
 import { FilterChips } from '../../ui/FilterChips';
+import { LazyStallMap } from '../../ui/LazyStallMap';
 import { StallRow } from '../../ui/StallRow';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Chip } from '../../ui/Chip';
@@ -18,7 +20,6 @@ import './visitor.css';
 type View = 'list' | 'map';
 const VIEWS: View[] = ['list', 'map'];
 type Sort = 'fair' | 'nearest';
-type Here = { lat: number; lng: number };
 
 const LOCATION_TIMEOUT_MS = 8000;
 
@@ -36,13 +37,14 @@ export default function Explore() {
   const tr = useT();
   const location = useLocation();
   const now = useNow();
+  const online = useOnline();
   const clear = useFilters((s) => s.clear);
   const anyFilter = useAnyFilter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [view, setView] = useState<View>('list');
   const [sort, setSort] = useState<Sort>('fair');
-  const [here, setHere] = useState<Here | null>(null);
+  const [here, setHere] = useState<LatLng | null>(null);
   const [locationOff, setLocationOff] = useState(false);
   const [locating, setLocating] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
@@ -131,7 +133,8 @@ export default function Explore() {
         {view === 'map' && (
           <div className="vis-list">
             <p className="vis-hint">{tr('explore.mapHint')}</p>
-            <DistrictMap stalls={pins} selectedId={selectedId} onSelect={setSelectedId} />
+            {!online && <p className="vis-hint" role="status">{tr('map.offline')}</p>}
+            <LazyStallMap stalls={pins} selectedId={selectedId} onSelect={setSelectedId} />
             {pins.length === 0 && <NoStalls clear={clear} />}
             {selected && <StallRow stall={selected} />}
           </div>
