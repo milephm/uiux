@@ -14,11 +14,29 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,woff2,png,svg}', 'photos/*-thumb.webp'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         // Map tiles the visitor has looked at, so the map still shows them offline. Nothing is fetched ahead.
         runtimeCaching: [{
+          // A large photo is fetched when its page is opened, then kept on the phone.
+          urlPattern: ({ sameOrigin, url }) => sameOrigin && /^\/photos\/.+-large\.webp$/.test(url.pathname),
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'photos',
+            expiration: { maxEntries: 200, maxAgeSeconds: 2592000 },
+            cacheableResponse: { statuses: [200] },
+          },
+        }, {
+          // A photo the association pointed to on another site.
+          urlPattern: ({ sameOrigin, request }) => !sameOrigin && request.destination === 'image',
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'photos-remote',
+            expiration: { maxEntries: 60, maxAgeSeconds: 2592000 },
+            cacheableResponse: { statuses: [0, 200] },
+          },
+        }, {
           urlPattern: /^https:\/\/tile\.openstreetmap\.org\//,
           handler: 'CacheFirst',
           options: {

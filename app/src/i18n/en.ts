@@ -12,6 +12,7 @@ export const en = {
   'err.contact': 'Enter a phone number or email.',
   'ui.back': 'Back',
   'ui.close': 'Close',
+  'photo.credit': 'Photo: {source}',
   'ui.stepper.dec': 'Decrease {label}',
   'ui.stepper.inc': 'Increase {label}',
   'fit.fits': 'Fits you',

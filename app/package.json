@@ -13,6 +13,7 @@
     "e2e:serve": "node e2e/setup.ts && wrangler pages dev dist --port 4173 --binding SEED=fixtures --persist-to .wrangler/e2e",
     "e2e": "npm run build && playwright test",
     "icons": "node scripts/make-icons.mjs",
+    "photos:fixtures": "node scripts/make-fixture-photos.ts",
     "admin:password": "node scripts/set-admin-password.ts"
   },
   "dependencies": {
@@ -45,6 +46,7 @@
     "@vitejs/plugin-react": "^6.1.2",
     "jsdom": "^31.0.1",
     "oxlint": "^1.90.0",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",

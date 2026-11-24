@@ -49,6 +49,7 @@
 
   /* StreetBite's own */
   --color-band: var(--band);
+  --color-art: var(--art);
   --color-ok: var(--ok);
   --color-ok-solid: var(--ok-solid);
   --color-ok-solid-foreground: var(--ok-solid-foreground);
@@ -81,6 +82,7 @@
   --popover: #FFFFFF;
   --popover-foreground: #1C1C1A;
   --band: #F4F3EF;
+  --art: #F9E3C4;
   --muted: #F4F3EF;
   --muted-foreground: #6B6A64;
   --secondary: #F4F3EF;
@@ -138,6 +140,7 @@
   --popover: #1F1F1D;
   --popover-foreground: #F2F1EC;
   --band: #1A1A18;
+  --art: #3A2E1E;
   --muted: #262624;
   --muted-foreground: #A8A69E;
   --secondary: #262624;
@@ -182,6 +185,7 @@
   --popover: #FFFFFF;
   --popover-foreground: #000000;
   --band: #FFFFFF;
+  --art: #FFFFFF;
   --muted: #FFFFFF;
   --muted-foreground: #333333;
   --secondary: #FFFFFF;

@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { FIXTURES } from './index';
 import { GUIDE } from '../data/guide';
 import { PRESETS, SUBSTANCES } from '../domain/substances';
@@ -53,4 +54,23 @@ test('review copy fixes in the data', () => {
   const meats = DISHES.find((d) => d.id === 'banh-mi-thap-cam')!.ingredients.find((i) => i.vi === 'giò chả và thịt lợn')!;
   expect(meats.en).toBe('pork sausage and sliced pork');
   expect(JSON.stringify(GUIDE)).toContain('Khăn ướt trên bàn có thể bị tính thêm tiền.');
+});
+
+test('every photo named in the fixtures is a file under public/', async () => {
+  const { existsSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const paths = [...STALLS, ...DISHES].flatMap((x) => (x.photo ? [x.photo.src, x.photo.thumb] : []));
+  expect(paths.length).toBeGreaterThan(0);
+  for (const p of paths) {
+    expect(p).toMatch(/^\/photos\//);
+    expect(existsSync(join(process.cwd(), 'public', p!)), p).toBe(true);
+  }
+});
+
+test('some fixtures have a photo and some have none, so both paths are covered', () => {
+  expect(STALLS.some((s) => s.photo) && STALLS.some((s) => !s.photo)).toBe(true);
+  expect(DISHES.some((d) => d.photo) && DISHES.some((d) => !d.photo)).toBe(true);
+  // s07 has no photo of its own; its dish has one.
+  expect(stallById('s07')!.photo).toBeUndefined();
+  expect(DISHES.find((d) => d.stallId === 's07')!.photo).toBeDefined();
 });

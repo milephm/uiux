@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { fixtureDish as dishById } from '../fixtures/lookup';
 import { fixtureStall as stallById } from '../fixtures/lookup';
 import { PRESETS } from '../domain/substances';
@@ -15,6 +15,8 @@ import { BusyChart } from './BusyChart';
 import { ConfirmBadge } from './ConfirmBadge';
 import { DishCard } from './DishCard';
 import { DishArt } from './DishArt';
+import { Photo } from './Photo';
+import type { Photo as PhotoData } from '../domain/types';
 import { FIXTURE_STALLS as STALLS } from '../fixtures/stalls';
 import { FIXTURE_DISHES as DISHES } from '../fixtures/dishes';
 import { StallRow } from './StallRow';
@@ -216,7 +218,7 @@ test('F7: every dish is drawn with its stall art; bánh cuốn is a plate, not a
     expect(stall.art).toBe(expected[stall.id]);
     for (const dish of DISHES.filter((d) => d.stallId === stall.id)) {
       const { container, unmount } = render(<DishArt dish={dish} />);
-      expect(container.querySelector(`.art--${expected[stall.id]}`)).not.toBeNull();
+      expect(container.querySelector(`[data-art="${expected[stall.id]}"]`)).not.toBeNull();
       unmount();
     }
   }
@@ -244,4 +246,93 @@ test('C11: Tab wraps inside an open sheet, in both directions', async () => {
   screen.getByRole('dialog').focus();
   await user.tab();
   expect(close).toHaveFocus();
+});
+
+describe('Photo', () => {
+  const PHOTO: PhotoData = {
+    src: '/photos/x-large.webp', thumb: '/photos/x-thumb.webp', width: 800, source: 'beFood', fetchedOn: '2026-11-24',
+  };
+  const fallback = <span data-testid="drawing" />;
+  const imgs = (c: HTMLElement) => [...c.querySelectorAll('img')];
+
+  test('without a photo it shows the fallback and no image', () => {
+    const { container } = wrap(<Photo photo={undefined} alt="Phở bò" size="thumb" fallback={fallback} />);
+    expect(screen.getByTestId('drawing')).toBeInTheDocument();
+    expect(imgs(container)).toHaveLength(0);
+  });
+
+  test('thumb size loads the thumbnail and names it', () => {
+    wrap(<Photo photo={PHOTO} alt="Phở bò" size="thumb" fallback={fallback} />);
+    const img = screen.getByRole('img', { name: 'Phở bò' });
+    expect(img).toHaveAttribute('src', '/photos/x-thumb.webp');
+    expect(screen.queryByTestId('drawing')).toBeNull();
+  });
+
+  test('thumb size uses the large address when there is no thumbnail', () => {
+    wrap(<Photo photo={{ ...PHOTO, thumb: undefined }} alt="Phở bò" size="thumb" fallback={fallback} />);
+    expect(screen.getByRole('img', { name: 'Phở bò' })).toHaveAttribute('src', '/photos/x-large.webp');
+  });
+
+  test('large size shows the thumbnail at once and the large image once it has loaded', () => {
+    const { container } = wrap(<Photo photo={PHOTO} alt="Phở bò" size="large" fallback={fallback} />);
+    expect(screen.getByRole('img', { name: 'Phở bò' })).toHaveAttribute('src', '/photos/x-thumb.webp');
+    const large = imgs(container).find((i) => i.getAttribute('src') === '/photos/x-large.webp')!;
+    fireEvent.load(large);
+    expect(screen.getByRole('img', { name: 'Phở bò' })).toHaveAttribute('src', '/photos/x-large.webp');
+    expect(imgs(container)).toHaveLength(1);
+  });
+
+  test('a large image that fails leaves the thumbnail; a thumbnail that fails too leaves the fallback', () => {
+    const { container } = wrap(<Photo photo={PHOTO} alt="Phở bò" size="large" fallback={fallback} />);
+    fireEvent.error(imgs(container).find((i) => i.getAttribute('src') === '/photos/x-large.webp')!);
+    expect(imgs(container).map((i) => i.getAttribute('src'))).toEqual(['/photos/x-thumb.webp']);
+    expect(screen.queryByTestId('drawing')).toBeNull();
+    fireEvent.error(screen.getByRole('img', { name: 'Phở bò' }));
+    expect(imgs(container)).toHaveLength(0);
+    expect(screen.getByTestId('drawing')).toBeInTheDocument();
+  });
+
+  test('a thumbnail that fails in a list leaves the fallback', () => {
+    const { container } = wrap(<Photo photo={PHOTO} alt="Phở bò" size="thumb" fallback={fallback} />);
+    fireEvent.error(screen.getByRole('img', { name: 'Phở bò' }));
+    expect(imgs(container)).toHaveLength(0);
+    expect(screen.getByTestId('drawing')).toBeInTheDocument();
+  });
+
+  test('a new photo starts again after an earlier one failed', () => {
+    const { rerender } = wrap(<Photo photo={PHOTO} alt="Phở bò" size="thumb" fallback={fallback} />);
+    fireEvent.error(screen.getByRole('img', { name: 'Phở bò' }));
+    const next = { ...PHOTO, src: '/photos/y-large.webp', thumb: '/photos/y-thumb.webp' };
+    rerender(<MemoryRouter><Photo photo={next} alt="Phở bò" size="thumb" fallback={fallback} /></MemoryRouter>);
+    expect(screen.getByRole('img', { name: 'Phở bò' })).toHaveAttribute('src', '/photos/y-thumb.webp');
+  });
+
+  test('a logo is shown whole; a photo fills its box', () => {
+    const { unmount } = wrap(<Photo photo={{ ...PHOTO, kind: 'logo' }} alt="Bami" size="thumb" fallback={fallback} />);
+    expect(screen.getByRole('img', { name: 'Bami' })).toHaveAttribute('data-fit', 'contain');
+    unmount();
+    wrap(<Photo photo={PHOTO} alt="Bami" size="thumb" fallback={fallback} />);
+    expect(screen.getByRole('img', { name: 'Bami' })).toHaveAttribute('data-fit', 'cover');
+  });
+
+  test('the credit names the source, only when asked for and only while a photo shows', () => {
+    const { unmount, container } = wrap(<Photo photo={PHOTO} alt="Phở bò" size="large" fallback={fallback} credit />);
+    expect(screen.getByText('Photo: beFood')).toBeInTheDocument();
+    for (const img of imgs(container)) fireEvent.error(img);
+    expect(screen.queryByText('Photo: beFood')).toBeNull();
+    unmount();
+    wrap(<Photo photo={PHOTO} alt="Phở bò" size="large" fallback={fallback} />);
+    expect(screen.queryByText('Photo: beFood')).toBeNull();
+  });
+
+  test('the credit is worded in Vietnamese too', () => {
+    useSettings.getState().setLang('vi');
+    wrap(<Photo photo={PHOTO} alt="Phở bò" size="large" fallback={fallback} credit />);
+    expect(screen.getByText('Ảnh: beFood')).toBeInTheDocument();
+  });
+});
+
+test('a stall can be drawn from its art alone', () => {
+  const { container } = render(<DishArt art="glass" />);
+  expect(container.querySelector('[data-art="glass"]')).not.toBeNull();
 });

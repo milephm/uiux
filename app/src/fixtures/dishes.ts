@@ -1,4 +1,5 @@
 import type { Dish, OrderOption } from '../domain/types';
+import { fixturePhoto } from './photos';
 
 const CONFIRMED = '2026-11-12';
 
@@ -281,4 +282,4 @@ const BASE_DISHES: Omit<Dish, 'listed'>[] = [
   },
 ];
 
-export const FIXTURE_DISHES: Dish[] = BASE_DISHES.map((d) => ({ ...d, listed: true }));
+export const FIXTURE_DISHES: Dish[] = BASE_DISHES.map((d) => ({ ...d, listed: true, ...fixturePhoto(d.id) }));

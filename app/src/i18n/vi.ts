@@ -14,6 +14,7 @@ export const vi: Record<keyof typeof en, string> = {
   'err.contact': 'Nhập số điện thoại hoặc email.',
   'ui.back': 'Quay lại',
   'ui.close': 'Đóng',
+  'photo.credit': 'Ảnh: {source}',
   'ui.stepper.dec': 'Giảm {label}',
   'ui.stepper.inc': 'Tăng {label}',
   'fit.fits': 'Hợp với bạn',

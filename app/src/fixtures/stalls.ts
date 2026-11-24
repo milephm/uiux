@@ -1,9 +1,10 @@
 import type { Stall } from '../domain/types';
+import { fixturePhoto } from './photos';
 
 const CONFIRMED = '2026-11-12';
 const TISSUE = { en: 'Wet tissue 2k', vi: 'Khăn ướt 2k' };
 
-export const FIXTURE_STALLS: Stall[] = [
+const BASE_STALLS: Stall[] = [
   {
     id: 's01', number: 1, name: 'Phở Cô Hồng', ownerTerm: 'cô',
     kind: { en: 'Beef noodle soup', vi: 'Phở bò' },
@@ -77,3 +78,5 @@ export const FIXTURE_STALLS: Stall[] = [
     cashOnly: true, extras: [], allowOwnerPhotos: true, listed: true, dataConfirmedOn: CONFIRMED,
   },
 ];
+
+export const FIXTURE_STALLS: Stall[] = BASE_STALLS.map((s) => ({ ...s, ...fixturePhoto(s.id) }));
