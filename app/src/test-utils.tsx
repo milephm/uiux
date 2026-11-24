@@ -66,3 +66,28 @@ export function setOnline(online: boolean): void {
   Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => online });
   window.dispatchEvent(new Event(online ? 'online' : 'offline'));
 }
+
+const apiAnswers = new Map<string, { status: number; body: unknown }>();
+let apiMock: Mock<typeof fetch> | null = null;
+
+/** Answers `fetch` for one route like `'GET /api/vendor/me'` with a JSON body; routes not set fail like a dead network. */
+export function mockApi(route: string, status: number, body: unknown): Mock<typeof fetch> {
+  if (apiMock === null || fetch !== apiMock) {
+    apiAnswers.clear();
+    apiMock = stubFetch();
+    apiMock.mockImplementation((input, init) => {
+      const key = `${init?.method ?? 'GET'} ${String(input)}`;
+      const answer = apiAnswers.get(key);
+      if (!answer) return Promise.reject(new TypeError(`No mock for ${key}`));
+      return Promise.resolve(new Response(JSON.stringify(answer.body), { status: answer.status, headers: { 'Content-Type': 'application/json' } }));
+    });
+  }
+  apiAnswers.set(route, { status, body });
+  return apiMock;
+}
+
+/** The parsed JSON body of the latest request to `route` made through `mockApi`, or undefined. */
+export function lastBody(route: string): unknown {
+  const call = apiMock?.mock.calls.filter(([input, init]) => `${init?.method ?? 'GET'} ${String(input)}` === route).at(-1);
+  return typeof call?.[1]?.body === 'string' ? JSON.parse(call[1].body) as unknown : undefined;
+}

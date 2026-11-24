@@ -3,6 +3,7 @@ import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { Env } from './env';
 import { ApiError, fail } from './http';
 import { publicRoutes } from './routes/public';
+import { vendorRoutes } from './routes/vendor';
 
 export const app = new Hono<{ Bindings: Env }>().basePath('/api');
 
@@ -39,3 +40,4 @@ app.notFound((c) =>
 
 app.get('/health', (c) => c.json({ ok: true }));
 app.route('/', publicRoutes);
+app.route('/', vendorRoutes);

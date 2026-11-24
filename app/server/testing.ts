@@ -2,7 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getPlatformProxy } from 'wrangler';
 import { app } from './app';
+import { setPin } from './auth';
 import type { Env } from './env';
+import { ensureSeeded } from './seed';
 
 const MIGRATIONS_DIR = join(process.cwd(), 'migrations');
 
@@ -49,4 +51,16 @@ export function call(env: Env, method: string, path: string, opts: CallOptions =
     body = typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body);
   }
   return Promise.resolve(app.request('http://test.local' + path, { method, headers, body }, env));
+}
+
+/** Sets the stall's PIN, signs in with it and returns the `Cookie` header value for later calls. */
+export async function signInVendor(env: Env, stallId: string, pin = '482913'): Promise<string> {
+  await ensureSeeded(env);
+  await setPin(env.DB, stallId, pin);
+  const stall = await env.DB.prepare('SELECT number FROM stalls WHERE id = ?').bind(stallId).first<{ number: number }>();
+  if (!stall) throw new Error(`no stall ${stallId}`);
+  const res = await call(env, 'POST', '/api/vendor/login', { body: { stallNumber: stall.number, pin } });
+  const setCookie = res.headers.get('Set-Cookie');
+  if (res.status !== 200 || !setCookie) throw new Error(`vendor sign-in failed: ${res.status}`);
+  return setCookie.split(';')[0];
 }

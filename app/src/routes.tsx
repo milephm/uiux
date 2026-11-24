@@ -13,6 +13,7 @@ import TourPage from './screens/visitor/TourPage';
 import TourRequestPage from './screens/visitor/TourRequestPage';
 import GuidePage from './screens/visitor/GuidePage';
 import VendorSim from './screens/sim/VendorSim';
+import VendorPage from './screens/vendor/VendorPage';
 import AdminStalls from './screens/admin/AdminStalls';
 import AdminCorrections from './screens/admin/AdminCorrections';
 import AdminBookings from './screens/admin/AdminBookings';
@@ -39,6 +40,7 @@ const screens: Record<string, ReactElement> = {
   '/tour/requests/:requestId': <TourRequestPage />,
   '/guide': <GuidePage />,
   '/sim/vendor': <VendorSim />,
+  '/vendor': <VendorPage />,
   '/admin': <AdminStalls />,
   '/admin/corrections': <AdminCorrections />,
   '/admin/bookings': <AdminBookings />,
@@ -58,12 +60,12 @@ export function normalizePath(pathname: string): string {
 
 /**
  * Doc 03 §2: the bottom bar is on every visitor page except the two vendor cards, first-launch
- * Safety Profile, the vendor simulator and the back office. `active` is the tab to mark, or null.
+ * Safety Profile, the vendor page, the vendor simulator and the back office. `active` is the tab to mark, or null.
  */
 export function bottomBarFor(rawPath: string, onboarded: boolean, cameFrom = '/explore'): { active: string | null } | null {
   const pathname = normalizePath(rawPath);
   const inArea = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
-  if (inArea('/order/card') || inArea('/diet-card') || inArea('/sim') || inArea('/admin')) return null;
+  if (inArea('/order/card') || inArea('/diet-card') || inArea('/sim') || inArea('/vendor') || inArea('/admin')) return null;
   if (pathname === '/welcome') return onboarded ? { active: null } : null;
   if (TAB_PATHS.includes(pathname)) return { active: pathname };
   if (inArea('/stall') || inArea('/dish')) return { active: cameFrom };

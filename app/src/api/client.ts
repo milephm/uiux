@@ -1,4 +1,5 @@
-import type { ApiErrorBody, Snapshot } from '../shared/api';
+import type { Stall, StatusUpdate } from '../domain/types';
+import type { ApiErrorBody, Snapshot, ThreadMessage, VendorMe } from '../shared/api';
 
 /** A failed API call. `code` is the server's error code, or `network` when no JSON answer came back. */
 export class ApiFailure extends Error {
@@ -59,3 +60,10 @@ export async function fetchSnapshot(etag: string | null): Promise<{ snapshot: Sn
   const snapshot = await readJsonBody(res) as Snapshot;
   return { snapshot, etag: res.headers.get('ETag') ?? `"v${String(snapshot.version)}"` };
 }
+
+export const vendorMe = (): Promise<VendorMe> => api<VendorMe>('GET', '/api/vendor/me');
+export const vendorLogin = (stallNumber: number, pin: string): Promise<{ stall: Stall }> =>
+  api<{ stall: Stall }>('POST', '/api/vendor/login', { stallNumber, pin });
+export const vendorSend = (text: string): Promise<{ reply: string; message: ThreadMessage; latest: StatusUpdate | null }> =>
+  api<{ reply: string; message: ThreadMessage; latest: StatusUpdate | null }>('POST', '/api/vendor/messages', { text });
+export const vendorLogout = (): Promise<unknown> => api<unknown>('POST', '/api/vendor/logout');

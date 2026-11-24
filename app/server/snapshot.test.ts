@@ -7,6 +7,7 @@ import type { Env } from './env';
 import { ensureSeeded } from './seed';
 import { call, makeTestEnv } from './testing';
 import type { Snapshot } from '../src/shared/api';
+import { FIXTURES } from '../src/fixtures';
 
 let env: Env;
 let dispose: () => Promise<void>;
@@ -29,6 +30,14 @@ test('the first request seeds an empty database and returns the listed fixtures'
   expect(Math.abs(Date.parse(snap.serverNow) - Date.now())).toBeLessThan(5000);
   expect(snap.entrance).toEqual({ lat: 21.0318, lng: 105.8523 });
   expect(res.headers.get('ETag')).toBe('"v1"');
+});
+test('dishes come in seed order, not sorted by id; stalls by number', async () => {
+  const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
+  const seedOrder = FIXTURES.dishes.filter((d) => d.listed).map((d) => d.id);
+  expect(snap.dishes.map((d) => d.id)).toEqual(seedOrder);
+  expect(seedOrder).not.toEqual([...seedOrder].sort());
+  const numbers = snap.stalls.map((s) => s.number);
+  expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
 });
 test('a matching If-None-Match gets 304 with no body', async () => {
   await call(env, 'GET', '/api/snapshot');

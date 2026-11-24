@@ -1,0 +1,155 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, expect, test } from 'vitest';
+import { fixtureStall } from '../../fixtures/lookup';
+import type { ThreadMessage, VendorMe } from '../../shared/api';
+import { resetAllStores } from '../../state/reset';
+import { useCatalog } from '../../state/catalog';
+import { lastBody, mockApi, renderApp, setOnline } from '../../test-utils';
+
+const NOW = '2026-11-23T00:40:00.000Z'; // 07:40 in Ho Chi Minh City
+const unauthorized = (message = 'Cần đăng nhập.') => ({ error: { code: 'unauthorized', message } });
+
+function me(thread: ThreadMessage[] = []): VendorMe {
+  const stall = fixtureStall('s05');
+  if (!stall) throw new Error('fixture s05 missing');
+  return { stall, thread, latest: null, serverNow: NOW, demoNow: NOW };
+}
+const REPLY = 'Đã ghi: HẾT HÀNG lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại.';
+const soldOut = {
+  reply: REPLY,
+  message: { id: 'm1', stallId: 's05', channel: 'web', text: '2', reply: REPLY, at: NOW } satisfies ThreadMessage,
+  latest: { stallId: 's05', status: 'sold_out', at: NOW, source: 'vendor' },
+};
+
+beforeEach(() => {
+  localStorage.clear();
+  resetAllStores();
+});
+
+test('?stall=5 fills the stall number; a wrong PIN shows the server message', async () => {
+  const user = userEvent.setup();
+  mockApi('GET /api/vendor/me', 401, unauthorized());
+  mockApi('POST /api/vendor/login', 401, unauthorized('Số quán hoặc mã PIN chưa đúng.'));
+  renderApp('/vendor?stall=5');
+  expect(await screen.findByLabelText('Số quán')).toHaveValue('5');
+  expect(screen.getByRole('heading', { name: 'Dành cho chủ quán' })).toBeInTheDocument();
+  expect(screen.getByText('Chưa có mã? Hỏi Hội.')).toBeInTheDocument();
+  await user.type(screen.getByLabelText('Mã PIN'), '000000');
+  await user.click(screen.getByRole('button', { name: 'Vào' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Số quán hoặc mã PIN chưa đúng.');
+  expect(lastBody('POST /api/vendor/login')).toEqual({ stallNumber: 5, pin: '000000' });
+});
+
+test('signing in shows the stall, its status line and the three keys', async () => {
+  const user = userEvent.setup();
+  mockApi('GET /api/vendor/me', 401, unauthorized());
+  mockApi('POST /api/vendor/login', 200, { stall: me().stall });
+  renderApp('/vendor?stall=5');
+  await user.type(await screen.findByLabelText('Mã PIN'), '123456');
+  mockApi('GET /api/vendor/me', 200, me());
+  await user.click(screen.getByRole('button', { name: 'Vào' }));
+  expect(await screen.findByRole('heading', { name: '#5 Cơm chay Chị Mai' })).toBeInTheDocument();
+  expect(screen.getByText('Khách đang thấy:')).toBeInTheDocument();
+  expect(screen.getByText('Thường nghỉ giờ này')).toBeInTheDocument();
+  expect(screen.getByRole('log')).toBeInTheDocument();
+  for (const [key, caption] of [['1', 'Mở hàng'], ['2', 'Hết hàng'], ['3', 'Nghỉ']]) {
+    expect(screen.getByRole('button', { name: key })).toHaveAccessibleDescription(caption);
+  }
+});
+
+test('signed in: tapping 2 sends "2", shows the reply and the new status line', async () => {
+  const user = userEvent.setup();
+  mockApi('GET /api/vendor/me', 200, me());
+  mockApi('POST /api/vendor/messages', 200, soldOut);
+  renderApp('/vendor');
+  await user.click(await screen.findByRole('button', { name: '2' }));
+  expect(await screen.findByText(/Đã ghi: HẾT HÀNG lúc/)).toBeInTheDocument();
+  expect(screen.getByText(/^Hết hàng · cập nhật/)).toBeInTheDocument();
+  expect(lastBody('POST /api/vendor/messages')).toEqual({ text: '2' });
+});
+
+test('free text is sent from the field and the field is cleared', async () => {
+  const user = userEvent.setup();
+  mockApi('GET /api/vendor/me', 200, me());
+  mockApi('POST /api/vendor/messages', 200, { ...soldOut, message: { ...soldOut.message, text: 'hết rồi ạ' } });
+  renderApp('/vendor');
+  await user.type(await screen.findByLabelText('Soạn tin nhắn'), 'hết rồi ạ');
+  await user.click(screen.getByRole('button', { name: 'Gửi' }));
+  expect(await screen.findByText(/Đã ghi: HẾT HÀNG lúc/)).toBeInTheDocument();
+  expect(lastBody('POST /api/vendor/messages')).toEqual({ text: 'hết rồi ạ' });
+  expect(screen.getByLabelText('Soạn tin nhắn')).toHaveValue('');
+});
+
+test('a 401 while sending returns to the sign-in form and keeps the typed text', async () => {
+  const user = userEvent.setup();
+  mockApi('GET /api/vendor/me', 200, me());
+  mockApi('POST /api/vendor/messages', 401, unauthorized('Hết phiên, vui lòng vào lại.'));
+  renderApp('/vendor');
+  await user.type(await screen.findByLabelText('Soạn tin nhắn'), 'hết rồi');
+  await user.click(screen.getByRole('button', { name: 'Gửi' }));
+  expect(await screen.findByRole('button', { name: 'Vào' })).toBeInTheDocument();
+  expect(screen.getByRole('alert')).toHaveTextContent('Hết phiên, vui lòng vào lại.');
+  expect(screen.getByLabelText('Số quán')).toHaveValue('5');
+  mockApi('POST /api/vendor/login', 200, { stall: me().stall });
+  await user.type(screen.getByLabelText('Mã PIN'), '123456');
+  await user.click(screen.getByRole('button', { name: 'Vào' }));
+  expect(await screen.findByLabelText('Soạn tin nhắn')).toHaveValue('hết rồi');
+});
+
+test('offline: the send controls are disabled and the line says so', async () => {
+  mockApi('GET /api/vendor/me', 200, me());
+  renderApp('/vendor');
+  await screen.findByRole('button', { name: '1' });
+  setOnline(false);
+  expect(await screen.findByText('Không có mạng. Tin nhắn chưa gửi được.')).toBeInTheDocument();
+  for (const name of ['1', '2', '3', 'Gửi']) expect(screen.getByRole('button', { name })).toBeDisabled();
+  expect(screen.getByLabelText('Soạn tin nhắn')).toBeDisabled();
+});
+
+test('Thoát signs out and shows the form', async () => {
+  const user = userEvent.setup();
+  mockApi('GET /api/vendor/me', 200, me());
+  mockApi('POST /api/vendor/logout', 200, { ok: true });
+  renderApp('/vendor');
+  await user.click(await screen.findByRole('button', { name: 'Thoát' }));
+  expect(await screen.findByRole('button', { name: 'Vào' })).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledWith('/api/vendor/logout', expect.objectContaining({ method: 'POST' }));
+});
+
+test('a failed logout (500) keeps the vendor signed in and shows the error', async () => {
+  const user = userEvent.setup();
+  mockApi('GET /api/vendor/me', 200, me());
+  mockApi('POST /api/vendor/logout', 500, { error: { code: 'invalid', message: 'Máy chủ gặp lỗi.' } });
+  renderApp('/vendor');
+  await user.click(await screen.findByRole('button', { name: 'Thoát' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Máy chủ gặp lỗi.');
+  expect(screen.getByLabelText('Soạn tin nhắn')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Vào' })).not.toBeInTheDocument();
+});
+
+test('a logout that does not reach the server keeps the vendor signed in and shows an error', async () => {
+  const user = userEvent.setup();
+  mockApi('GET /api/vendor/me', 200, me());
+  renderApp('/vendor'); // no answer is set for the logout route: the request fails like a dead network
+  await user.click(await screen.findByRole('button', { name: 'Thoát' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Chưa làm được. Thử lại sau.');
+  expect(screen.getByLabelText('Soạn tin nhắn')).toBeInTheDocument();
+});
+
+test('a 401 on logout still returns to the sign-in form', async () => {
+  const user = userEvent.setup();
+  mockApi('GET /api/vendor/me', 200, me());
+  mockApi('POST /api/vendor/logout', 401, unauthorized());
+  renderApp('/vendor');
+  await user.click(await screen.findByRole('button', { name: 'Thoát' }));
+  expect(await screen.findByRole('button', { name: 'Vào' })).toBeInTheDocument();
+});
+
+test('the page has no bottom bar and does not need a catalog snapshot', async () => {
+  mockApi('GET /api/vendor/me', 200, me());
+  renderApp('/vendor');
+  await screen.findByRole('button', { name: '1' });
+  expect(useCatalog.getState().snapshot).toBeNull();
+  expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+});

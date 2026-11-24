@@ -7,7 +7,8 @@ export async function buildSnapshot(db: D1Database): Promise<Snapshot> {
   const [version, stallRows, dishRows, updates, entrance, demoNow] = await Promise.all([
     db.prepare("SELECT value FROM settings WHERE key = 'data_version'").first<{ value: string }>(),
     db.prepare('SELECT doc FROM stalls ORDER BY number').all<{ doc: string }>(),
-    db.prepare('SELECT doc FROM dishes ORDER BY id').all<{ doc: string }>(),
+    // Seed order, which the app's tie-breaks rely on.
+    db.prepare('SELECT doc FROM dishes ORDER BY rowid').all<{ doc: string }>(),
     latestUpdates(db),
     db.prepare("SELECT value FROM settings WHERE key = 'entrance'").first<{ value: string }>(),
     getDemoNow(db),
