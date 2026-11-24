@@ -67,7 +67,7 @@ export async function signInAdmin(page: Page): Promise<void> {
   await page.getByLabel('Tên đăng nhập').fill(ADMIN.username);
   await page.getByLabel('Mật khẩu').fill(ADMIN.password);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
-  await expect(page.getByRole('heading', { name: 'Hội – Tổng quan các quán' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Quán' })).toBeVisible();
 }
 
 /** First launch: either pick a diet preset and save, or skip. Ends on Home. */

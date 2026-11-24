@@ -69,10 +69,10 @@ test('after sign-in the stalls table comes from the overview', async () => {
     stalls: base.stalls.map((s) => (s.id === 's02' ? { ...s, name: 'Bánh mì Đổi Tên', listed: false } : s)),
   });
   await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
-  expect(await screen.findByRole('heading', { name: 'Hội – Tổng quan các quán' })).toBeInTheDocument();
-  const rows = screen.getAllByRole('row').slice(1);
-  expect(rows).toHaveLength(8);
-  expect(screen.getByRole('row', { name: /Bánh mì Đổi Tên/ })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Quán' })).toBeInTheDocument();
+  const cards = within(screen.getByRole('list', { name: 'Danh sách các quán' })).getAllByRole('link');
+  expect(cards).toHaveLength(8);
+  expect(screen.getByRole('link', { name: /Bánh mì Đổi Tên/ })).toBeInTheDocument();
   expect(lastBody('POST /api/admin/login')).toEqual({ username: 'hoi', password: 'test-password' });
 });
 
@@ -80,7 +80,7 @@ test('signed in, /admin/login goes to the overview', async () => {
   mockApi('GET /api/admin/overview', 200, overview());
   await act(async () => { await useAdmin.getState().refresh(); });
   renderApp('/admin/login');
-  expect(await screen.findByRole('heading', { name: 'Hội – Tổng quan các quán' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Quán' })).toBeInTheDocument();
 });
 
 test('a pending correction offers "Sửa và duyệt" linking to the dish editor with ?correction=', async () => {
@@ -108,7 +108,7 @@ test('"Từ chối" posts rejected and shows "Đã từ chối" with "Hoàn tác
   renderApp('/admin/corrections');
   await user.click(await screen.findByRole('button', { name: 'Từ chối' }));
   expect(lastBody('POST /api/admin/corrections/c1')).toEqual({ status: 'rejected' });
-  expect(await screen.findByText('Đã từ chối')).toHaveClass('adm-outcome--no');
+  expect(await screen.findByText('Đã từ chối')).toBeInTheDocument();
   expect(screen.getAllByRole('button', { name: 'Hoàn tác' })).toHaveLength(1);
   const approvedItem = screen.getByText('Giá 50k').closest('li')!;
   expect(within(approvedItem).getByText('Đã duyệt')).toBeInTheDocument();
@@ -164,7 +164,7 @@ test('the navigation has Zalo (giả lập), Công cụ and "Đăng xuất", whi
   const nav = await screen.findByRole('navigation', { name: 'Hội' });
   expect(within(nav).getByRole('link', { name: 'Zalo (giả lập)' })).toHaveAttribute('href', '/admin/zalo');
   expect(within(nav).getByRole('link', { name: 'Công cụ' })).toHaveAttribute('href', '/admin/tools');
-  await user.click(within(nav).getByRole('button', { name: 'Đăng xuất' }));
+  await user.click(screen.getByRole('button', { name: 'Đăng xuất' }));
   expect(await screen.findByRole('heading', { name: 'Hội – Đăng nhập' })).toBeInTheDocument();
   expect(useAdmin.getState()).toMatchObject({ status: 'out', overview: null });
   // A POST must carry a JSON body, or the server refuses it.
@@ -179,7 +179,7 @@ test('a sign-out the server did not take keeps the user signed in', async () => 
   renderApp('/admin');
   await user.click(await screen.findByRole('button', { name: 'Đăng xuất' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Chưa làm được. Thử lại sau.');
-  expect(screen.getByRole('heading', { name: 'Hội – Tổng quan các quán' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Quán' })).toBeInTheDocument();
   expect(useAdmin.getState().status).toBe('in');
 });
 
@@ -206,27 +206,16 @@ test('an overview that cannot be loaded offers to try again', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Chưa tải được dữ liệu. Thử lại sau.');
   mockApi('GET /api/admin/overview', 200, overview());
   await user.click(screen.getByRole('button', { name: 'Thử lại' }));
-  expect(await screen.findByRole('heading', { name: 'Hội – Tổng quan các quán' })).toBeInTheDocument();
-  await waitFor(() => { expect(screen.getAllByRole('row')).toHaveLength(9); });
+  expect(await screen.findByRole('heading', { name: 'Quán' })).toBeInTheDocument();
+  await waitFor(() => { expect(within(screen.getByRole('list', { name: 'Danh sách các quán' })).getAllByRole('link')).toHaveLength(8); });
 });
 
 // Moved from the retired Service.test.tsx: back-office cases no other admin test covered.
-test('the stalls table puts the oldest confirmation first and flags data older than 30 days', async () => {
+// (The order of the stalls and the "Cần kiểm tra" flag are covered in AdminStalls.test.tsx.)
+test('the Vietnamese-only screens announce a Vietnamese back control', async () => {
   mockApi('GET /api/admin/overview', 200, overview());
-  renderApp('/admin');
-  await screen.findByRole('table');
-  const rows = screen.getAllByRole('row').slice(1);
-  expect(rows[0]).toHaveTextContent('Xôi Bà Lan');
-  expect(rows[0]).toHaveTextContent('Cần kiểm tra');
-  expect(rows[1]).not.toHaveTextContent('Cần kiểm tra');
-});
-
-test('the stalls table has its columns in order, and the Vietnamese-only screen announces a Vietnamese back control', async () => {
-  mockApi('GET /api/admin/overview', 200, overview());
-  renderApp('/admin');
-  const headers = (await screen.findAllByRole('columnheader')).map((h) => h.textContent);
-  expect(headers).toEqual(['Số', 'Quán', 'Xác nhận lần cuối', 'Trạng thái hiện tại', 'Báo trạng thái hôm nay', 'Hiển thị', 'Sửa']);
-  expect(screen.getByRole('button', { name: 'Quay lại' })).toBeInTheDocument();
+  renderApp('/admin/stalls/s01');
+  expect(await screen.findByRole('button', { name: 'Quay lại' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
 });
 

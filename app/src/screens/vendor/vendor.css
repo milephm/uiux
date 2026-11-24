@@ -1,8 +1,0 @@
-/* The vendor page (Vietnamese only). Builds on the thread, quick-key and compose styles of admin.css. Tokens only. */
-.vendor { font-size: max(18px, var(--t-body)); }
-.vendor-signin { display: flex; flex-direction: column; gap: var(--space-4); }
-.vendor-error { color: var(--primary); font-weight: var(--w-bold); }
-.vendor-offline { font-weight: var(--w-bold); color: var(--ink); background: var(--surface-warm); border-radius: var(--radius-control); padding: var(--space-3); }
-.vendor-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.vendor-bar .screen-header { flex: 1; }
-.vendor-pair { display: flex; flex-direction: column; gap: var(--space-2); }

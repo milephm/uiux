@@ -1,0 +1,127 @@
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { ChevronLeft, LogOut } from 'lucide-react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useAdmin } from '../../state/admin';
+import { cn } from '@/lib/utils';
+import { useWide } from './useWide';
+
+const badge = 'min-w-5 rounded-full bg-primary px-1.5 text-center text-xs leading-5 font-bold text-primary-foreground';
+
+/** The back-office pages, with the number of items waiting on the two that have a queue. */
+function NavLinks({ wide }: { wide: boolean }) {
+  const corrections = useAdmin((s) => s.overview?.corrections.filter((c) => c.status === 'pending').length ?? 0);
+  const bookings = useAdmin((s) => s.overview?.bookings.filter((b) => b.status === 'pending').length ?? 0);
+  const items: { to: string; label: string; end: boolean; waiting?: number }[] = [
+    { to: '/admin', label: 'Quán', end: true },
+    { to: '/admin/corrections', label: 'Góp ý sửa', end: false, waiting: corrections },
+    { to: '/admin/bookings', label: 'Đặt tour', end: false, waiting: bookings },
+    { to: '/admin/zalo', label: 'Zalo (giả lập)', end: false },
+    { to: '/admin/tools', label: 'Công cụ', end: false },
+  ];
+  return (
+    <nav aria-label="Hội" className={wide ? 'flex flex-col gap-0.5' : '-mx-4 flex gap-5 overflow-x-auto px-4 [scrollbar-width:none]'}>
+      {items.map((i) => (
+        <NavLink key={i.to} to={i.to} end={i.end}
+          {...(i.waiting === undefined ? {} : { 'aria-label': `${i.label} (${String(i.waiting)})` })}
+          className={cn('flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold whitespace-nowrap text-muted-foreground no-underline',
+            wide
+              ? 'justify-between rounded-xl px-3 aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-bold aria-[current=page]:text-sidebar-accent-foreground sun:aria-[current=page]:border-2 sun:aria-[current=page]:border-foreground'
+              : 'aria-[current=page]:font-bold aria-[current=page]:text-primary aria-[current=page]:shadow-[inset_0_-3px_0_var(--primary)]')}>
+          {i.label}
+          {i.waiting !== undefined && i.waiting > 0 && <span className={badge} aria-hidden="true">{i.waiting}</span>}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+function SignOut({ wide }: { wide: boolean }) {
+  const logout = useAdmin((s) => s.logout);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const signOut = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await logout();
+    } catch {
+      setError('Chưa làm được. Thử lại sau.');
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <button type="button" disabled={busy} onClick={() => { void signOut(); }}
+        className={cn('inline-flex min-h-11 items-center gap-2 rounded-xl text-sm font-semibold text-muted-foreground disabled:opacity-50',
+          wide ? 'px-3' : 'px-1')}>
+        <LogOut size={18} aria-hidden="true" />Đăng xuất
+      </button>
+      {error && <p role="alert" className="text-sm font-bold text-primary">{error}</p>}
+    </>
+  );
+}
+
+/**
+ * The frame around every signed-in back-office page (Vietnamese only).
+ * On a wide screen: a fixed sidebar. On a phone: the title, then the pages as a row of tabs.
+ * `actions` sit beside the title. `back`: a link back to the page this one was opened from.
+ */
+export function AdminShell({ title, actions, back, children }: {
+  title: string; actions?: ReactNode; back?: boolean; children: ReactNode;
+}) {
+  const wide = useWide();
+  const navigate = useNavigate();
+  const first = useLocation().key === 'default';
+  const heading = (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-1">
+        {back && (
+          <button type="button" aria-label="Quay lại" onClick={() => (first ? navigate('/admin') : navigate(-1))}
+            className="-ml-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-band">
+            <ChevronLeft size={24} aria-hidden="true" />
+          </button>
+        )}
+        <h1 className="text-2xl leading-tight font-extrabold tracking-tight">{title}</h1>
+      </div>
+      {actions}
+    </div>
+  );
+
+  if (wide) {
+    return (
+      <div lang="vi" className="flex min-h-dvh bg-band">
+        <aside data-testid="admin-sidebar"
+          className="sticky top-0 flex h-dvh w-56 shrink-0 flex-col gap-4 border-r border-sidebar-border bg-sidebar p-3 text-sidebar-foreground sun:border-r-2">
+          <Link to="/admin" className="px-3 pt-2 text-foreground no-underline">
+            <span className="block text-lg font-extrabold tracking-tight">StreetBite</span>
+            <span className="block text-xs text-muted-foreground">Hội ẩm thực phường</span>
+          </Link>
+          <NavLinks wide />
+          <div className="mt-auto flex flex-col gap-1"><SignOut wide /></div>
+        </aside>
+        <main className="min-w-0 flex-1 px-6 py-5">
+          <div className="mx-auto flex max-w-[68.75rem] flex-col gap-4">
+            {heading}
+            {children}
+          </div>
+        </main>
+      </div>
+    );
+  }
+  return (
+    <div lang="vi" className="min-h-dvh bg-band">
+      <header className="flex flex-col gap-1 border-b border-border bg-card px-4 pt-3 sun:border-b-2">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs font-semibold text-muted-foreground">StreetBite · Hội ẩm thực phường</p>
+          <SignOut wide={false} />
+        </div>
+        <NavLinks wide={false} />
+      </header>
+      <main className="flex flex-col gap-4 px-4 pt-4 pb-8">
+        {heading}
+        {children}
+      </main>
+    </div>
+  );
+}
