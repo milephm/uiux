@@ -13,13 +13,15 @@ The demo data is 12 real places in Hanoi's Old Quarter. Their names, addresses, 
 
 The MVP runs at `https://streetbite.pages.dev` (since 24 Nov 2026). The prototype it replaced is still reachable at `https://cabdfc66.streetbite.pages.dev` and as git tag `prototype-v1`; the usability-test kit in `docs/usability-test/` is written against that prototype.
 
-Requirements are in `docs/requirements/`, the MVP design in `docs/superpowers/specs/2026-11-24-streetbite-mvp-design.md`, the roadmap in `docs/roadmap.md` and the talk in `docs/presentation-script.md`.
+Requirements are in `docs/requirements/`, the MVP design in `docs/superpowers/specs/2026-11-24-streetbite-mvp-design.md`, the redesign of the interface in `docs/superpowers/specs/2026-11-24-streetbite-redesign-design.md`, the roadmap in `docs/roadmap.md` and the talk in `docs/presentation-script.md`.
 
 ## How it is built
 
 - `app/` is one Cloudflare Pages project: the React app (Vite, installable, with an offline service worker) and, under `/api/*`, a Pages Function (`app/functions/api/[[route]].ts`) that runs a Hono app (`app/server/`).
 - The data is in a Cloudflare D1 database (SQLite), bound as `DB`. The schema is in `app/migrations/`.
 - The business rules in `app/src/domain/` (diet fit, opening status, the vendor message parser, booking checks, Vietnam time) are shared by the app and the server.
+- The interface is styled with Tailwind CSS. The base components are shadcn/ui (on Radix), kept in the repository in `app/src/components/ui/`; StreetBite's own components are in `app/src/ui/`. Every colour, for light, dark and sun mode, is a variable in `app/src/styles/theme.css`. See `docs/requirements/05-design-system.md`.
+- Photos of dishes and stalls are files in `app/public/photos/`, two sizes each. The small ones travel with the app for offline use; a large one is fetched when its page is opened.
 - The map uses Leaflet with OpenStreetMap tiles; walking routes come from the public OSRM server at `routing.openstreetmap.de`. Both are outside services, used only when a map or a route is shown.
 
 ## Run it on your computer
@@ -63,6 +65,7 @@ The first time, install the test browser with `npx playwright install chromium`.
 `npm run e2e` starts its own server with `npm run e2e:serve`: `e2e/setup.ts` deletes `.wrangler/e2e`, applies the migrations to that fresh local database and creates the back-office account with a test-only password; then `wrangler pages dev` serves `dist/` on port 4173 with the 8 fictional test stalls (`--binding SEED=fixtures`). Port 4173 must be free. The tests run one at a time because they share the database; each one resets it and sets the demo clock through the API. They never reach the real tile or routing servers: both are answered from the test.
 
 - `e2e/scenarios.spec.ts`: the visitor scenarios, accessibility (axe) and layout checks at 390 × 844.
+- `e2e/redesign.spec.ts`: accessibility in light, dark and sun mode, the largest text size, photos offline, the weight of a session (2 MB) and the fair order.
 - `e2e/mvp.spec.ts`: the two-device flows (a vendor sends `2` and a visitor's open page turns to "Sold out"; a report fixed in the back office; a tour request through "Zalo của Hội"; the shared demo clock), offline use, the vendor PIN lock-out, the map (pins, keyboard, credit, walking route, map picker, offline) and accessibility of the vendor page and the back office.
 
 Screenshots are only taken on request: `SHOTS=1 npm run e2e` writes them to `app/e2e/screenshots/` (not committed).
@@ -100,15 +103,27 @@ Until 24 Nov 2026 `https://streetbite.pages.dev` served the prototype and the MV
 
 Before a public launch, beyond the presentation, the stalls must opt in (FR-35) and their data must be confirmed by each vendor; see `docs/roadmap.md`.
 
+## Photos
+
+The demo places' photos come from each shop's public beFood page or its own website; `docs/demo-data/README.md` ("Photos") says exactly which, and which stalls and dishes have none. They belong to beFood or to the shops and are here for the course demonstration only.
+
+```bash
+npm run photos:manifest   # finds the photos again and rewrites docs/demo-data/photos.json
+npm run photos:fetch      # downloads them, writes app/public/photos/ and app/src/demo/photos.ts
+npm run photos:fixtures   # redraws the flat test images of the 8 fictional test stalls
+```
+
+All three are run by hand; nothing is fetched during a build or a test. In the back office a stall or a dish gets a photo by typing the address of a picture (`https://…` or `/photos/…`) and its source in the editor's "Ảnh" group. The deployed database only gains the demo photos when the demo data is applied again (**Công cụ → Đặt lại dữ liệu mẫu**), which also clears statuses, reports and tour requests.
+
 ## The demo clock
 
-Opening status, the **Open now** filter and the greeting depend on the time. The demo clock is shared: set it in the back office under **Công cụ → Đồng hồ trình diễn (giờ Việt Nam)**, for example 23 Nov 2026, 08:00, and every phone shows that moment within about 10 seconds. **Dùng giờ thật** goes back to real time. **Đặt lại dữ liệu mẫu** also goes back to real time.
+Opening status, the **Open now** filter and the meal named on Home depend on the time. The demo clock is shared: set it in the back office under **Công cụ → Đồng hồ trình diễn (giờ Việt Nam)**, for example 23 Nov 2026, 08:00, and every phone shows that moment within about 10 seconds. **Dùng giờ thật** goes back to real time. **Đặt lại dữ liệu mẫu** also goes back to real time.
 
 ## Project layout
 
 - `app/src/domain/`: pure logic (diet fit, opening status, message parser, order card, bookings, distances), with the Vietnam time zone fixed. No DOM, no network.
 - `app/src/screens/`: visitor screens (`visitor/`), the vendor page (`vendor/`) and the back office (`admin/`).
-- `app/src/ui/`: shared components, the map among them; colours and type come only from the tokens in `app/src/styles/tokens.css`.
+- `app/src/ui/`: StreetBite's components (photo, rows, tiles, the hero, the map…); `app/src/components/ui/`: the shadcn/ui base components. Colours and type come only from `app/src/styles/theme.css`.
 - `app/src/state/`: the catalog snapshot and its sync, the phone's own data (profile, order, saved stalls), routes and the back office's state.
 - `app/server/`: the API (routes, sign-in, sessions, lock-outs, rate limits, the Zalo stand-in, the seed).
 - `app/src/fixtures/` (8 fictional test stalls) and `app/src/demo/` (the 12 real places).

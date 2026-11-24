@@ -68,6 +68,26 @@ interface Correction { id: string; stallId: string; dishId?: string; text: strin
 interface BookingRequest { id: string; date: string; slot: '08:30' | '09:30'; groupSize: number; contactName: string; contact: string; dietNote: string; status: 'pending' | 'confirmed' | 'declined'; createdAt: string }
 ```
 
+**Photos (redesign, 24 Nov 2026).** A stall and a dish may each carry an optional `photo`:
+
+```ts
+interface Photo {
+  src: string;        // the large image: a path under /photos/ or an https address
+  thumb?: string;     // the small image for lists; src is used when absent
+  width?: number;     // width of the large image in px; the Home hero only uses photos of 640 or more
+  kind?: 'photo' | 'logo';  // a logo is shown whole on a plain ground, never cropped
+  source: string;     // "beFood", "shop website", …
+  sourceUrl?: string; // the page it was taken from (https)
+  fetchedOn: string;  // 'YYYY-MM-DD'
+}
+```
+
+- A stall's photo is the shop's logo or banner. A stall without one is shown with the photo of its first listed dish that has one, and failing that with the drawing named by `art`.
+- A dish's photo is a photo of that dish at that shop, never of a similar dish from elsewhere.
+- An address is accepted when it starts with `/photos/` (and has no `..`) or with `https://`, up to 500 characters; `source` is required, up to 80 characters; `width` is a whole number from 1 to 10 000. Anything else is refused with a message on that field, and the stall or dish is not saved.
+- The app's own photo files are `/photos/{id}-thumb.webp` (about 240px) and `/photos/{id}-large.webp` (at most 800px, at most 80 KB). Thumbnails are kept on the phone with the app; a large photo is fetched when its page is opened and then kept.
+- Where the demo photos come from: `docs/demo-data/README.md`, "Photos".
+
 Data invariants: every `dish.stallId` exists; `price.min ≤ price.max`; `removable ⊆ contains`; `pork ∈ contains ⇒ meat ∈ contains`; `contains ∩ mayContain = ∅`; option ids are unique within a dish.
 
 ## 2. Substances
@@ -115,7 +135,24 @@ Given a stall, its latest `StatusUpdate` (if any) and `now`:
 
 "Open now" filter keeps `open` and `usually_open` only.
 
-Status line wording (`{t}` = time of the update, `HH:mm`):
+**Short status line** (redesign): the one line shown for a stall in lists, on Home, on Explore, on the Order page and in the Stall summary. `{t}` is the time of the update, `{opens}` and `{endsBy}` the stall's usual hours.
+
+| State | English | Vietnamese |
+|---|---|---|
+| open | Open · updated {t} | Đang mở · cập nhật {t} |
+| sold_out | Sold out · {t} | Hết hàng · {t} |
+| closed | Closed today | Hôm nay nghỉ |
+| may_be_sold_out | May be sold out | Có thể đã hết |
+| usually_open | Usually open until {endsBy} | Thường mở đến {endsBy} |
+| usually_open, a stall that sells until sold out | Usually open · until sold out | Thường mở · bán đến khi hết |
+| usually_closed, before {opens} | Usually opens about {opens} | Thường mở khoảng {opens} |
+| usually_closed, otherwise | Usually closed now | Thường nghỉ giờ này |
+
+"Usually" is what tells the visitor that the stall has not confirmed today. No line promises a time: "Usually open until 21:00" is allowed, "Open until 21:00" is not. A confirmed "Open" and an unconfirmed "Usually open" also differ by the shape of their icon (filled dot, empty circle), not by colour alone.
+
+**Groups.** Home and Explore show stalls in two groups: "Open now" (`open` and `usually_open`) and "Not open now" (every other state). Inside each group the stalls keep the fair rotating order, or the order by distance when the visitor chose "Nearest".
+
+**Long status line.** The back office, the vendor page, the Zalo stand-in and the map pins' names keep the longer wording below (`{t}` = time of the update, `HH:mm`):
 
 | State | English | Vietnamese |
 |---|---|---|
@@ -261,3 +298,5 @@ Expected fits, used as acceptance checks:
 Keys in `localStorage`, each holding JSON: `streetbite.v1.profile`, `.settings`, `.saved`, `.order`, `.statusUpdates`, `.corrections`, `.bookings`. Missing, unreadable or malformed values fall back to defaults; storage being unavailable must not stop the app.
 
 Settings: `{ lang: 'en' | 'vi'; textSize: 'normal' | 'large' | 'larger'; sunMode: boolean; onboarded: boolean; demoNow: string | null }`.
+
+Since the redesign the settings (key `streetbite.v2.settings`) also hold `appearance: 'system' | 'light' | 'dark'`. Settings saved before that are kept as they are and start on `system`.

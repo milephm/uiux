@@ -16,7 +16,7 @@ Scenarios S1–S8 and their target values are defined in the *Usability Requirem
 | S6 | S1 with no network | Visitor |
 | S7 | Recover from a mistake (wrong status, wrong data, wrong filter) | Vendor, Chú Bảo, visitor |
 | S8 | Book the walking food tour for six people | Tour guide |
-| **S9** | Arrive at a stall with no vendor update today: Alex sees "Usually open · not confirmed today", decides to walk over anyway, and finds it sold out. He is not misled, because the app never said "open". | Alex |
+| **S9** | Arrive at a stall with no vendor update today: Alex sees "Usually open until …" ("usually" means the stall has not confirmed today), decides to walk over anyway, and finds it sold out. He is not misled, because the app never said "open". | Alex |
 | **S10** | Chị Liên opens the back office after the rush, sees two stalls not confirmed for 40 days, approves Chú Bảo's price correction and confirms a tour request. | Chị Liên |
 
 ## 2. Hierarchical task analysis
@@ -46,7 +46,7 @@ Plans are written as `Plan n:`. Leaf tasks name the screen where they happen.
       4.3 Read extras and "cash only"
    5. Get there                                      [V3]
       5.1 Read landmark and position on the district map
-      5.2 (online) Open in Maps
+      5.2 (online) Directions (opens Maps)
 
 Plan 0: do 1 on first launch only; then 2 → 3 → 4 → 5.
         If 3.1 is "Not for you", return to 2.

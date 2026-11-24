@@ -1,6 +1,6 @@
 # StreetBite — Information Architecture and Screens
 
-Version 0.2 · 2026-11-22. Rules and exact copy referenced here are in `04-data-and-content-model.md`; visual rules in `05-design-system.md`.
+Version 0.3 · 2026-11-24 (redesign: navigation, V1–V5, V12, the back-office frame, A1, A4, A5). Rules and exact copy referenced here are in `04-data-and-content-model.md`; visual rules in `05-design-system.md`.
 
 ## 1. Sitemap
 
@@ -38,12 +38,14 @@ In the MVP (`mvp` branch) the prototype's vendor message simulator, `/sim/vendor
 
 ## 2. Navigation
 
-- **Bottom bar**: Home · Explore · **Order** (raised centre button with item count) · Tour · Saved. It is on every visitor screen except V6 and V7 and the first-launch V0 (see below): V1, V2, V3, V4, V5, V8, V9, V10, V11, V12, V0 when opened in edit mode, and the Not-found page. Current tab: V1, V2, V5, V8 and V10 mark their own tab; V3 and V4 mark Explore; V9 marks Tour; V11, V12, V0 in edit mode and Not found mark none. It is not on the vendor page or the back office (VD1, A0–A7).
-- The pinned "Add to order" strip on V4 sits directly above the bar, clear of the raised Order button; every screen with the bar keeps its last content above the bar and that button.
-- **Header** on V1: greeting, Safety Profile chip (opens V0 in edit mode), settings icon (V12).
-- **Back arrow** on V3, V4, V6, V7, V9, V11, V12 and every A screen after A0.
+- **Bottom bar**: Home · Explore · Order · Tour · Saved, five equal tabs; Order carries the number of items as a badge. It is on every visitor screen except V4, V6, V7 and the first-launch V0 (see below): V1, V2, V3, V5, V8, V9, V10, V11, V12, V0 when opened in edit mode, and the Not-found page. Current tab: V1, V2, V5, V8 and V10 mark their own tab; V3 marks the list tab it was opened from (Explore by default); V9 marks Tour; V11, V12, V0 in edit mode and Not found mark none.
+- **Order bar**: while the order has at least one item, a red bar "View order · {n} · {total}" floats above the bottom bar on V1, V2, V3 and V10 and opens V5. It is not on the vendor page or the back office (VD1, A0–A7).
+- V4 is a detail page with no bottom bar: its own bar, pinned to the bottom of the screen, holds the quantity and "Add to order". V5 pins its total and "Show to vendor" above the bottom bar. Every screen keeps its last content clear of whatever is pinned at the bottom.
+- **Header** on V1: the place ("Old Quarter, Hà Nội"), the offline line, the Safety Profile chip (opens V0 in edit mode) and the settings icon (V12), laid over the hero photo when there is one.
+- **Back arrow** on V3 and V4 (a round button on the photo), V6, V7, V9, V11, V12 and the two editors A4 and A5.
 - V6 and V7 are full-screen with no bottom bar: the vendor must see only the card. V0 on first launch has none either, because the visitor has to finish or skip it first.
-- VD1 and the back office are reached from V12 → "Prototype tools" → "For vendors" and "For the association". The back-office pages link to each other through one sub-navigation: Quán (A1), Góp ý sửa (A2), Đặt tour (A3), Zalo (giả lập) (A6), Công cụ (A7), and Đăng xuất.
+- VD1 and the back office are reached from V12 → "Prototype tools" → "For vendors" and "For the association". The back-office pages share one frame: from 900px wide a fixed sidebar ("StreetBite · Hội ẩm thực phường", then Quán (A1), Góp ý sửa (A2), Đặt tour (A3), Zalo (giả lập) (A6), Công cụ (A7), and Đăng xuất at the bottom); below that width the same links as a row of tabs under the page title. Góp ý sửa and Đặt tour show the number of items waiting.
+- The visitor app is a column at most 480px wide, centred on a wide screen; the vendor page too. The back office uses the width.
 - First launch with no saved profile redirects `/` → `/welcome`. "Skip for now" stores an empty profile and does not redirect again.
 
 ## 3. Screen inventory
@@ -59,49 +61,53 @@ In the MVP (`mvp` branch) the prototype's vendor message simulator, `/sim/vendor
 - Actions: **Save my profile** (primary), Skip for now.
 
 ### V1 Home — FR-04, FR-05, FR-06, FR-22
-- Greeting by time of day; Safety Profile chip summarising the profile ("Vegetarian · No peanuts" or "Set my diet").
-- Offline line: "Saved offline · 8 stalls ready without data".
-- Search field → V2 with focus.
+Top to bottom:
+- **Hero**: the photo of the first dish of "Good right now" that has a photo at least 640px wide, with "Good right now · {meal}" (breakfast, lunch, afternoon snack or dinner, by the hour), the dish, its stall, its price and its fit label. Tapping it opens the dish. With no such dish the header stands alone, without a photo.
+- Header over the hero: the place, the offline line ("{n} stalls · saved offline", or "{n} stalls loaded" before the offline copy is ready), the Safety Profile chip ("Vegetarian · No peanuts" or "Set my diet") and Settings.
+- The stale-data line when the data is old or the phone is offline.
+- Search field, overlapping the hero → V2 with focus.
 - Filter chips: Open now · Fits my diet · Under 50k. ("Fits my diet" is hidden when the profile is empty.)
-- "Good right now" — horizontal dish cards (photo, fit label, Vietnamese name, English description, price range, stall).
-- "Stalls" — stall rows in rotating order (name, number, kind, status line).
-- Cards: "How to eat at a stall" → V11; "Walking food tour" → V8.
+- "More to try": the other "Good right now" dishes as square photo tiles with fit label, name, stall and price. (Headed "Good right now" when there is no hero.)
+- "Open now · n", then "Not open now · n": stall rows, each group in the fair rotating order. The second group is hidden while "Open now" is on.
+- A stall row: photo, name, kind and price range, one short status line, then number and place.
+- Links: "How to eat at a stall" → V11; "Walking food tour" → V8.
 - Empty state when filters match nothing: "Nothing matches right now" plus a "Clear filters" button.
+- There is no greeting sentence, and nothing ranks, stars or promotes a stall.
 
 ### V2 Explore — FR-03, FR-04, FR-06, FR-23
 - Search field (accent-insensitive; matches dish names first, then the dish's stall name or kind, then descriptions and ingredients), same filter chips as V1.
 - Segmented control: List · Map.
-- List: dishes when a query is typed, otherwise stalls. Sort control: Fair order (default) · Nearest.
+- List: dishes as rows with their photo when a query is typed; otherwise stalls in the two groups of V1. Sort control: Fair order (default) · Nearest. With "Nearest" and a location, each group is ordered by distance and every row shows how far the stall is.
 - Map: district map with one pin per stall; each pin carries the stall number and a status icon; tapping a pin shows a stall row.
 - "Nearest" asks for location only when chosen; if refused, stays on Fair order and says why.
 
 ### V3 Stall — FR-05, FR-15, FR-16, FR-17, FR-18, FR-23
-- Name, number, kind; status line with time; confirmation date of the stall's data.
-- Usual pattern sentence ("Opens about 05:00, until sold out, usually before 11:30").
-- Busy-hours bar chart with the "quieter after …" hint.
-- Dishes of this stall (dish rows with fit labels).
-- Good to know: cash only, extra charges, "Please ask before filming" / "No photos of the owner, please".
-- Landmark text, mini map, "Open in Maps" (online only; opens in the same tab, so Back returns to the app).
-- Actions: Save, Share, Report wrong information.
+- **Cover**: the stall's photo (the shop's logo or banner; else a dish photo; else the drawing) with its credit, and round buttons on it: Back, Save, Share.
+- **Summary card** over the cover: name, "Stall #n · kind", one short status line, then up to three facts: the price range; the walk ("about 600 m · 8 min walk"), only once a walking route from the visitor's own place is known; how busy it is ("Busy now · quieter after 08:00" or "Quiet now · busy 11–13h"), only for a stall with busy hours recorded.
+- Where: the address or landmark, with **Directions** (opens Maps, online only, in the same tab so Back returns to the app).
+- Links to the three sections of the page: Menu · Good to know · Map.
+- **Menu**: a row per dish with name, description, price, fit label and photo. The row opens the dish; a round **+** adds one to the order, through the same warnings as "Add to order". A dish that is *Not for you* has no +.
+- **Good to know**: the usual-hours sentence ("Opens about 05:00, until sold out, usually before 11:30"), the busy-hours chart when there is data, cash only, extra charges, "Please ask before filming" / "No photos of the owner, please", the date the data was confirmed, and the demo line for a demo stall.
+- **Map**: the map, "Show walking route" and its result.
+- "Report wrong information" as a text link at the end.
 
 ### V4 Dish — FR-07 to FR-11, FR-14
-- Photo (loads on tap when online; placeholder illustration otherwise).
-- Vietnamese name, "Say it: …", English description, spice level.
-- Price range + "confirmed 12 Nov 2026".
-- Fit label with its reason ("Contains bone broth", "Not confirmed by the vendor yet", "Can be made without pâté — ask").
-- Confirmation badge or "Not confirmed yet".
+- Photo across the screen with its credit and a Back button; the drawing when there is no photo.
+- Vietnamese name, "Say it: …", the stall (a link), the English description.
+- Price range, with "confirmed 12 Nov 2026" or the price's source and date.
+- **Fit panel**, tinted by the label: the label with its reason ("Contains bone broth", "Not confirmed by the vendor yet", "Can be made without pâté — ask"), the confirmation badge or "Not confirmed yet", and **Ask the vendor** (→ V7) when the label is *Ask first*, or "Change what I avoid" (→ V0) when it is *Not for you*.
+- **Four facts**: fish sauce (yes / no / in the dipping sauce / not confirmed), broth, spice level, contains. "May contain: …" follows as one line when there is something to say.
 - Availability note for lunar-day dishes, including whether today qualifies.
-- Ingredients: Vietnamese name with English gloss; no quantities.
-- "Broth: beef bones" and "Fish sauce: yes / no / in the dipping sauce".
-- How to eat: numbered steps.
-- Actions: **Add to order** (primary, the only filled colour button), Ask the vendor (→ V7, shown when the label is *Ask first*), Report wrong information.
+- **Ingredients** (Vietnamese name with English gloss; no quantities) and **How to eat** (numbered steps), folded away at first.
+- "Report wrong information" as a text link.
+- **Pinned at the bottom** (no bottom bar on this page): the quantity (1–9) and **Add to order · {price for that quantity}**. After adding: "Added to your order", "In your order: n ×" and a link "View order". For a dish that is *Not for you* the bar says what it contains that the visitor avoids and its main action is "Find another dish"; a plain text button still lets the visitor add it, after the "Add this dish anyway?" warning.
 
 ### V5 Order — FR-11
 - One stall per order. Stall name and status at the top.
-- Lines: dish, quantity stepper (1–9), option chips offered by that stall.
+- Lines: the dish with its photo, quantity stepper (1–9), its fit label, option chips offered by that stall.
 - Adding a dish from another stall asks: "Start a new order at {stall}? Your current order will be cleared."
 - Estimated total as a range. Note: "You pay the vendor in cash."
-- Actions: **Show to vendor** (primary, disabled when empty), Clear order.
+- Actions: **Show to vendor** (primary, pinned above the bottom bar with the total; absent when the order is empty), Clear order (a text button).
 - Empty state: "Your order is empty" plus a button to Explore.
 
 ### V6 Show-to-vendor card — FR-12
@@ -135,7 +141,7 @@ In the MVP (`mvp` branch) the prototype's vendor message simulator, `/sim/vendor
 - "At the stall" steps (ordered diagram), then tips grouped as: Ordering · Eating · Paying · Being a good guest.
 
 ### V12 Settings — FR-20, FR-21, FR-22
-- Language · Text size (Normal / Large / Larger) · Sun mode · Edit Safety Profile.
+- Language · Text size (Normal / Large / Larger) · Sun mode · Appearance (System / Light / Dark; while sun mode is on the app stays light and the page says so) · Edit Safety Profile.
 - Offline status and data date.
 - Prototype tools: For vendors (VD1), For the association (A1), Clear this phone's data. In the MVP the demo clock and the data reset are in A7 and apply to every device.
 
@@ -152,8 +158,9 @@ In the MVP (`mvp` branch) the prototype's vendor message simulator, `/sim/vendor
 - User name, password, **Đăng nhập**. One shared account; five wrong passwords lock it for 15 minutes; a session lasts 12 hours.
 
 ### A1 Stalls overview — FR-40
-- Table: number, stall, status now, last vendor message, data last confirmed (days ago). Sorted by oldest confirmation; rows older than 30 days are flagged "Cần kiểm tra".
-- Links to A2 and A3 with pending counts.
+- Four summary tiles: stalls shown to visitors · open now · stalls whose data needs checking (confirmed more than 30 days ago) · items waiting (pending corrections plus pending tour requests).
+- The stalls, oldest confirmation first. From 900px wide a table: number, stall with its photo, what visitors see now, the last vendor message of today, data last confirmed (days ago, with "Cần kiểm tra" when older than 30 days), Sửa. Below that width the same stalls as cards; a tap opens the editor.
+- "Thêm quán" in the page header.
 
 ### A2 Corrections — FR-41
 - Pending first. Each item: stall, dish (if any), text, source (regular / visitor), time, and what visitors see now. Actions: **Sửa và duyệt** (opens A5 or A4 with the correction at the top; saving approves it) / **Từ chối**, with **Hoàn tác** after a rejection.
@@ -162,11 +169,11 @@ In the MVP (`mvp` branch) the prototype's vendor message simulator, `/sim/vendor
 - Pending first. Each item: date, slot, group size, contact, diet note. Actions: Xác nhận / Từ chối.
 
 ### A4 Stall editor — FR-35, FR-43
-- Every stall field, a map to set the position by tapping (the latitude and longitude fields stay editable), "Đang hiển thị cho khách", "Cho phép ảnh chủ quán", "Xác nhận hôm nay", **Lưu**.
+- Every stall field, the photo group ("Ảnh": the address of the picture, its source, the page it came from, the date, and whether it is a logo; a preview; emptying the address removes the photo; there is no upload), a map to set the position by tapping (the latitude and longitude fields stay editable), "Đang hiển thị cho khách", "Cho phép ảnh chủ quán", "Xác nhận hôm nay", **Lưu**.
 - For an existing stall: its dishes with "Sửa" and "Thêm món", and **Tạo mã PIN mới**, which shows the PIN and the vendor link once.
 
 ### A5 Dish editor — FR-43
-- Every dish field: names, price range with its date and source, spice, ingredients, contains / may contain / removable, options, availability, confirmation dates, how to eat, listed. **Lưu**.
+- Every dish field: names, the photo group as in A4 (without the logo box), price range with its date and source, spice, ingredients, contains / may contain / removable, options, availability, confirmation dates, how to eat, listed. **Lưu**.
 
 ### A6 Zalo (simulated) — FR-34, FR-45
 - "Chủ quán nhắn Hội": stall picker (a mock Zalo sender per stall), thread, keys 1 · 2 · 3 and a free-text field, and "Khách đang thấy:".

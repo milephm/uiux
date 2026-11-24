@@ -59,6 +59,12 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 
 - Vendor-confirmed data for all 30 stalls. The demo places have not opted in (FR-35) and none of their dishes is confirmed by the stall, so the app never shows them as "Fits", only "Ask first". Collecting and confirming the data with each vendor, and recording opt-in and photo consent, comes before any public launch.
 - Pronunciation audio (FR-25).
+- **Permission for the photos.** The redesign (24 Nov 2026) shows photos taken from each shop's beFood page or own website (`docs/demo-data/README.md`, "Photos"). They belong to beFood or to the shops. Each shop's permission for its photos, or photos the shop supplies itself, comes before any public launch, together with opt-in.
+- Uploading a photo from the back office. Today an editor types the address of a picture that is already online or among the app's own files.
+
+## The redesign (24 Nov 2026)
+
+The interface was rebuilt on Tailwind CSS and shadcn/ui as a photo-first food-ordering app, with dark mode, stalls grouped by whether they are open, short status lines and a back office that is a table with a sidebar on a wide screen and cards on a phone. It adds no feature. Design: `superpowers/specs/2026-11-24-streetbite-redesign-design.md`; plan: `superpowers/plans/2026-11-24-streetbite-redesign.md`; the look and the components: `requirements/05-design-system.md`.
 
 ## Known limits
 
