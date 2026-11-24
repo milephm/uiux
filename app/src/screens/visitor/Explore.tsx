@@ -1,35 +1,46 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { Search } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { rotateStalls, searchDishes, sortByDistance } from '../../domain/catalog';
+import { distanceM } from '../../domain/geo';
 import type { LatLng } from '../../domain/geo';
 import { useT } from '../../i18n';
 import { useAnyFilter, useFilteredDishes, useFilteredStalls, useFilters, useListedDishes, useListedStalls } from '../../state/useFilters';
 import { useNow } from '../../state/useNow';
 import { useOnline } from '../../state/useOnline';
 import { Button } from '../../ui/Button';
+import { Chip } from '../../ui/Chip';
 import { DishCard } from '../../ui/DishCard';
 import { FilterChips } from '../../ui/FilterChips';
 import { LazyStallMap } from '../../ui/LazyStallMap';
-import { StallRow } from '../../ui/StallRow';
 import { ScreenHeader } from '../../ui/ScreenHeader';
-import { Chip } from '../../ui/Chip';
 import { StaleLine } from '../../ui/StaleLine';
-import './visitor.css';
+import { StallGroups } from '../../ui/StallGroups';
+import { StallRow } from '../../ui/StallRow';
 
 type View = 'list' | 'map';
 const VIEWS: View[] = ['list', 'map'];
 type Sort = 'fair' | 'nearest';
 
 const LOCATION_TIMEOUT_MS = 8000;
+const HINT = 'text-sm text-muted-foreground';
+
+function Empty({ text, children }: { text: string; children: React.ReactNode }) {
+  return (
+    <div className="mt-6 flex flex-col items-start gap-3">
+      <p className="text-lg font-bold">{text}</p>
+      {children}
+    </div>
+  );
+}
 
 function NoStalls({ clear }: { clear: () => void }) {
   const tr = useT();
   return (
-    <div className="vis-empty">
-      <p className="vis-empty__title">{tr('home.noStalls')}</p>
+    <Empty text={tr('home.noStalls')}>
       <Button variant="secondary" onClick={clear}>{tr('filter.clear')}</Button>
-    </div>
+    </Empty>
   );
 }
 
@@ -38,7 +49,7 @@ export default function Explore() {
   const location = useLocation();
   const now = useNow();
   const online = useOnline();
-  const clear = useFilters((s) => s.clear);
+  const { filters, clear } = useFilters();
   const anyFilter = useAnyFilter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
@@ -70,7 +81,13 @@ export default function Explore() {
   };
 
   const fair = useFilteredStalls(rotateStalls(listedStalls, now), matching);
-  const stalls = sort === 'nearest' && here ? sortByDistance(fair, here) : fair;
+  const nearest = sort === 'nearest' && here !== null;
+  const stalls = nearest ? sortByDistance(fair, here) : fair;
+  // Distances are shown only once the visitor has asked for "Nearest" and shared a location.
+  const distances = useMemo(
+    () => (nearest ? Object.fromEntries(fair.map((s) => [s.id, distanceM(here, s.geo)])) : undefined),
+    [nearest, here, fair],
+  );
   const pins = useFilteredStalls(listedStalls, matching);
   const selected = pins.find((s) => s.id === selectedId);
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -83,57 +100,62 @@ export default function Explore() {
   const searching = query.trim() !== '';
 
   return (
-    <main className="screen vis">
+    <main className="px-4 pt-2 pb-bottom">
       <ScreenHeader title={tr('nav.explore')} />
-      <StaleLine />
-      <input
-        ref={inputRef} type="search" className="vis-search" value={query}
-        aria-label={tr('home.search')} placeholder={tr('home.search')}
-        onChange={(e) => setQuery(e.target.value)}
-      />
-      <FilterChips />
-      <div className="vis-tabs" role="tablist" aria-label={tr('explore.view')} onKeyDown={onTabKey}>
-        {VIEWS.map((v) => (
-          <button key={v} id={`explore-tab-${v}`} type="button" role="tab" className="vis-tab"
-            aria-selected={view === v} aria-controls="explore-panel" tabIndex={view === v ? 0 : -1}
-            onClick={() => setView(v)}>
-            {tr(v === 'list' ? 'explore.list' : 'explore.map')}
-          </button>
-        ))}
+      <div className="flex flex-col gap-3">
+        <StaleLine />
+        <div className="relative">
+          <Search size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input ref={inputRef} type="search" value={query}
+            aria-label={tr('home.search')} placeholder={tr('home.search')}
+            className="outline-sun block min-h-12 w-full rounded-xl bg-band pr-4 pl-10 text-base text-foreground placeholder:text-muted-foreground"
+            onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        <FilterChips />
+        <div role="tablist" aria-label={tr('explore.view')} onKeyDown={onTabKey}
+          className="outline-sun grid grid-cols-2 gap-1 rounded-xl bg-band p-1">
+          {VIEWS.map((v) => (
+            <button key={v} id={`explore-tab-${v}`} type="button" role="tab"
+              aria-selected={view === v} aria-controls="explore-panel" tabIndex={view === v ? 0 : -1}
+              className="min-h-11 rounded-lg text-sm font-bold text-muted-foreground aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-sm sun:aria-selected:border-2 sun:aria-selected:border-foreground"
+              onClick={() => setView(v)}>
+              {tr(v === 'list' ? 'explore.list' : 'explore.map')}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div role="tabpanel" id="explore-panel" aria-labelledby={`explore-tab-${view}`}>
+      <div role="tabpanel" id="explore-panel" aria-labelledby={`explore-tab-${view}`} className="mt-3">
         {view === 'list' && (
           searching ? (
             dishes.length > 0 ? (
-              <div className="vis-list">{dishes.map((d) => <DishCard key={d.id} dish={d} row />)}</div>
+              <div>{dishes.map((d) => <DishCard key={d.id} dish={d} row />)}</div>
             ) : (
-              <div className="vis-empty">
-                <p className="vis-empty__title">{tr(anyFilter ? 'explore.noDishes' : 'explore.noDishesWord')}</p>
+              <Empty text={tr(anyFilter ? 'explore.noDishes' : 'explore.noDishesWord')}>
                 {anyFilter
                   ? <Button variant="secondary" onClick={clear}>{tr('filter.clear')}</Button>
                   : <Button variant="secondary" onClick={() => { setQuery(''); inputRef.current?.focus(); }}>{tr('explore.clearSearch')}</Button>}
-              </div>
+              </Empty>
             )
           ) : (
             <>
-              <div className="vis-sort" role="group" aria-label={tr('explore.sort')}>
+              <div className="flex flex-wrap gap-2" role="group" aria-label={tr('explore.sort')}>
                 <Chip pressed={sort === 'fair'} onToggle={chooseFair}>{tr('explore.sort.fair')}</Chip>
                 <Chip pressed={sort === 'nearest'} onToggle={chooseNearest}>{tr('explore.sort.nearest')}</Chip>
               </div>
               {(locationOff || locating) && (
-                <p className="vis-hint" role="status">{tr(locating ? 'explore.locating' : 'explore.locationOff')}</p>
+                <p className={`mt-2 ${HINT}`} role="status">{tr(locating ? 'explore.locating' : 'explore.locationOff')}</p>
               )}
               {stalls.length > 0
-                ? <div className="vis-list">{stalls.map((s) => <StallRow key={s.id} stall={s} />)}</div>
+                ? <StallGroups stalls={stalls} distances={distances} hideRest={filters.openNow} />
                 : <NoStalls clear={clear} />}
             </>
           )
         )}
         {view === 'map' && (
-          <div className="vis-list">
-            <p className="vis-hint">{tr('explore.mapHint')}</p>
-            {!online && <p className="vis-hint" role="status">{tr('map.offline')}</p>}
+          <div className="flex flex-col gap-3">
+            <p className={HINT}>{tr('explore.mapHint')}</p>
+            {!online && <p className={HINT} role="status">{tr('map.offline')}</p>}
             <LazyStallMap stalls={pins} selectedId={selectedId} onSelect={setSelectedId} />
             {pins.length === 0 && <NoStalls clear={clear} />}
             {selected && <StallRow stall={selected} />}
