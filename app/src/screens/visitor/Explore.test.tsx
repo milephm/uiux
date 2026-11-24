@@ -40,6 +40,12 @@ test('List/Map tabs: roving tabindex, arrow keys, and the panel is labelled by i
   expect(map).toHaveAttribute('aria-selected', 'true');
 });
 
+/** "Nearest" lives in the filter sheet, under "Order of the list". The sheet stays open. */
+async function chooseNearest() {
+  await userEvent.click(screen.getByRole('button', { name: /^Filters,/ }));
+  await userEvent.click(within(screen.getByRole('group', { name: 'Order of the list' })).getByRole('radio', { name: 'Nearest' }));
+}
+
 function stubGeolocation() {
   const getCurrentPosition = vi.fn();
   vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } });
@@ -49,7 +55,7 @@ function stubGeolocation() {
 test('Nearest asks with an 8 second timeout and says it is looking while pending', async () => {
   const get = stubGeolocation();
   renderApp('/explore');
-  await userEvent.click(screen.getByRole('button', { name: 'Nearest' }));
+  await chooseNearest();
   expect(get).toHaveBeenCalledTimes(1);
   expect(get.mock.calls[0]![2]).toEqual(expect.objectContaining({ timeout: 8000 }));
   expect(screen.getByRole('status')).toHaveTextContent('Finding your location…');
@@ -58,20 +64,20 @@ test('Nearest asks with an 8 second timeout and says it is looking while pending
 test('Nearest: a refusal falls back to the fair order and says so', async () => {
   const get = stubGeolocation();
   renderApp('/explore');
-  await userEvent.click(screen.getByRole('button', { name: 'Nearest' }));
+  await chooseNearest();
   act(() => { (get.mock.calls[0]![1] as () => void)(); });
   expect(screen.getByText('Could not get your location — showing the fair order.')).toBeInTheDocument();
   expect(screen.queryByText('Finding your location…')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Fair order' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('radio', { name: 'Fair order' })).toBeChecked();
 });
 
 test('Nearest: a position sorts the stalls by distance', async () => {
   const get = stubGeolocation();
   renderApp('/explore');
-  await userEvent.click(screen.getByRole('button', { name: 'Nearest' }));
+  await chooseNearest();
   // Right on the doorstep of s03 (lat 21.0348, lng 105.8523).
   act(() => { (get.mock.calls[0]![0] as (p: unknown) => void)({ coords: { latitude: 21.0348, longitude: 105.8523 } }); });
-  expect(screen.getByRole('button', { name: 'Nearest' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('radio', { name: 'Nearest' })).toBeChecked();
   expect(screen.queryByText('Finding your location…')).toBeNull();
   const first = screen.getAllByRole('link').find((a) => a.getAttribute('href')?.startsWith('/stall/'));
   expect(first).toHaveAttribute('href', '/stall/s03');
@@ -97,7 +103,7 @@ test('rows show no distance until the visitor chooses Nearest and shares a locat
   const get = stubGeolocation();
   renderApp('/explore');
   expect(screen.queryByText(/about \d+ m/)).toBeNull();
-  await userEvent.click(screen.getByRole('button', { name: 'Nearest' }));
+  await chooseNearest();
   act(() => { (get.mock.calls[0]![0] as (p: unknown) => void)({ coords: { latitude: 21.0348, longitude: 105.8523 } }); });
   // Every row now ends with how far it is.
   for (const row of screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/stall/'))) {
@@ -108,7 +114,7 @@ test('rows show no distance until the visitor chooses Nearest and shares a locat
 test('Nearest orders each group by distance and keeps the groups', async () => {
   const get = stubGeolocation();
   renderApp('/explore');
-  await userEvent.click(screen.getByRole('button', { name: 'Nearest' }));
+  await chooseNearest();
   // On the doorstep of s03.
   const here = { lat: 21.0348, lng: 105.8523 };
   act(() => { (get.mock.calls[0]![0] as (p: unknown) => void)({ coords: { latitude: here.lat, longitude: here.lng } }); });

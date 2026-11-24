@@ -8,12 +8,12 @@ import type { Lang, Profile } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
 import { useProfile, useSettings } from '../../state/stores';
-import { useFilteredDishes, useFilteredStalls, useFilters, useListedStalls, useSortedForNow } from '../../state/useFilters';
+import { useDistances, useFilteredDishes, useFilteredStalls, useFilters, useListedStalls, useSortedForNow } from '../../state/useFilters';
 import { useNow } from '../../state/useNow';
 import { useOfflineReady } from '../../state/useOfflineReady';
 import { Button } from '../../ui/Button';
 import { DishTile } from '../../ui/DishTile';
-import { FilterChips } from '../../ui/FilterChips';
+import { FilterBar } from '../../ui/FilterBar';
 import { HeroDish } from '../../ui/HeroDish';
 import type { Meal } from '../../ui/HeroDish';
 import { StaleLine } from '../../ui/StaleLine';
@@ -52,7 +52,8 @@ export default function Home() {
   const listed = useListedStalls();
   const filtered = useFilteredDishes();
   const dishes = useSortedForNow(filtered);
-  const stalls = useFilteredStalls(rotateStalls(listed, now), filtered);
+  const stalls = useFilteredStalls(rotateStalls(listed, now));
+  const distances = useDistances(stalls);
   const hero = heroDish(dishes);
   const tiles = hero ? dishes.filter((d) => d.id !== hero.id) : dishes;
   const toExplore = () => navigate('/explore', { state: { focus: true } });
@@ -95,7 +96,7 @@ export default function Home() {
         </div>
         <div className="mt-3 flex flex-col gap-3">
           <StaleLine />
-          <FilterChips />
+          <FilterBar />
         </div>
 
         {dishes.length === 0 ? (
@@ -115,7 +116,7 @@ export default function Home() {
         )}
 
         {stalls.length > 0
-          ? <StallGroups stalls={stalls} hideRest={filters.openNow} />
+          ? <StallGroups stalls={stalls} distances={distances} hideRest={filters.openNow} />
           : <p className="mt-6 text-lg font-bold">{tr('home.noStalls')}</p>}
 
         <nav className="mt-6" aria-label={tr('home.moreLinks')}>

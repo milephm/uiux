@@ -63,8 +63,16 @@ async function expectNoViolations(page: Page) {
 test('S1→S3: vegetarian finds an open dish and shows the card', async ({ page }) => {
   await onboard(page, { preset: 'Vegetarian' });
   await setDemoClock(page, CLOCK);
-  await page.getByRole('button', { name: 'Fits my diet' }).click();
-  await page.getByRole('button', { name: 'Open now' }).click();
+  // Both filters from the filter sheet; the bar then counts them and has a chip for each.
+  await page.getByRole('button', { name: 'Filters, none on' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Filters' });
+  await sheet.getByRole('checkbox', { name: 'Fits my diet' }).check();
+  await sheet.getByRole('checkbox', { name: 'Open now' }).check();
+  await sheet.getByRole('button', { name: /^Show \d+ stalls?$/ }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Filters, 2 on' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove filter: Fits my diet' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove filter: Open now' })).toBeVisible();
   await page.getByRole('link', { name: /Bánh mì chay/ }).click();
   await expect(page.getByRole('heading', { name: 'Bánh mì chay' })).toBeVisible();
   await expect(page.getByText('Ask first').first()).toBeVisible();

@@ -17,7 +17,7 @@ export function resetAllStores(): void {
   useMyBookings.setState({ ids: [] });
   useBookingCache.setState({ byId: {}, gone: {} });
   useAdmin.setState(useAdmin.getInitialState());
-  useFilters.getState().clear();
+  useFilters.getState().reset();
   useTourDraft.getState().clear();
   useCatalog.getState().clear();
   useRoutes.setState({ byStall: {} });

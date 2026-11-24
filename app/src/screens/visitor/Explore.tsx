@@ -1,18 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Search } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
-import { rotateStalls, searchDishes, sortByDistance } from '../../domain/catalog';
-import { distanceM } from '../../domain/geo';
-import type { LatLng } from '../../domain/geo';
+import { rotateStalls, searchDishes } from '../../domain/catalog';
 import { useT } from '../../i18n';
-import { useAnyFilter, useFilteredDishes, useFilteredStalls, useFilters, useListedDishes, useListedStalls } from '../../state/useFilters';
+import {
+  useAnyFilter, useDistances, useFilteredDishes, useFilteredStalls, useFilters, useListedDishes, useListedStalls, useOrderedStalls,
+} from '../../state/useFilters';
 import { useNow } from '../../state/useNow';
 import { useOnline } from '../../state/useOnline';
 import { Button } from '../../ui/Button';
-import { Chip } from '../../ui/Chip';
 import { DishCard } from '../../ui/DishCard';
-import { FilterChips } from '../../ui/FilterChips';
+import { FilterBar } from '../../ui/FilterBar';
 import { LazyStallMap } from '../../ui/LazyStallMap';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { StaleLine } from '../../ui/StaleLine';
@@ -21,9 +20,7 @@ import { StallRow } from '../../ui/StallRow';
 
 type View = 'list' | 'map';
 const VIEWS: View[] = ['list', 'map'];
-type Sort = 'fair' | 'nearest';
 
-const LOCATION_TIMEOUT_MS = 8000;
 const HINT = 'text-sm text-muted-foreground';
 
 function Empty({ text, children }: { text: string; children: React.ReactNode }) {
@@ -54,41 +51,20 @@ export default function Explore() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [view, setView] = useState<View>('list');
-  const [sort, setSort] = useState<Sort>('fair');
-  const [here, setHere] = useState<LatLng | null>(null);
-  const [locationOff, setLocationOff] = useState(false);
-  const [locating, setLocating] = useState(false);
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
   const listedStalls = useListedStalls();
   const listedDishes = useListedDishes();
   const dishes = useFilteredDishes(searchDishes(query, listedDishes, listedStalls));
-  const matching = useFilteredDishes();
 
   useEffect(() => {
     if ((location.state as { focus?: boolean } | null)?.focus) inputRef.current?.focus();
   }, [location.state]);
 
-  const chooseFair = () => { setSort('fair'); setLocationOff(false); setLocating(false); };
-  const chooseNearest = () => {
-    if (!('geolocation' in navigator)) { setLocationOff(true); return; }
-    setLocating(true);
-    setLocationOff(false);
-    navigator.geolocation.getCurrentPosition(
-      (p) => { setHere({ lat: p.coords.latitude, lng: p.coords.longitude }); setSort('nearest'); setLocating(false); },
-      () => { setSort('fair'); setLocating(false); setLocationOff(true); },
-      { timeout: LOCATION_TIMEOUT_MS },
-    );
-  };
-
-  const fair = useFilteredStalls(rotateStalls(listedStalls, now), matching);
-  const nearest = sort === 'nearest' && here !== null;
-  const stalls = nearest ? sortByDistance(fair, here) : fair;
-  // Distances are shown only once the visitor has asked for "Nearest" and shared a location.
-  const distances = useMemo(
-    () => (nearest ? Object.fromEntries(fair.map((s) => [s.id, distanceM(here, s.geo)])) : undefined),
-    [nearest, here, fair],
-  );
-  const pins = useFilteredStalls(listedStalls, matching);
+  // The fair order of the day, or nearest first; each group of StallGroups keeps that order.
+  const stalls = useOrderedStalls(useFilteredStalls(rotateStalls(listedStalls, now)));
+  // Shown only once the visitor has shared a location (by choosing a distance or "Nearest").
+  const distances = useDistances(stalls);
+  const pins = useFilteredStalls(listedStalls);
   const selected = pins.find((s) => s.id === selectedId);
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -111,7 +87,7 @@ export default function Explore() {
             className="outline-sun block min-h-12 w-full rounded-xl bg-band pr-4 pl-10 text-base text-foreground placeholder:text-muted-foreground"
             onChange={(e) => setQuery(e.target.value)} />
         </div>
-        <FilterChips />
+        <FilterBar />
         <div role="tablist" aria-label={tr('explore.view')} onKeyDown={onTabKey}
           className="outline-sun grid grid-cols-2 gap-1 rounded-xl bg-band p-1">
           {VIEWS.map((v) => (
@@ -138,18 +114,9 @@ export default function Explore() {
               </Empty>
             )
           ) : (
-            <>
-              <div className="flex flex-wrap gap-2" role="group" aria-label={tr('explore.sort')}>
-                <Chip pressed={sort === 'fair'} onToggle={chooseFair}>{tr('explore.sort.fair')}</Chip>
-                <Chip pressed={sort === 'nearest'} onToggle={chooseNearest}>{tr('explore.sort.nearest')}</Chip>
-              </div>
-              {(locationOff || locating) && (
-                <p className={`mt-2 ${HINT}`} role="status">{tr(locating ? 'explore.locating' : 'explore.locationOff')}</p>
-              )}
-              {stalls.length > 0
-                ? <StallGroups stalls={stalls} distances={distances} hideRest={filters.openNow} />
-                : <NoStalls clear={clear} />}
-            </>
+            stalls.length > 0
+              ? <StallGroups stalls={stalls} distances={distances} hideRest={filters.openNow} />
+              : <NoStalls clear={clear} />
           )
         )}
         {view === 'map' && (

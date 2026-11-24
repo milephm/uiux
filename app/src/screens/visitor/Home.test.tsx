@@ -160,8 +160,10 @@ test('Explore: tapping a pin shows its stall row; Home search hands focus to Exp
 
 test('Explore: Nearest without location stays on the fair order and says why', async () => {
   renderApp('/explore');
-  await userEvent.click(screen.getByRole('button', { name: 'Nearest' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Filters,/ }));
+  await userEvent.click(screen.getByRole('radio', { name: 'Nearest' }));
   expect(screen.getByText('Could not get your location — showing the fair order.')).toBeInTheDocument();
+  expect(screen.getByRole('radio', { name: 'Fair order' })).toBeChecked();
 });
 
 test('F3: chips narrow the Home stall list too, keeping the fair order', async () => {
