@@ -53,7 +53,7 @@ afterEach(() => { Reflect.deleteProperty(navigator, 'geolocation'); });
 test('the stall page does not ask for location until "Show walking route" is tapped', async () => {
   renderApp('/stall/s05');
   expect(await screen.findByTestId('map')).toBeInTheDocument();
-  expect(screen.getByText('Your location is sent to a routing service to draw the route.')).toBeInTheDocument();
+  expect(screen.getByText('Your location is sent to a routing service to draw the route. The route is kept on this phone.')).toBeInTheDocument();
   expect(geo.getCurrentPosition).not.toHaveBeenCalled();
   expect(routingCalls()).toEqual([]);
   allow();
@@ -79,7 +79,7 @@ test('tapping it shows distance and minutes and stores the route', async () => {
   expect(screen.queryByText(/^From Hoàn Kiếm Lake/)).toBeNull();
   expect(screen.queryByText(/^Route saved at/)).toBeNull();
   expect(useRoutes.getState().byStall['s05']).toMatchObject({
-    stallId: 's05', fromKind: 'here', from: { lat: HERE.latitude, lng: HERE.longitude }, distanceM: 612, minutes: 8,
+    stallId: 's05', fromKind: 'here', distanceM: 612, minutes: 8,
   });
 });
 
@@ -98,7 +98,8 @@ test('location refused: the route starts from the entrance and says so', async (
   expect(await screen.findByText('From Hoàn Kiếm Lake, because your location is off or far away.')).toBeInTheDocument();
   expect(screen.getByText('about 600 m · about 8 min on foot')).toBeInTheDocument();
   expect(routingCalls()[0]).toContain(`/foot/${String(ENTRANCE.lng)},${String(ENTRANCE.lat)};`);
-  expect(useRoutes.getState().byStall['s05']).toMatchObject({ fromKind: 'entrance', from: ENTRANCE });
+  expect(useRoutes.getState().byStall['s05']).toMatchObject({ fromKind: 'entrance' });
+  expect(localStorage.getItem('streetbite.v2.routes')).not.toContain('"from"');
 });
 
 test('a phone with no location service starts from the entrance too', async () => {
@@ -146,7 +147,7 @@ test('offline, tapping it does not call the routing server and shows the straigh
 
 test('offline with a saved route: the saved route shows with its time', async () => {
   const saved: WalkRoute = {
-    stallId: 's05', from: ENTRANCE, fromKind: 'entrance', distanceM: 1240, minutes: 17,
+    stallId: 's05', fromKind: 'entrance', distanceM: 1240, minutes: 17,
     line: [[21.0335, 105.8497], [21.0341, 105.8486]], fetchedAt: Date.parse('2026-11-23T03:42:00Z'),
   };
   useRoutes.getState().save(saved);

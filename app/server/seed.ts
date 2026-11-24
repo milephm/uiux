@@ -1,10 +1,11 @@
 import { DEMO } from '../src/demo/places';
 import { FIXTURES } from '../src/fixtures';
 import type { Dataset } from '../src/domain/types';
+import { bumpVersion } from './db';
 import type { Env } from './env';
 
 const ENTRANCE = JSON.stringify({ lat: 21.0318, lng: 105.8523 });
-const EMPTIED = ['stalls', 'dishes', 'status_updates', 'messages', 'corrections', 'bookings', 'outbox', 'zalo_senders'];
+const EMPTIED = ['rate_limits', 'stalls', 'dishes', 'status_updates', 'messages', 'corrections', 'bookings', 'outbox', 'zalo_senders'];
 
 /** `SEED = 'demo'` seeds the 12 real demo places; `'fixtures'` the fictional test stalls. */
 export function datasetFor(env: Env): Dataset {
@@ -13,8 +14,6 @@ export function datasetFor(env: Env): Dataset {
 
 export async function seedDatabase(db: D1Database, data: Dataset): Promise<void> {
   const now = new Date().toISOString();
-  const old = await db.prepare("SELECT value FROM settings WHERE key = 'data_version'").first<{ value: string }>();
-  const version = (old ? Number.parseInt(old.value, 10) : 0) + 1;
   const setting = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
   await db.batch([
     ...EMPTIED.map((t) => db.prepare(`DELETE FROM ${t}`)),
@@ -29,7 +28,8 @@ export async function seedDatabase(db: D1Database, data: Dataset): Promise<void>
     ),
     setting.bind('demo_now', ''),
     setting.bind('entrance', ENTRANCE),
-    setting.bind('data_version', String(version)),
+    db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('data_version', '0')"),
+    bumpVersion(db),
   ]);
 }
 

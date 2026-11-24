@@ -14,7 +14,7 @@ type C = Context<{ Bindings: Env }>;
 
 const BAD_BODY = 'The request body must be a JSON object.';
 const MAX_PENDING = 200;
-const WRITES_PER_HOUR = 10;
+const WRITES_PER_HOUR = 60;
 const HOUR_SEC = 3600;
 const MAX_REPORT = 280;
 const MAX_NAME = 200;
@@ -25,11 +25,20 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export const publicRoutes = new Hono<{ Bindings: Env }>();
 
+/** `If-None-Match` for a GET compares weakly: `*`, or any listed tag equals `etag` once a leading `W/` is dropped. */
+function matchesEtag(header: string | undefined, etag: string): boolean {
+  if (header === undefined) return false;
+  return header.split(',').some((tag) => {
+    const t = tag.trim();
+    return t === '*' || t.replace(/^W\//, '') === etag;
+  });
+}
+
 publicRoutes.get('/snapshot', async (c) => {
   await ensureSeeded(c.env);
   const row = await c.env.DB.prepare("SELECT value FROM settings WHERE key = 'data_version'").first<{ value: string }>();
   const etag = `"v${row?.value ?? '0'}"`;
-  if (c.req.header('If-None-Match') === etag) return c.body(null, 304, { ETag: etag });
+  if (matchesEtag(c.req.header('If-None-Match'), etag)) return c.body(null, 304, { ETag: etag });
   const snap = await buildSnapshot(c.env.DB);
   return c.json(snap, 200, { ETag: `"v${snap.version}"` });
 });

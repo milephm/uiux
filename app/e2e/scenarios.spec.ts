@@ -2,21 +2,16 @@ import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { onboard, pinFor, resetServer, setClock, signInAdmin, standInForOutsideServices, vendorSends } from './helpers';
 
 const SHOTS = fileURLToPath(new URL('./screenshots/', import.meta.url));
 const CLOCK = '2026-11-23T08:00';
 
-/** First launch: either pick a diet preset and save, or skip. Ends on Home. */
-async function onboard(page: Page, opts: { preset?: 'Vegetarian' | 'Vegan' | 'No pork' } = {}) {
-  await page.goto('/');
-  if (opts.preset) {
-    await page.getByRole('button', { name: opts.preset }).click();
-    await page.getByRole('button', { name: 'Save my profile' }).click();
-  } else {
-    await page.getByRole('button', { name: 'Skip for now' }).click();
-  }
-  await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
-}
+// One shared database: every test starts from the fixture stalls, on real time, with no map or routing server reached.
+test.beforeEach(async ({ context, request }) => {
+  await standInForOutsideServices(context);
+  await resetServer(request);
+});
 
 /** Edit the profile through the Welcome screen: tick the named "I avoid" items and allergies, then save. */
 async function setProfile(page: Page, opts: { avoid?: string[]; allergies?: string[] }) {
@@ -31,13 +26,12 @@ async function setProfile(page: Page, opts: { avoid?: string[]; allergies?: stri
   await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
 }
 
-/** Settings → Prototype tools → demo clock (Vietnam time), then back to Home. */
+/** Sets the server's shared demo clock (Vietnam time), then opens Home once the phone has read it. */
 async function setDemoClock(page: Page, local: string) {
+  await setClock(page.request, local);
+  const synced = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/snapshot' && r.status() === 200);
   await page.goto('/');
-  await page.getByRole('link', { name: 'Settings' }).click();
-  await page.getByLabel('Demo clock (Vietnam time)').fill(local);
-  await expect(page.getByLabel('Demo clock (Vietnam time)')).toHaveValue(local);
-  await page.goto('/');
+  await synced;
 }
 
 async function addToOrder(page: Page, dishId: string) {
@@ -81,12 +75,10 @@ test('S1→S3: vegetarian finds an open dish and shows the card', async ({ page 
   await expect(page.getByText('Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm.')).toBeVisible();
 });
 
-test('S5: a vendor message changes what the visitor sees', async ({ page }) => {
+test('S5: a vendor message changes what the visitor sees', async ({ page, request }) => {
   await onboard(page);
   await setDemoClock(page, CLOCK);
-  await page.goto('/sim/vendor');
-  await page.getByLabel('Quán').selectOption('s01');
-  await page.getByRole('button', { name: '2', exact: true }).click();
+  await vendorSends(request, { id: 's01', number: 1 }, '2');
   await page.goto('/stall/s01');
   await expect(page.getByText('Sold out · updated 08:00').first()).toBeVisible();
 });
@@ -94,11 +86,13 @@ test('S5: a vendor message changes what the visitor sees', async ({ page }) => {
 test.describe('in another time zone', () => {
   test.use({ timezoneId: 'America/New_York' });
 
-  test('S5: the vendor message is stamped in Vietnam time, whatever the device clock says', async ({ page }) => {
+  test('S5: the vendor message is stamped in Vietnam time, whatever the device clock says', async ({ page, request }) => {
     await onboard(page);
     await setDemoClock(page, CLOCK);
-    await page.goto('/sim/vendor');
-    await page.getByLabel('Quán').selectOption('s01');
+    const pin = await pinFor(request, 's01');
+    await page.goto('/vendor?stall=1');
+    await page.getByLabel('Mã PIN').fill(pin);
+    await page.getByRole('button', { name: 'Vào' }).click();
     await page.getByRole('button', { name: '2', exact: true }).click();
     await expect(page.getByText('Đã ghi: HẾT HÀNG lúc 08:00. Nhắn nhầm? Nhắn 1 để mở lại.')).toBeVisible();
     await page.goto('/stall/s01');
@@ -165,7 +159,9 @@ test('the tour form keeps what was typed when the visitor leaves and comes back'
 });
 
 test('back office: a decision can be undone; a bare "Sửa" gets its own reply', async ({ page }) => {
-  await page.goto('/sim/vendor');
+  await signInAdmin(page);
+  await page.goto('/admin/zalo');
+  await page.getByLabel('Quán', { exact: true }).selectOption('s01');
   await page.getByRole('textbox', { name: 'Tin nhắn' }).fill('Sửa');
   await page.getByRole('button', { name: 'Gửi' }).click();
   await expect(page.getByText(/Chưa có điều cần sửa/)).toBeVisible();
@@ -177,7 +173,7 @@ test('back office: a decision can be undone; a bare "Sửa" gets its own reply',
   await expect(page.getByText('Đã từ chối')).toBeVisible();
   await expect(page.getByText(/Khách đang thấy/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Hoàn tác' }).click();
-  await expect(page.getByRole('button', { name: 'Duyệt' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sửa và duyệt' })).toBeVisible();
 });
 
 test('S8: tour request reaches the back office and comes back confirmed', async ({ page }) => {
@@ -195,6 +191,7 @@ test('S8: tour request reaches the back office and comes back confirmed', async 
   const requestUrl = page.url();
   expect(requestUrl).toContain('/tour/requests/');
 
+  await signInAdmin(page);
   await page.goto('/admin/bookings');
   await expect(page.getByRole('link', { name: 'Đặt tour (1)' })).toBeVisible();
   await page.getByRole('button', { name: 'Xác nhận' }).click();
@@ -222,7 +219,7 @@ test('S6: after one visit the app works offline', async ({ page, context }) => {
 
 const AXE_PATHS = [
   '/', '/explore', '/stall/s01', '/dish/pho-bo', '/order/card', '/tour', '/guide', '/settings', '/admin',
-  '/order', '/saved', '/sim/vendor', '/admin/corrections', '/admin/bookings',
+  '/order', '/saved', '/admin/corrections', '/admin/bookings',
 ];
 
 for (const path of AXE_PATHS) {
@@ -230,6 +227,7 @@ for (const path of AXE_PATHS) {
     await onboard(page);
     await setDemoClock(page, CLOCK);
     await addToOrder(page, 'bun-cha');
+    if (path.startsWith('/admin')) await signInAdmin(page);
     await page.goto(path);
     await expect(page.locator('main')).toBeVisible();
     await expectNoViolations(page);
@@ -357,6 +355,7 @@ for (const lang of ['en', 'vi'] as const) {
     for (const path of ['/', '/explore', '/stall/s01', '/dish/pho-bo', '/order', '/order/card', '/tour', '/admin']) {
       test(`no horizontal overflow on ${path}`, async ({ page }) => {
         await layoutSetup(page, lang);
+        if (path.startsWith('/admin')) await signInAdmin(page);
         await page.goto(path);
         await expect(page.locator('main')).toBeVisible();
         const width = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth }));
@@ -585,8 +584,8 @@ const SHEETS: { name: string; open: (page: Page) => Promise<void>; dialog: strin
     open: async (page) => { await page.goto('/order'); await page.getByRole('button', { name: 'Clear order' }).click(); },
   },
   {
-    name: 'Reset demo data (settings)', dialog: 'Reset demo data?',
-    open: async (page) => { await page.goto('/settings'); await page.getByRole('button', { name: 'Reset demo data' }).click(); },
+    name: "Clear this phone's data (settings)", dialog: "Clear this phone's data?",
+    open: async (page) => { await page.goto('/settings'); await page.getByRole('button', { name: "Clear this phone's data" }).click(); },
   },
 ];
 
@@ -687,7 +686,8 @@ test('screenshots of the main screens', async ({ page }) => {
   await page.screenshot({ path: `${SHOTS}09b-tour-request.png`, fullPage: true });
   await shot('/guide', '10-guide');
   await shot('/settings', '11-settings');
-  await shot('/sim/vendor', '12-vendor-simulator');
+  await shot('/vendor', '12-vendor-page');
+  await signInAdmin(page);
   await shot('/admin', '13-back-office');
   await shot('/admin/bookings', '14-back-office-bookings');
 

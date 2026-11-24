@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "lint": "oxlint",
     "preview": "vite preview",
+    "e2e:serve": "node e2e/setup.ts && wrangler pages dev dist --port 4173 --binding SEED=fixtures --persist-to .wrangler/e2e",
     "e2e": "npm run build && playwright test",
     "icons": "node scripts/make-icons.mjs",
     "admin:password": "node scripts/set-admin-password.ts"

@@ -4,7 +4,7 @@ import { app } from './app';
 import { setDemoNowStmt } from './clock';
 import { bumpVersion } from './db';
 import type { Env } from './env';
-import { ensureSeeded } from './seed';
+import { ensureSeeded, seedDatabase } from './seed';
 import { call, makeTestEnv } from './testing';
 import type { Snapshot } from '../src/shared/api';
 import { DEMO } from '../src/demo/places';
@@ -45,6 +45,32 @@ test('a matching If-None-Match gets 304 with no body', async () => {
   const res = await app.request('http://test.local/api/snapshot', { headers: { 'If-None-Match': '"v1"' } }, env);
   expect(res.status).toBe(304);
   expect(await res.text()).toBe('');
+});
+const withEtag = (value: string) => app.request('http://test.local/api/snapshot', { headers: { 'If-None-Match': value } }, env);
+
+test('a weak or listed If-None-Match that includes the current version gets 304', async () => {
+  await call(env, 'GET', '/api/snapshot');
+  for (const v of ['W/"v1"', '"v0", W/"v1"', '*']) expect((await withEtag(v)).status).toBe(304);
+  expect((await withEtag('W/"v1"')).headers.get('ETag')).toBe('"v1"');
+});
+test('a different or malformed If-None-Match gets the full snapshot, never an error', async () => {
+  await call(env, 'GET', '/api/snapshot');
+  for (const v of ['W/"v0"', 'v1', '', ',', 'W/']) {
+    const res = await withEtag(v);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('ETag')).toBe('"v1"');
+  }
+});
+test('two resets in a row give strictly increasing versions', async () => {
+  await ensureSeeded(env);
+  const a = (await (await call(env, 'GET', '/api/snapshot')).json() as Snapshot).version;
+  await seedDatabase(env.DB, FIXTURES);
+  const b = (await (await call(env, 'GET', '/api/snapshot')).json() as Snapshot).version;
+  await seedDatabase(env.DB, FIXTURES);
+  const c = (await (await call(env, 'GET', '/api/snapshot')).json() as Snapshot).version;
+  expect(a).toBe(1);
+  expect(b).toBeGreaterThan(a);
+  expect(c).toBeGreaterThan(b);
 });
 test('an unlisted stall and its dishes are left out', async () => {
   await ensureSeeded(env);

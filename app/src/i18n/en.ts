@@ -161,7 +161,7 @@ export const en = {
   'stall.where': 'Where to find it',
   'stall.maps': 'Open in Maps',
   'route.show': 'Show walking route',
-  'route.privacy': 'Your location is sent to a routing service to draw the route.',
+  'route.privacy': 'Your location is sent to a routing service to draw the route. The route is kept on this phone.',
   'route.result': '{d} · about {m} min on foot',
   'route.fromEntrance': 'From Hoàn Kiếm Lake, because your location is off or far away.',
   'route.fallback': 'Straight line: {d}. The street route needs a connection.',

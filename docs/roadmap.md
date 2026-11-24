@@ -1,27 +1,73 @@
 # StreetBite — Roadmap: prototype to MVP
 
-Version 0.2 · 2026-11-22.
+Version 0.3 · 2026-11-24. Version 0.2 (22 Nov 2026) planned phases 3–5 after the usability test; the course presentation brought the MVP forward. This version records what the MVP does and what is still left. The MVP was merged into `main` and moved to `https://streetbite.pages.dev` on 24 Nov 2026.
 
 | Phase | Outcome | Plan |
 |---|---|---|
 | **0. Requirements** | The five documents in `requirements/` | Done |
-| **1. Working prototype** | Installable web app, 8 seeded stalls, every prototype-phase requirement, vendor channel and back office simulated on the device | `superpowers/plans/2026-11-22-streetbite-prototype.md` |
-| **2. Usability test** | Test protocol for S1–S10 against the targets in the Usability Requirements Document; 5 visitors, 2 vendors, 1 association member; findings and a fix list | To be planned after phase 1 |
-| **3. MVP backend** | Shared database and API replacing device storage; association sign-in; data editing (FR-43, FR-44) | To be planned after phase 2 |
-| **4. Real vendor channel** | SMS gateway and/or Zalo Official Account calling the same message parser; registered numbers (FR-34); Zalo push for tour requests (FR-45) | Depends on phase 3 |
-| **5. District rollout** | Data for all 30 stalls collected and confirmed with each vendor; opt-in and photo consent recorded (FR-35); offline map tiles and walking routes (FR-24); pronunciation audio (FR-25) | Depends on client answers below |
+| **1. Working prototype** | Installable web app, 8 seeded stalls, every prototype-phase requirement, vendor channel and back office simulated on the device | Done: `superpowers/plans/2026-11-22-streetbite-prototype.md`, tag `prototype-v1`, still served at `https://cabdfc66.streetbite.pages.dev` |
+| **2. Usability test** | Test protocol for S1–S10 against the targets in the Usability Requirements Document; 5 visitors, 2 vendors, 1 association member; findings and a fix list | Kit ready in `usability-test/`, written against the prototype; not yet run. Run it at the prototype's address, or update the kit for the MVP |
+| **3. MVP backend** | Shared database and API; association sign-in; data editing (FR-43, FR-44) | Done in the MVP (see below) |
+| **4. Real vendor channel** | Vendors report from their own phone (FR-34); tour requests reach the association's Zalo (FR-45) | Partly done, partly mocked (see below) |
+| **5. District rollout** | All 30 stalls with vendor-confirmed data and opt-in (FR-35); offline map and routes (FR-24); pronunciation audio (FR-25) | Mostly left (see below) |
 
-## What the prototype deliberately leaves for the MVP
+The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It runs on Cloudflare Pages with a D1 database at `https://streetbite.pages.dev`.
 
-- All shared state lives in the phone's storage, so a status sent in the simulator is visible only on that phone. Phase 3 moves status updates, corrections and tour requests behind an API; the business rules in `app/src/domain/` do not change.
-- The simulator stands in for a phone number. Phase 4 replaces the screen, not the parser.
-- The back office has no sign-in and cannot edit stall data.
-- The map is a drawing, not real tiles.
-- Lunar 1st/15th days come from the browser's built-in Chinese calendar, which can be a day off when a new moon falls near midnight (it places Tết 2027 on 7 Feb instead of 6 Feb). The MVP uses a table of dates checked by the association.
+## Phase 3: MVP backend
 
-## Client decisions needed before phase 3
+**Done**
 
-Listed in `requirements/01-product-requirements.md` §10: data ownership and budget, acceptable visitor numbers, fair order, ward rules, exact-pin sharing, visitors' mobile data, the bánh mì cart's real hours.
+- One server for every device: stalls, dishes, statuses, reports, tour requests and vendor messages live in a D1 database behind an API. The business rules in `app/src/domain/` run unchanged on the server.
+- The visitor app reads a snapshot from the server when it opens and every 10 seconds, keeps the last one for offline use and says "Offline · showing what we knew at …" when it is out of date.
+- Back-office sign-in for one shared account, `hoi` (FR-44). Five wrong passwords lock it for 15 minutes; a session lasts 12 hours.
+- Stall and dish editors with every field, the confirmation dates, "listed" and the map picker (FR-43). Approving a report means editing the data ("Sửa và duyệt").
+- A shared demo clock and "reset the demo data" in the back office, so the presentation can run at any hour.
+- 12 real Old Quarter places as demo data, with menus and prices from the shops' own pages, beFood and the press, and a "Demo data" line on each page.
+
+**Left**
+
+- Several staff accounts and roles, password reset, an audit trail beyond "who resolved it and when".
+- Sending a report or a tour request while offline (today the button waits for a connection).
+
+## Phase 4: real vendor channel
+
+**Done**
+
+- The vendor page `/vendor`: a vendor signs in with the stall number and a 6-digit PIN that the association hands out, and can change only that stall (FR-34, with the PIN standing in for a registered phone number). Five wrong PINs lock that stall's sign-in for 15 minutes.
+- The same message parser serves the vendor page and the Zalo stand-in.
+
+**Mocked**
+
+- Zalo. `/admin/zalo` plays a vendor's Zalo message through the same adapter a real Official Account would use, and shows "Zalo của Hội", the messages the service would send to the association, such as a new tour request (FR-45).
+
+**Left**
+
+- A real Zalo Official Account: a public webhook that checks Zalo's signature, and sending replies through Zalo's API. Nothing else in the code has to move.
+- An SMS gateway, and registered phone numbers instead of PINs.
+
+## Phase 5: district rollout
+
+**Done**
+
+- A real map (Leaflet on OpenStreetMap tiles) on Explore and the stall page, with keyboard-usable pins, and a walking route on request from a public routing server.
+
+**Partly done**
+
+- Offline map (FR-24): the phone keeps the tiles it has shown and the last route to each stall. Tiles are never fetched in advance, because OpenStreetMap's tile policy forbids it, so a fully offline map needs our own tile server or a bundled map of the district.
+
+**Left**
+
+- Vendor-confirmed data for all 30 stalls. The demo places have not opted in (FR-35) and none of their dishes is confirmed by the stall, so the app never shows them as "Fits", only "Ask first". Collecting and confirming the data with each vendor, and recording opt-in and photo consent, comes before any public launch.
+- Pronunciation audio (FR-25).
+
+## Known limits
+
+- Lunar 1st/15th days come from the browser's built-in Chinese calendar, which can be a day off when a new moon falls near midnight (it places Tết 2027 on 7 Feb instead of 6 Feb). A table of dates checked by the association would fix it.
+- The tile and routing servers are public services for light use and outside our control. If either is down, the app falls back to pins on a plain background and a straight-line distance.
+
+## Client decisions still needed
+
+Listed in `requirements/01-product-requirements.md` §10: data ownership and budget, acceptable visitor numbers, fair order, ward rules, exact-pin sharing, visitors' mobile data, the bánh mì cart's real hours. Also: when the MVP replaces the prototype at `https://streetbite.pages.dev`.
 
 ## Candidate ideas, not committed
 

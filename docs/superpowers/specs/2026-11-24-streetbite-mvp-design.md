@@ -1,6 +1,6 @@
 # StreetBite MVP — design
 
-Version 0.2 · 2026-11-24 · status: approved by the product owner on 24 Nov 2026; §5.3 (demo data) and §8.5 (map) added afterwards from the product owner's decisions
+Version 0.2 · 2026-11-24 · status: approved by the product owner on 24 Nov 2026; §5.3 (demo data) and §8.5 (map) added afterwards from the product owner's decisions. Delivered: built on branch `mvp`, merged into `main` and moved to `https://streetbite.pages.dev` on 24 Nov 2026; the public-write limit was raised from 10 to 60 an hour (§7) with the product owner's agreement
 
 ## 1. Intent
 
@@ -152,7 +152,7 @@ All bodies are JSON. A write needs `Content-Type: application/json` and an `Orig
 | `POST /api/bookings` | Validated with `validateBooking` against `serviceNow()`. Returns the booking. Also writes an `outbox` row for the association (§8.4). |
 | `GET /api/bookings/:id` | One booking by id, for the visitor's "My requests". |
 
-Public writes are limited per IP address (hashed, 10 an hour) and refused when more than 200 items are already pending.
+Public writes are limited per IP address (hashed, 60 an hour; first designed as 10, raised because a whole room on one Wi-Fi shares one address) and refused when more than 200 items are already pending.
 
 ### Vendor (needs a vendor session; always acts on the session's stall)
 

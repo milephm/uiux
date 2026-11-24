@@ -2,6 +2,8 @@
 
 Everything needed to plan, run and report the team's formative usability test (HCI Lecture 12).
 
+**Where the prototype is now.** This kit is written against the prototype. Since 24 Nov 2026 `https://streetbite.pages.dev` serves the MVP, which has no visitor demo clock and no `/sim/vendor`. The prototype is at `https://cabdfc66.streetbite.pages.dev`: use that address wherever the kit says to open the app, or update the scripts for the MVP first (the demo clock and the reset are in the back office under **Công cụ**; vendor messages are sent from `/vendor` or `/admin/zalo`).
+
 | File | What it is for |
 |---|---|
 | `01-test-plan.md` | The plan, in the order of L12 s35: purpose, objectives and traceability to the committed targets, participants and ethics, method and validity threats, the per-scenario task plans, environment and the demo-clock settings, roles and schedule, measures and analysis, report contents |

@@ -25,6 +25,13 @@ test('a 200 stores the snapshot and sends the ETag next time', async () => {
   expect(headersOf(1)['If-None-Match']).toBe('"v1"');
 });
 
+test('an ETag that came back weak (W/"v1") is sent back unchanged', async () => {
+  fetchMock.mockImplementation(async () => snapshotResponse(undefined, 'W/"v1"'));
+  await syncOnce();
+  await syncOnce();
+  expect(headersOf(1)['If-None-Match']).toBe('W/"v1"');
+});
+
 test('a 304 keeps the data and refreshes lastSyncAt', async () => {
   expect(await syncOnce()).toBe('ok');
   const before = useCatalog.getState().snapshot;

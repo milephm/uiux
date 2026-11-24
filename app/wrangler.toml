@@ -8,5 +8,5 @@ SEED = "demo"
 [[d1_databases]]
 binding = "DB"
 database_name = "streetbite-preview"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "a4bc3fba-8d0f-4bc2-a958-82fc4fff92a1"
 migrations_dir = "migrations"

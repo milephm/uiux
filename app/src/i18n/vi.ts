@@ -163,7 +163,7 @@ export const vi: Record<keyof typeof en, string> = {
   'stall.where': 'Quán ở đâu',
   'stall.maps': 'Mở ứng dụng bản đồ',
   'route.show': 'Xem đường đi bộ',
-  'route.privacy': 'Vị trí của bạn được gửi tới dịch vụ tìm đường để vẽ lộ trình.',
+  'route.privacy': 'Vị trí của bạn được gửi tới dịch vụ tìm đường để vẽ lộ trình. Lộ trình được lưu trên máy này.',
   'route.result': '{d} · đi bộ khoảng {m} phút',
   'route.fromEntrance': 'Tính từ Hồ Hoàn Kiếm, vì chưa có vị trí của bạn hoặc bạn ở xa.',
   'route.fallback': 'Đường chim bay: {d}. Cần có mạng để xem đường phố.',

@@ -99,6 +99,14 @@ test('reset restores the seed and clears activity but keeps the admin and the PI
   expect(snap.version).toBeGreaterThan(before.version);
 });
 
+test('reset clears the public write limit so a used-up address can write again', async () => {
+  const write = () => call(env, 'POST', '/api/corrections', { ip: '9.9.9.9', body: { stallId: 's01', text: 'x' } });
+  for (let i = 0; i < 60; i++) expect((await write()).status).toBe(201);
+  expect((await write()).status).toBe(429);
+  expect((await reset({ confirm: 'RESET' })).status).toBe(200);
+  expect((await write()).status).toBe(201);
+}, 30_000);
+
 test('reset without the confirm word, or without an admin session, does nothing', async () => {
   await env.DB.prepare("UPDATE stalls SET doc = json_set(doc, '$.listed', json('false')) WHERE id = 's02'").run();
   const before = await snapshot();

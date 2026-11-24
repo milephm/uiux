@@ -12,7 +12,6 @@ export type RouteFrom = 'here' | 'entrance';
 /** A walking route to a stall, as the routing server drew it. `line` is [lat, lng] pairs; `fetchedAt` is device time. */
 export interface WalkRoute {
   stallId: string;
-  from: LatLng;
   fromKind: RouteFrom;
   distanceM: number;
   minutes: number;
@@ -25,12 +24,16 @@ export interface WalkRoute {
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-const isLatLng = (v: unknown): v is LatLng => isRec(v) && isNum(v.lat) && isNum(v.lng);
 const isPair = (v: unknown): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every(isNum);
 const isWalkRoute = (v: unknown): v is WalkRoute =>
-  isRec(v) && typeof v.stallId === 'string' && isLatLng(v.from) && (v.fromKind === 'here' || v.fromKind === 'entrance')
+  isRec(v) && typeof v.stallId === 'string' && (v.fromKind === 'here' || v.fromKind === 'entrance')
   && isNum(v.distanceM) && isNum(v.minutes) && Array.isArray(v.line) && v.line.length >= 2 && v.line.every(isPair)
   && isNum(v.fetchedAt);
+
+/** The route with only the fields it keeps: the visitor's start point is never stored, even from an older save. */
+const kept = (r: WalkRoute): WalkRoute => ({
+  stallId: r.stallId, fromKind: r.fromKind, distanceM: r.distanceM, minutes: r.minutes, line: r.line, fetchedAt: r.fetchedAt,
+});
 
 /** The saved routes, keeping each one that is a route of the stall it is filed under. */
 export function readRoutesFromStorage(): Record<string, WalkRoute> {
@@ -38,7 +41,7 @@ export function readRoutesFromStorage(): Record<string, WalkRoute> {
   if (raw === null || !isRec(raw.byStall)) return {};
   return Object.fromEntries(Object.entries(raw.byStall).filter(
     (e): e is [string, WalkRoute] => isWalkRoute(e[1]) && e[1].stallId === e[0],
-  ));
+  ).map(([id, r]) => [id, kept(r)]));
 }
 
 // --- routing server ---
@@ -68,7 +71,7 @@ export async function fetchWalkRoute(stall: Stall, from: LatLng, fromKind: Route
     const route = firstRoute(await res.json());
     if (route === null) throw new Error('routing answered no route');
     return {
-      stallId: stall.id, from, fromKind,
+      stallId: stall.id, fromKind,
       distanceM: route.distance,
       minutes: Math.max(1, Math.ceil(route.duration / 60)),
       line: route.coordinates.map(([lng, lat]) => [lat, lng]),
@@ -86,7 +89,7 @@ interface RoutesStore { byStall: Record<string, WalkRoute>; save(r: WalkRoute): 
 /** The last walking route fetched for each stall, kept on the phone so it still shows offline. */
 export const useRoutes = create<RoutesStore>()((set) => ({
   byStall: readRoutesFromStorage(),
-  save: (r) => set((s) => ({ byStall: { ...s.byStall, [r.stallId]: r } })),
+  save: (r) => set((s) => ({ byStall: { ...s.byStall, [r.stallId]: kept(r) } })),
 }));
 
 useRoutes.subscribe((s) => { writeJson(KEY, { byStall: s.byStall }); });

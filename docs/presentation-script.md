@@ -1,0 +1,82 @@
+# StreetBite MVP: presentation script
+
+For the course project presentation. Three devices: a **visitor phone**, a **vendor phone** and the **association laptop** (the back office). Everything runs on `https://streetbite.pages.dev`; use that address on all three devices.
+
+The visitor app is in English (switch to Tiếng Việt in Settings if the audience prefers). The vendor page and the back office are always in Vietnamese. Passwords and PINs are never written in this script or on a slide: the presenter keeps them, in the file `.env` in the repository root, which is not in git.
+
+## About the demo data
+
+Say this early, and point at the line on a stall page:
+
+> The 12 places are real places in Hanoi's Old Quarter. Their names, addresses, hours, dishes and prices come from the shops' own pages, beFood and the press. The ingredients follow the usual recipe of each dish; no stall has confirmed them, and every demo stall and dish page says "Demo data". That is also why no dish shows as "Fits": the best a dish can get without the stall's confirmation is "Ask first".
+
+## Before the talk
+
+Do this at least 30 minutes before, on the room's network if you can.
+
+1. **Sign in to the back office on the laptop first.** Open `/admin`, sign in as `hoi`. Do it now, not on stage: there is one admin account, and five wrong passwords lock it for 15 minutes, whoever types them. A session that is already signed in lasts 12 hours and is not affected by a lock, so once you are in, stay in and do not sign out.
+2. **Reset the demo data.** Back office → **Công cụ** → **Đặt lại dữ liệu mẫu** → **Đặt lại**. This clears every status, message, report and tour request left from rehearsals. It keeps the admin account and the PINs, and it puts the clock back to real time, so do step 3 after it. Do this reset within the hour before the talk, not the day before: it also clears the limit of 60 reports and tour requests an hour per network address, which a shared Wi-Fi address would otherwise run into.
+3. **Set the demo clock.** On the same page, **Đồng hồ trình diễn (giờ Việt Nam)**: 23 Nov 2026, 08:00 (or today's date at 08:00), then **Đặt giờ**. The line under it reads "Đang đặt: 08:00 …". Every device follows this clock, so the stalls read "Usually open now" whatever the real hour is.
+4. **Make PINs for two stalls.** Open stall **#1 Bún Chả Ta** (row "Sửa") → **Mã PIN cho chủ quán** → **Tạo mã PIN mới**, and write the PIN down on paper. Do the same for **#6 Bánh Mì Bami Bread** as a spare. A PIN is shown only once. Five wrong PINs lock that stall's vendor sign-in for 15 minutes; if that happens, make a new PIN for the stall, which lifts the lock.
+5. **Sign the vendor phone in.** Open `/vendor?stall=1` on the vendor phone, type the PIN, **Vào**. The vendor session lasts 30 days and survives the reset, but making a new PIN for the stall signs its vendor out, so sign in after step 4.
+6. **Prepare the visitor phone.** Open the app, wait until Home shows "Saved offline · 12 stalls ready without data". Then **Settings → Clear this phone's data** so the talk starts on the welcome screen (the app loads the stalls again at once).
+7. **Warm the map and one route on each phone.** On the visitor phone (and the vendor phone if it will be shown), open **Explore → Map**, zoom around the pins, open stall #1 and tap **Show walking route**. The tiles and the route are now cached on the phone, so they still show if the network or the public map servers fail during the talk.
+8. **Check the clock reached the phones.** Open stall #1 on the visitor phone: it reads "Usually open now · not confirmed today".
+
+## Live sequence
+
+About 10 minutes. Each step says what to do and what to point at.
+
+### 1. A visitor sets a diet and finds a dish (visitor phone)
+
+1. On the welcome screen tap **Vegetarian**, then **Save my profile**.
+2. On Home tap **Fits my diet** and **Open now**.
+3. Open **Bún nem chay Ta** (Explore → search "nem chay" if it is not on screen). Point at "Ask first" and the "Demo data" line: the stall has not confirmed the recipe, so the app does not promise.
+4. Tap **Add to order**, **View order**, **Show to vendor**. The card reads "Anh/chị ơi, cho em:" and "Em không ăn: …" in large Vietnamese. Turn the phone to the audience.
+
+### 2. A vendor sends "2" (vendor phone, then visitor phone)
+
+1. On the visitor phone, open stall **#1 Bún Chả Ta** and leave it open.
+2. On the vendor phone, tap **2** (Hết hàng). The reply reads "Đã ghi: HẾT HÀNG lúc 08:00…", and "Khách đang thấy:" changes.
+3. Within about 10 seconds, without touching it, the visitor phone shows "Sold out · updated 08:00".
+4. Say: the vendor can only change their own stall, because the PIN belongs to stall #1. Tap **1** to open the stall again.
+
+### 3. A visitor reports a price and the association fixes it (visitor phone, then laptop)
+
+1. On the visitor phone open a dish of stall #1, tap **Report wrong information**, keep **Price**, type for example "The board says 5k more", **Send**. The phone says the association checks reports first.
+2. On the laptop, **Góp ý sửa (1)** shows the report with "Khách đang thấy:" (what visitors see now).
+3. Tap **Sửa và duyệt**. The dish editor opens with the report at the top. Change **Giá từ** and **Giá đến**, tap **Lưu**. The editor returns to the list, where the report reads "Đã duyệt".
+4. Within about 10 seconds the dish page on the visitor phone shows the new price.
+
+### 4. A tour request reaches "Zalo của Hội" and is confirmed (visitor phone, then laptop)
+
+1. On the visitor phone tap **Tour**, pick a date from tomorrow, **08:30**, group size, a name and an email, **Send request**. The request page shows **Pending**.
+2. On the laptop open **Zalo (giả lập)**. Under **Zalo của Hội** the new message reads "Yêu cầu tour mới: …" with the date, time, group size and name. Say: this is what the association's Zalo account would receive; the Zalo connection is simulated in the MVP.
+3. Open **Đặt tour (1)** and tap **Xác nhận**.
+4. Within about 10 seconds the visitor's request page shows **Confirmed**.
+
+### 5. Walking route (visitor phone)
+
+1. Open stall #1 and tap **Show walking route**. Allow location if the phone asks.
+2. The route is drawn on the map with the distance and minutes on foot. If location is refused or the phone is more than 3 km away, which is likely in the lecture room, the route starts from Hoàn Kiếm Lake and the line under it says so.
+3. Point at the line under the button: the location is only asked for now, and only sent to the routing service to draw the route.
+
+### 6. Airplane mode (visitor phone)
+
+1. Turn on airplane mode.
+2. Reload the app, or close and open it from the home screen. It opens with its last data and shows "Offline · showing what we knew at …".
+3. Open Explore → Map: the pins and the tiles seen before are there, with a line saying the street map needs a connection. The order card still works.
+4. Try **Report wrong information**: the button waits for a connection. Turn airplane mode off.
+
+## If something goes wrong
+
+- **The room's network fails.** Say: "This is what a visitor in a lane with no signal sees", and continue with step 6 on the visitor phone, which still shows its last data, the cached map and route, and the order card. For the two-device steps, turn on a phone hotspot and join the three devices to it; that is enough for the demo. Each device catches up within about 10 seconds of being back online.
+- **The map or route servers are down.** The map shows the pins on a plain background and the route falls back to a straight line with "about … m". Say that both are public OpenStreetMap services and that a district rollout would host its own map.
+- **A visitor phone still shows the old status or price.** Wait 10 seconds, or switch to another app and back (the app asks the server again when it comes to the front).
+- **The back office asks for sign-in again.** Do not guess the password: five wrong tries lock the account for 15 minutes. Use the session on a second browser tab or device if there is one; otherwise sign in once, carefully.
+- **The vendor phone was signed out.** Make a new PIN for the stall on the laptop and sign in again, or use the spare stall #6.
+- **Rehearsal data is still on screen.** Back office → **Công cụ** → **Đặt lại dữ liệu mẫu**, then set the demo clock again (the reset puts it back to real time).
+
+## After the talk
+
+Reset the demo data and set **Dùng giờ thật** (real time) so the site does not stay at a fixed hour.

@@ -188,7 +188,8 @@ test('"Tạo mã PIN mới" asks first, then shows the PIN and the vendor link o
 });
 
 test('"Thêm quán" creates a stall with the defaults: listed off, photos off', async () => {
-  const user = userEvent.setup();
+  // No delay between keystrokes (as in Tour.test.tsx): the default timer per keystroke made this slow enough to time out in a loaded full run.
+  const user = userEvent.setup({ delay: null });
   const o = overview();
   mockApi('GET /api/admin/overview', 200, o);
   const created = { ...o.stalls[0], id: 's20', number: 20, name: 'Bún ốc Cô Ba', updatedAt: NOW, hasPin: false };
@@ -226,7 +227,8 @@ test('an empty new stall shows the errors under the fields and sends nothing', a
 });
 
 test('"Thêm món" opens an empty dish form that posts the stall id', async () => {
-  const user = userEvent.setup();
+  // No delay between keystrokes (as in Tour.test.tsx): the default timer per keystroke made this slow enough to time out in a loaded full run.
+  const user = userEvent.setup({ delay: null });
   const o = overview();
   mockApi('GET /api/admin/overview', 200, o);
   mockApi('POST /api/admin/dishes', 201, { dish: { ...o.dishes[0], id: 'mi-quang', updatedAt: NOW } });
@@ -252,7 +254,8 @@ test('"Thêm món" opens an empty dish form that posts the stall id', async () =
 });
 
 test('ticking "Có chứa: lạc (đậu phộng)" adds peanut to contains', async () => {
-  const user = userEvent.setup();
+  // No delay between keystrokes (as in Tour.test.tsx): the default timer per keystroke made this slow enough to time out in a loaded full run.
+  const user = userEvent.setup({ delay: null });
   dishSetup();
   renderApp('/admin/dishes/pho-bo');
   const group = await screen.findByRole('group', { name: 'Có chứa' });

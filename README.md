@@ -1,79 +1,115 @@
 # StreetBite
 
-StreetBite is a clickable prototype of a mobile web app that helps foreign visitors find and order Vietnamese street food. A visitor sets a Safety Profile (diet and allergies); the app flags dishes that fit, writes the order on a large Vietnamese card to show the vendor, and works offline after the first visit. It also includes a vendor message simulator and a back office for the district food association, so the whole loop can be demonstrated on one device. There are no real accounts, payments or network services: all data is bundled and all state lives in the browser's `localStorage`.
+StreetBite is a mobile web app that helps foreign visitors find and order Vietnamese street food. A visitor sets a Safety Profile (diet and allergies); the app flags dishes that fit, writes the order on a large Vietnamese card to show the vendor, shows the stalls on a map with a walking route, and keeps working offline with the last data it loaded.
 
-Requirements and design live in `docs/requirements/`; the app is in `app/`.
+This branch (`mvp`) is the **MVP** built for the course project presentation. Unlike the prototype, which kept everything on one phone, the MVP has a server, so several devices see the same data:
 
-## Run it
+- **Visitors** use the app at `/`. Stalls, dishes and statuses come from the server; the phone keeps the last copy for offline use. Reports of wrong information and tour requests are sent to the server.
+- **Vendors** sign in at `/vendor` with their stall number and a 6-digit PIN and send `1` (open), `2` (sold out) or `3` (closed today). Visitors' phones show the change within about 10 seconds, without a reload.
+- **The district food association** signs in to the back office at `/admin` (Vietnamese only). Staff edit stalls and dishes, approve or reject reports, confirm tour requests, hand out vendor PINs, set a shared demo clock and reset the demo data.
+- **Zalo is simulated.** `/admin/zalo` plays a vendor's Zalo message and shows the messages the service would send to the association's Zalo account, such as a new tour request. There is no real Zalo connection.
 
-You need Node 20 or newer. Run every command below from the `app/` folder.
+The demo data is 12 real places in Hanoi's Old Quarter. Their names, addresses, hours, dishes and prices come from the shops' own pages, beFood and the press (`docs/demo-data/`); ingredients follow the usual recipe of each dish, and every demo stall and dish page says so. The tests use 8 fictional stalls instead.
+
+The MVP runs at `https://streetbite.pages.dev` (since 24 Nov 2026). The prototype it replaced is still reachable at `https://cabdfc66.streetbite.pages.dev` and as git tag `prototype-v1`; the usability-test kit in `docs/usability-test/` is written against that prototype.
+
+Requirements are in `docs/requirements/`, the MVP design in `docs/superpowers/specs/2026-11-24-streetbite-mvp-design.md`, the roadmap in `docs/roadmap.md` and the talk in `docs/presentation-script.md`.
+
+## How it is built
+
+- `app/` is one Cloudflare Pages project: the React app (Vite, installable, with an offline service worker) and, under `/api/*`, a Pages Function (`app/functions/api/[[route]].ts`) that runs a Hono app (`app/server/`).
+- The data is in a Cloudflare D1 database (SQLite), bound as `DB`. The schema is in `app/migrations/`.
+- The business rules in `app/src/domain/` (diet fit, opening status, the vendor message parser, booking checks, Vietnam time) are shared by the app and the server.
+- The map uses Leaflet with OpenStreetMap tiles; walking routes come from the public OSRM server at `routing.openstreetmap.de`. Both are outside services, used only when a map or a route is shown.
+
+## Run it on your computer
+
+You need Node 22.18 or newer (the scripts in `scripts/` and `e2e/setup.ts` are TypeScript that Node runs as is). Run every command from the `app/` folder.
 
 ```bash
 cd app
 npm install
-npm run dev          # http://localhost:5173
-npm test             # unit and component tests (Vitest)
+npm run build                                                  # the app, into dist/
+npx wrangler d1 migrations apply streetbite-preview --local    # creates the local database
+SB_ADMIN_PASSWORD='choose-one-of-10+-characters' npm run admin:password -- local
+npx wrangler pages dev dist                                    # http://localhost:8788
+```
+
+In PowerShell, set the password with `$env:SB_ADMIN_PASSWORD='…'; npm run admin:password -- local`. The script hashes the password on your computer and stores only the hash in the database; it never prints the password. Choose your own password and keep it out of git. The file `.env` in the repository root is ignored by git; it is where this project keeps the deployed site's password and the vendor PINs.
+
+Then open:
+
+- `http://localhost:8788` for the visitor app,
+- `http://localhost:8788/admin` for the back office (user name `hoi`, your password),
+- `http://localhost:8788/vendor?stall=1` for a vendor. A stall has no PIN until the association makes one: in the back office open the stall, then **Tạo mã PIN mới**. The PIN is shown once.
+
+The local database lives in `app/.wrangler/` (not committed). It is filled with the 12 demo places on the first request (`SEED = "demo"` in `wrangler.toml`). To start over, use **Công cụ → Đặt lại dữ liệu mẫu** in the back office; it keeps the admin account and the PINs.
+
+`npm run dev` (Vite on port 5173) serves the app alone, without the API, so the visitor app stops at "Could not load the stalls". Use it only for work on screens that you check with the tests. After a change to the app, run `npm run build` again; `wrangler pages dev` serves what is in `dist/`.
+
+To open the app on a phone, put the phone on the same Wi-Fi and run `npx wrangler pages dev dist --ip 0.0.0.0`. Sign-in cookies need HTTPS or `localhost`, and the service worker needs them too, so on a phone the back office, the vendor page and offline use only work on the deployed site.
+
+## Tests
+
+```bash
+npm test             # unit, component and server tests (Vitest; server tests run on a real local D1)
 npm run typecheck
-npm run build        # production build with the offline service worker
-npm run preview      # serves that build on http://localhost:4173
+npm run lint
 npm run e2e          # builds, then runs the end-to-end and accessibility tests (Playwright)
 ```
 
-The first time you run the end-to-end tests, install the browser with `npx playwright install chromium`. `npm run e2e` builds the app first and then serves it with `vite preview` on port 4173, so stop any `npm run preview` that is still running before you start it. Screenshots of the main screens are only taken when you ask for them: `SHOTS=1 npm run e2e` (PowerShell: `$env:SHOTS=1; npm run e2e`) writes them to `app/e2e/screenshots/` (not committed).
+The first time, install the test browser with `npx playwright install chromium`.
 
-To regenerate the app icons, run `npm run icons`.
+`npm run e2e` starts its own server with `npm run e2e:serve`: `e2e/setup.ts` deletes `.wrangler/e2e`, applies the migrations to that fresh local database and creates the back-office account with a test-only password; then `wrangler pages dev` serves `dist/` on port 4173 with the 8 fictional test stalls (`--binding SEED=fixtures`). Port 4173 must be free. The tests run one at a time because they share the database; each one resets it and sets the demo clock through the API. They never reach the real tile or routing servers: both are answered from the test.
 
-## Open it on a phone
+- `e2e/scenarios.spec.ts`: the visitor scenarios, accessibility (axe) and layout checks at 390 × 844.
+- `e2e/mvp.spec.ts`: the two-device flows (a vendor sends `2` and a visitor's open page turns to "Sold out"; a report fixed in the back office; a tour request through "Zalo của Hội"; the shared demo clock), offline use, the vendor PIN lock-out, the map (pins, keyboard, credit, walking route, map picker, offline) and accessibility of the vendor page and the back office.
 
-Put the phone on the same Wi-Fi as your computer and run:
+Screenshots are only taken on request: `SHOTS=1 npm run e2e` writes them to `app/e2e/screenshots/` (not committed).
 
-```bash
-npm run dev -- --host
-```
+## Deploy
 
-Open the "Network" address Vite prints (for example `http://192.168.1.20:5173`). Offline mode needs the production build (`npm run build`, then `npm run preview`), and the service worker behind it only runs on `localhost` or HTTPS. To try "Add to Home Screen" and offline use on a phone, serve the production build over HTTPS or use a tunnel; on the computer itself, `http://localhost:4173` is enough.
+The site is the `streetbite` Cloudflare Pages project. Production, `https://streetbite.pages.dev`, is deployed from the `main` branch. You need a Cloudflare account with access to the project; run the commands from `app/`.
 
-## Put it on Cloudflare Pages
+1. Sign in once: `npx wrangler login`.
+2. Build and deploy: `npm run build && npx wrangler pages deploy dist --project-name streetbite --branch main`.
+3. Check that `https://streetbite.pages.dev/api/snapshot` returns the stalls, then sign in to the back office.
 
-The usability test needs the production build on HTTPS, at the root of a domain. Cloudflare Pages does this for free. You need a Cloudflare account; run the commands from `app/`.
+Repeat step 2 after every change. When a new file is added to `app/migrations/`, apply it first: `npx wrangler d1 migrations apply streetbite-preview --remote`.
 
-```bash
-npm run build
-npx wrangler login                                            # opens the browser, once
-npx wrangler pages deploy dist --project-name streetbite     # creates the project the first time
-```
+**The database.** One D1 database serves the site. It is named `streetbite-preview` because it was created for the preview; the name was kept when the MVP moved to production, so the admin account and the vendor PINs carried over. Its id is in `wrangler.toml` (not a secret).
 
-Wrangler prints the address (`https://streetbite.pages.dev`, or a similar name if that one is taken). Run the two last lines again after every change.
+**The admin password.** Change it with `SB_ADMIN_PASSWORD='…' npm run admin:password -- remote`, then update `.env` in the repository root. Sessions that are already signed in stay signed in.
 
-To check the build the way Pages serves it before you upload, run `npx wrangler pages dev dist` and open `http://127.0.0.1:8788`.
+**Trying a change before it goes live.** Deploy any other branch name, for example `--branch mvp`: Pages serves it at `https://mvp.streetbite.pages.dev` without touching production. A preview uses the same database as production, so anything changed there (a status, a price, a reset) changes the live site too.
 
-If you connect a Git repository in the Cloudflare dashboard instead, use these build settings: root directory `app`, build command `npm run build`, output directory `dist`. The Node version comes from `app/.node-version`.
+**Starting from nothing** (a new Cloudflare account or a new database): `npx wrangler d1 create <name>`, put the name and the printed `database_id` into `wrangler.toml` and the name into `DATABASE` in `scripts/set-admin-password.ts` and `e2e/setup.ts`, apply the migrations with `--remote`, set the admin password, deploy, and make a PIN for each stall in the back office.
 
 How the pieces fit:
 
-- **Deep links.** Pages serves `index.html` for any path that is not a file, as long as the build has no `404.html`. Do not add one.
-- **Updates.** `app/public/_headers` tells browsers to check `sw.js` and the manifest on every visit, so a phone picks up a new build the next time the app is opened online, and to keep the hashed files in `assets/` for a year.
-- **Before a test session.** Open the address once on each test phone while online and wait for "Saved offline" on Home.
+- **Only `/api/*` runs the Function** (`app/public/_routes.json`); everything else is a static file. Pages serves `index.html` for any other path, as long as the build has no `404.html`. Do not add one.
+- **Updates.** `app/public/_headers` tells browsers to check `sw.js` and the manifest on every visit, so a phone picks up a new build the next time it opens the app online.
+- **Secrets.** The secrets are the admin password and the vendor PINs. The database stores only their hashes. The plain values are in `.env` in the repository root, which git ignores; nothing secret is in `wrangler.toml` or in git.
+
+## The move from prototype to MVP
+
+Until 24 Nov 2026 `https://streetbite.pages.dev` served the prototype and the MVP ran as a preview at `https://mvp.streetbite.pages.dev`. On that day `mvp` was merged into `main` and deployed to production.
+
+- The prototype is still at `https://cabdfc66.streetbite.pages.dev` (its original deployment) and in git as the tag `prototype-v1`.
+- The usability-test kit (`docs/usability-test/`) describes the prototype: its visitor demo clock and `/sim/vendor`, which the MVP replaces with the back office's **Công cụ** and `/admin/zalo`. Run the test against the prototype's address above, or update the kit before running it against the MVP.
+
+Before a public launch, beyond the presentation, the stalls must opt in (FR-35) and their data must be confirmed by each vendor; see `docs/roadmap.md`.
 
 ## The demo clock
 
-Opening status, the **Open now** filter and the greeting depend on the time. To demo at a fixed moment, open **Settings** (the gear icon at the top of Home), go to **Prototype tools → Demo clock (Vietnam time)** and pick a date and time, for example 23 Nov 2026, 08:00. The clock then stays at that moment until you change it; **Use real time** switches it off. **Reset demo data** clears the profile, order, saved stalls, reports and requests and returns to the welcome screen. The prototype tools also link to the vendor simulator (`/sim/vendor`) and the association back office (`/admin`).
-
-## Demo script
-
-Set the demo clock to 23 Nov 2026, 08:00 first (see above), then follow the scenarios. The script uses the English interface; the vendor simulator and the back office are always in Vietnamese.
-
-1. **S1: set up a diet.** On the welcome screen tap **Vegetarian**, then **Save my profile**. On Home, tap **Fits my diet** and **Open now**.
-2. **S3: order and show the card.** Open **Bánh mì chay** (type "banh mi" in the search field if you do not see it). It is marked **Ask first** because it may contain meat and the vendor has to confirm; tap **Ask the vendor** to see the Vietnamese question card, then go back. Tap **Add to order**, then **View order**, then **Show to vendor**. The card reads "Anh ơi, cho em:" with the dish and "Em không ăn: …" listing what you avoid. **Flip 180°** turns it to face the vendor.
-3. **S5: a vendor changes the stall.** Go to **Settings → Vendor message simulator**. Choose a stall in **Quán**, tap **2** (Hết hàng, sold out), and see the line under "Khách đang thấy" (what visitors see) change. Open that stall in the visitor app (for example `/stall/s01` for stall 1): it now says "Sold out · updated 08:00".
-4. **S8: book a walking food tour.** Tap **Tour** in the bottom bar, pick a date from tomorrow, a start time, group size and contact details, then **Send request**. The request page shows **Pending**.
-5. **S10: the association confirms.** Go to **Settings → Association back office**, open **Đặt tour** (tour requests), and tap **Xác nhận** (confirm). Back in the visitor app, **Tour → My requests** shows the request as **Confirmed**. In **Góp ý sửa** (corrections) you can approve or reject reports from visitors and corrections sent by message ("Sửa: …"), and **Quán** (stalls) marks the stalls whose data was last confirmed more than 30 days ago with "Cần kiểm tra".
-6. **S6: offline.** This needs the production build: run `npm run build` and `npm run preview`, and open `http://localhost:4173`. Load the app once, wait until Home shows the "Saved offline" line, then switch the phone or browser to airplane mode (or tick "Offline" in the browser's developer tools) and reload: Home still shows "Saved offline · 8 stalls ready without data" and every dish page opens.
+Opening status, the **Open now** filter and the greeting depend on the time. The demo clock is shared: set it in the back office under **Công cụ → Đồng hồ trình diễn (giờ Việt Nam)**, for example 23 Nov 2026, 08:00, and every phone shows that moment within about 10 seconds. **Dùng giờ thật** goes back to real time. **Đặt lại dữ liệu mẫu** also goes back to real time.
 
 ## Project layout
 
-- `app/src/domain/`: pure logic (diet fit, opening status, order card, bookings), with the Vietnam time zone fixed.
-- `app/src/data/`: the eight listed stalls and their dishes.
-- `app/src/screens/`: visitor screens, the vendor simulator (`sim/`) and the back office (`admin/`).
-- `app/src/ui/`: shared components; colours and type come only from the tokens in `app/src/styles/tokens.css`.
-- `app/e2e/`: Playwright scenarios, accessibility (axe) checks and layout checks at 390 × 844.
+- `app/src/domain/`: pure logic (diet fit, opening status, message parser, order card, bookings, distances), with the Vietnam time zone fixed. No DOM, no network.
+- `app/src/screens/`: visitor screens (`visitor/`), the vendor page (`vendor/`) and the back office (`admin/`).
+- `app/src/ui/`: shared components, the map among them; colours and type come only from the tokens in `app/src/styles/tokens.css`.
+- `app/src/state/`: the catalog snapshot and its sync, the phone's own data (profile, order, saved stalls), routes and the back office's state.
+- `app/server/`: the API (routes, sign-in, sessions, lock-outs, rate limits, the Zalo stand-in, the seed).
+- `app/src/fixtures/` (8 fictional test stalls) and `app/src/demo/` (the 12 real places).
+- `app/e2e/`: Playwright scenarios and their setup.

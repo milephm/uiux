@@ -84,7 +84,7 @@ Where sources disagree, this document decides:
 
 ## 6. Functional requirements
 
-Phase: **P** = prototype, **M** = MVP only. "Traces" links to Assignment #1 user requirements (UR), usability scenarios (S) and problems (P/X).
+Phase: **P** = prototype, **M** = MVP only. For the M rows, the phase column also says what the MVP of 24 Nov 2026 (`mvp` branch, `docs/roadmap.md` v0.3) does: **done**, **partly** or **mocked**. "Traces" links to Assignment #1 user requirements (UR), usability scenarios (S) and problems (P/X).
 
 ### Visitor app
 
@@ -113,7 +113,7 @@ Phase: **P** = prototype, **M** = MVP only. "Traces" links to Assignment #1 user
 | FR-21 | Sun mode (higher contrast) and three text sizes. | P | UR14 |
 | FR-22 | Works with no network after first load: stalls, dishes, cards, guide. Shows "Saved offline". | P | UR14, S6 |
 | FR-23 | District map with stall pins labelled by status; landmark text for each stall; "Open in Maps" when online. | P | UR1 |
-| FR-24 | Offline walking routes on real map tiles. | M | UR14, S6 |
+| FR-24 | Offline walking routes on real map tiles. | M — partly: real tiles and walking routes online; offline only the tiles already viewed and the last route | UR14, S6 |
 | FR-25 | Pronunciation audio for dish names. Optional; never the only channel. | M | UR3 |
 
 ### Vendor channel
@@ -124,8 +124,8 @@ Phase: **P** = prototype, **M** = MVP only. "Traces" links to Assignment #1 user
 | FR-31 | Messages are accepted with or without diacritics, in any letter case, with stray spaces or punctuation. | P | S5 |
 | FR-32 | A wrong status is corrected by sending another message; the latest wins. | P | S7 |
 | FR-33 | Nothing is required of the vendor during the rush. If no message arrives, the app falls back to the usual pattern and says so. | P | P2, X1 |
-| FR-34 | Only messages from a stall's registered number change its status. | M | UR9 |
-| FR-35 | Vendors opt in to being listed and may forbid photos of their face. | P (data flags), M (workflow) | UR11 |
+| FR-34 | Only messages from a stall's registered number change its status. | M — done with a per-stall PIN on `/vendor` standing in for the number; mock sender ids in the Zalo stand-in | UR9 |
+| FR-35 | Vendors opt in to being listed and may forbid photos of their face. | P (data flags), M (workflow) — MVP: "listed" and photo consent editable in the stall editor; no opt-in workflow | UR11 |
 
 ### Association back office
 
@@ -134,9 +134,9 @@ Phase: **P** = prototype, **M** = MVP only. "Traces" links to Assignment #1 user
 | FR-40 | Overview of all stalls with current status and the date each was last confirmed, oldest first. | P | P9 |
 | FR-41 | Queue of corrections from regulars and visitors; approve or reject. Nothing from the queue is published without approval. | P | UR9, S7 |
 | FR-42 | List of tour requests; confirm or decline; the requester sees the result. | P | S8, P10 |
-| FR-43 | Edit stall and dish data, including confirmation dates. | M | P9 |
-| FR-44 | Sign-in for association staff. | M | UR9 |
-| FR-45 | New tour requests are also pushed to the association's Zalo. | M | P10 |
+| FR-43 | Edit stall and dish data, including confirmation dates. | M — done | P9 |
+| FR-44 | Sign-in for association staff. | M — done, one shared account | UR9 |
+| FR-45 | New tour requests are also pushed to the association's Zalo. | M — mocked: shown in "Zalo của Hội" at `/admin/zalo` | P10 |
 
 ### Regular customers
 

@@ -105,19 +105,19 @@ test('Review Focus 4: bad bookings are a 400 with the first error as message and
   expect(await count('outbox')).toBe(0);
 });
 
-test('the eleventh public write in an hour from one address is rate limited; another address is not', async () => {
-  for (let i = 0; i < 10; i++) await call(env, 'POST', '/api/corrections', { ip: '1.1.1.1', body: { stallId: 's01', text: 'x' } });
+test('the 61st public write in an hour from one address is rate limited; another address is not', async () => {
+  for (let i = 0; i < 60; i++) await call(env, 'POST', '/api/corrections', { ip: '1.1.1.1', body: { stallId: 's01', text: 'x' } });
   const res = await call(env, 'POST', '/api/corrections', { ip: '1.1.1.1', body: { stallId: 's01', text: 'x' } });
   expect(res.status).toBe(429);
   expect((await errorOf(res)).code).toBe('rate_limited');
-  expect(await count('corrections')).toBe(10);
+  expect(await count('corrections')).toBe(60);
   expect((await call(env, 'POST', '/api/corrections', { ip: '2.2.2.2', body: { stallId: 's01', text: 'x' } })).status).toBe(201);
-});
+}, 30_000);
 
 test('the limit is shared between corrections and bookings', async () => {
   await env.DB.batch([setDemoNowStmt(env.DB, '2026-11-23T03:40:00.000Z')]);
-  for (let i = 0; i < 5; i++) await call(env, 'POST', '/api/corrections', { ip: '3.3.3.3', body: { stallId: 's01', text: 'x' } });
-  for (let i = 0; i < 5; i++) expect((await call(env, 'POST', '/api/bookings', { ip: '3.3.3.3', body: GOOD_BOOKING })).status).toBe(201);
+  for (let i = 0; i < 30; i++) await call(env, 'POST', '/api/corrections', { ip: '3.3.3.3', body: { stallId: 's01', text: 'x' } });
+  for (let i = 0; i < 30; i++) expect((await call(env, 'POST', '/api/bookings', { ip: '3.3.3.3', body: GOOD_BOOKING })).status).toBe(201);
   expect((await call(env, 'POST', '/api/bookings', { ip: '3.3.3.3', body: GOOD_BOOKING })).status).toBe(429);
   expect((await call(env, 'POST', '/api/corrections', { ip: '3.3.3.3', body: { stallId: 's01', text: 'x' } })).status).toBe(429);
 });

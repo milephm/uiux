@@ -21,22 +21,29 @@ StreetBite
 │   ├── V11 Guide                           /guide
 │   ├── V12 Settings                        /settings
 │   └── V13 Report wrong information        (sheet over V3 or V4)
-├── Vendor channel (simulated in the prototype)
-│   └── SIM1 Message simulator              /sim/vendor
-└── Association back office
+├── Vendor
+│   └── VD1 Vendor page (PIN sign-in)       /vendor   (/vendor?stall=5 fills in the stall)
+└── Association back office (signed in)
+    ├── A0  Sign-in                         /admin/login
     ├── A1  Stalls overview                 /admin
     ├── A2  Corrections                     /admin/corrections
-    └── A3  Tour requests                   /admin/bookings
+    ├── A3  Tour requests                   /admin/bookings
+    ├── A4  Stall editor                    /admin/stalls/:stallId, /admin/stalls/new
+    ├── A5  Dish editor                     /admin/dishes/:dishId, /admin/dishes/new?stall=:stallId
+    ├── A6  Zalo (simulated)                /admin/zalo
+    └── A7  Demo tools                      /admin/tools
 ```
+
+In the MVP (`mvp` branch) the prototype's vendor message simulator, `/sim/vendor` (SIM1), is gone: vendors use VD1, and A6 plays a vendor's Zalo message. Every A page except A0 sends a signed-out user to A0.
 
 ## 2. Navigation
 
-- **Bottom bar**: Home · Explore · **Order** (raised centre button with item count) · Tour · Saved. It is on every visitor screen except V6 and V7 and the first-launch V0 (see below): V1, V2, V3, V4, V5, V8, V9, V10, V11, V12, V0 when opened in edit mode, and the Not-found page. Current tab: V1, V2, V5, V8 and V10 mark their own tab; V3 and V4 mark Explore; V9 marks Tour; V11, V12, V0 in edit mode and Not found mark none. It is not on the vendor simulator or the back office (SIM1, A1–A3).
+- **Bottom bar**: Home · Explore · **Order** (raised centre button with item count) · Tour · Saved. It is on every visitor screen except V6 and V7 and the first-launch V0 (see below): V1, V2, V3, V4, V5, V8, V9, V10, V11, V12, V0 when opened in edit mode, and the Not-found page. Current tab: V1, V2, V5, V8 and V10 mark their own tab; V3 and V4 mark Explore; V9 marks Tour; V11, V12, V0 in edit mode and Not found mark none. It is not on the vendor page or the back office (VD1, A0–A7).
 - The pinned "Add to order" strip on V4 sits directly above the bar, clear of the raised Order button; every screen with the bar keeps its last content above the bar and that button.
 - **Header** on V1: greeting, Safety Profile chip (opens V0 in edit mode), settings icon (V12).
-- **Back arrow** on V3, V4, V6, V7, V9, V11, V12 and every A/SIM screen.
+- **Back arrow** on V3, V4, V6, V7, V9, V11, V12 and every A screen after A0.
 - V6 and V7 are full-screen with no bottom bar: the vendor must see only the card. V0 on first launch has none either, because the visitor has to finish or skip it first.
-- SIM1 and A1–A3 are reached from V12 → "Prototype tools". In the MVP the back office moves behind sign-in and SIM1 is replaced by real messages.
+- VD1 and the back office are reached from V12 → "Prototype tools" → "For vendors" and "For the association". The back-office pages link to each other through one sub-navigation: Quán (A1), Góp ý sửa (A2), Đặt tour (A3), Zalo (giả lập) (A6), Công cụ (A7), and Đăng xuất.
 - First launch with no saved profile redirects `/` → `/welcome`. "Skip for now" stores an empty profile and does not redirect again.
 
 ## 3. Screen inventory
@@ -130,27 +137,43 @@ StreetBite
 ### V12 Settings — FR-20, FR-21, FR-22
 - Language · Text size (Normal / Large / Larger) · Sun mode · Edit Safety Profile.
 - Offline status and data date.
-- Prototype tools: Vendor message simulator, Association back office, Demo clock (set "now"), Reset demo data.
+- Prototype tools: For vendors (VD1), For the association (A1), Clear this phone's data. In the MVP the demo clock and the data reset are in A7 and apply to every device.
 
 ### V13 Report wrong information — FR-18
 - Bottom sheet: what is wrong (price / hours / ingredients / other), short text (max 280 characters), Send.
 - Confirmation: "Thank you. The association checks reports before changing anything."
 
-### SIM1 Vendor message simulator — FR-30 to FR-33, FR-50
-- Stall picker (stands in for the sender's phone number).
-- Message thread styled as plain SMS: vendor messages right, replies left.
-- Quick-send keys: 1 · 2 · 3, plus a free-text field.
-- A line showing how the visitor app now displays that stall.
+### VD1 Vendor page — FR-30 to FR-34, FR-50
+- Signed out: stall number, 6-digit PIN, **Vào**; "Chưa có mã? Hỏi Hội." Five wrong PINs lock that stall's sign-in for 15 minutes.
+- Signed in: "#5 Cơm chay Chị Mai" with **Thoát**; "Khách đang thấy:" with the line visitors see; today's thread (vendor messages and replies); quick-send keys 1 · 2 · 3 and a free-text field.
+- Replaces the prototype's SIM1 message simulator (`/sim/vendor`).
+
+### A0 Sign-in — FR-44
+- User name, password, **Đăng nhập**. One shared account; five wrong passwords lock it for 15 minutes; a session lasts 12 hours.
 
 ### A1 Stalls overview — FR-40
 - Table: number, stall, status now, last vendor message, data last confirmed (days ago). Sorted by oldest confirmation; rows older than 30 days are flagged "Cần kiểm tra".
 - Links to A2 and A3 with pending counts.
 
 ### A2 Corrections — FR-41
-- Pending first. Each item: stall, dish (if any), text, source (regular / visitor), time. Actions: Duyệt / Từ chối.
+- Pending first. Each item: stall, dish (if any), text, source (regular / visitor), time, and what visitors see now. Actions: **Sửa và duyệt** (opens A5 or A4 with the correction at the top; saving approves it) / **Từ chối**, with **Hoàn tác** after a rejection.
 
 ### A3 Tour requests — FR-42
 - Pending first. Each item: date, slot, group size, contact, diet note. Actions: Xác nhận / Từ chối.
+
+### A4 Stall editor — FR-35, FR-43
+- Every stall field, a map to set the position by tapping (the latitude and longitude fields stay editable), "Đang hiển thị cho khách", "Cho phép ảnh chủ quán", "Xác nhận hôm nay", **Lưu**.
+- For an existing stall: its dishes with "Sửa" and "Thêm món", and **Tạo mã PIN mới**, which shows the PIN and the vendor link once.
+
+### A5 Dish editor — FR-43
+- Every dish field: names, price range with its date and source, spice, ingredients, contains / may contain / removable, options, availability, confirmation dates, how to eat, listed. **Lưu**.
+
+### A6 Zalo (simulated) — FR-34, FR-45
+- "Chủ quán nhắn Hội": stall picker (a mock Zalo sender per stall), thread, keys 1 · 2 · 3 and a free-text field, and "Khách đang thấy:".
+- "Zalo của Hội": the messages the service would send to the association's Zalo account, such as "Yêu cầu tour mới: 26/11, 08:30, 4 người — Alex".
+
+### A7 Demo tools
+- The shared demo clock (Vietnam time) with **Đặt giờ** and **Dùng giờ thật**, and **Đặt lại dữ liệu mẫu** after a confirmation.
 
 ## 4. Storyboard (S1 → S3, Sarah)
 
@@ -166,4 +189,4 @@ StreetBite
 
 ## 5. Screen ↔ requirement coverage
 
-Every FR marked **P** in doc 01 appears on at least one screen above: FR-01–02 (V0), FR-03–04 (V1, V2), FR-05–06 (V1–V3), FR-07–10 (V4), FR-11 (V5), FR-12 (V6), FR-13 (V7), FR-14 (V4, V11), FR-15–18 (V3, V10, V13), FR-19 (V8, V9), FR-20–22 (V0, V12), FR-23 (V2, V3), FR-30–33 and FR-50 (SIM1), FR-35 (V3), FR-40–42 (A1–A3).
+Every FR marked **P** in doc 01 appears on at least one screen above: FR-01–02 (V0), FR-03–04 (V1, V2), FR-05–06 (V1–V3), FR-07–10 (V4), FR-11 (V5), FR-12 (V6), FR-13 (V7), FR-14 (V4, V11), FR-15–18 (V3, V10, V13), FR-19 (V8, V9), FR-20–22 (V0, V12), FR-23 (V2, V3), FR-30–33 and FR-50 (VD1; SIM1 in the prototype), FR-35 (V3, A4), FR-40–42 (A1–A3). The MVP adds FR-34 (VD1, A6), FR-43 (A4, A5), FR-44 (A0) and FR-45 (A6).

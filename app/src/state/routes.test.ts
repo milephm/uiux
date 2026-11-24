@@ -31,7 +31,7 @@ test('fetchWalkRoute asks for lng,lat order and maps the answer', async () => {
   const url = String(fetchMock.mock.calls[0]![0]);
   expect(url).toBe('https://routing.openstreetmap.de/routed-foot/route/v1/foot/105.8523,21.0318;105.8472,21.031?overview=full&geometries=geojson');
   expect(url).toContain('/foot/105.8523,21.0318;105.8472,21.031?');
-  expect(route).toMatchObject({ stallId: stall.id, from, distanceM: 612, minutes: 8, fromKind: 'here' });
+  expect(route).toMatchObject({ stallId: stall.id, distanceM: 612, minutes: 8, fromKind: 'here' });
   expect(route.line[0]).toEqual([21.0318, 105.8523]);
   expect(route.line).toHaveLength(3);
   expect(route.fetchedAt).toBeTypeOf('number');
@@ -65,7 +65,7 @@ test('a routing server that does not answer within 8 seconds is given up on', as
 });
 
 const saved: WalkRoute = {
-  stallId: 's01', from, fromKind: 'entrance', distanceM: 612, minutes: 8,
+  stallId: 's01', fromKind: 'entrance', distanceM: 612, minutes: 8,
   line: [[21.0318, 105.8523], [21.031, 105.8472]], fetchedAt: 1_795_000_000_000,
 };
 
@@ -77,6 +77,23 @@ test('useRoutes keeps one route per stall and saves it under streetbite.v2.route
   const stored = JSON.parse(localStorage.getItem('streetbite.v2.routes') ?? 'null') as { byStall: Record<string, WalkRoute> };
   expect(stored.byStall['s01']).toEqual({ ...saved, distanceM: 700 });
   expect(readRoutesFromStorage()).toEqual({ s01: { ...saved, distanceM: 700 } });
+});
+
+test('the stored routes carry no start point', () => {
+  useRoutes.getState().save({ ...saved, from } as WalkRoute);
+  const raw = localStorage.getItem('streetbite.v2.routes') ?? '';
+  expect(raw).not.toContain('"from"');
+  expect(Object.keys(useRoutes.getState().byStall['s01'] ?? {})).not.toContain('from');
+});
+
+test('a route stored with a start point still loads, and is rewritten without it', () => {
+  localStorage.setItem('streetbite.v2.routes', JSON.stringify({ byStall: { s01: { ...saved, from } } }));
+  const loaded = readRoutesFromStorage();
+  expect(loaded['s01']).toBeDefined();
+  expect(Object.keys(loaded['s01'] ?? {})).not.toContain('from');
+  useRoutes.setState({ byStall: loaded });
+  useRoutes.getState().save(loaded['s01'] as WalkRoute);
+  expect(localStorage.getItem('streetbite.v2.routes')).not.toContain('"from"');
 });
 
 test('saved routes that are not routes are dropped one by one', () => {
