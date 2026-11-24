@@ -635,7 +635,15 @@ test('screenshots of the main screens', async ({ page }) => {
   const shot = async (path: string, name: string, fullPage = true) => {
     await page.goto(path);
     await expect(page.locator('main')).toBeVisible();
+    // A back-office page first shows "Đang mở…" while it reads the overview.
+    if (path.startsWith('/admin')) await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
+    // Photos below the fold load lazily: fetch them all before a full-page picture.
+    await page.evaluate(async () => {
+      const imgs = [...document.querySelectorAll('img')];
+      for (const img of imgs) img.loading = 'eager';
+      await Promise.all(imgs.map((img) => (img.complete ? null : new Promise((done) => { img.addEventListener('load', done); img.addEventListener('error', done); }))));
+    });
     await page.screenshot({ path: `${SHOTS}${name}.png`, fullPage });
   };
   await shot('/', '01-home');
@@ -726,4 +734,20 @@ test('screenshots of the main screens', async ({ page }) => {
   await shot('/', '15-home-sun', false);
   await shot('/dish/banh-mi-chay', '16-dish-sun');
   await shot('/order/card', '17-vendor-card-sun', false);
+
+  // Dark mode (the phone's setting; Appearance is on System), with sun mode off again.
+  await page.goto('/settings');
+  await page.getByRole('switch', { name: 'Sun mode' }).click();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await shot('/', '18-home-dark', false);
+  await shot('/stall/s01', '19-stall-dark');
+  await shot('/dish/banh-mi-chay', '20-dish-dark');
+  await shot('/order/card', '21-vendor-card-dark', false);
+  await page.emulateMedia({ colorScheme: 'light' });
+
+  // The back office on a wide screen.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await shot('/admin', '22-back-office-wide', false);
+  await shot('/admin/corrections', '23-back-office-corrections-wide', false);
+  await shot('/admin/stalls/s01', '24-stall-editor-wide');
 });

@@ -7,6 +7,20 @@
     <meta name="theme-color" content="#FFFFFF" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>StreetBite</title>
+    <script>
+      // The saved look (dark, sun mode, text size) is applied before the first paint, so the app never flashes light.
+      // App.tsx keeps it in step afterwards.
+      (function () {
+        try {
+          var s = JSON.parse(localStorage.getItem('streetbite.v2.settings') || '{}');
+          var root = document.documentElement;
+          var appearance = s.appearance || 'system';
+          if (s.sunMode === true) root.dataset.sun = 'true';
+          else if (appearance === 'dark' || (appearance === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('dark');
+          if (s.textSize === 'large' || s.textSize === 'larger') root.dataset.text = s.textSize;
+        } catch (e) { /* storage unavailable: the light default stands */ }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
