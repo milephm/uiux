@@ -1,0 +1,211 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+import { dietFit } from '../domain/diet';
+import type { Dish, Substance } from '../domain/types';
+import { validateDish, validateStall } from '../domain/validate';
+import { DEMO } from './places';
+
+const BEFOOD_DIR = join(process.cwd(), '../docs/demo-data/befood');
+
+/** The beFood extract that feeds each beFood place. */
+const BEFOOD_FILE: Record<string, string> = {
+  d04: 'bun-cha-dac-kim-duong-thanh-1286.json',
+  d05: 'bach-phuong-bun-bo-nam-bo-hang-dieu-1254.json',
+  d06: 'banh-mi-bami-bread-hang-bac-25618.json',
+  d07: 'che-huong-hai-85-hang-bac-1721.json',
+  d08: 'bun-rieu-hang-bac-1665.json',
+  d09: 'ba-thin-xoi-che-banh-troi-bat-dan-15764.json',
+  d10: 'chao-suon-co-la-ly-quoc-su-1484.json',
+  d11: 'bun-dau-mam-tom-goc-da-ngo-gach-2202.json',
+  d12: 'banh-ran-co-truyen-52-hang-chieu-15793.json',
+};
+
+/** The street of each place, as its source writes the address. */
+const STREET: Record<string, string> = {
+  d01: 'Nguyễn Hữu Huân', d02: 'Nguyễn Hữu Huân', d03: 'Hàng Gà', d04: 'Đường Thành',
+  d05: 'Hàng Điếu', d06: 'Hàng Bạc', d07: 'Hàng Bạc', d08: 'Hàng Bạc',
+  d09: 'Bát Đàn', d10: 'Lý Quốc Sư', d11: 'Ngõ Gạch', d12: 'Hàng Chiếu',
+};
+
+interface Extract {
+  restaurant: { name: string; address: string; geo: { lat: number; lng: number }; hours: string[] };
+  items: { name: string; price: number; active?: number }[];
+}
+const extract = (stallId: string): Extract =>
+  JSON.parse(readFileSync(join(BEFOOD_DIR, BEFOOD_FILE[stallId]), 'utf8')) as Extract;
+
+/** How a dish name is matched to a beFood item: trimmed, Unicode-normalised, case-folded. */
+const key = (name: string) => name.normalize('NFC').trim().toLocaleLowerCase('vi');
+
+const dish = (nameVi: string): Dish => {
+  const found = DEMO.dishes.find((d) => d.nameVi === nameVi);
+  if (!found) throw new Error(`no demo dish ${nameVi}`);
+  return found;
+};
+
+test('there are 12 valid places numbered 1 to 12, all demo, none confirmed', () => {
+  expect(DEMO.stalls.map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  expect(DEMO.stalls.map((s) => s.id)).toEqual(['d01', 'd02', 'd03', 'd04', 'd05', 'd06', 'd07', 'd08', 'd09', 'd10', 'd11', 'd12']);
+  for (const s of DEMO.stalls) {
+    expect(validateStall(s).ok).toBe(true);
+    expect(s.demo).toBe(true);
+    expect(s.listed).toBe(true);
+    expect(s.allowOwnerPhotos).toBe(false);
+    expect(s.busyHours).toEqual([]);
+    expect(s.extras).toEqual([]);
+    expect(s.pattern.untilSoldOut).toBe(false);
+  }
+  for (const d of DEMO.dishes) {
+    expect(validateDish(d)).toEqual({ ok: true, value: d });
+    expect(d.vendorConfirmedOn).toBeUndefined();
+    expect(d.associationVerifiedOn).toBeUndefined();
+    expect(d.price.source).toMatch(/^(beFood|shop menu|press)$/);
+  }
+});
+
+test('every place has 1 to 6 dishes and every dish belongs to a place', () => {
+  const ids = new Set(DEMO.stalls.map((s) => s.id));
+  for (const s of DEMO.stalls) {
+    const n = DEMO.dishes.filter((d) => d.stallId === s.id).length;
+    expect(n, s.name).toBeGreaterThanOrEqual(1);
+    expect(n, s.name).toBeLessThanOrEqual(6);
+  }
+  for (const d of DEMO.dishes) expect(ids.has(d.stallId), d.id).toBe(true);
+  expect(new Set(DEMO.dishes.map((d) => d.id)).size).toBe(DEMO.dishes.length);
+});
+
+test('every place is inside the Old Quarter box', () => {
+  for (const s of DEMO.stalls) {
+    expect(s.geo.lat).toBeGreaterThan(21.028); expect(s.geo.lat).toBeLessThan(21.040);
+    expect(s.geo.lng).toBeGreaterThan(105.844); expect(s.geo.lng).toBeLessThan(105.857);
+  }
+});
+
+test('every beFood price matches the saved beFood extract', () => {
+  const fromBeFood = DEMO.dishes.filter((d) => d.price.source === 'beFood');
+  expect(new Set(fromBeFood.map((d) => d.stallId))).toEqual(new Set(Object.keys(BEFOOD_FILE)));
+  for (const d of fromBeFood) {
+    const items = extract(d.stallId).items.filter((i) => key(i.name) === key(d.nameVi));
+    expect(items, `${d.id} matches one item by name`).toHaveLength(1);
+    expect(items[0].active, `${d.id} is an active item`).toBe(1);
+    expect(d.price.min * 1000).toBe(items[0].price);
+    expect(d.price.max).toBe(d.price.min);
+    expect(d.price.confirmedOn).toBe('2026-11-24');
+  }
+});
+
+test('beFood places take position, hours and address from the extract', () => {
+  for (const [stallId] of Object.entries(BEFOOD_FILE)) {
+    const s = DEMO.stalls.find((x) => x.id === stallId)!;
+    const r = extract(stallId).restaurant;
+    expect(s.geo).toEqual({ lat: Number(r.geo.lat.toFixed(5)), lng: Number(r.geo.lng.toFixed(5)) });
+    expect(s.pattern.opens).toBe(r.hours.map((h) => h.slice(0, 5)).sort()[0]);
+    expect(s.pattern.usuallyEndsBy).toBe(r.hours.map((h) => h.slice(6)).sort().at(-1));
+    expect(s.landmark.vi).toBe(r.address.split(',')[0].trim());
+  }
+});
+
+test('spot checks against the research', () => {
+  expect(dish('Bún chả Ta').price).toMatchObject({ min: 80, max: 80, source: 'shop menu' });
+  expect(dish('Cafe trứng').contains).toContain('egg');
+  expect(dish('Bún bò Nam Bộ').contains).toContain('peanut');
+  expect(dish('Bánh cuốn nhân thịt lợn').price).toMatchObject({ min: 45, max: 45, source: 'press' });
+  expect(dish('Bánh cuốn nhân thịt lợn').contains).toEqual(expect.arrayContaining(['pork', 'fish_sauce', 'bone_broth']));
+  expect(DEMO.stalls.find((s) => s.id === 'd03')).toMatchObject({
+    landmark: { vi: '14 Hàng Gà' }, pattern: { opens: '06:30', usuallyEndsBy: '22:00' },
+  });
+  expect(DEMO.stalls.find((s) => s.id === 'd10')?.ownerTerm).toBe('cô');
+  expect(DEMO.stalls.find((s) => s.id === 'd09')?.ownerTerm).toBe('bà');
+  expect(DEMO.stalls.filter((s) => s.ownerTerm === 'anh/chị')).toHaveLength(10);
+});
+
+test('no demo dish can be shown as "Fits": a vegan profile gets ask_first or not_for_you for every dish', () => {
+  const vegan = { preset: 'vegan' as const, avoid: ['meat', 'pork', 'fish', 'shellfish', 'bone_broth', 'fish_sauce', 'egg', 'dairy'] as Substance[], allergies: [] };
+  for (const d of DEMO.dishes) expect(dietFit(d, vegan).fit).not.toBe('fits');
+  for (const d of DEMO.dishes) expect(dietFit(d, { avoid: [], allergies: ['sesame'] }).fit).not.toBe('fits');
+});
+
+test('every dish names at least one tracked substance, and removable ones are ones it contains', () => {
+  for (const d of DEMO.dishes) {
+    expect(d.contains.length + d.mayContain.length, d.id).toBeGreaterThan(0);
+    for (const s of d.removable) expect(d.contains, d.id).toContain(s);
+    for (const s of d.mayContain) expect(d.contains, d.id).not.toContain(s);
+  }
+});
+
+test('no place or dish text names an owner beyond the business name, and every landmark has its street', () => {
+  const OWNER = /(^|[\s(])(Ông|Bà|Cô|Chú|Bác|Anh|Chị|Mr|Mrs|Ms)\.?\s+\p{Lu}/u;
+  const PEOPLE = ['Thìn', 'Cô Là', 'Giảng', 'Thanh Vân', 'Đắc Kim', 'Bách Phương', 'Hương Hải'];
+  for (const s of DEMO.stalls) {
+    const texts = [s.kind.en, s.kind.vi, s.landmark.en, s.landmark.vi, ...s.extras.flatMap((x) => [x.en, x.vi])];
+    for (const t of texts) {
+      expect(t, s.id).not.toMatch(OWNER);
+      for (const p of PEOPLE) expect(t, s.id).not.toContain(p);
+    }
+    expect(s.landmark.vi, s.id).toContain(STREET[s.id]);
+    expect(s.landmark.en, s.id).toContain(STREET[s.id]);
+  }
+  for (const d of DEMO.dishes) {
+    const texts = [d.sayIt, d.desc.en, d.desc.vi, ...d.ingredients.flatMap((i) => [i.vi, i.en]),
+      ...d.howToEat.flatMap((h) => [h.en, h.vi]), ...d.options.flatMap((o) => [o.en, o.vi])];
+    for (const t of texts) {
+      expect(t, d.id).not.toMatch(OWNER);
+      for (const p of PEOPLE) expect(t, d.id).not.toContain(p);
+    }
+  }
+});
+
+/** Words in an ingredient's English name that mean the dish has the substance (whole words, any case). */
+const NAMED: [Substance, RegExp][] = [
+  ['pork', /\b(pork|ham|lard)\b/i],
+  ['meat', /\b(pork|ham|beef|chicken|meat sauce)\b/i],
+  ['shellfish', /\b(crab|shrimp|oyster)\b/i],
+  ['fish_sauce', /\bfish[- ]sauce\b/i],
+  ['egg', /\begg\b/i],
+  ['dairy', /\b(condensed|fresh milk|cheese|butter)\b/i],
+  ['peanut', /\bpeanuts?\b/i],
+  ['gluten', /\b(wheat|breadcrumbs)\b/i],
+  ['soy', /\btofu\b/i],
+  ['sesame', /\bsesame\b/i],
+];
+
+test('a substance named in the ingredient list is in contains, never only in mayContain', () => {
+  for (const d of DEMO.dishes) {
+    for (const i of d.ingredients) {
+      for (const [s, re] of NAMED) {
+        if (re.test(i.en)) expect(d.contains, `${d.id}: "${i.en}" names ${s}`).toContain(s);
+      }
+    }
+  }
+});
+
+test('allergen corrections of the review', () => {
+  const at = (id: string) => DEMO.dishes.find((d) => d.id === id)!;
+  expect(at('d05-nem-chua-ran').contains).toEqual(expect.arrayContaining(['gluten', 'egg']));
+  for (const id of ['d08-bun-bo-dau', 'd08-bun-bo-gio-dau']) expect(at(id).contains).toContain('shellfish');
+  for (const id of ['d05-bun-bo-nam-bo', 'd05-bun-bo-nam-bo-dac-biet']) expect(at(id).mayContain).toContain('shellfish');
+  expect(at('d04-bun-nem').contains).toContain('egg');
+  expect(at('d06-pate-cha').mayContain).toContain('soy');
+  expect(at('d12-banh-ran-mat').contains).toContain('sesame');
+});
+
+test('removable only where leaving the item out really removes the substance', () => {
+  const removable = Object.fromEntries(DEMO.dishes.filter((d) => d.removable.length > 0).map((d) => [d.id, d.removable]));
+  expect(removable).toEqual({
+    'd03-banh-cuon-thit-lon': ['bone_broth'],
+    'd03-banh-cuon-thit-ga': ['bone_broth'],
+    'd03-banh-cuon-tom': ['bone_broth'],
+    'd10-chao-suon-quay': ['gluten'],
+    'd10-chao-suon-quay-ruoc': ['gluten'],
+  });
+});
+
+test('price dates carry no more precision than the source gives', () => {
+  for (const d of DEMO.dishes) {
+    if (d.stallId === 'd01') expect(d.price).toMatchObject({ confirmedOn: '2026-01-01', datePrecision: 'year' });
+    else if (d.stallId === 'd02') expect(d.price).toMatchObject({ confirmedOn: '2026-07-01', datePrecision: 'month' });
+    else expect(d.price.datePrecision).toBeUndefined();
+  }
+});

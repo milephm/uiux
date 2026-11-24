@@ -25,3 +25,15 @@ test('unknown keys are dropped and text is trimmed', () => {
 test('null, a string and an array are refused, not thrown', () => {
   for (const v of [null, 'x', []]) expect(validateStall(v).ok).toBe(false);
 });
+test('a price date precision is kept when it is month or year, and refused otherwise', () => {
+  const d = FIXTURES.dishes[0];
+  for (const datePrecision of ['month', 'year'] as const) {
+    const ok = validateDish({ ...d, price: { ...d.price, datePrecision } });
+    expect(ok.ok && ok.value.price.datePrecision).toBe(datePrecision);
+  }
+  const plain = validateDish(d);
+  expect(plain.ok && 'datePrecision' in plain.value.price).toBe(false);
+  const bad = validateDish({ ...d, price: { ...d.price, datePrecision: 'week' } });
+  expect(bad.ok).toBe(false);
+  if (!bad.ok) expect(Object.keys(bad.errors)).toEqual(['price.datePrecision']);
+});

@@ -16,6 +16,14 @@ export function formatDate(lang: Lang, ymd: string): string {
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
+/** A price date at the precision its source gives: the day (as `formatDate`), "Jul 2026" / "tháng 7/2026", or "2026". */
+export function formatPriceDate(lang: Lang, ymd: string, precision?: 'month' | 'year'): string {
+  if (precision === undefined) return formatDate(lang, ymd);
+  const [y, m] = ymd.split('-').map(Number);
+  if (precision === 'year') return String(y);
+  return lang === 'vi' ? `tháng ${m}/${y}` : `${MONTHS[m - 1]} ${y}`;
+}
+
 /** "1 person" / "{n} people". */
 export const peopleKey = (n: number): TKey => (n === 1 ? 'tour.request.person' : 'tour.request.people');
 

@@ -1,3 +1,4 @@
+import { DEMO } from '../src/demo/places';
 import { FIXTURES } from '../src/fixtures';
 import type { Dataset } from '../src/domain/types';
 import type { Env } from './env';
@@ -5,9 +6,9 @@ import type { Env } from './env';
 const ENTRANCE = JSON.stringify({ lat: 21.0318, lng: 105.8523 });
 const EMPTIED = ['stalls', 'dishes', 'status_updates', 'messages', 'corrections', 'bookings', 'outbox', 'zalo_senders'];
 
-/** Until Task 14 the demo dataset is the fixtures too. */
-export function datasetFor(_env: Env): Dataset {
-  return FIXTURES;
+/** `SEED = 'demo'` seeds the 12 real demo places; `'fixtures'` the fictional test stalls. */
+export function datasetFor(env: Env): Dataset {
+  return env.SEED === 'demo' ? DEMO : FIXTURES;
 }
 
 export async function seedDatabase(db: D1Database, data: Dataset): Promise<void> {

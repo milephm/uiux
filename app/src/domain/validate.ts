@@ -7,6 +7,7 @@ export type Validated<T> = { ok: true; value: T } | { ok: false; errors: Errors 
 const OWNER_TERMS = ['cô', 'chú', 'bác', 'bà', 'anh', 'chị', 'anh/chị'] as const;
 const ARTS = ['bowl', 'baguette', 'glass', 'plate'] as const;
 const AVAILABILITY = ['daily', 'lunar_1_15', 'on_request'] as const;
+const DATE_PRECISION = ['month', 'year'] as const;
 const SUBSTANCE_KEYS = Object.keys(SUBSTANCES) as Substance[];
 
 const MAX_NAME = 80;
@@ -148,6 +149,8 @@ export function validateDish(input: unknown): Validated<Dish> {
     price: {
       min, max, confirmedOn: c.date(price.confirmedOn, 'price.confirmedOn'),
       ...(price.source !== undefined ? { source: c.text(price.source, 'price.source') } : {}),
+      ...(price.datePrecision !== undefined
+        ? { datePrecision: c.oneOf(price.datePrecision, 'price.datePrecision', DATE_PRECISION) } : {}),
     },
     spice: isInt(spice, 0, 3) ? (spice as Dish['spice']) : 0,
     ingredients: ingredients.map((x, i): Ingredient => {

@@ -13,6 +13,7 @@ import type { RouteFrom, WalkRoute } from '../../state/routes';
 import { useSaved, useSettings } from '../../state/stores';
 import { BusyChart } from '../../ui/BusyChart';
 import { Button } from '../../ui/Button';
+import { DemoLine } from '../../ui/DemoLine';
 import { DishArt } from '../../ui/DishArt';
 import { FitBadge } from '../../ui/FitBadge';
 import { formatDate, formatDistanceIn, formatPrice } from '../../ui/format';
@@ -49,10 +50,11 @@ function StallDetail({ stall }: { stall: Stall }) {
     <main className="screen vis">
       <ScreenHeader title={stall.name} titleLang="vi" back />
       <StaleLine />
+      {stall.demo && <DemoLine />}
       <p className="vis-intro">{tr('stall.line', { n: stall.number, kind: stall.kind[lang] })}</p>
       <StatusLine stall={stall} />
       <p>{patternSentence(lang, stall)}</p>
-      <p className="vis-hint">{tr('stall.confirmedOn', { date: formatDate(lang, stall.dataConfirmedOn) })}</p>
+      <p className="vis-hint">{tr(stall.demo ? 'stall.collectedOn' : 'stall.confirmedOn', { date: formatDate(lang, stall.dataConfirmedOn) })}</p>
       <BusyChart stall={stall} />
 
       <section aria-labelledby="stall-dishes" className="vis">

@@ -215,3 +215,9 @@ test('a fresh catalog shows no staleness line', () => {
   renderApp('/');
   expect(screen.queryByText(/showing what we knew/)).toBeNull();
 });
+
+test('Settings credits the map and menu sources', () => {
+  renderApp('/settings');
+  expect(screen.getByRole('heading', { name: 'About the data' })).toBeInTheDocument();
+  expect(screen.getByText("Map and place data © OpenStreetMap contributors. Menus and prices from the stalls' own pages, beFood and the press, collected in November 2026.")).toBeInTheDocument();
+});

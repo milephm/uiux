@@ -1,6 +1,7 @@
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { DEMO } from '../../demo/places';
 import { FIXTURE_DISHES as DISHES } from '../../fixtures/dishes';
 import { PRESETS } from '../../domain/substances';
 import { useOrder, useProfile, useSaved, useSettings } from '../../state/stores';
@@ -327,4 +328,84 @@ test('C12: starting offline shows no Maps link', () => {
   vi.stubGlobal('navigator', { ...navigator, onLine: false });
   renderApp('/stall/s01');
   expect(screen.queryByRole('link', { name: 'Open in Maps' })).toBeNull();
+});
+
+describe('demo places', () => {
+  const DEMO_LINE = 'Demo data · ingredients follow the usual recipe and are not confirmed by this stall';
+
+  test('a demo stall and its dish page show the demo line; a fixture stall does not', () => {
+    const fixture = renderApp('/stall/s01');
+    expect(screen.queryByText(DEMO_LINE)).toBeNull();
+    fixture.unmount();
+    const fixtureDish = renderApp('/dish/pho-bo');
+    expect(screen.queryByText(DEMO_LINE)).toBeNull();
+    fixtureDish.unmount();
+
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    const stall = renderApp('/stall/d01');
+    expect(screen.getByRole('heading', { name: 'Bún Chả Ta' })).toBeInTheDocument();
+    expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
+    stall.unmount();
+    renderApp('/dish/d01-bun-cha-ta');
+    expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
+  });
+
+  test('the demo line is in Vietnamese when the language is Vietnamese', () => {
+    useSettings.getState().setLang('vi');
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    renderApp('/stall/d01');
+    expect(screen.getByText('Dữ liệu trình diễn · nguyên liệu theo công thức thông thường, quán chưa xác nhận')).toBeInTheDocument();
+  });
+
+  test('a dish with a price source shows "Price from beFood, 24 Nov 2026 · may differ at the stall"', () => {
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    renderApp('/dish/d04-bun-cha');
+    expect(screen.getByText('70k')).toBeInTheDocument();
+    expect(screen.getByText('Price from beFood, 24 Nov 2026 · may differ at the stall')).toBeInTheDocument();
+    expect(screen.queryByText(/confirmed 24 Nov 2026/)).toBeNull();
+  });
+
+  test('the price source is named in the visitor language', () => {
+    useSettings.getState().setLang('vi');
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    renderApp('/dish/d03-banh-cuon-thit-lon');
+    expect(screen.getByText('Giá theo báo chí, 08/06/2026 · tại quán có thể khác')).toBeInTheDocument();
+  });
+
+  test('a price with month or year precision shows only that', () => {
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    const year = renderApp('/dish/d01-bun-cha-ta');
+    expect(screen.getByText('Price from the shop menu, 2026 · may differ at the stall')).toBeInTheDocument();
+    year.unmount();
+    const month = renderApp('/dish/d02-cafe-trung');
+    expect(screen.getByText('Price from the shop menu, Jul 2026 · may differ at the stall')).toBeInTheDocument();
+    month.unmount();
+    useSettings.getState().setLang('vi');
+    renderApp('/dish/d02-cafe-trung');
+    expect(screen.getByText('Giá theo thực đơn của quán, tháng 7/2026 · tại quán có thể khác')).toBeInTheDocument();
+  });
+
+  test('a demo stall says its details were collected, a fixture stall that they were confirmed', () => {
+    const fixture = renderApp('/stall/s01');
+    expect(screen.getByText('Stall details confirmed 12 Nov 2026')).toBeInTheDocument();
+    fixture.unmount();
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    const demo = renderApp('/stall/d01');
+    expect(screen.getByText('Details collected 24 Nov 2026')).toBeInTheDocument();
+    expect(screen.queryByText(/Stall details confirmed/)).toBeNull();
+    demo.unmount();
+    useSettings.getState().setLang('vi');
+    renderApp('/stall/d01');
+    expect(screen.getByText('Thông tin thu thập ngày 24/11/2026')).toBeInTheDocument();
+  });
+
+  test('a stall with no busy hours hides the chart heading', () => {
+    const fixture = renderApp('/stall/s01');
+    expect(screen.getByText(/^Usually busy/)).toBeInTheDocument();
+    fixture.unmount();
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    renderApp('/stall/d01');
+    expect(screen.queryByText(/^Usually busy/)).toBeNull();
+    expect(document.querySelector('.busy')).toBeNull();
+  });
 });

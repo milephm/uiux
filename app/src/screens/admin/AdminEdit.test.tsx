@@ -54,6 +54,18 @@ test('the dish editor is filled from the overview; changing the price and saving
   expect(body.dish).toMatchObject({ id: 'pho-bo', stallId: 's01', nameVi: 'Phở bò' });
 });
 
+test('saving a dish keeps its price date precision unchanged', async () => {
+  const user = userEvent.setup();
+  const base = overview();
+  const dishes = base.dishes.map((d) => (d.id === 'pho-bo' ? { ...d, price: { ...d.price, datePrecision: 'month' as const } } : d));
+  dishSetup({ dishes });
+  renderApp('/admin/dishes/pho-bo');
+  await setPrice(user, '55', '55');
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText('Đã lưu.')).toBeInTheDocument();
+  expect(bodyOf('PUT /api/admin/dishes/pho-bo').dish.price).toMatchObject({ min: 55, max: 55, datePrecision: 'month' });
+});
+
 test('opened from a correction it shows the correction text and sends resolvesCorrectionId, then returns to the list', async () => {
   const user = userEvent.setup();
   dishSetup({ corrections: [correction] });

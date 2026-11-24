@@ -11,9 +11,10 @@ import { useOrder, useProfile, useSettings } from '../../state/stores';
 import { useNow } from '../../state/useNow';
 import { ConfirmBadge } from '../../ui/ConfirmBadge';
 import { Button } from '../../ui/Button';
+import { DemoLine } from '../../ui/DemoLine';
 import { DishArt } from '../../ui/DishArt';
 import { FitBadge } from '../../ui/FitBadge';
-import { formatDate, formatPrice } from '../../ui/format';
+import { formatPrice, formatPriceDate } from '../../ui/format';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import NotFound from './NotFound';
 import { useAddToOrder } from './useAddToOrder';
@@ -27,6 +28,30 @@ export default function DishPage() {
   const stall = useStall(dish?.stallId ?? '');
   if (!dish || !stall?.listed) return <NotFound />;
   return <DishDetail dish={dish} />;
+}
+
+/** The known price sources, named in the visitor's language; any other label is shown as written. */
+const SOURCE_KEYS = new Map<string, TKey>([
+  ['beFood', 'price.source.beFood'],
+  ['shop menu', 'price.source.shopMenu'],
+  ['press', 'price.source.press'],
+]);
+
+/** "45k · confirmed 12 Nov 2026", or the price and where it came from when the dish has a price source. */
+function PriceLine({ price }: { price: Dish['price'] }) {
+  const tr = useT();
+  const lang = useSettings((s) => s.lang);
+  const date = formatPriceDate(lang, price.confirmedOn, price.datePrecision);
+  if (price.source === undefined) {
+    return <p className="vis-price">{tr('dish.price', { price: formatPrice(price), date })}</p>;
+  }
+  const key = SOURCE_KEYS.get(price.source);
+  return (
+    <>
+      <p className="vis-price">{formatPrice(price)}</p>
+      <p className="vis-hint">{tr('price.from', { source: key ? tr(key) : price.source, date })}</p>
+    </>
+  );
 }
 
 function brothKey(dish: Dish): TKey {
@@ -75,10 +100,11 @@ function DishDetail({ dish }: { dish: Dish }) {
   return (
     <main className="screen vis vis-dish">
       <ScreenHeader title={dish.nameVi} titleLang="vi" back />
+      {stall?.demo && <DemoLine />}
       <DishArt dish={dish} />
       <p>{dish.desc[lang]}</p>
       <p className="vis-say">{tr('dish.say', { sayIt: dish.sayIt })}</p>
-      <p className="vis-price">{tr('dish.price', { price: formatPrice(dish.price), date: formatDate(lang, dish.price.confirmedOn) })}</p>
+      <PriceLine price={dish.price} />
       <p className="vis-spice">
         {Array.from({ length: dish.spice }, (_, i) => <Flame key={i} size={20} aria-hidden="true" />)}
         {tr(`dish.spice.${dish.spice}` as TKey)}

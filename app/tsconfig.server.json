@@ -17,6 +17,6 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["server", "functions", "scripts", "src/domain", "src/fixtures", "src/shared"],
+  "include": ["server", "functions", "scripts", "src/demo", "src/domain", "src/fixtures", "src/shared"],
   "exclude": ["src/**/*.test.ts"]
 }

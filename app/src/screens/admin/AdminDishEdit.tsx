@@ -23,6 +23,8 @@ const KNOWN = ['nameVi', 'sayIt', 'desc', 'price', 'spice', 'ingredients', 'cont
 /** Everything the form edits; numbers stay text until saving so a half-typed value is not lost. */
 interface DishForm {
   nameVi: string; sayIt: string; desc: Dish['desc']; min: string; max: string; priceDate: string; source: string; spice: `${0 | 1 | 2 | 3}`;
+  /** Not edited here: kept as the dish has it. */
+  datePrecision?: Dish['price']['datePrecision'];
   ingredients: Dish['ingredients']; contains: Substance[]; mayContain: Substance[]; removable: Substance[];
   options: OrderOption[]; availability: Dish['availability']; vendorConfirmedOn: string; associationVerifiedOn: string;
   howToEat: Dish['howToEat']; listed: boolean;
@@ -31,6 +33,7 @@ interface DishForm {
 const toForm = (d: Dish | null, today: string): DishForm => ({
   nameVi: d?.nameVi ?? '', sayIt: d?.sayIt ?? '', desc: d?.desc ?? { en: '', vi: '' },
   min: d ? String(d.price.min) : '', max: d ? String(d.price.max) : '', priceDate: d?.price.confirmedOn ?? today, source: d?.price.source ?? '',
+  ...(d?.price.datePrecision !== undefined ? { datePrecision: d.price.datePrecision } : {}),
   spice: d ? `${d.spice}` : '0', ingredients: d?.ingredients ?? [], contains: d?.contains ?? [], mayContain: d?.mayContain ?? [], removable: d?.removable ?? [],
   options: d?.options ?? [], availability: d?.availability ?? 'daily', vendorConfirmedOn: d?.vendorConfirmedOn ?? '',
   associationVerifiedOn: d?.associationVerifiedOn ?? '', howToEat: d?.howToEat ?? [], listed: d?.listed ?? false,
@@ -54,7 +57,10 @@ function withOptionIds(options: OrderOption[]): OrderOption[] {
 function toDoc(f: DishForm, id: string, stallId: string): unknown {
   return {
     id, stallId, nameVi: f.nameVi, sayIt: f.sayIt, desc: f.desc,
-    price: { min: num(f.min), max: num(f.max), confirmedOn: f.priceDate, ...(f.source.trim() === '' ? {} : { source: f.source }) },
+    price: {
+      min: num(f.min), max: num(f.max), confirmedOn: f.priceDate, ...(f.source.trim() === '' ? {} : { source: f.source }),
+      ...(f.datePrecision !== undefined ? { datePrecision: f.datePrecision } : {}),
+    },
     spice: Number(f.spice), ingredients: f.ingredients, contains: f.contains, mayContain: f.mayContain, removable: f.removable,
     options: withOptionIds(f.options), availability: f.availability,
     ...(f.vendorConfirmedOn === '' ? {} : { vendorConfirmedOn: f.vendorConfirmedOn }),

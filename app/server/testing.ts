@@ -16,10 +16,10 @@ function statements(sql: string): string[] {
     .filter((s) => s.length > 0);
 }
 
-/** A fresh local D1 with every migration applied. */
-export async function makeTestEnv(): Promise<{ env: Env; dispose(): Promise<void> }> {
+/** A fresh local D1 with every migration applied, seeded on first use with the fixtures unless `seed` says otherwise. */
+export async function makeTestEnv(opts: { seed?: Env['SEED'] } = {}): Promise<{ env: Env; dispose(): Promise<void> }> {
   const proxy = await getPlatformProxy<Env>({ configPath: 'wrangler.toml', persist: false });
-  const env = proxy.env;
+  const env: Env = { ...proxy.env, SEED: opts.seed ?? 'fixtures' };
   const files = readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort();
   for (const file of files) {
     const sql = readFileSync(join(MIGRATIONS_DIR, file), 'utf8');

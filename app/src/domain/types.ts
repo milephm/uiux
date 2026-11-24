@@ -38,7 +38,8 @@ export interface Dish {
   nameVi: string;
   sayIt: string;
   desc: Bilingual;
-  price: { min: number; max: number; confirmedOn: string; source?: string };
+  /** `datePrecision`: the source gives only the month or the year of `confirmedOn` (stored as its first day); absent means the day. */
+  price: { min: number; max: number; confirmedOn: string; source?: string; datePrecision?: 'month' | 'year' };
   spice: 0 | 1 | 2 | 3;
   ingredients: Ingredient[];
   contains: Substance[];

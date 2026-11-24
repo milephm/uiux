@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import css from './visitor.css?raw';
 import { beforeEach, describe, expect, test } from 'vitest';
+import { DEMO } from '../../demo/places';
 import { fixtureDish as dishById } from '../../fixtures/lookup';
 import { PRESETS } from '../../domain/substances';
 import { useOrder, useProfile, useSettings } from '../../state/stores';
@@ -307,4 +308,13 @@ describe('round 2: way out of the V7 states', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('lang', 'vi');
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
   });
+});
+
+test('the vendor card of a place with the neutral owner term opens with "Anh/chị ơi, cho em:"', () => {
+  seedCatalog({ data: DEMO });
+  useProfile.getState().setProfile({ avoid: [], allergies: [] });
+  useOrder.getState().add(DEMO.dishes.find((d) => d.id === 'd01-bun-cha-ta')!);
+  renderApp('/order/card');
+  expect(screen.getByText('Anh/chị ơi, cho em:')).toBeInTheDocument();
+  expect(screen.getByText('1 × Bún chả Ta')).toBeInTheDocument();
 });

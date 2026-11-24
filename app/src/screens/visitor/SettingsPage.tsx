@@ -68,6 +68,11 @@ export default function SettingsPage() {
         <p className="vis-hint">{tr('settings.dataDate', { date: formatDate(lang, dataDate) })}</p>
       </section>
 
+      <section aria-labelledby="about-title">
+        <h2 id="about-title" className="vis-section-title">{tr('about.title')}</h2>
+        <p className="vis-hint">{tr('about.data')}</p>
+      </section>
+
       <section aria-labelledby="tools-title" className="vis-tools">
         <h2 id="tools-title" className="vis-section-title">{tr('settings.tools')}</h2>
         <ButtonLink to="/vendor" variant="secondary">{tr('settings.vendors')}</ButtonLink>
