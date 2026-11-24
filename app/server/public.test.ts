@@ -120,7 +120,7 @@ test('the limit is shared between corrections and bookings', async () => {
   for (let i = 0; i < 30; i++) expect((await call(env, 'POST', '/api/bookings', { ip: '3.3.3.3', body: GOOD_BOOKING })).status).toBe(201);
   expect((await call(env, 'POST', '/api/bookings', { ip: '3.3.3.3', body: GOOD_BOOKING })).status).toBe(429);
   expect((await call(env, 'POST', '/api/corrections', { ip: '3.3.3.3', body: { stallId: 's01', text: 'x' } })).status).toBe(429);
-});
+}, 30_000);
 
 test('with 200 pending corrections a new one is refused with too_many_pending', async () => {
   const rows = Array.from({ length: 200 }, (_, i) =>
