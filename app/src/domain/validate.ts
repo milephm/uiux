@@ -1,4 +1,4 @@
-import type { Bilingual, Dish, Ingredient, OrderOption, Stall, Substance } from './types';
+import type { Bilingual, Dish, Ingredient, OrderOption, Photo, Stall, Substance } from './types';
 import { SUBSTANCES } from './substances';
 
 export type Errors = Record<string, string>;
@@ -89,6 +89,50 @@ class Checker {
   }
 }
 
+const PHOTO_KINDS = ['photo', 'logo'] as const;
+const MAX_ADDRESS = 500;
+const MAX_SOURCE = 80;
+
+/** A picture address: one of our own files under /photos/, or an https address. */
+function isPictureAddress(v: string): boolean {
+  if (v.length === 0 || v.length > MAX_ADDRESS) return false;
+  if (v.startsWith('/photos/')) return !v.includes('..') && !v.includes('\\');
+  return isHttps(v);
+}
+
+function isHttps(v: string): boolean {
+  if (v.length === 0 || v.length > MAX_ADDRESS || !v.startsWith('https://')) return false;
+  try { return new URL(v).protocol === 'https:'; } catch { return false; }
+}
+
+/** The optional `photo` of a stall or dish: `{}` when absent, otherwise the cleaned photo (errors under `photo.*`). */
+function photoOf(c: Checker, input: unknown): { photo?: Photo } {
+  if (input === undefined) return {};
+  if (!isRec(input)) { c.errors.photo = 'Ảnh không hợp lệ.'; return {}; }
+  const address = (key: 'src' | 'thumb', msg: string): string => {
+    const v = input[key];
+    if (typeof v !== 'string' || !isPictureAddress(v.trim())) { c.errors[`photo.${key}`] = msg; return ''; }
+    return v.trim();
+  };
+  const ADDRESS_MSG = 'Địa chỉ ảnh phải bắt đầu bằng https:// hoặc /photos/, tối đa 500 ký tự.';
+  const src = address('src', ADDRESS_MSG);
+  const source = c.text(input.source, 'photo.source', { max: MAX_SOURCE, required: true });
+  const fetchedOn = c.date(input.fetchedOn, 'photo.fetchedOn');
+  const photo: Photo = { src, source, fetchedOn };
+  if (input.thumb !== undefined) photo.thumb = address('thumb', ADDRESS_MSG);
+  if (input.width !== undefined) {
+    if (isInt(input.width, 1, 10_000)) photo.width = input.width;
+    else c.errors['photo.width'] = 'Chiều rộng ảnh phải là số nguyên từ 1 đến 10000.';
+  }
+  if (input.kind !== undefined) photo.kind = c.oneOf(input.kind, 'photo.kind', PHOTO_KINDS);
+  if (input.sourceUrl !== undefined) {
+    const v = input.sourceUrl;
+    if (typeof v === 'string' && isHttps(v.trim())) photo.sourceUrl = v.trim();
+    else c.errors['photo.sourceUrl'] = 'Trang nguồn phải bắt đầu bằng https://, tối đa 500 ký tự.';
+  }
+  return { photo };
+}
+
 const done = <T>(c: Checker, value: T): Validated<T> =>
   Object.keys(c.errors).length > 0 ? { ok: false, errors: c.errors } : { ok: true, value };
 
@@ -120,6 +164,7 @@ export function validateStall(input: unknown): Validated<Stall> {
     listed: c.bool(input.listed, 'listed'),
     dataConfirmedOn: c.date(input.dataConfirmedOn, 'dataConfirmedOn'),
     ...(input.demo !== undefined ? { demo: c.bool(input.demo, 'demo') } : {}),
+    ...photoOf(c, input.photo),
   };
   return done(c, stall);
 }
@@ -173,6 +218,7 @@ export function validateDish(input: unknown): Validated<Dish> {
     ...optionalDate('associationVerifiedOn'),
     howToEat: howToEat.map((x, i) => c.bilingual(x, `howToEat.${i}`)),
     listed: c.bool(input.listed, 'listed'),
+    ...photoOf(c, input.photo),
   };
   return done(c, dish);
 }

@@ -392,3 +392,25 @@ test('none of these routes work without an admin session', async () => {
   expect(await state()).toEqual(was);
   expect((await call(env, 'GET', '/api/vendor/me', { cookie: vendor })).status).toBe(200);
 });
+
+describe('photos through the back office', () => {
+  const PHOTO = { src: '/photos/s01-large.webp', thumb: '/photos/s01-thumb.webp', width: 800, source: 'test image', fetchedOn: '2026-11-24' };
+  const stallOf = async (id: string): Promise<AdminStall> => (await overview()).stalls.find((s) => s.id === id)!;
+  const stripStall = ({ updatedAt: _u, hasPin: _h, ...doc }: AdminStall): Stall => doc;
+  const putStall = (id: string, body: unknown) => call(env, 'PUT', `/api/admin/stalls/${id}`, { cookie: admin, body });
+
+  test('a stall saved with a valid photo shows it to visitors', async () => {
+    const before = await stallOf('s01');
+    const res = await putStall('s01', { stall: { ...stripStall(before), photo: PHOTO }, expectedUpdatedAt: before.updatedAt });
+    expect(res.status).toBe(200);
+    expect((await snapshot()).stalls.find((s) => s.id === 's01')!.photo).toEqual(PHOTO);
+  });
+
+  test('a photo address that is not a picture address is refused and nothing is saved', async () => {
+    const before = await stallOf('s01');
+    const res = await putStall('s01', { stall: { ...stripStall(before), photo: { ...PHOTO, src: 'http://x' } }, expectedUpdatedAt: before.updatedAt });
+    expect(res.status).toBe(400);
+    expect((await errorOf(res)).fields).toHaveProperty(['photo.src']);
+    expect((await stallOf('s01')).updatedAt).toBe(before.updatedAt);
+  });
+});

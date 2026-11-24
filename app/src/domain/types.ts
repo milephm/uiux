@@ -10,6 +10,24 @@ export type StallStatus = 'open' | 'sold_out' | 'closed';
 
 export type StallArt = 'bowl' | 'baguette' | 'glass' | 'plate';
 
+/** A photo of a dish or of a shop, with where it came from. */
+export interface Photo {
+  /** The large image: a path under /photos/ or an https address. */
+  src: string;
+  /** The small image for lists; `src` is used when absent. */
+  thumb?: string;
+  /** Width of the large image in px. The Home hero only uses photos of 640 or more. */
+  width?: number;
+  /** A logo is shown whole on a plain ground, never cropped. */
+  kind?: 'photo' | 'logo';
+  /** "beFood", "shop website", … */
+  source: string;
+  /** The page it was taken from. */
+  sourceUrl?: string;
+  /** YYYY-MM-DD */
+  fetchedOn: string;
+}
+
 export interface Stall {
   id: string;
   number: number;
@@ -27,6 +45,8 @@ export interface Stall {
   listed: boolean;
   dataConfirmedOn: string;
   demo?: boolean;
+  /** The shop's logo or banner when there is one. */
+  photo?: Photo;
 }
 
 export interface Ingredient { vi: string; en: string }
@@ -51,6 +71,8 @@ export interface Dish {
   associationVerifiedOn?: string;
   howToEat: Bilingual[];
   listed: boolean;
+  /** A photo of this dish at this shop. */
+  photo?: Photo;
 }
 
 export interface Dataset { stalls: Stall[]; dishes: Dish[] }

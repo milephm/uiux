@@ -2,7 +2,7 @@ import { FIXTURE_STALLS as STALLS } from '../fixtures/stalls';
 import { FIXTURE_DISHES as DISHES } from '../fixtures/dishes';
 import { PRESETS } from './substances';
 import { dietFit } from './diet';
-import { normalise, searchDishes, rotateStalls, filterDishes, sortForNow, sortByDistance, stallsOfDishes, splitByOpen, stallPriceRange } from './catalog';
+import { normalise, searchDishes, rotateStalls, filterDishes, sortForNow, sortByDistance, stallsOfDishes, splitByOpen, stallPriceRange, stallPhoto, heroDish } from './catalog';
 
 const ids = (ds: { id: string }[]) => ds.map((d) => d.id);
 const now = new Date('2026-11-23T01:00:00Z'); // 08:00 Vietnam
@@ -177,5 +177,41 @@ describe('stallPriceRange', () => {
 
   test('only unlisted dishes: no range', () => {
     expect(stallPriceRange([dish(10, 10, false)])).toBeNull();
+  });
+});
+
+describe('photos', () => {
+  const photo = (width?: number) => ({ src: '/photos/x-large.webp', source: 'test image', fetchedOn: '2026-11-24', ...(width === undefined ? {} : { width }) });
+  const stall = STALLS.find((s) => s.id === 's01')!;
+  const own = DISHES.filter((d) => d.stallId === 's01').map((d) => ({ ...d, photo: undefined }));
+  const other = { ...DISHES.find((d) => d.stallId !== 's01')!, photo: photo(800) };
+
+  test("stallPhoto prefers the stall's own photo", () => {
+    const mine = { ...photo(800), kind: 'logo' as const };
+    const dishes = [{ ...own[0], photo: photo(800) }];
+    expect(stallPhoto({ ...stall, photo: mine }, dishes)).toBe(mine);
+  });
+
+  test('stallPhoto falls back to the first listed dish of that stall with a photo', () => {
+    const p = photo(640);
+    const dishes = [other, { ...own[0], listed: false, photo: photo(800) }, own[0], { ...own[1], photo: p }];
+    expect(stallPhoto({ ...stall, photo: undefined }, dishes)).toBe(p);
+  });
+
+  test('stallPhoto is undefined when neither the stall nor its dishes have one', () => {
+    expect(stallPhoto({ ...stall, photo: undefined }, [other, ...own])).toBeUndefined();
+    expect(stallPhoto({ ...stall, photo: undefined }, [])).toBeUndefined();
+  });
+
+  test('heroDish is the first dish whose photo is at least 640 wide', () => {
+    const narrow = { ...own[0], photo: photo(512) };
+    const unknown = { ...own[1], photo: photo() };
+    const wide = { ...other, photo: photo(640) };
+    expect(heroDish([own[0], narrow, unknown, wide, { ...other, id: 'later', photo: photo(4000) }])).toBe(wide);
+  });
+
+  test('heroDish is undefined when no dish has a wide photo', () => {
+    expect(heroDish([])).toBeUndefined();
+    expect(heroDish([own[0], { ...own[1], photo: photo(639) }])).toBeUndefined();
   });
 });

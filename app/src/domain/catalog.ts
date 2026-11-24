@@ -1,4 +1,4 @@
-import type { Dish, Profile, Stall, StatusUpdate } from './types';
+import type { Dish, Photo, Profile, Stall, StatusUpdate } from './types';
 import { displayStatus, isOpenCandidate, latestUpdate } from './status';
 import { dietFit, isProfileEmpty, isSoldToday } from './diet';
 import { vnEpochDay } from './time';
@@ -130,6 +130,19 @@ export function stallPriceRange(dishes: Dish[]): { min: number; max: number } | 
     min: Math.min(...listed.map((d) => d.price.min)),
     max: Math.max(...listed.map((d) => d.price.max)),
   };
+}
+
+/** The photo that stands for a stall: its own (logo or banner), else that of its first listed dish with one. */
+export function stallPhoto(stall: Stall, dishes: Dish[]): Photo | undefined {
+  return stall.photo ?? dishes.find((d) => d.stallId === stall.id && d.listed && d.photo)?.photo;
+}
+
+/** Narrowest photo the Home hero will show across the screen. */
+const HERO_MIN_WIDTH = 640;
+
+/** The first dish, in the order given, whose photo is wide enough for the Home hero. */
+export function heroDish(dishes: Dish[]): Dish | undefined {
+  return dishes.find((d) => (d.photo?.width ?? 0) >= HERO_MIN_WIDTH);
 }
 
 /** The stalls that have at least one of the given dishes, in the order given. */
