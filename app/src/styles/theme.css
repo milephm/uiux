@@ -72,6 +72,9 @@
   --shadow-float: var(--shadow-float);
 }
 
+@utility size-19 { width: 4.75rem; height: 4.75rem; }
+@utility size-21 { width: 5.25rem; height: 5.25rem; }
+
 :root {
   --radius: 0.75rem;
 

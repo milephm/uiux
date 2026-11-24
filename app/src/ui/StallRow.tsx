@@ -1,26 +1,42 @@
-import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { stallPhoto, stallPriceRange } from '../domain/catalog';
 import type { Stall } from '../domain/types';
 import { useT } from '../i18n';
 import { useDishesOfStall } from '../state/catalog';
 import { useSettings } from '../state/stores';
 import { DishArt } from './DishArt';
+import { formatDistanceIn, formatPrice } from './format';
+import { Photo } from './Photo';
 import { StatusLine } from './StatusLine';
-import './ui.css';
+import { cn } from '@/lib/utils';
 
-export function StallRow({ stall }: { stall: Stall }) {
+/**
+ * A stall in a list: photo, name, kind and price range, one status line, then its number and where it is.
+ * `distanceM` is shown only when the caller knows the visitor's location. `dimmed`: for stalls that are not open now.
+ */
+export function StallRow({ stall, distanceM, dimmed = false }: { stall: Stall; distanceM?: number; dimmed?: boolean }) {
   const tr = useT();
   const lang = useSettings((s) => s.lang);
-  const dish = useDishesOfStall(stall.id)[0];
+  const dishes = useDishesOfStall(stall.id);
+  const range = stallPriceRange(dishes);
+  const kind = stall.kind[lang];
+  const where = stall.landmark[lang];
   return (
-    <Link to={`/stall/${stall.id}`} className="stall-row">
-      <div className="stall-row__art">{dish && <DishArt dish={dish} />}</div>
-      <div className="stall-row__body">
-        <span className="stall-row__name" lang="vi">{stall.name}</span>
-        <span className="stall-row__meta">{tr('stall.line', { n: stall.number, kind: stall.kind[lang] })}</span>
+    <Link to={`/stall/${stall.id}`} className="flex gap-3 border-b border-border py-3 text-foreground no-underline sun:border-b-2">
+      <Photo photo={stallPhoto(stall, dishes)} alt={stall.name} size="thumb" fallback={<DishArt art={stall.art} />}
+        className={cn('outline-sun size-19 shrink-0 rounded-xl', dimmed && 'opacity-60 sun:opacity-100')} />
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+        <span className="text-[0.9375rem] leading-5 font-bold" lang="vi">{stall.name}</span>
+        <span className="text-[0.8125rem] leading-5 text-muted-foreground">
+          {range ? tr('stall.kindPrice', { kind, price: formatPrice(range) }) : kind}
+        </span>
         <StatusLine stall={stall} />
-      </div>
-      <ChevronRight size={24} aria-hidden="true" />
+        <span className="text-[0.8125rem] leading-5 text-muted-foreground">
+          {distanceM === undefined
+            ? tr('stall.place', { n: stall.number, where })
+            : tr('stall.placeFar', { n: stall.number, where, distance: formatDistanceIn(lang, distanceM) })}
+        </span>
+      </span>
     </Link>
   );
 }

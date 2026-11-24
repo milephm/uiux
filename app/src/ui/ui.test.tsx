@@ -1,12 +1,16 @@
 import { useState } from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { fixtureDish as dishById } from '../fixtures/lookup';
 import { fixtureStall as stallById } from '../fixtures/lookup';
 import { PRESETS } from '../domain/substances';
-import { useProfile, useSettings } from '../state/stores';
+import { useOrder, useProfile, useSettings } from '../state/stores';
+import { FIXTURES } from '../fixtures';
+import { StallGroups } from './StallGroups';
+import { MenuRow } from './MenuRow';
+import { DishTile } from './DishTile';
 import { resetAllStores } from '../state/reset';
 import { seedCatalog, statusUpdate } from '../test-utils';
 import { FitBadge } from './FitBadge';
@@ -89,7 +93,6 @@ test('stall row links to the stall and shows its status', () => {
   wrap(<StallRow stall={stallById('s01')!} />);
   expect(screen.getByRole('link')).toHaveAttribute('href', '/stall/s01');
   expect(screen.getByText('Phở Cô Hồng')).toHaveAttribute('lang', 'vi');
-  expect(screen.getByText('Stall #1 · Beef noodle soup')).toBeInTheDocument();
   expect(screen.getByText('Usually open · until sold out')).toBeInTheDocument();
 });
 
@@ -335,4 +338,141 @@ describe('Photo', () => {
 test('a stall can be drawn from its art alone', () => {
   const { container } = render(<DishArt art="glass" />);
   expect(container.querySelector('[data-art="glass"]')).not.toBeNull();
+});
+
+describe('StallRow', () => {
+  test('shows kind with the price range of its dishes, one status line, then number and place', () => {
+    wrap(<StallRow stall={stallById('s01')!} />);
+    const row = screen.getByRole('link');
+    expect(row).toHaveAttribute('href', '/stall/s01');
+    expect(within(row).getByText('Beef noodle soup · 40–55k')).toBeInTheDocument();
+    expect(within(row).getByText('Usually open · until sold out')).toBeInTheDocument();
+    expect(within(row).getByText('#1 · Opposite the market gate')).toBeInTheDocument();
+  });
+
+  test('a stall with no dishes shows its kind alone and does not break', () => {
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: { stalls: FIXTURES.stalls, dishes: [] } });
+    wrap(<StallRow stall={stallById('s01')!} />);
+    expect(screen.getByText('Beef noodle soup')).toBeInTheDocument();
+    expect(screen.queryByText(/k$/)).toBeNull();
+  });
+
+  test('shows a distance only when it is given one', () => {
+    const { unmount } = wrap(<StallRow stall={stallById('s01')!} />);
+    expect(screen.queryByText(/\d m\b/)).toBeNull();
+    unmount();
+    wrap(<StallRow stall={stallById('s01')!} distanceM={350} />);
+    expect(screen.getByText(/^#1 · Opposite the market gate · .*350 m$/)).toBeInTheDocument();
+  });
+
+  test('uses the stall photo, then a dish photo, then the drawing', () => {
+    const own = wrap(<StallRow stall={stallById('s01')!} />);
+    expect(screen.getByRole('img', { name: 'Phở Cô Hồng' })).toHaveAttribute('src', '/photos/s01-thumb.webp');
+    own.unmount();
+    const viaDish = wrap(<StallRow stall={stallById('s07')!} />);
+    expect(screen.getByRole('img', { name: 'Bún chả Cô Hằng' })).toHaveAttribute('src', '/photos/bun-cha-thumb.webp');
+    viaDish.unmount();
+    const { container } = wrap(<StallRow stall={stallById('s03')!} />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('[data-art="bowl"]')).not.toBeNull();
+  });
+});
+
+describe('StallGroups', () => {
+  // At 08:00: s01, s02 and s03 are usually open; s05 opens later; s15 is an afternoon stall.
+  const order = ['s05', 's03', 's15', 's01', 's02'].map((id) => stallById(id)!);
+  const names = (section: HTMLElement) => within(section).getAllByRole('link').map((a) => a.getAttribute('href'));
+
+  test('two labelled groups with their counts, each in the order given', () => {
+    wrap(<StallGroups stalls={order} />);
+    const open = screen.getByRole('region', { name: 'Open now · 3' });
+    const rest = screen.getByRole('region', { name: 'Not open now · 2' });
+    expect(names(open)).toEqual(['/stall/s03', '/stall/s01', '/stall/s02']);
+    expect(names(rest)).toEqual(['/stall/s05', '/stall/s15']);
+  });
+
+  test('a group with no stalls is not shown', () => {
+    wrap(<StallGroups stalls={[stallById('s01')!]} />);
+    expect(screen.getByRole('region', { name: 'Open now · 1' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /Not open now/ })).toBeNull();
+  });
+
+  test('hideRest drops the second group', () => {
+    wrap(<StallGroups stalls={order} hideRest />);
+    expect(screen.queryByRole('region', { name: /Not open now/ })).toBeNull();
+    expect(screen.getAllByRole('link')).toHaveLength(3);
+  });
+
+  test('distances reach the rows', () => {
+    wrap(<StallGroups stalls={[stallById('s01')!]} distances={{ s01: 150 }} />);
+    expect(screen.getByText(/150 m$/)).toBeInTheDocument();
+  });
+
+  test('is worded in Vietnamese too', () => {
+    useSettings.getState().setLang('vi');
+    wrap(<StallGroups stalls={order} />);
+    expect(screen.getByRole('region', { name: 'Đang mở · 3' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Chưa mở · 2' })).toBeInTheDocument();
+  });
+});
+
+describe('MenuRow', () => {
+  beforeEach(() => { useProfile.getState().setProfile({ avoid: PRESETS.vegetarian, allergies: [] }); });
+
+  test('links to the dish and shows name, description, price and fit', () => {
+    wrap(<MenuRow dish={dishById('com-chay')!} />);
+    const link = screen.getByRole('link');
+    expect(link).toHaveAttribute('href', '/dish/com-chay');
+    expect(within(link).getByText('Cơm chay')).toHaveAttribute('lang', 'vi');
+    expect(within(link).getByText('30–40k')).toBeInTheDocument();
+    expect(within(link).getByText('Fits you')).toBeInTheDocument();
+  });
+
+  test('the add button is beside the link, not inside it, and adds one without leaving the page', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/stall/s05']}>
+        <Routes>
+          <Route path="/stall/s05" element={<MenuRow dish={dishById('com-chay')!} />} />
+          <Route path="*" element={<p>somewhere else</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const add = screen.getByRole('button', { name: 'Add Cơm chay to order' });
+    expect(screen.getByRole('link').contains(add)).toBe(false);
+    await user.click(add);
+    expect(useOrder.getState().lines).toEqual([{ dishId: 'com-chay', qty: 1, optionIds: [] }]);
+    expect(screen.queryByText('somewhere else')).toBeNull();
+  });
+
+  test('a dish that is not for the visitor has no add button', () => {
+    wrap(<MenuRow dish={dishById('pho-bo')!} />);
+    expect(screen.getByText('Not for you')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  test('adding from a stall that reported sold out warns before it adds', async () => {
+    const user = userEvent.setup();
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', updates: [statusUpdate('s03', 'sold_out', '2026-11-23T00:40:00Z')] });
+    wrap(<MenuRow dish={dishById('xoi-xeo')!} />);
+    await user.click(screen.getByRole('button', { name: 'Add Xôi xéo to order' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(useOrder.getState().lines).toEqual([]);
+  });
+});
+
+describe('DishTile', () => {
+  test('is one link with the photo, name, stall and price', () => {
+    wrap(<DishTile dish={dishById('pho-bo')!} />);
+    const link = screen.getByRole('link');
+    expect(link).toHaveAttribute('href', '/dish/pho-bo');
+    expect(within(link).getByRole('img', { name: 'Phở bò' })).toHaveAttribute('src', '/photos/pho-bo-thumb.webp');
+    expect(link).toHaveTextContent('Phở Cô Hồng · 45–55k');
+  });
+
+  test('a dish without a photo shows the drawing', () => {
+    const { container } = wrap(<DishTile dish={dishById('xoi-xeo')!} />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('[data-art]')).not.toBeNull();
+  });
 });
