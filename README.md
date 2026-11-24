@@ -9,7 +9,7 @@ This branch (`mvp`) is the **MVP** built for the course project presentation. Un
 - **The district food association** signs in to the back office at `/admin` (Vietnamese only). Staff edit stalls and dishes, approve or reject reports, confirm tour requests, hand out vendor PINs, set a shared demo clock and reset the demo data.
 - **Zalo is simulated.** `/admin/zalo` plays a vendor's Zalo message and shows the messages the service would send to the association's Zalo account, such as a new tour request. There is no real Zalo connection.
 
-The demo data is 12 real places in Hanoi's Old Quarter. Their names, addresses, hours, dishes and prices come from the shops' own pages, beFood and the press (`docs/demo-data/`); ingredients follow the usual recipe of each dish, and every demo stall and dish page says so. The tests use 8 fictional stalls instead.
+The demo data is 27 real places in Hà Nội: 12 in the Old Quarter, 10 around Bách Khoa (Hanoi University of Science and Technology) and 5 in other districts. Their names, addresses, hours, dishes and prices come from the shops' own pages, beFood and the press (`docs/demo-data/`); ingredients follow the usual recipe of each dish, and every demo stall and dish page says so. The tests use 8 fictional stalls instead.
 
 The MVP runs at `https://streetbite.pages.dev` (since 24 Nov 2026). The prototype it replaced is still reachable at `https://cabdfc66.streetbite.pages.dev` and as git tag `prototype-v1`; the usability-test kit in `docs/usability-test/` is written against that prototype.
 
@@ -45,7 +45,7 @@ Then open:
 - `http://localhost:8788/admin` for the back office (user name `hoi`, your password),
 - `http://localhost:8788/vendor?stall=1` for a vendor. A stall has no PIN until the association makes one: in the back office open the stall, then **Tạo mã PIN mới**. The PIN is shown once.
 
-The local database lives in `app/.wrangler/` (not committed). It is filled with the 12 demo places on the first request (`SEED = "demo"` in `wrangler.toml`). To start over, use **Công cụ → Đặt lại dữ liệu mẫu** in the back office; it keeps the admin account and the PINs.
+The local database lives in `app/.wrangler/` (not committed). It is filled with the 27 demo places on the first request (`SEED = "demo"` in `wrangler.toml`). To start over, use **Công cụ → Đặt lại dữ liệu mẫu** in the back office; it keeps the admin account and the PINs.
 
 `npm run dev` (Vite on port 5173) serves the app alone, without the API, so the visitor app stops at "Could not load the stalls". Use it only for work on screens that you check with the tests. After a change to the app, run `npm run build` again; `wrangler pages dev` serves what is in `dist/`.
 

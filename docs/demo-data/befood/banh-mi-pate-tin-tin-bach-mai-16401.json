@@ -1,0 +1,103 @@
+{
+ "restaurant": {
+  "name": "Bánh Mì Pate Tìn Tìn - Bạch Mai",
+  "address": "260 Bạch Mai, P. Bạch Mai, Quận Hai Bà Trưng, Hà Nội",
+  "geo": {
+   "lat": 21.002700805664062,
+   "lng": 105.85079193115234
+  },
+  "hours": [
+   "08:30-23:59",
+   "10:00-23:30",
+   "10:00-23:59",
+   "10:30-23:59",
+   "11:10-23:59"
+  ],
+  "priceRange": "15.000 ₫ - 240.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Sữa Đậu Nành",
+   "price": 15000,
+   "oldPrice": 15000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bánh Mỳ Pate Thập Cẩm Nhân Truyền Thống",
+   "price": 35000,
+   "oldPrice": 35000,
+   "details": "Bơ,Sốt,Pate,Xx Đỏ,Thịt Xá Xíu,Ruốc",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bánh Mỳ Pate Trứng Ruốc",
+   "price": 35000,
+   "oldPrice": 35000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bánh Mỳ Pate Chả Ruốc",
+   "price": 35000,
+   "oldPrice": 35000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bánh Mỳ Thập Cẩm Không Pate",
+   "price": 35000,
+   "oldPrice": 35000,
+   "details": "Bơ,Sốt,Xúc Xích Đỏ,Thịt Xá Xíu,Ruốc",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bánh mỳ xúc xích rán bò khô",
+   "price": 35000,
+   "oldPrice": 35000,
+   "details": "",
+   "active": 1,
+   "category": "Menu"
+  },
+  {
+   "name": "Pate Hộp 1Kg",
+   "price": 240000,
+   "oldPrice": 240000,
+   "details": "",
+   "active": 1,
+   "category": "Menu"
+  },
+  {
+   "name": "Bánh Mỳ Hai Trứng",
+   "price": 25000,
+   "oldPrice": 25000,
+   "details": "",
+   "active": 1,
+   "category": "Menu"
+  },
+  {
+   "name": "Bánh Mỳ 2 Trứng Ruốc",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "",
+   "active": 1,
+   "category": "Menu"
+  },
+  {
+   "name": "Bánh Mỳ Pate Xúc Xích Rán",
+   "price": 35000,
+   "oldPrice": 35000,
+   "details": "",
+   "active": 1,
+   "category": "Menu"
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/banh-mi-pate-tin-tin-bach-mai-16401",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

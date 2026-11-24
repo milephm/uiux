@@ -1,0 +1,124 @@
+{
+ "restaurant": {
+  "name": "Cháo 37 - Bạch Mai",
+  "address": "272 Bạch Mai, Phường Bạch Mai, Quận Hai Bà Trưng, Hà Nội",
+  "geo": {
+   "lat": 21.00252914428711,
+   "lng": 105.85075378417969
+  },
+  "hours": [
+   "07:00-23:00",
+   "08:00-23:00"
+  ],
+  "priceRange": "8.000 ₫ - 170.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Cháo gà",
+   "price": 60000,
+   "oldPrice": 60000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Cháo thịt",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Cháo tim",
+   "price": 60000,
+   "oldPrice": 60000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Cháo tim bầu dục",
+   "price": 60000,
+   "oldPrice": 60000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Sữa đậu",
+   "price": 12000,
+   "oldPrice": 12000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Combo 2 Cháo bầu dục",
+   "price": 119000,
+   "oldPrice": 180000,
+   "details": "",
+   "active": 1,
+   "category": "Cháo"
+  },
+  {
+   "name": "Cháo Sườn Sụn",
+   "price": 60000,
+   "oldPrice": 60000,
+   "details": "",
+   "active": 1,
+   "category": "Cháo"
+  },
+  {
+   "name": "Cháo gan",
+   "price": 50000,
+   "oldPrice": 50000,
+   "details": "",
+   "active": 1,
+   "category": "Cháo"
+  },
+  {
+   "name": "Cháo tim gan bầu dục",
+   "price": 60000,
+   "oldPrice": 60000,
+   "details": "",
+   "active": 1,
+   "category": "Cháo"
+  },
+  {
+   "name": "Cháo tim gan",
+   "price": 60000,
+   "oldPrice": 60000,
+   "details": "",
+   "active": 1,
+   "category": "Cháo"
+  },
+  {
+   "name": "Lavie",
+   "price": 8000,
+   "oldPrice": 8000,
+   "details": "",
+   "active": 1,
+   "category": "Đồ Uống"
+  },
+  {
+   "name": "Nước cam Twister",
+   "price": 15000,
+   "oldPrice": 15000,
+   "details": "",
+   "active": 1,
+   "category": "Đồ Uống"
+  },
+  {
+   "name": "Coca cola",
+   "price": 12000,
+   "oldPrice": 12000,
+   "details": "",
+   "active": 1,
+   "category": "Đồ Uống"
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/chao-37-bach-mai-11208",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

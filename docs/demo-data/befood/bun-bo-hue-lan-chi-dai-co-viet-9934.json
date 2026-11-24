@@ -1,0 +1,83 @@
+{
+ "restaurant": {
+  "name": "Bún Bò Huế Lan Chi - Đại Cồ Việt",
+  "address": "51 Đại Cồ Việt, Bách Khoa, Hai Bà Trưng, Hà Nội, Việt Nam",
+  "geo": {
+   "lat": 21.007829666137695,
+   "lng": 105.84684753417969
+  },
+  "hours": [
+   "06:00-23:00"
+  ],
+  "priceRange": "40.000 ₫ - 65.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Bún bò thập cẩm",
+   "price": 45000,
+   "oldPrice": 45000,
+   "details": "Đầy đủ",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún bò mọc",
+   "price": 45000,
+   "oldPrice": 45000,
+   "details": "Không móng",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún bò thập cẩm tô lớn",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún bò chả cua",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún bò đặc biệt tô lớn",
+   "price": 65000,
+   "oldPrice": 65000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún bò giò heo",
+   "price": 45000,
+   "oldPrice": 45000,
+   "details": "",
+   "active": 1,
+   "category": "Bún bò"
+  },
+  {
+   "name": "Bún bò tái",
+   "price": 45000,
+   "oldPrice": 45000,
+   "details": "",
+   "active": 1,
+   "category": "Bún bò"
+  },
+  {
+   "name": "Bún bò gân",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "",
+   "active": 1,
+   "category": "Bún bò"
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/bun-bo-hue-lan-chi-dai-co-viet-9934",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

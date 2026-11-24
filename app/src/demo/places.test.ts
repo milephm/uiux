@@ -21,6 +21,21 @@ const BEFOOD_FILE: Record<string, string> = {
   d10: 'chao-suon-co-la-ly-quoc-su-1484.json',
   d11: 'bun-dau-mam-tom-goc-da-ngo-gach-2202.json',
   d12: 'banh-ran-co-truyen-52-hang-chieu-15793.json',
+  d13: 'pho-bo-com-rang-duy-nhat-giai-phong-8314.json',
+  d14: 'bun-bo-hue-lan-chi-dai-co-viet-9934.json',
+  d15: 'com-tam-phuong-anh-bach-mai-6132.json',
+  d16: 'chao-37-bach-mai-11208.json',
+  d17: 'banh-mi-pate-tin-tin-bach-mai-16401.json',
+  d18: '77-banh-xeo-banh-hoi-quy-nhon-dai-co-viet-69076.json',
+  d19: 'banh-trang-tron-co-toan-ta-quang-buu-22043.json',
+  d20: 'chanh-quan-goi-cuon-mam-nem-pho-vong-17056.json',
+  d21: 'min-cafe-tea-cafe-muoi-hue-le-thanh-nghi-79579.json',
+  d22: 'banh-troi-tau-che-4-mua-bach-mai-23433.json',
+  d23: 'bun-oc-suon-co-sau-doan-thi-diem-1190.json',
+  d24: 'mien-luon-gia-truyen-co-thien-dinh-ngang-thai-thinh-38341.json',
+  d25: 'banh-goi-ha-phuong-goc-de-68900.json',
+  d26: 'che-buoi-tu-dinh-tran-thai-tong-12503.json',
+  d27: 'bun-oc-co-beo-hoe-nhai-2522.json',
 };
 
 /** The street of each place, as its source writes the address. */
@@ -28,6 +43,9 @@ const STREET: Record<string, string> = {
   d01: 'Nguyễn Hữu Huân', d02: 'Nguyễn Hữu Huân', d03: 'Hàng Gà', d04: 'Đường Thành',
   d05: 'Hàng Điếu', d06: 'Hàng Bạc', d07: 'Hàng Bạc', d08: 'Hàng Bạc',
   d09: 'Bát Đàn', d10: 'Lý Quốc Sư', d11: 'Ngõ Gạch', d12: 'Hàng Chiếu',
+  d13: 'Giải Phóng', d14: 'Đại Cồ Việt', d15: 'Bạch Mai', d16: 'Bạch Mai', d17: 'Bạch Mai',
+  d18: 'Đại Cồ Việt', d19: 'Tạ Quang Bửu', d20: 'Phố Vọng', d21: 'Lê Thanh Nghị', d22: 'Bạch Mai',
+  d23: 'Đoàn Thị Điểm', d24: 'Thái Thịnh', d25: 'Gốc Đề', d26: 'Trần Thái Tông', d27: 'Hòe Nhai',
 };
 
 interface Extract {
@@ -37,8 +55,10 @@ interface Extract {
 const extract = (stallId: string): Extract =>
   JSON.parse(readFileSync(join(BEFOOD_DIR, BEFOOD_FILE[stallId]), 'utf8')) as Extract;
 
-/** How a dish name is matched to a beFood item: trimmed, Unicode-normalised, case-folded. */
-const key = (name: string) => name.normalize('NFC').trim().toLocaleLowerCase('vi');
+/** How a dish name is matched to a beFood item: Unicode-normalised, sales tags left out, spaces tidied, case-folded. */
+const TAGS = /\(\s*(best\s*sel+er|must\s*try|cốc\s*giấy)\s*\)/giu;
+const key = (name: string) => name.normalize('NFC').replace(TAGS, '').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')')
+  .replace(/\s+/g, ' ').trim().toLocaleLowerCase('vi');
 
 const dish = (nameVi: string): Dish => {
   const found = DEMO.dishes.find((d) => d.nameVi === nameVi);
@@ -46,9 +66,10 @@ const dish = (nameVi: string): Dish => {
   return found;
 };
 
-test('there are 12 valid places numbered 1 to 12, all demo, none confirmed', () => {
-  expect(DEMO.stalls.map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-  expect(DEMO.stalls.map((s) => s.id)).toEqual(['d01', 'd02', 'd03', 'd04', 'd05', 'd06', 'd07', 'd08', 'd09', 'd10', 'd11', 'd12']);
+test('there are 27 valid places numbered 1 to 27, all demo, none confirmed', () => {
+  const numbers = Array.from({ length: 27 }, (_, i) => i + 1);
+  expect(DEMO.stalls.map((s) => s.number)).toEqual(numbers);
+  expect(DEMO.stalls.map((s) => s.id)).toEqual(numbers.map((n) => 'd' + String(n).padStart(2, '0')));
   for (const s of DEMO.stalls) {
     expect(validateStall(s).ok).toBe(true);
     expect(s.demo).toBe(true);
@@ -77,10 +98,25 @@ test('every place has 1 to 6 dishes and every dish belongs to a place', () => {
   expect(new Set(DEMO.dishes.map((d) => d.id)).size).toBe(DEMO.dishes.length);
 });
 
-test('every place is inside the Old Quarter box', () => {
-  for (const s of DEMO.stalls) {
-    expect(s.geo.lat).toBeGreaterThan(21.028); expect(s.geo.lat).toBeLessThan(21.040);
-    expect(s.geo.lng).toBeGreaterThan(105.844); expect(s.geo.lng).toBeLessThan(105.857);
+/** Straight-line distance in metres. */
+const metres = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+  const r = (x: number) => (x * Math.PI) / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+  return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
+};
+const BACH_KHOA = { lat: 21.00505, lng: 105.8435 };
+const numbered = (from: number, to: number) => DEMO.stalls.filter((s) => s.number >= from && s.number <= to);
+
+test('places 1-12 are in the Old Quarter, 13-22 within 1.2 km of Bách Khoa, 23-27 elsewhere in Hà Nội', () => {
+  for (const s of numbered(1, 12)) {
+    expect(s.geo.lat, s.id).toBeGreaterThan(21.028); expect(s.geo.lat, s.id).toBeLessThan(21.040);
+    expect(s.geo.lng, s.id).toBeGreaterThan(105.844); expect(s.geo.lng, s.id).toBeLessThan(105.857);
+  }
+  for (const s of numbered(13, 22)) expect(metres(s.geo, BACH_KHOA), s.id).toBeLessThan(1200);
+  for (const s of numbered(23, 27)) {
+    expect(metres(s.geo, BACH_KHOA), s.id).toBeGreaterThan(1200);
+    expect(s.geo.lat, s.id).toBeGreaterThan(20.95); expect(s.geo.lat, s.id).toBeLessThan(21.10);
+    expect(s.geo.lng, s.id).toBeGreaterThan(105.75); expect(s.geo.lng, s.id).toBeLessThan(105.90);
   }
 });
 
@@ -119,7 +155,10 @@ test('spot checks against the research', () => {
   });
   expect(DEMO.stalls.find((s) => s.id === 'd10')?.ownerTerm).toBe('cô');
   expect(DEMO.stalls.find((s) => s.id === 'd09')?.ownerTerm).toBe('bà');
-  expect(DEMO.stalls.filter((s) => s.ownerTerm === 'anh/chị')).toHaveLength(10);
+  expect(DEMO.stalls.filter((s) => s.ownerTerm === 'anh/chị')).toHaveLength(21);
+  expect(DEMO.stalls.filter((s) => s.ownerTerm === 'cô').map((s) => s.id)).toEqual(['d10', 'd19', 'd23', 'd24', 'd27']);
+  expect(dish('Cafe muối').price).toMatchObject({ min: 30, source: 'beFood' });
+  expect(dish('Bún bò thập cẩm').contains).toEqual(expect.arrayContaining(['shellfish', 'pork', 'bone_broth']));
 });
 
 test('no demo dish can be shown as "Fits": a vegan profile gets ask_first or not_for_you for every dish', () => {
@@ -138,7 +177,8 @@ test('every dish names at least one tracked substance, and removable ones are on
 
 test('no place or dish text names an owner beyond the business name, and every landmark has its street', () => {
   const OWNER = /(^|[\s(])(Ông|Bà|Cô|Chú|Bác|Anh|Chị|Mr|Mrs|Ms)\.?\s+\p{Lu}/u;
-  const PEOPLE = ['Thìn', 'Cô Là', 'Giảng', 'Thanh Vân', 'Đắc Kim', 'Bách Phương', 'Hương Hải'];
+  const PEOPLE = ['Thìn', 'Cô Là', 'Giảng', 'Thanh Vân', 'Đắc Kim', 'Bách Phương', 'Hương Hải',
+    'Duy Nhất', 'Lan Chi', 'Phương Anh', 'Tìn Tìn', 'Toàn', 'Chảnh', 'Cô Sáu', 'Thiện', 'Hà Phượng', 'Tư Đỉnh', 'Cô Béo'];
   for (const s of DEMO.stalls) {
     const texts = [s.kind.en, s.kind.vi, s.landmark.en, s.landmark.vi, ...s.extras.flatMap((x) => [x.en, x.vi])];
     for (const t of texts) {
@@ -200,6 +240,9 @@ test('removable only where leaving the item out really removes the substance', (
     'd03-banh-cuon-tom': ['bone_broth'],
     'd10-chao-suon-quay': ['gluten'],
     'd10-chao-suon-quay-ruoc': ['gluten'],
+    'd20-goi-cuon-tom-thit': ['fish'],
+    'd20-goi-cuon-thit-heo': ['fish'],
+    'd20-goi-cuon-tom': ['fish'],
   });
 });
 
@@ -285,7 +328,8 @@ test('the photo files keep to the size budget', () => {
   const files = readdirSync(join(PUBLIC, 'photos'));
   const size = (f: string) => statSync(join(PUBLIC, 'photos', f)).size;
   const thumbs = files.filter((f) => f.endsWith('-thumb.webp'));
-  expect(thumbs.reduce((n, f) => n + size(f), 0)).toBeLessThan(700_000);
+  // About 10 KB a thumbnail for the 27 places (145 photos). The service worker precaches every thumbnail for offline use.
+  expect(thumbs.reduce((n, f) => n + size(f), 0)).toBeLessThan(1_400_000);
   for (const f of files.filter((x) => x.endsWith('-large.webp'))) expect(size(f), f).toBeLessThanOrEqual(80_000);
 });
 
@@ -311,5 +355,9 @@ test('every demo place has a kind of food that matches what it sells, whatever i
   expect(kind('d06')).toBe('banh_mi');
   expect(kind('d02')).toBe('drinks_sweets');  // Cà Phê Giảng
   expect(kind('d07')).toBe('drinks_sweets');  // Chè Hương Hải
-  for (const id of ['d01', 'd04', 'd05', 'd08']) expect(kind(id), id).toBe('noodles');
+  for (const id of ['d01', 'd04', 'd05', 'd08', 'd14', 'd23', 'd24', 'd27']) expect(kind(id), id).toBe('noodles');
+  for (const id of ['d13', 'd15', 'd16']) expect(kind(id), id).toBe('rice');           // fried rice, broken rice, porridge
+  for (const id of ['d18', 'd19', 'd20', 'd25']) expect(kind(id), id).toBe('snacks');
+  for (const id of ['d21', 'd22', 'd26']) expect(kind(id), id).toBe('drinks_sweets');
+  expect(kind('d17')).toBe('banh_mi');
 });

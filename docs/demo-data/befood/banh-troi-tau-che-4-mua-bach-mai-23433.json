@@ -1,0 +1,115 @@
+{
+ "restaurant": {
+  "name": "Bánh Trôi Tàu - Chè 4 Mùa - Bạch Mai",
+  "address": "75 Phố Bạch Mai, Cầu Dền, Hai Bà Trưng, Hà Nội, Việt Nam",
+  "geo": {
+   "lat": 21.008380889892578,
+   "lng": 105.8515396118164
+  },
+  "hours": [
+   "10:15-23:10"
+  ],
+  "priceRange": "14.000 ₫ - 34.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Bánh Trôi Tàu 3 Viên ( Ngọt ) ( Cốc Giấy )",
+   "price": 29000,
+   "oldPrice": 29000,
+   "details": "Quán dùng ( CỐC GIẤY ) tránh độc hại từ nhựa\nĐơn hàng có sai sót quý khách liên hệ thẳng \nvới quán nhé \nQuý khách nhớ đánh giá ***** giúp quán nhé",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Chè Bà Cốt Xôi Vò ( Nóng ) ( Cốc Giấy )",
+   "price": 29000,
+   "oldPrice": 29000,
+   "details": "Quán dùng ( CỐC GIẤY ) tránh độc hại từ nhựa\nĐơn hàng có sai sót quý khách liên hệ thẳng \nvới quán nhé \nQuý khách nhớ đánh giá ***** giúp quán nhé",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Chè Sắn - Cốt Dừa - Dừa Sợi ( Nóng ) ( Cốc Giấy )",
+   "price": 29000,
+   "oldPrice": 29000,
+   "details": "Quán dùng ( CỐC GIẤY ) tránh độc hại từ nhựa\nĐơn hàng có sai sót quý khách liên hệ thẳng \nvới quán nhé \nQuý khách nhớ đánh giá ***** giúp quán nhé",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Chè Đỗ Đen - Cốt Dừa - Dừa Sợi ( Nóng ) ( Cốc Giấy )",
+   "price": 29000,
+   "oldPrice": 29000,
+   "details": "Quán dùng ( CỐC GIẤY ) tránh độc hại từ nhựa\nĐơn hàng có sai sót quý khách liên hệ thẳng \nvới quán nhé \nQuý khách nhớ đánh giá ***** giúp quán nhé",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Chè Sắn Mochi Dừa Non ( Nóng ) ( Cốc Giấy )",
+   "price": 29000,
+   "oldPrice": 29000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Chè Bưởi Mochi Sắn",
+   "price": 33000,
+   "oldPrice": 33000,
+   "details": "",
+   "active": 0,
+   "category": "Món Mùa Đông ( Nóng )"
+  },
+  {
+   "name": "Sữa Chua Dẻo Xốt Việt Quất",
+   "price": 34000,
+   "oldPrice": 34000,
+   "details": "",
+   "active": 1,
+   "category": "Sữa Chua Dẻo Nhiều Vị "
+  },
+  {
+   "name": "Sữa Chua Dẻo Xốt Đào",
+   "price": 32000,
+   "oldPrice": 32000,
+   "details": "",
+   "active": 1,
+   "category": "Sữa Chua Dẻo Nhiều Vị "
+  },
+  {
+   "name": "Sữa Chua Dẻo Trắng",
+   "price": 27000,
+   "oldPrice": 27000,
+   "details": "",
+   "active": 1,
+   "category": "Sữa Chua Dẻo Nhiều Vị "
+  },
+  {
+   "name": "Sữa Chua Dẻo - Trân Châu Trắng",
+   "price": 32000,
+   "oldPrice": 32000,
+   "details": "",
+   "active": 1,
+   "category": "Sữa Chua Dẻo Nhiều Vị "
+  },
+  {
+   "name": "Sữa Chua Dẻo Socola",
+   "price": 32000,
+   "oldPrice": 32000,
+   "details": "",
+   "active": 1,
+   "category": "Sữa Chua Dẻo Nhiều Vị "
+  },
+  {
+   "name": "Sữa Chua Dẻo Xốt Xoài",
+   "price": 32000,
+   "oldPrice": 32000,
+   "details": "",
+   "active": 1,
+   "category": "Sữa Chua Dẻo Nhiều Vị "
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/banh-troi-tau-che-4-mua-bach-mai-23433",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

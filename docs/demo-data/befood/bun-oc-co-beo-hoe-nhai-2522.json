@@ -1,0 +1,131 @@
+{
+ "restaurant": {
+  "name": "Bún Ốc Cô Béo - Hòe Nhai",
+  "address": "Số 2 Hòe Nhai, Phường Nguyễn Trung Trực, Quận Ba Đình, Hà Nội",
+  "geo": {
+   "lat": 21.041780471801758,
+   "lng": 105.84710693359375
+  },
+  "hours": [
+   "06:00-20:30"
+  ],
+  "priceRange": "10.000 ₫ - 80.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Bún Ốc Bò Giò Đậu",
+   "price": 70000,
+   "oldPrice": 70000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún Ốc Bò Đậu",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún Ốc Đậu",
+   "price": 45000,
+   "oldPrice": 45000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún Ốc Riêu Bò Giò",
+   "price": 70000,
+   "oldPrice": 70000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún Riêu Ốc Đậu",
+   "price": 50000,
+   "oldPrice": 50000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún bò giò đậu kèm nước ngọt",
+   "price": 65000,
+   "oldPrice": 65000,
+   "details": "Kèm Coca",
+   "active": 1,
+   "category": "BÚN RIÊU ỐC"
+  },
+  {
+   "name": "Bún riêu ốc đậu kèm nước ngọt",
+   "price": 65000,
+   "oldPrice": 65000,
+   "details": "Kèm Coca",
+   "active": 1,
+   "category": "BÚN RIÊU ỐC"
+  },
+  {
+   "name": "Bún2 Trứng Vịt Lộn Đậu",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "",
+   "active": 1,
+   "category": "BÚN RIÊU ỐC"
+  },
+  {
+   "name": "Riêu bò giò trứng vịt lộn đậu",
+   "price": 65000,
+   "oldPrice": 65000,
+   "details": "",
+   "active": 1,
+   "category": "BÚN RIÊU ỐC"
+  },
+  {
+   "name": "Bún Giò Trứng Vịt Lộn Đậu",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "",
+   "active": 1,
+   "category": "BÚN RIÊU ỐC"
+  },
+  {
+   "name": "Bún Bò Trứng vịt lộn Đậu",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "",
+   "active": 1,
+   "category": "BÚN RIÊU ỐC"
+  },
+  {
+   "name": "Nước Sấu Đá",
+   "price": 15000,
+   "oldPrice": 15000,
+   "details": "",
+   "active": 1,
+   "category": "ĐỒ UỐNG"
+  },
+  {
+   "name": "Trà Quất",
+   "price": 10000,
+   "oldPrice": 10000,
+   "details": "",
+   "active": 1,
+   "category": "ĐỒ UỐNG"
+  },
+  {
+   "name": "Sữa Đậu Nành",
+   "price": 10000,
+   "oldPrice": 10000,
+   "details": "",
+   "active": 1,
+   "category": "ĐỒ UỐNG"
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/bun-oc-co-beo-hoe-nhai-2522",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

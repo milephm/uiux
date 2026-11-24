@@ -1,0 +1,115 @@
+{
+ "restaurant": {
+  "name": "Min Cafe & Tea - Cafe Muối Huế - Lê Thanh Nghị",
+  "address": "115 Lê Thanh Nghị, Phường Đồng Tâm, Quận Hai Bà Trưng, Hà Nội",
+  "geo": {
+   "lat": 21.001720428466797,
+   "lng": 105.84319305419922
+  },
+  "hours": [
+   "08:30-21:00"
+  ],
+  "priceRange": "8.000 ₫ - 40.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Cafe Muối ( Best Seler ) ",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "Cafe Muối Đậm Đà - Chuẩn Vị Huế ",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bạc Xỉu",
+   "price": 26000,
+   "oldPrice": 26000,
+   "details": "Dịu nhẹ, thơm ngậy vị sữa và cafe",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Nâu Đá",
+   "price": 26000,
+   "oldPrice": 26000,
+   "details": "Cafe Đậm Đà",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Cafe Sữa Tươi Sương Sáo",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "Cafe sữa, Sữa Tươi, Thạch Sương Sáo ( Hot )",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Matcha Latte ( BEST SELLER)",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "Matcha Uji Ceremonial , sữa đặc/đường, sữa tươi",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Cafe Kem Béo Sapa ( Must Try ) ",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "Cafe, Sữa, Whipping Cream - Béo ngậy vị kem ",
+   "active": 1,
+   "category": "Cafe"
+  },
+  {
+   "name": "Đen Đá",
+   "price": 26000,
+   "oldPrice": 26000,
+   "details": "",
+   "active": 1,
+   "category": "Cafe"
+  },
+  {
+   "name": "Hồng Trà Sữa Trân Châu",
+   "price": 38000,
+   "oldPrice": 38000,
+   "details": "",
+   "active": 1,
+   "category": "Trà / Trà Sữa"
+  },
+  {
+   "name": "Trà Nhài Kem Muối",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "",
+   "active": 1,
+   "category": "Trà / Trà Sữa"
+  },
+  {
+   "name": "Hồng Trà Sữa ",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "",
+   "active": 1,
+   "category": "Trà / Trà Sữa"
+  },
+  {
+   "name": "Trà Quất",
+   "price": 23000,
+   "oldPrice": 23000,
+   "details": "Trà Nhài, Kim Quất",
+   "active": 1,
+   "category": "Trà / Trà Sữa"
+  },
+  {
+   "name": "Trà Chanh",
+   "price": 23000,
+   "oldPrice": 23000,
+   "details": "Trà Nhài, Chanh Tươi",
+   "active": 1,
+   "category": "Trà / Trà Sữa"
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/min-cafe-tea-cafe-muoi-hue-le-thanh-nghi-79579",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

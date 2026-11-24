@@ -1,6 +1,6 @@
 # Demo data
 
-The demo seed (`SEED = "demo"`, `app/src/demo/places.ts`) holds 12 real places in Hanoi's Old Quarter.
+The demo seed (`SEED = "demo"`, `app/src/demo/places.ts`) holds 27 real places in Hà Nội: 12 in the Old Quarter (1-12), 10 within 1.2 km of Hanoi University of Science and Technology, Bách Khoa (13-22), and 5 in other districts (23-27: Đống Đa, Hoàng Mai, Cầu Giấy, Ba Đình). Places 13-27 were added on 24 November 2026.
 Every fact about a place in it comes from the files in this folder. Collected in November 2026; the beFood pages were fetched on 24 November 2026.
 
 ## Files
@@ -8,7 +8,7 @@ Every fact about a place in it comes from the files in this folder. Collected in
 | File | What it is |
 |---|---|
 | `research-a.json` … `research-d.json` | Web research, one entry per place: `name`, `address`, `geo` (from OpenStreetMap), `hours` (published hours with their source, and the OpenStreetMap hours), `dishes[]` (`nameVi`, `en`, `priceVnd`, `priceObserved`, `priceSource`, `ingredientsStated`), `visitorNotes`, `payment` and `notFound` (what was looked for and not found). Entries marked `excluded` are not used. |
-| `befood/*.json` | Extracts of public beFood restaurant pages: `restaurant` (`name`, `address`, `geo`, `hours`, `priceRange`) and `items[]` (`name`, `price` in đồng, `details`, `active`), with the page URL in `source` and the date in `fetched`. beFood prices are delivery prices; some include a box fee. `bun-moc-57-hang-luoc-8033.json` is not used. |
+| `befood/*.json` | Extracts of public beFood restaurant pages (for 13-27: the page's schema.org `Restaurant` record for name, address, position and hours, and its embedded menu for the items, which also carry their menu `category`): `restaurant` (`name`, `address`, `geo`, `hours`, `priceRange`) and `items[]` (`name`, `price` in đồng, `details`, `active`), with the page URL in `source` and the date in `fetched`. beFood prices are delivery prices; some include a box fee. `bun-moc-57-hang-luoc-8033.json` is not used. |
 
 ## How it was collected
 
@@ -32,15 +32,31 @@ Every fact about a place in it comes from the files in this folder. Collected in
 | 10 | Cháo Sườn Cô Là, 2A Lý Quốc Sư | `befood/chao-suon-co-la-ly-quoc-su-1484.json` | 24 Nov 2026 |
 | 11 | Bún Đậu Gốc Đa, 4 Ngõ Gạch | `befood/bun-dau-mam-tom-goc-da-ngo-gach-2202.json` | 24 Nov 2026 |
 | 12 | Bánh Rán Cổ Truyền, 52 Hàng Chiếu | `befood/banh-ran-co-truyen-52-hang-chieu-15793.json` | 24 Nov 2026 |
+| 13 | Phở Bò Cơm Rang Duy Nhất, 16 Ngõ 205 Giải Phóng | `befood/pho-bo-com-rang-duy-nhat-giai-phong-8314.json` | 24 Nov 2026 |
+| 14 | Bún Bò Huế Lan Chi, 51 Đại Cồ Việt | `befood/bun-bo-hue-lan-chi-dai-co-viet-9934.json` | 24 Nov 2026 |
+| 15 | Cơm Tấm Phương Anh, 35 Bạch Mai | `befood/com-tam-phuong-anh-bach-mai-6132.json` | 24 Nov 2026 |
+| 16 | Cháo 37, 272 Bạch Mai | `befood/chao-37-bach-mai-11208.json` | 24 Nov 2026 |
+| 17 | Bánh Mì Pate Tìn Tìn, 260 Bạch Mai | `befood/banh-mi-pate-tin-tin-bach-mai-16401.json` | 24 Nov 2026 |
+| 18 | 77 – Bánh Xèo & Bánh Hỏi Quy Nhơn, 20 Đại Cồ Việt | `befood/77-banh-xeo-banh-hoi-quy-nhon-dai-co-viet-69076.json` | 24 Nov 2026 |
+| 19 | Bánh Tráng Trộn Cô Toàn, 2A Ngõ 27 Tạ Quang Bửu | `befood/banh-trang-tron-co-toan-ta-quang-buu-22043.json` | 24 Nov 2026 |
+| 20 | Chảnh Quán – Gỏi Cuốn Mắm Nêm, 181 Phố Vọng | `befood/chanh-quan-goi-cuon-mam-nem-pho-vong-17056.json` | 24 Nov 2026 |
+| 21 | Min Cafe & Tea – Cafe Muối Huế, 115 Lê Thanh Nghị | `befood/min-cafe-tea-cafe-muoi-hue-le-thanh-nghi-79579.json` | 24 Nov 2026 |
+| 22 | Bánh Trôi Tàu – Chè 4 Mùa, 75 Phố Bạch Mai | `befood/banh-troi-tau-che-4-mua-bach-mai-23433.json` | 24 Nov 2026 |
+| 23 | Bún Ốc Sườn Cô Sáu, 25B Đoàn Thị Điểm (Đống Đa) | `befood/bun-oc-suon-co-sau-doan-thi-diem-1190.json` | 24 Nov 2026 |
+| 24 | Miến Lươn Cô Thiện, 104 A49 Thái Thịnh (Đống Đa) | `befood/mien-luon-gia-truyen-co-thien-dinh-ngang-thai-thinh-38341.json` | 24 Nov 2026 |
+| 25 | Bánh Gối Hà Phượng, 5 ngách 74 Ngõ Gốc Đề (Hoàng Mai) | `befood/banh-goi-ha-phuong-goc-de-68900.json` | 24 Nov 2026 |
+| 26 | Chè Bưởi Tư Đỉnh, 45 Ngõ 44 Trần Thái Tông (Cầu Giấy) | `befood/che-buoi-tu-dinh-tran-thai-tong-12503.json` | 24 Nov 2026 |
+| 27 | Bún Ốc Cô Béo, Số 2 Hòe Nhai (Ba Đình) | `befood/bun-oc-co-beo-hoe-nhai-2522.json` | 24 Nov 2026 |
 
 ## Rules used to build the records
 
 - **Never invented.** Name, address (`landmark`), position (`geo`, rounded to 5 decimals), opening hours, dish names and prices come from the file that feeds the place. Hours use the newest dated source; split hours become the first opening and the last closing.
-- **Dishes.** Up to 6 per place, the ones it is known for. Combos, drinks at food places, items sold by the kilogram and inactive beFood items (no `"active": 1`) are left out. Dish names are the source's, with normal Vietnamese capitalisation; a beFood dish matches its extract item by name (trimmed, case-folded), which the test `app/src/demo/places.test.ts` checks against the files here.
+- **Dishes.** Up to 6 per place, the ones it is known for. Combos, drinks at food places, items sold by the kilogram and inactive beFood items (no `"active": 1`) are left out. Dish names are the source's, with normal Vietnamese capitalisation; a beFood dish matches its extract item by name (trimmed, case-folded, spaces inside brackets tidied, and the sales tags "(best seller)", "(must try)" and "(cốc giấy)" left out of our name), which the test `app/src/demo/places.test.ts` checks against the files here.
 - **Prices** are stored in thousands of đồng, with `source` ("beFood", "shop menu" or "press") and `confirmedOn` = the date the price was observed. A price that is not a whole thousand would be skipped. The dish page says "Price from beFood, 24 Nov 2026 · may differ at the stall".
 - **Ingredients** (the product owner's decision, 24 Nov 2026): `ingredients`, `contains`, `mayContain` and `removable` follow the standard recipe of the dish as cooked in Hanoi, plus what the sources state for the place. A substance the recipe always has goes in `contains`; one recipes commonly vary on goes in `mayContain`; `removable` only for what the vendor can really leave off. When unsure, `mayContain`.
 - **Nothing is confirmed.** Demo dishes have no `vendorConfirmedOn` or `associationVerifiedOn`, so no demo dish is ever labelled "Fits"; the best is "Ask first". Every demo stall and dish page says "Ingredients follow the usual recipe · not yet confirmed by this stall" (the words "demo data" are not shown to visitors, by the product owner's decision of 24 Nov 2026).
-- **Neutral where no source speaks.** `busyHours` and `extras` empty, `cashOnly` false (no source says cash only for these 12), `allowOwnerPhotos` false, `untilSoldOut` false, `howToEat` only where a source describes it. `ownerTerm` is "cô" for Cô Là, "bà" for Bà Thìn and the neutral "anh/chị" for the rest. `kind`, `desc`, `sayIt` and `art` are written by us and describe the dish, not the place.
+- **Neutral where no source speaks.** `busyHours` and `extras` empty, `cashOnly` false (no source says cash only for any of the 27), `allowOwnerPhotos` false, `untilSoldOut` false, `howToEat` only where a source describes it. `ownerTerm` is "cô" for Cô Là, Cô Toàn, Cô Sáu, Cô Thiện and Cô Béo, "bà" for Bà Thìn and the neutral "anh/chị" for the rest. `kind`, `desc`, `sayIt` and `art` are written by us and describe the dish, not the place.
+- **Places 13-27.** Chosen from beFood's public sitemap for variety of food and spread over the area; chains are left out. Snails (ốc) are tracked as shellfish and eel (lươn) as fish. The places are not in one walkable area: a visitor far from a place gets the route from Hoàn Kiếm Lake, as before.
 - The places have not opted in. This is acceptable for a course demonstration with the demo line shown, not for a public launch.
 
 ## Photos
@@ -56,7 +72,7 @@ Added on 24 November 2026 for the redesign. The product owner's decision: photos
 Rules:
 
 - **Only two kinds of source.** The public beFood restaurant page of the place (the address in its extract's `source`; one request per place, no search API, no account) and the shop's own website. Press, guide and review photos are not used: they are not the shop's own.
-- **A dish photo is that menu item at that shop.** On beFood the item is matched to the dish by name, the same way prices are (trimmed, case-folded); an item that shows beFood's placeholder picture has no photo. On a shop's site a photo is used only when the site itself says which dish it shows, as on a product page.
+- **A dish photo is that menu item at that shop.** On beFood the item is matched to the dish by name, the same way prices are; an item that shows beFood's placeholder picture has no photo. On a shop's site a photo is used only when the site itself says which dish it shows, as on a product page.
 - **A stall's photo is the shop's logo or banner.** For a beFood place it is the restaurant image of its listing (stored as a banner that fills its frame); for a shop with a website it is the site's logo (`"kind": "logo"`, shown whole on white).
 - **Not found** (see `notFound` in `photos.json`): Bánh Cuốn Thanh Vân has no beFood page in our data and no website of its own, so the stall and its three dishes keep the drawing. Bún Chả Ta's site has a logo, but its dish photos sit in an uncaptioned gallery, so its four dishes keep the drawing.
 - **To refresh**, from `app/`: `npm run photos:manifest`, then `npm run photos:fetch`. Both are run by hand; nothing is fetched during a build, a test or at run time.

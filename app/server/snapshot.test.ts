@@ -102,11 +102,11 @@ test('with the demo clock set, serverNow is the demo instant', async () => {
   expect(snap.demoNow).toBe('2026-11-23T01:00:00.000Z');
   expect(snap.serverNow).toBe('2026-11-23T01:00:00.000Z');
 });
-test('with SEED = demo the first snapshot has the 12 demo places, all marked demo', async () => {
+test('with SEED = demo the first snapshot has the 27 demo places, all marked demo', async () => {
   const demo = await makeTestEnv({ seed: 'demo' });
   try {
     const snap: Snapshot = await (await call(demo.env, 'GET', '/api/snapshot')).json();
-    expect(snap.stalls).toHaveLength(12);
+    expect(snap.stalls).toHaveLength(27);
     expect(snap.stalls.map((s) => s.id)).toEqual(DEMO.stalls.map((s) => s.id));
     expect(snap.stalls.every((s) => s.demo === true)).toBe(true);
     expect(snap.dishes).toHaveLength(DEMO.dishes.length);

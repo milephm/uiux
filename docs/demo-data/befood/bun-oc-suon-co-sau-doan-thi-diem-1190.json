@@ -1,0 +1,100 @@
+{
+ "restaurant": {
+  "name": "Bún Ốc Sườn Cô Sáu - Đoàn Thị Điểm",
+  "address": "25B Đoàn Thị Điểm, Quốc Tử Giám, Đống Đa, Hà Nội",
+  "geo": {
+   "lat": 21.026090621948242,
+   "lng": 105.83236694335938
+  },
+  "hours": [
+   "06:00-14:00",
+   "17:00-21:00"
+  ],
+  "priceRange": "40.000 ₫ - 70.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Bún ốc lẫn - bò - bát",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "Giá đã bao gồm 5000 đồng tiền hộp",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún ốc nhỏ - sườn - bát",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "Giá đã bao gồm 5000 đồng tiền hộp",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún ốc to - sườn - bát",
+   "price": 60000,
+   "oldPrice": 60000,
+   "details": "Giá đã bao gồm 5000 đồng tiền hộp",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún đặc biệt - bát",
+   "price": 70000,
+   "oldPrice": 70000,
+   "details": "Giá đã bao gồm 5000 đồng tiền hộp",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún ốc to - bò - bát",
+   "price": 45000,
+   "oldPrice": 45000,
+   "details": "Giá đã bao gồm 5000 đồng tiền hộp",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bún ốc nhỏ - bò - bát",
+   "price": 50000,
+   "oldPrice": 50000,
+   "details": "",
+   "active": 1,
+   "category": "Menu"
+  },
+  {
+   "name": "Bún ốc lẫn - bát",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "Giá đã bao gồm 5000 đồng tiền hộp",
+   "active": 1,
+   "category": "Menu"
+  },
+  {
+   "name": "Bún ốc to - bát",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "",
+   "active": 1,
+   "category": "Menu"
+  },
+  {
+   "name": "Bún ốc nhỏ - bát",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "Giá đã bao gồm 5000 đồng tiền hộp",
+   "active": 1,
+   "category": "Menu"
+  },
+  {
+   "name": "Bún bò - bát",
+   "price": 45000,
+   "oldPrice": 45000,
+   "details": "Giá đã bao gồm 5000 đồng tiền hộp",
+   "active": 1,
+   "category": "Menu"
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/bun-oc-suon-co-sau-doan-thi-diem-1190",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

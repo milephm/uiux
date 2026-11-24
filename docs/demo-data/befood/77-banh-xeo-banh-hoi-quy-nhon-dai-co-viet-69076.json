@@ -1,0 +1,108 @@
+{
+ "restaurant": {
+  "name": "77 - Bánh Xèo & Bánh Hỏi Quy Nhơn - Đại Cồ Việt",
+  "address": "20 Đại Cồ Việt, Phường Lê Đại Hành, Quận Hai Bà Trưng, Hà Nội",
+  "geo": {
+   "lat": 21.00882911682129,
+   "lng": 105.85001373291016
+  },
+  "hours": [
+   "10:30-13:30",
+   "16:30-21:30"
+  ],
+  "priceRange": "17.000 ₫ - 82.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Bánh xèo tôm",
+   "price": 42000,
+   "oldPrice": 42000,
+   "details": "1 Bánh xèo tôm kèm nước chấm, rau sống và 4 chiếc bánh tráng (bánh tráng phải nhúng nước trước khi cuốn bánh mới mềm dẻo và cuốn không bị rách)",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bánh xèo bò",
+   "price": 42000,
+   "oldPrice": 42000,
+   "details": "1 bánh xèo bò kèm nước chấm, rau sống và 4 chiếc bánh tráng (bánh tráng phải nhúng nước trước khi cuốn bánh mới mềm dẻo và cuốn không bị rách )",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bánh hỏi thịt heo",
+   "price": 72000,
+   "oldPrice": 72000,
+   "details": "1 Xuất bánh hỏi tươi ăn kèm thịt 3 chỉ quay, thịt chân giò luộc, chả sụn chiên chấm nước mắm chua ngọt",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bánh xèo lẫn",
+   "price": 42000,
+   "oldPrice": 42000,
+   "details": "1 Bánh xèo lẫn kèm nước chấm, rau sống và 4 chiếc bánh tráng (bánh tráng phải nhúng nước trước khi cuốn bánh mới mềm dẻo và cuốn không bị rách)",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bánh hỏi thêm",
+   "price": 17000,
+   "oldPrice": 17000,
+   "details": "Bánh hỏi tươi không kèm thịt",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "BÁNH HỎI HEO QUAY",
+   "price": 82000,
+   "oldPrice": 82000,
+   "details": "BÁNH HỎI VÀ THỊT HEO QUAY CHẤM MẮM CHUA NGỌT",
+   "active": 1,
+   "category": "Món ăn"
+  },
+  {
+   "name": "Thịt bánh hỏi",
+   "price": 45000,
+   "oldPrice": 45000,
+   "details": "",
+   "active": 1,
+   "category": "Món ăn"
+  },
+  {
+   "name": "Bún bò trộn",
+   "price": 65000,
+   "oldPrice": 65000,
+   "details": "Bún bò xào kèm gói nước mắm trộn đều trước khi ăn",
+   "active": 1,
+   "category": "Món ăn"
+  },
+  {
+   "name": "Chả cá Quy Nhơn cuốn rau răm",
+   "price": 70000,
+   "oldPrice": 70000,
+   "details": "Chả cá chiên cuốn rau răm và chấm với tương ớt",
+   "active": 1,
+   "category": "Món ăn"
+  },
+  {
+   "name": "Dồi sụn",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "Dồi sụn chấm kèm sốt",
+   "active": 1,
+   "category": "Món ăn"
+  },
+  {
+   "name": "Bánh xèo mực",
+   "price": 48000,
+   "oldPrice": 48000,
+   "details": "1 Bánh xèo mực kèm nước chấm, rau sống và 4 chiếc bánh tráng (bánh tráng phải nhúng nước trước khi cuốn bánh mới mềm dẻo và cuốn không bị rách)",
+   "active": 1,
+   "category": "Món ăn"
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/77-banh-xeo-banh-hoi-quy-nhon-dai-co-viet-69076",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

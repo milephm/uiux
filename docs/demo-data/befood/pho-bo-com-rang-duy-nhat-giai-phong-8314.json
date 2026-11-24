@@ -1,0 +1,140 @@
+{
+ "restaurant": {
+  "name": "Phở Bò Cơm Rang Duy Nhất - Giải Phóng",
+  "address": "16 Ngõ 205 Giải Phóng, P.Đồng Tâm, Q.Hai Bà Trưng, Hà Nội",
+  "geo": {
+   "lat": 21.000730514526367,
+   "lng": 105.84188079833984
+  },
+  "hours": [
+   "08:00-15:00",
+   "17:30-23:00"
+  ],
+  "priceRange": "30.000 ₫ - 160.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Cơm rang dưa bò (best seller)",
+   "price": 58000,
+   "oldPrice": 58000,
+   "details": "Giá bao gồm 3000₫ tiền hộp",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Cơm rang cải bò",
+   "price": 58000,
+   "oldPrice": 58000,
+   "details": "Giá bao gồm 3000₫ tiền hộp",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Cơm rang đùi gà xối mắm",
+   "price": 60000,
+   "oldPrice": 60000,
+   "details": "Giá bao gồm 3000₫ tiền hộp",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Cơm rang thập cẩm (Best seller)",
+   "price": 30000,
+   "oldPrice": 60000,
+   "details": "cơm rang lẫn rau củ quả",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "phở xào",
+   "price": 60000,
+   "oldPrice": 60000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Combo(Cơm rang dưa bò + Cơm đảo trứng)",
+   "price": 140000,
+   "oldPrice": 140000,
+   "details": "",
+   "active": 1,
+   "category": "Cơm Rang Duy Nhất."
+  },
+  {
+   "name": "Combo(Cơm rang dưa bò + Cơm rang rau củ)",
+   "price": 160000,
+   "oldPrice": 160000,
+   "details": "",
+   "active": 1,
+   "category": "Cơm Rang Duy Nhất."
+  },
+  {
+   "name": "Cơm rang dưa bò + coca",
+   "price": 65000,
+   "oldPrice": 65000,
+   "details": "",
+   "active": 1,
+   "category": "Cơm Rang Duy Nhất."
+  },
+  {
+   "name": "Cơm rang cải bò + coca",
+   "price": 65000,
+   "oldPrice": 65000,
+   "details": "",
+   "active": 1,
+   "category": "Cơm Rang Duy Nhất."
+  },
+  {
+   "name": "Cơm rang đảo trứng",
+   "price": 60000,
+   "oldPrice": 60000,
+   "details": "",
+   "active": 1,
+   "category": "Cơm Rang Duy Nhất."
+  },
+  {
+   "name": "Cơm rang rau củ",
+   "price": 45000,
+   "oldPrice": 45000,
+   "details": "",
+   "active": 1,
+   "category": "Cơm Rang Duy Nhất."
+  },
+  {
+   "name": "Tô đặc biệt",
+   "price": 70000,
+   "oldPrice": 70000,
+   "details": "",
+   "active": 1,
+   "category": "Bún Bò Huế Duy Nhất."
+  },
+  {
+   "name": "Bún tô lớn",
+   "price": 65000,
+   "oldPrice": 65000,
+   "details": "",
+   "active": 1,
+   "category": "Bún Bò Huế Duy Nhất."
+  },
+  {
+   "name": "Bún tô vừa",
+   "price": 60000,
+   "oldPrice": 60000,
+   "details": "",
+   "active": 1,
+   "category": "Bún Bò Huế Duy Nhất."
+  },
+  {
+   "name": "Bún bò Huế tô nhỏ không móng",
+   "price": 60000,
+   "oldPrice": 60000,
+   "details": "",
+   "active": 1,
+   "category": "Bún Bò Huế Duy Nhất."
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/pho-bo-com-rang-duy-nhat-giai-phong-8314",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

@@ -1,0 +1,117 @@
+{
+ "restaurant": {
+  "name": "Cơm Tấm Phương Anh - Bạch Mai ",
+  "address": "35 Bạch Mai, Thanh Nhàn, Hai Bà Trưng, Hà Nội",
+  "geo": {
+   "lat": 21.00834083557129,
+   "lng": 105.85150909423828
+  },
+  "hours": [
+   "09:00-15:00",
+   "10:00-15:00",
+   "17:00-21:00"
+  ],
+  "priceRange": "2.000 ₫ - 140.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Cơm tấm sườn cốt lết nướng",
+   "price": 65000,
+   "oldPrice": 65000,
+   "details": "Kèm canh + bộ dụng cụ ăn uống gỗ",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Nước mắm ngọt thêm",
+   "price": 2000,
+   "oldPrice": 2000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Cơm tấm gà sốt mật ong",
+   "price": 75000,
+   "oldPrice": 75000,
+   "details": "Kèm canh + bộ dụng cụ ăn uống gỗ",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Cơm tấm sườn bì chả trứng ốp",
+   "price": 84000,
+   "oldPrice": 84000,
+   "details": "Kèm canh + bộ dụng cụ ăn uống gỗ",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Cơm tấm sườn bì chả",
+   "price": 72000,
+   "oldPrice": 72000,
+   "details": "Kèm canh + bộ dụng cụ ăn uống gỗ",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Combo 2 Người giảm 15%",
+   "price": 140000,
+   "oldPrice": 140000,
+   "details": "Kèm Canh + bộ dụng cụ ăn uống gỗ. Vui lòng chọn cơm/nước",
+   "active": 1,
+   "category": "Deal Hời Hôm Nay"
+  },
+  {
+   "name": "Cơm nước 39K",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "",
+   "active": 1,
+   "category": "Deal Hời Hôm Nay"
+  },
+  {
+   "name": "Combo Cơm Nước Giảm 10%",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "Kèm Canh + bộ dụng cụ ăn uống gỗ. Vui lòng chọn cơm/nước",
+   "active": 1,
+   "category": "Deal Hời Hôm Nay"
+  },
+  {
+   "name": "Combo Cơm tấm sườn cốt lết + 1 ly nước",
+   "price": 80000,
+   "oldPrice": 80000,
+   "details": "Kèm canh + bộ dụng cụ ăn uống gỗ",
+   "active": 1,
+   "category": "Deal Hời Hôm Nay"
+  },
+  {
+   "name": "Cơm tấm gà sốt chanh leo + pepsi chai",
+   "price": 80000,
+   "oldPrice": 80000,
+   "details": "Khao thêm 5K khi mua combo này. *Số lượng có hạn",
+   "active": 1,
+   "category": "PEPSI CỰC ĐÃ - QUÁN CỰC CHẤT"
+  },
+  {
+   "name": "Cơm tấm ba chỉ nướng + pepsi tươi",
+   "price": 80000,
+   "oldPrice": 80000,
+   "details": "Khao thêm 5K khi mua combo này. *Số lượng có hạn",
+   "active": 1,
+   "category": "PEPSI CỰC ĐÃ - QUÁN CỰC CHẤT"
+  },
+  {
+   "name": "Cơm tấm sườn cốt lết + pepsi tươi",
+   "price": 80000,
+   "oldPrice": 80000,
+   "details": "Khao thêm 5K khi mua combo này. *Số lượng có hạn",
+   "active": 1,
+   "category": "PEPSI CỰC ĐÃ - QUÁN CỰC CHẤT"
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/com-tam-phuong-anh-bach-mai-6132",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

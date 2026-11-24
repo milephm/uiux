@@ -1,0 +1,83 @@
+{
+ "restaurant": {
+  "name": "Bánh Tráng Trộn Cô Toàn - Tạ Quang Bửu",
+  "address": "2A Ngõ 27 Phố Tạ Quang Bửu, P. Bách Khoa, Hai Bà Trưng, Hà Nội ",
+  "geo": {
+   "lat": 21.00234031677246,
+   "lng": 105.8490219116211
+  },
+  "hours": [
+   "08:00-22:30"
+  ],
+  "priceRange": "20.000 ₫ - 55.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Bánh tráng trộn",
+   "price": 25000,
+   "oldPrice": 25000,
+   "details": "Giá đã bao gồm 2000₫ tiền hộp",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bánh tráng cuốn",
+   "price": 25000,
+   "oldPrice": 25000,
+   "details": "Giá đã bao gồm 2000₫ tiền hộp",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bánh tráng bơ",
+   "price": 25000,
+   "oldPrice": 25000,
+   "details": "Giá đã bao gồm 2000₫ tiền hộp",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Gỏi xoài",
+   "price": 25000,
+   "oldPrice": 25000,
+   "details": "Giá đã bao gồm 2000₫ tiền hộp",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Chè dừa dầm",
+   "price": 25000,
+   "oldPrice": 25000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bánh tráng bơ - trà thái",
+   "price": 50000,
+   "oldPrice": 50000,
+   "details": "",
+   "active": 1,
+   "category": "COMBO"
+  },
+  {
+   "name": "Bánh tráng cuốn - trà thái",
+   "price": 50000,
+   "oldPrice": 50000,
+   "details": "",
+   "active": 1,
+   "category": "COMBO"
+  },
+  {
+   "name": "Bánh tráng trộn - trà thái",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "",
+   "active": 1,
+   "category": "COMBO"
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/banh-trang-tron-co-toan-ta-quang-buu-22043",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

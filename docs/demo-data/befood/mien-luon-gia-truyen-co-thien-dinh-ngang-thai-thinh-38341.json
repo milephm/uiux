@@ -1,0 +1,100 @@
+{
+ "restaurant": {
+  "name": "Miến Lươn Gia Truyền Cô Thiện Đình Ngang - Thái Thịnh",
+  "address": "104 A49 Thái Thịnh, Thịnh Quang, Đống Đa, Hà Nội, Việt Nam",
+  "geo": {
+   "lat": 21.011320114135742,
+   "lng": 105.81768798828125
+  },
+  "hours": [
+   "07:00-14:00",
+   "16:00-20:30"
+  ],
+  "priceRange": "5.000 ₫ - 180.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Miến Lươn Xào",
+   "price": 75000,
+   "oldPrice": 75000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Miến Lươn Trộn",
+   "price": 65000,
+   "oldPrice": 65000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Miến Lươn Nước",
+   "price": 65000,
+   "oldPrice": 65000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Súp Lươn",
+   "price": 65000,
+   "oldPrice": 65000,
+   "details": "Súp ninh từ nước xương ăn với lươn xào mềm",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Sữa Đậu Nành",
+   "price": 12000,
+   "oldPrice": 12000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Combo miến lươn trộn - trà quất",
+   "price": 74000,
+   "oldPrice": 109000,
+   "details": "",
+   "active": 1,
+   "category": "THỰC ĐƠN"
+  },
+  {
+   "name": "Nộm Lươn",
+   "price": 115000,
+   "oldPrice": 115000,
+   "details": "",
+   "active": 1,
+   "category": "THỰC ĐƠN"
+  },
+  {
+   "name": "Quẩy Giòn",
+   "price": 5000,
+   "oldPrice": 5000,
+   "details": "",
+   "active": 1,
+   "category": "THỰC ĐƠN"
+  },
+  {
+   "name": "Miến Dong Sạch",
+   "price": 65000,
+   "oldPrice": 65000,
+   "details": "Làm từ bột dong giềng không hoá chất, phẩm màu.",
+   "active": 1,
+   "category": "ĐỒ KHÔ"
+  },
+  {
+   "name": "Lươn Khô Đặc Biệt 100gr",
+   "price": 180000,
+   "oldPrice": 180000,
+   "details": "",
+   "active": 1,
+   "category": "ĐỒ KHÔ"
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/mien-luon-gia-truyen-co-thien-dinh-ngang-thai-thinh-38341",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

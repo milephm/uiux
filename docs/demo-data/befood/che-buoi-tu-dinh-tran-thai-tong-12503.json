@@ -1,0 +1,155 @@
+{
+ "restaurant": {
+  "name": "Chè Bưởi Tư Đỉnh - Trần Thái Tông",
+  "address": "45 Ngõ 44 Trần Thái Tông, làng Vòng, Dịch Vọng Hậu, Cầu Giấy, Hà Nội, Việt Nam",
+  "geo": {
+   "lat": 21.033489227294922,
+   "lng": 105.78739166259766
+  },
+  "hours": [
+   "10:00-23:00"
+  ],
+  "priceRange": "10.000 ₫ - 450.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Sữa chua mít caramel",
+   "price": 28000,
+   "oldPrice": 28000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Thập cẩm caramel",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Chè thập cẩm",
+   "price": 27000,
+   "oldPrice": 27000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Chè Bưởi Đậu Đỏ ",
+   "price": 28000,
+   "oldPrice": 28000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Chè dừa non thái mít hạt đác",
+   "price": 27000,
+   "oldPrice": 27000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Sữa chua đậu đỏ hạt đác (lễ Thất Tịch)",
+   "price": 35000,
+   "oldPrice": 35000,
+   "details": "",
+   "active": 1,
+   "category": "Deal 1K"
+  },
+  {
+   "name": "Chè Đậu Đỏ Trân Châu Cốt Dừa ",
+   "price": 28000,
+   "oldPrice": 28000,
+   "details": "",
+   "active": 1,
+   "category": "Deal 1K"
+  },
+  {
+   "name": "Chè Dừa Non Thái Mít Kèm Đậu Đỏ ",
+   "price": 28000,
+   "oldPrice": 28000,
+   "details": "",
+   "active": 1,
+   "category": "Deal 1K"
+  },
+  {
+   "name": "Chè Đậu Đỏ Caramel",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "",
+   "active": 1,
+   "category": "Deal 1K"
+  },
+  {
+   "name": "Chè Cốm Bưởi Đậu Đỏ ",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "",
+   "active": 1,
+   "category": "Deal 1K"
+  },
+  {
+   "name": "Sữa chua đậu đỏ",
+   "price": 30000,
+   "oldPrice": 30000,
+   "details": "",
+   "active": 1,
+   "category": "Deal 1K"
+  },
+  {
+   "name": "Combo 5 nem chua - xoài dầm",
+   "price": 65000,
+   "oldPrice": 100000,
+   "details": "",
+   "active": 1,
+   "category": "Combo "
+  },
+  {
+   "name": "Combo 2 Hoa Quả Dầm Sữa Chua",
+   "price": 58000,
+   "oldPrice": 58000,
+   "details": "",
+   "active": 1,
+   "category": "Combo "
+  },
+  {
+   "name": "Combo 20 Chè Đậu Đỏ",
+   "price": 450000,
+   "oldPrice": 450000,
+   "details": "",
+   "active": 1,
+   "category": "Combo "
+  },
+  {
+   "name": "Combo 15 Dừa Đầm - 5 Thập Cẩm - 1 Chè Bưởi",
+   "price": 420000,
+   "oldPrice": 420000,
+   "details": "",
+   "active": 1,
+   "category": "Combo "
+  },
+  {
+   "name": "Combo 5 Sầu Riêng - 3 Sữa Chua Hoa Quả - 1 Chè Bưởi",
+   "price": 250000,
+   "oldPrice": 250000,
+   "details": "",
+   "active": 1,
+   "category": "Combo "
+  },
+  {
+   "name": "Combo 2 Hoa Quả Dầm Sữa Chua ",
+   "price": 58000,
+   "oldPrice": 58000,
+   "details": "",
+   "active": 1,
+   "category": "Combo "
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/che-buoi-tu-dinh-tran-thai-tong-12503",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

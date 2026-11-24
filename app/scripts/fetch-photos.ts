@@ -40,6 +40,21 @@ const BEFOOD_FILE: Record<string, string> = {
   d10: 'chao-suon-co-la-ly-quoc-su-1484.json',
   d11: 'bun-dau-mam-tom-goc-da-ngo-gach-2202.json',
   d12: 'banh-ran-co-truyen-52-hang-chieu-15793.json',
+  d13: 'pho-bo-com-rang-duy-nhat-giai-phong-8314.json',
+  d14: 'bun-bo-hue-lan-chi-dai-co-viet-9934.json',
+  d15: 'com-tam-phuong-anh-bach-mai-6132.json',
+  d16: 'chao-37-bach-mai-11208.json',
+  d17: 'banh-mi-pate-tin-tin-bach-mai-16401.json',
+  d18: '77-banh-xeo-banh-hoi-quy-nhon-dai-co-viet-69076.json',
+  d19: 'banh-trang-tron-co-toan-ta-quang-buu-22043.json',
+  d20: 'chanh-quan-goi-cuon-mam-nem-pho-vong-17056.json',
+  d21: 'min-cafe-tea-cafe-muoi-hue-le-thanh-nghi-79579.json',
+  d22: 'banh-troi-tau-che-4-mua-bach-mai-23433.json',
+  d23: 'bun-oc-suon-co-sau-doan-thi-diem-1190.json',
+  d24: 'mien-luon-gia-truyen-co-thien-dinh-ngang-thai-thinh-38341.json',
+  d25: 'banh-goi-ha-phuong-goc-de-68900.json',
+  d26: 'che-buoi-tu-dinh-tran-thai-tong-12503.json',
+  d27: 'bun-oc-co-beo-hoe-nhai-2522.json',
 };
 
 /** Places that are not on beFood in our data: what their own website offers. */
@@ -70,7 +85,10 @@ const NO_SOURCE: Record<string, Missing['where']> = {
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const key = (name: string) => name.normalize('NFC').trim().toLocaleLowerCase('vi');
+/** Sales tags a beFood item name may carry, left out of our dish names: "(best seller)", "( Must Try )", "( Cốc Giấy )". */
+const TAGS = /\(\s*(best\s*sel+er|must\s*try|cốc\s*giấy)\s*\)/giu;
+const key = (name: string) => name.normalize('NFC').replace(TAGS, '').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')')
+  .replace(/\s+/g, ' ').trim().toLocaleLowerCase('vi');
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
 
 let lastHost = '';
@@ -170,7 +188,7 @@ async function fetchPhotos(): Promise<void> {
     // A logo may be transparent; it is shown on white in every mode.
     const base = () => sharp(input, { failOn: 'none' }).rotate().flatten({ background: '#FFFFFF' });
     const input = await download(entry);
-    await base().resize(THUMB_PX, THUMB_PX, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 68 })
+    await base().resize(THUMB_PX, THUMB_PX, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 55 }) // 55 keeps the precache of 27 places under 2 MB (NFR-05)
       .toFile(join(OUT, `${entry.id}-thumb.webp`));
     let large = Buffer.alloc(0);
     let width = 0;

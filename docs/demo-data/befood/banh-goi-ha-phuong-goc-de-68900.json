@@ -1,0 +1,107 @@
+{
+ "restaurant": {
+  "name": "Bánh Gối Hà Phượng - Gốc Đề",
+  "address": "5 ngách 74 Ngõ Gốc Đề, Phường Hoàng Văn Thụ, Quận Hoàng Mai, Thành phố Hà Nội",
+  "geo": {
+   "lat": 20.993370056152344,
+   "lng": 105.8546371459961
+  },
+  "hours": [
+   "08:30-21:30"
+  ],
+  "priceRange": "8.000 ₫ - 80.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Bánh gối",
+   "price": 15000,
+   "oldPrice": 15000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Bánh rán ngọt",
+   "price": 8000,
+   "oldPrice": 8000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Nem chua rán",
+   "price": 35000,
+   "oldPrice": 35000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Nem thịt 5 cái",
+   "price": 45000,
+   "oldPrice": 45000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "5 bánh gối - 1  coca",
+   "price": 80000,
+   "oldPrice": 80000,
+   "details": "",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Xúc xích",
+   "price": 10000,
+   "oldPrice": 10000,
+   "details": "",
+   "active": 1,
+   "category": "Bánh Gối"
+  },
+  {
+   "name": "Bánh tôm",
+   "price": 16000,
+   "oldPrice": 16000,
+   "details": "",
+   "active": 0,
+   "category": "Bánh Gối"
+  },
+  {
+   "name": "Bánh rán mặn",
+   "price": 10000,
+   "oldPrice": 10000,
+   "details": "",
+   "active": 0,
+   "category": "Bánh Gối"
+  },
+  {
+   "name": "5 xúc xích - 1 coca",
+   "price": 55000,
+   "oldPrice": 55000,
+   "details": "",
+   "active": 1,
+   "category": "Combo Hot Cùng Coca Cola"
+  },
+  {
+   "name": "5 Bánh tôm - 1  coca",
+   "price": 85000,
+   "oldPrice": 85000,
+   "details": "",
+   "active": 0,
+   "category": "Combo Hot Cùng Coca Cola"
+  },
+  {
+   "name": "Nem chua - 1 coca",
+   "price": 40000,
+   "oldPrice": 40000,
+   "details": "",
+   "active": 1,
+   "category": "Combo Hot Cùng Coca Cola"
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/banh-goi-ha-phuong-goc-de-68900",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}

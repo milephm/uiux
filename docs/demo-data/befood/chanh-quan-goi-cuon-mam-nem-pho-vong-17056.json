@@ -1,0 +1,134 @@
+{
+ "restaurant": {
+  "name": "Chảnh Quán - Gỏi Cuốn Mắm Nêm - Phố Vọng",
+  "address": "181 Phố Vọng, Đồng Tâm, quận Hai Bà Trưng, Hà Nội, Việt Nam",
+  "geo": {
+   "lat": 20.996929168701172,
+   "lng": 105.8428726196289
+  },
+  "hours": [
+   "10:00-23:00",
+   "10:00-23:51",
+   "10:01-23:00",
+   "11:00-23:00"
+  ],
+  "priceRange": "7.000 ₫ - 240.000 ₫"
+ },
+ "items": [
+  {
+   "name": "Gỏi Cuốn tôm thịt Mắm Nêm",
+   "price": 75000,
+   "oldPrice": 75000,
+   "details": "1 xuất 5 cuốn",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Gỏi cuốn tôm thịt mắm nêm - 1 chiếc",
+   "price": 15000,
+   "oldPrice": 15000,
+   "details": "1 chiêcs",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Gỏi cuốn thịt heo mắm nêm - 1 chiếc",
+   "price": 12000,
+   "oldPrice": 12000,
+   "details": "1 chiếc ",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Gỏi cuốn tôm (1 chiếc) chấm mắm nêm",
+   "price": 15000,
+   "oldPrice": 15000,
+   "details": "1 chiếc( rau sống, bún, dưa chuột, dứa, tôm) ",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Gỏi cuốn nem nướng( 1 cuốn) ",
+   "price": 13000,
+   "oldPrice": 13000,
+   "details": "Cuốn gồm: Rau sống, mùi, kinh giới, dưa chuột, dứa, bún, nem nướng. Chấm nước nắm chua ngọt",
+   "active": 1,
+   "category": "Món phải thử"
+  },
+  {
+   "name": "Gỏi cuốn nem nướng( 5 chiếc) ",
+   "price": 65000,
+   "oldPrice": 65000,
+   "details": "Cuốn bao gồm: rau sống, mùi, kinh giới, dưa chuột, dứa, bún, nem nướng. Nước chấm chua ngọt",
+   "active": 1,
+   "category": "Menu"
+  },
+  {
+   "name": "Gỏi cuốn thịt heo mắm nêm",
+   "price": 60000,
+   "oldPrice": 60000,
+   "details": "1 xuất 5c chấm mắm nêm ( khách ko ăn mắm nêm thì ghi chú cho quán đổi sang mắm chua ngọt)",
+   "active": 1,
+   "category": "Menu"
+  },
+  {
+   "name": "Mắm nêm thêm ",
+   "price": 7000,
+   "oldPrice": 7000,
+   "details": "Mắm nêm thêm ",
+   "active": 1,
+   "category": "Menu"
+  },
+  {
+   "name": "Gỏi cuốn tôm thịt mắm nêm - set 8 chiếc",
+   "price": 120000,
+   "oldPrice": 120000,
+   "details": "sét 8 chiếc - Có mắm chua ngọt cho khách ko ăn được mắm nêm",
+   "active": 1,
+   "category": "Menu"
+  },
+  {
+   "name": "Combo 1 xuất gỏi cuốn tôm thịt - sting",
+   "price": 90000,
+   "oldPrice": 90000,
+   "details": "Gỏi cuốn 1 xuất 5c va sting lạnh ",
+   "active": 1,
+   "category": "Combo"
+  },
+  {
+   "name": "Combo 3 gỏi cuốn tôm thịt - 1 coca",
+   "price": 227000,
+   "oldPrice": 227000,
+   "details": "1 xuất 5 chiếc",
+   "active": 1,
+   "category": "Combo"
+  },
+  {
+   "name": "Combo 2 xuất gỏi tôm thịt - 1 nước ngọt",
+   "price": 240000,
+   "oldPrice": 240000,
+   "details": "1 xuất 8 chiếc",
+   "active": 1,
+   "category": "Combo"
+  },
+  {
+   "name": "Combo gỏi cuốn tôm thịt mắm nêm - nước coca",
+   "price": 90000,
+   "oldPrice": 90000,
+   "details": "1 set 5c, Gỏi cuốn mắm nêm( hoặc mắm chua ngọt) và coca ( hoặc cam ép) ",
+   "active": 1,
+   "category": "Combo"
+  },
+  {
+   "name": "Combo gỏi cuốn tôm thịt - gỏi cuốn thịt luộc mắm nêm",
+   "price": 133000,
+   "oldPrice": 133000,
+   "details": "Mỗi loại 5c ",
+   "active": 1,
+   "category": "Combo"
+  }
+ ],
+ "source": "https://food.be.com.vn/ha-noi/chanh-quan-goi-cuon-mam-nem-pho-vong-17056",
+ "fetched": "2026-11-24",
+ "note": "Delivery-app prices; some include a box fee. In-store prices may be lower."
+}
