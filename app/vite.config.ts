@@ -28,8 +28,8 @@ export default defineConfig({
             cacheableResponse: { statuses: [200] },
           },
         }, {
-          // A photo the association pointed to on another site.
-          urlPattern: ({ sameOrigin, request }) => !sameOrigin && request.destination === 'image',
+          // A photo the association pointed to on another site. Map tiles are images too: they have their own, larger cache below.
+          urlPattern: ({ sameOrigin, request, url }) => !sameOrigin && request.destination === 'image' && url.hostname !== 'tile.openstreetmap.org',
           handler: 'CacheFirst',
           options: {
             cacheName: 'photos-remote',

@@ -308,3 +308,23 @@ test.describe('the fair order', () => {
     }
   });
 });
+
+test('map tiles are kept in their own cache, not in the one for photos from other sites', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise<void>((resolve) => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true }));
+    }
+  });
+  await page.goto('/explore');
+  await page.getByRole('tab', { name: 'Map' }).click();
+  await expect(page.locator('.leaflet-container')).toBeVisible();
+  const hosts = (name: string) => page.evaluate(async (cacheName) => {
+    if (!(await caches.has(cacheName))) return [];
+    return (await (await caches.open(cacheName)).keys()).map((r) => new URL(r.url).hostname);
+  }, name);
+  await expect.poll(() => hosts('osm-tiles')).toContain('tile.openstreetmap.org');
+  expect(await hosts('photos-remote')).not.toContain('tile.openstreetmap.org');
+});
