@@ -10,7 +10,6 @@ import { ButtonLink } from '../../ui/ButtonLink';
 import { formatDate, peopleKey } from '../../ui/format';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import NotFound from './NotFound';
-import './visitor.css';
 
 const LOOK: Record<BookingRequest['status'], { Icon: LucideIcon; label: TKey }> = {
   pending: { Icon: Clock, label: 'tour.status.pending' },
@@ -23,7 +22,8 @@ export function StatusChip({ status }: { status: BookingRequest['status'] }) {
   const tr = useT();
   const { Icon, label } = LOOK[status];
   return (
-    <span className={`vis-status vis-status--${status}`}>
+    <span data-status={status}
+      className={`outline-sun inline-flex min-h-8 items-center gap-1 self-start rounded-full bg-band px-3 text-sm font-bold ${status === 'confirmed' ? 'text-ok' : 'text-foreground'}`}>
       <Icon size={16} aria-hidden="true" />
       {tr(label)}
     </span>
@@ -41,7 +41,7 @@ export default function TourRequestPage() {
   if (gone || id === '') return <NotFound />;
   if (!booking) {
     return (
-      <main className="screen vis" aria-busy="true">
+      <main className="px-4 pt-2 pb-bottom flex flex-col gap-4" aria-busy="true">
         <ScreenHeader title={tr('tour.request.title')} back />
       </main>
     );
@@ -52,13 +52,13 @@ export default function TourRequestPage() {
     : tr(`tour.next.${booking.status}` as TKey);
 
   return (
-    <main className="screen vis">
+    <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
       <ScreenHeader title={tr('tour.request.title')} back />
-      <section aria-labelledby="req-summary" className="vis-card">
-        <h2 id="req-summary" className="vis-section-title">{tr('tour.request.summary')}</h2>
+      <section aria-labelledby="req-summary" className="outline-sun flex flex-col gap-3 rounded-2xl bg-band p-4">
+        <h2 id="req-summary" className="mb-2 text-lg leading-6 font-extrabold tracking-tight">{tr('tour.request.summary')}</h2>
         <StatusChip status={booking.status} />
         <p>{next}</p>
-        <dl className="vis-summary">
+        <dl className="m-0 flex flex-col gap-2 [&_dd]:m-0 [&_dd]:text-right [&_dd]:font-bold [&_dd]:[overflow-wrap:anywhere] [&_dt]:text-muted-foreground [&>div]:flex [&>div]:justify-between [&>div]:gap-3">
           <div><dt>{tr('tour.date')}</dt><dd>{formatDate(lang, booking.date)}</dd></div>
           <div><dt>{tr('tour.slot')}</dt><dd>{booking.slot}</dd></div>
           <div><dt>{tr('tour.groupHeading')}</dt><dd>{tr(peopleKey(booking.groupSize), { n: booking.groupSize })}</dd></div>

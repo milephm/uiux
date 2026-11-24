@@ -13,7 +13,6 @@ import { CardTopBar, VendorCard } from '../../ui/VendorCard';
 import NotFound from './NotFound';
 import { useAddToOrder } from './useAddToOrder';
 import { ButtonLink } from '../../ui/ButtonLink';
-import './visitor.css';
 
 export default function DietCardPage() {
   const { dishId } = useParams();
@@ -44,9 +43,9 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
 
   if (isProfileEmpty(profile)) {
     return (
-      <main className="screen vis">
-        <h1 className="vis-title">{tr('diet.needProfile')}</h1>
-        <p className="vis-intro">{tr('diet.needProfileBody')}</p>
+      <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
+        <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight">{tr('diet.needProfile')}</h1>
+        <p className="text-sm text-muted-foreground">{tr('diet.needProfileBody')}</p>
         <ButtonLink to="/welcome">{tr('diet.setProfile')}</ButtonLink>
       </main>
     );
@@ -54,10 +53,10 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
   const fit = dietFit(dish, profile);
   if (fit.fit === 'not_for_you') {
     return (
-      <main className="screen vis">
+      <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
         <CardTopBar stallName={stall.name} fallback={`/dish/${dish.id}`} />
-        <h1 className="vis-title" lang="vi">{dish.nameVi}</h1>
-        <p className="vis-intro">{tr('diet.notForYou', { list: fit.substances.map((s) => SUBSTANCES[s][lang]).join(', ') })}</p>
+        <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight" lang="vi">{dish.nameVi}</h1>
+        <p className="text-sm text-muted-foreground">{tr('diet.notForYou', { list: fit.substances.map((s) => SUBSTANCES[s][lang]).join(', ') })}</p>
         <ButtonLink to="/explore">{tr('card.findAnother')}</ButtonLink>
       </main>
     );
@@ -65,10 +64,10 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
   const questions = buildDietQuestions(stall, dish, profile);
   if (questions.length === 0) {
     return (
-      <main className="screen vis">
+      <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
         <CardTopBar stallName={stall.name} fallback={`/dish/${dish.id}`} />
-        <h1 className="vis-title" lang="vi">{dish.nameVi}</h1>
-        <p className="vis-intro">{tr('diet.nothingToAsk')}</p>
+        <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight" lang="vi">{dish.nameVi}</h1>
+        <p className="text-sm text-muted-foreground">{tr('diet.nothingToAsk')}</p>
         <ButtonLink to={`/dish/${dish.id}`}>{tr('diet.backToDish')}</ButtonLink>
       </main>
     );
@@ -92,35 +91,35 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
   const restart = () => { setStep(0); setOutcome(null); setFeedback(null); setEarlier([]); };
 
   return (
-    <main className="screen card-page">
+    <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
       <CardTopBar stallName={stall.name} fallback={`/dish/${dish.id}`} />
       {questions.length > 1 && outcome === null && (
-        <p className="card-step">{tr('diet.step', { n: step + 1, total: questions.length })}</p>
+        <p className="text-sm font-bold text-muted-foreground">{tr('diet.step', { n: step + 1, total: questions.length })}</p>
       )}
       <VendorCard flipped={flipped}>
-        <p className="vendor-card__item">{current.question}</p>
-        <div className="vendor-card__answers">
+        <p className="text-[3.5rem] leading-[3.75rem] font-extrabold">{current.question}</p>
+        <div className="grid grid-cols-2 gap-3 [&>button]:min-h-22 [&>button]:text-[2.25rem] [&>button]:leading-[2.625rem] [&>button]:[overflow-wrap:anywhere] [&>button:disabled]:cursor-not-allowed [&>button:disabled]:border-2 [&>button:disabled]:border-dashed [&>button:disabled]:border-muted-foreground [&>button:disabled]:bg-band [&>button:disabled]:text-muted-foreground [&>button:disabled]:opacity-100">
           <Button variant="secondary" disabled={outcome !== null} onClick={() => answer(true)}>{current.kind === 'contains' ? 'Có' : 'Được'}</Button>
           <Button variant="secondary" disabled={outcome !== null} onClick={() => answer(false)}>{current.kind === 'contains' ? 'Không' : 'Không được'}</Button>
         </div>
       </VendorCard>
 
-      <div className="card-feedback">
-        {outcome !== null && earlier.map((f, i) => <p key={i} className="card-step">{tr('diet.step', { n: i + 1, total: questions.length })}: {tr(FEEDBACK_KEY[f])}</p>)}
+      <div className="flex flex-col items-start gap-2 font-bold empty:hidden [&>.sb-btn]:self-stretch">
+        {outcome !== null && earlier.map((f, i) => <p key={i} className="text-sm font-bold text-muted-foreground">{tr('diet.step', { n: i + 1, total: questions.length })}: {tr(FEEDBACK_KEY[f])}</p>)}
         <p role="status">{feedback !== null && tr(FEEDBACK_KEY[feedback])}</p>
         {kept && <p role="status">{tr('dish.kept')}</p>}
         {outcome === 'safe' && <Button onClick={onAdd}>{tr('dish.add')}</Button>}
         {outcome === 'unsafe' && <ButtonLink to="/explore" variant="secondary">{tr('card.findAnother')}</ButtonLink>}
         {feedback !== null && <Button variant="secondary" onClick={restart}>{tr('diet.askAgain')}</Button>}
       </div>
-      <section className="card-english">
-        <p className="card-english__label">{tr('card.forYou')}</p>
+      <section className="outline-sun flex flex-col gap-2 rounded-2xl bg-band p-4">
+        <p className="text-xs font-bold text-muted-foreground uppercase">{tr('card.forYou')}</p>
         <p>{current.english}</p>
       </section>
       <Button variant="secondary" onClick={() => setFlipped((f) => !f)}>
         <RotateCw size={20} aria-hidden="true" />{tr('card.flip')}
       </Button>
-      <p className="vis-disclaimer">{tr('welcome.disclaimer')}</p>
+      <p className="outline-sun rounded-xl bg-band p-3 text-sm">{tr('welcome.disclaimer')}</p>
 
       {sheets}
     </main>

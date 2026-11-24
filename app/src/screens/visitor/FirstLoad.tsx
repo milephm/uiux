@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useT } from '../../i18n';
 import { syncOnce } from '../../state/sync';
 import { Button } from '../../ui/Button';
-import './visitor.css';
 
 /** Shown in place of the visitor pages until the first snapshot has arrived. */
 export default function FirstLoad() {
@@ -15,14 +14,14 @@ export default function FirstLoad() {
   const retry = () => { setFailed(false); load(); };
 
   return (
-    <main className="screen vis">
+    <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
       {failed ? (
-        <div className="vis-empty" role="alert">
-          <p className="vis-empty__title">{tr('firstLoad.failed')}</p>
+        <div className="flex flex-col items-start gap-3" role="alert">
+          <p className="text-lg font-bold">{tr('firstLoad.failed')}</p>
           <Button onClick={retry}>{tr('firstLoad.retry')}</Button>
         </div>
       ) : (
-        <p className="vis-intro" role="status">{tr('firstLoad.loading')}</p>
+        <p className="text-sm text-muted-foreground" role="status">{tr('firstLoad.loading')}</p>
       )}
     </main>
   );

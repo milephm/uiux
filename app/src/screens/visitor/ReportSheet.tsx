@@ -6,7 +6,6 @@ import { useOnline } from '../../state/useOnline';
 import { Button } from '../../ui/Button';
 import { RadioPill } from '../../ui/RadioPill';
 import { Sheet } from '../../ui/Sheet';
-import './visitor.css';
 
 const CATEGORIES = ['price', 'hours', 'ingredients', 'other'] as const;
 const MAX = 280;
@@ -34,12 +33,12 @@ function ReportForm({ stallId, dishId }: { stallId: string; dishId?: string | un
     }
   };
 
-  if (sent) return <p className="vis-thanks" role="status">{tr('report.thanks')}</p>;
+  if (sent) return <p className="text-lg font-bold" role="status">{tr('report.thanks')}</p>;
   return (
-    <form className="vis" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-      <fieldset className="vis-group">
-        <legend className="vis-group__legend">{tr('report.what')}</legend>
-        <div className="vis-options">
+    <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+      <fieldset className="m-0 min-w-0 border-0 p-0">
+        <legend className="mb-2 p-0 text-lg leading-6 font-extrabold tracking-tight">{tr('report.what')}</legend>
+        <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((c) => (
             <RadioPill key={c} name="report-category" checked={category === c} onChange={() => setCategory(c)}>
               {tr(`report.cat.${c}` as TKey)}
@@ -47,12 +46,12 @@ function ReportForm({ stallId, dishId }: { stallId: string; dishId?: string | un
           ))}
         </div>
       </fieldset>
-      <label className="vis-field">
+      <label className="flex flex-col gap-1.5 text-sm font-semibold">
         <span>{tr('report.text')}</span>
-        <textarea className="vis-textarea" rows={4} maxLength={MAX} value={text} onChange={(e) => setText(e.target.value)} />
+        <textarea className="outline-sun w-full rounded-xl border border-input bg-card p-3 text-base font-normal text-foreground" rows={4} maxLength={MAX} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
-      {!online && <p className="vis-hint">{tr('net.needed')}</p>}
-      {failure !== null && <p role="alert" className="vis-error">{tr(failure)}</p>}
+      {!online && <p className="text-sm text-muted-foreground">{tr('net.needed')}</p>}
+      {failure !== null && <p role="alert" className="text-sm font-bold text-primary">{tr(failure)}</p>}
       <Button type="submit" disabled={text.trim() === '' || !online || busy}>{tr('report.send')}</Button>
     </form>
   );

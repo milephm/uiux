@@ -1,11 +1,10 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import css from './visitor.css?raw';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { DEMO } from '../../demo/places';
 import { fixtureDish as dishById } from '../../fixtures/lookup';
 import { PRESETS } from '../../domain/substances';
-import { useOrder, useProfile, useSettings } from '../../state/stores';
+import { useOrder, useProfile, useSaved, useSettings } from '../../state/stores';
 import { resetAllStores } from '../../state/reset';
 import { renderApp, seedCatalog, statusUpdate } from '../../test-utils';
 
@@ -107,12 +106,6 @@ test('links styled as buttons use the shared classes and never vis-link', () => 
   expect(profile).not.toHaveClass('vis-link');
 });
 
-test('vis-link is scoped to plain text links', () => {
-  const selectors = [...css.matchAll(/([^{}]+)\{[^}]*\}/g)].map((m) => m[1]!.trim());
-  const bare = selectors.filter((sel) => /\.vis-link/.test(sel) && !sel.includes(':not(.btn)'));
-  expect(bare).toEqual([]);
-});
-
 test.each(['/order/card', '/diet-card/che-bon-mua'])('close on %s goes back to the order or dish', async (path) => {
   useOrder.getState().add(dishById('bun-cha')!);
   renderApp(path);
@@ -199,7 +192,7 @@ test('order page marks a line that is not for you and one not sold today', () =>
   useOrder.getState().add(dishById('com-chay')!);
   useOrder.getState().add(dishById('pho-chay')!);
   renderApp('/order');
-  const lines = screen.getAllByRole('listitem').filter((li) => li.classList.contains('vis-order-line'));
+  const lines = within(screen.getByRole('main')).getAllByRole('listitem');
   expect(lines).toHaveLength(2);
   const comChay = lines.find((li) => within(li).queryByText('Cơm chay'))!;
   const phoChay = lines.find((li) => within(li).queryByText('Phở chay'))!;
@@ -317,4 +310,108 @@ test('the vendor card of a place with the neutral owner term opens with "Anh/ch�
   renderApp('/order/card');
   expect(screen.getByText('Anh/chị ơi, cho em:')).toBeInTheDocument();
   expect(screen.getByText('1 × Bún chả Ta')).toBeInTheDocument();
+});
+
+describe('Appearance (Settings)', () => {
+  const choice = (name: string) => screen.getByRole('radio', { name });
+
+  test('offers System, Light and Dark, starting on System', () => {
+    renderApp('/settings');
+    const group = screen.getByRole('group', { name: 'Appearance' });
+    expect(within(group).getAllByRole('radio')).toHaveLength(3);
+    expect(choice('System')).toBeChecked();
+  });
+
+  test('choosing Dark is remembered and puts the app in dark mode; Light takes it out again', async () => {
+    renderApp('/settings');
+    await userEvent.click(choice('Dark'));
+    expect(useSettings.getState().appearance).toBe('dark');
+    expect(document.documentElement).toHaveClass('dark');
+    await userEvent.click(choice('Light'));
+    expect(useSettings.getState().appearance).toBe('light');
+    expect(document.documentElement).not.toHaveClass('dark');
+  });
+
+  test('while sun mode is on the app stays light and Settings says why', async () => {
+    useSettings.setState({ appearance: 'dark' });
+    renderApp('/settings');
+    expect(screen.queryByText('Sun mode is on, so the app stays light.')).toBeNull();
+    await userEvent.click(screen.getByRole('switch', { name: 'Sun mode' }));
+    expect(screen.getByText('Sun mode is on, so the app stays light.')).toBeInTheDocument();
+    expect(document.documentElement).not.toHaveClass('dark');
+  });
+
+  test('is worded in Vietnamese too', () => {
+    useSettings.getState().setLang('vi');
+    renderApp('/settings');
+    const group = screen.getByRole('group', { name: 'Giao diện' });
+    expect(within(group).getAllByRole('radio').map((r) => r.closest('label')!.textContent)).toEqual(['Theo máy', 'Sáng', 'Tối']);
+  });
+});
+
+describe('Order page (redesign)', () => {
+  test('each line shows the dish photo, or the drawing when it has none', () => {
+    useOrder.getState().add(dishById('bun-cha')!);
+    const withPhoto = renderApp('/order');
+    expect(screen.getByRole('img', { name: 'Bún chả' })).toHaveAttribute('src', '/photos/bun-cha-thumb.webp');
+    withPhoto.unmount();
+    useOrder.getState().clear();
+    useOrder.getState().add(dishById('xoi-xeo')!);
+    renderApp('/order');
+    const line = screen.getByText('Xôi xéo').closest('li')!;
+    expect(line.querySelector('img')).toBeNull();
+    expect(line.querySelector('[data-art]')).not.toBeNull();
+  });
+
+  test('"Show to vendor" is pinned in a bar of its own at the bottom, above the navigation', () => {
+    useOrder.getState().add(dishById('bun-cha')!);
+    renderApp('/order');
+    const show = screen.getByRole('link', { name: 'Show to vendor' });
+    expect(show.closest('[data-pinned-bottom]')).not.toBeNull();
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+  });
+
+  test('an empty order offers one way on and nothing to show the vendor', () => {
+    renderApp('/order');
+    expect(screen.getByText('Your order is empty')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Show to vendor' })).toBeNull();
+    expect(within(screen.getByRole('main')).getAllByRole('link').map((a) => a.textContent)).toEqual(['Browse dishes']);
+  });
+});
+
+describe('the card a vendor reads stays black on white', () => {
+  test.each([
+    ['/order/card', (): void => { useOrder.getState().add(dishById('bun-cha')!); }],
+    ['/diet-card/che-bon-mua', (): void => undefined],
+  ] as const)('%s keeps its paper ground in dark mode', (path, prepare) => {
+    useSettings.setState({ appearance: 'dark' });
+    prepare();
+    renderApp(path);
+    expect(document.documentElement).toHaveClass('dark');
+    expect(screen.getByTestId('vendor-area')).toHaveClass('paper');
+  });
+
+  test('the vendor area carries no photo', () => {
+    useOrder.getState().add(dishById('bun-cha')!);
+    renderApp('/order/card');
+    expect(screen.getByTestId('vendor-area').querySelector('img')).toBeNull();
+  });
+});
+
+describe('Saved (redesign)', () => {
+  test('saved stalls are stall rows with their status; each has its own Remove', async () => {
+    useSaved.getState().toggle('s01');
+    renderApp('/saved');
+    const row = screen.getByRole('link', { name: /Phở Cô Hồng/ });
+    expect(row).toHaveAttribute('href', '/stall/s01');
+    expect(row).toHaveTextContent('#1 · Opposite the market gate');
+    await userEvent.click(screen.getByRole('button', { name: /^Remove/ }));
+    expect(useSaved.getState().ids).toEqual([]);
+  });
+
+  test('with nothing saved there is one line and one action', () => {
+    renderApp('/saved');
+    expect(screen.getByText('No saved stalls yet.')).toBeInTheDocument();
+    expect(within(screen.getByRole('main')).getAllByRole('link')).toHaveLength(1);
+  });
 });

@@ -218,6 +218,22 @@
   --shadow-float: 0 0 0 2px #000000;
 }
 
+/* The card a vendor reads (V6, V7): black on white in light, dark and sun mode alike. */
+.paper {
+  --card: #FFFFFF;
+  --foreground: #000000;
+  --band: #F4F3EF;
+  --muted-foreground: #333333;
+  --border: #000000;
+  --input: #000000;
+  --primary: #B01C15;
+  --primary-press: #8E150F;
+  --primary-foreground: #FFFFFF;
+  --ok-solid: #1F5F27;
+  --ok-solid-foreground: #FFFFFF;
+  color-scheme: light;
+}
+
 /* Text size setting (Settings): scales everything set in rem. */
 [data-text="large"] { font-size: 115%; }
 [data-text="larger"] { font-size: 130%; }

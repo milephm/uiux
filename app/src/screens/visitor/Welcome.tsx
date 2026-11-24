@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Check, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { allergyWarnings, dietLine } from '../../domain/orderCard';
 import { ALLERGY_OPTIONS, AVOID_OPTIONS, PRESETS, SUBSTANCES, inOrder } from '../../domain/substances';
@@ -8,8 +7,9 @@ import { useT } from '../../i18n';
 import { useProfile, useSettings } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { Chip } from '../../ui/Chip';
+import { FitPill } from '../../ui/FitBadge';
+import { CheckPill } from '../../ui/RadioPill';
 import { LanguageSwitch } from './LanguageSwitch';
-import './visitor.css';
 
 type Preset = NonNullable<Profile['preset']>;
 const PRESET_KEYS: Preset[] = ['vegetarian', 'vegan', 'no_pork'];
@@ -21,15 +21,11 @@ function Checklist({ legend, options, checked, onToggle }: {
 }) {
   const lang = useSettings((s) => s.lang);
   return (
-    <fieldset className="vis-group">
-      <legend className="vis-group__legend">{legend}</legend>
-      <div className="vis-options">
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="mb-2 p-0 text-lg leading-6 font-extrabold tracking-tight">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
         {options.map((s) => (
-          <label key={s} className={`pill-option${checked.includes(s) ? ' pill-option--on' : ''}`}>
-            <input type="checkbox" className="pill-option__input" checked={checked.includes(s)} onChange={() => onToggle(s)} />
-            {checked.includes(s) && <Check size={16} aria-hidden="true" />}
-            {SUBSTANCES[s][lang]}
-          </label>
+          <CheckPill key={s} checked={checked.includes(s)} onChange={() => onToggle(s)}>{SUBSTANCES[s][lang]}</CheckPill>
         ))}
       </div>
     </fieldset>
@@ -41,17 +37,17 @@ function Preview({ avoid, allergies }: { avoid: Substance[]; allergies: Substanc
   const warnings = allergyWarnings('cháu', allergies);
   const diet = dietLine('cháu', avoid.filter((s) => !allergies.includes(s)));
   return (
-    <section className="vis-preview" aria-labelledby="preview-title">
-      <h2 id="preview-title" className="vis-section-title">{tr('welcome.preview')}</h2>
-      {warnings.length === 0 && diet === undefined && <p className="vis-hint">{tr('welcome.preview.empty')}</p>}
+    <section className="outline-sun rounded-2xl bg-danger-tint p-4" aria-labelledby="preview-title">
+      <h2 id="preview-title" className="mb-2 text-lg leading-6 font-extrabold tracking-tight">{tr('welcome.preview')}</h2>
+      {warnings.length === 0 && diet === undefined && <p className="text-sm text-muted-foreground">{tr('welcome.preview.empty')}</p>}
       <div lang="vi">
         {warnings.map((w) => (
-          <div key={w.title} className="vis-warning">
-            <p className="vis-warning__title">{w.title}</p>
+          <div key={w.title} className="mb-2 rounded-xl border-2 border-primary bg-card p-3">
+            <p className="font-extrabold text-primary">{w.title}</p>
             <p>{w.body}</p>
           </div>
         ))}
-        {diet !== undefined && <p className="vis-diet">{diet}</p>}
+        {diet !== undefined && <p className="font-medium">{diet}</p>}
       </div>
     </section>
   );
@@ -61,20 +57,14 @@ function Legend() {
   const tr = useT();
   return (
     <section aria-labelledby="legend-title">
-      <h2 id="legend-title" className="vis-section-title">{tr('welcome.legend')}</h2>
-      <ul className="vis-legend">
-        <li>
-          <span className="fit__pill fit__pill--fits"><Check size={16} aria-hidden="true" />{tr('fit.fits')}</span>
-          <span>{tr('welcome.legend.fits')}</span>
-        </li>
-        <li>
-          <span className="fit__pill fit__pill--ask_first"><span className="fit__disc" aria-hidden="true">?</span>{tr('fit.ask_first')}</span>
-          <span>{tr('welcome.legend.ask_first')}</span>
-        </li>
-        <li>
-          <span className="fit__pill fit__pill--not_for_you"><X size={16} aria-hidden="true" />{tr('fit.not_for_you')}</span>
-          <span>{tr('welcome.legend.not_for_you')}</span>
-        </li>
+      <h2 id="legend-title" className="mb-2 text-lg leading-6 font-extrabold tracking-tight">{tr('welcome.legend')}</h2>
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {(['fits', 'ask_first', 'not_for_you'] as const).map((fit) => (
+          <li key={fit} className="flex flex-col items-start gap-1 text-sm">
+            <FitPill fit={fit} />
+            <span>{tr(`welcome.legend.${fit}`)}</span>
+          </li>
+        ))}
       </ul>
     </section>
   );
@@ -118,13 +108,13 @@ export default function Welcome() {
   };
 
   return (
-    <main className="screen vis">
-      <h1 className="vis-title">{tr('welcome.title')}</h1>
-      <p className="vis-intro">{tr('welcome.intro')}</p>
+    <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
+      <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight">{tr('welcome.title')}</h1>
+      <p className="text-sm text-muted-foreground">{tr('welcome.intro')}</p>
       <LanguageSwitch legend={tr('welcome.language')} />
-      <section className="vis-group" aria-labelledby="presets-title">
-        <h2 id="presets-title" className="vis-group__legend">{tr('welcome.presets')}</h2>
-        <div className="vis-options">
+      <section className="m-0 min-w-0 border-0 p-0" aria-labelledby="presets-title">
+        <h2 id="presets-title" className="mb-2 p-0 text-lg leading-6 font-extrabold tracking-tight">{tr('welcome.presets')}</h2>
+        <div className="flex flex-wrap gap-2">
           {PRESET_KEYS.map((p) => (
             <Chip key={p} pressed={preset === p} onToggle={() => pickPreset(p)}>{tr(`welcome.preset.${p}`)}</Chip>
           ))}
@@ -136,11 +126,11 @@ export default function Welcome() {
         onToggle={(s) => setAllergies((a) => toggled(a, s))} />
       <Preview avoid={avoid} allergies={allergies} />
       <Legend />
-      <p className="vis-disclaimer">{tr('welcome.disclaimer')}</p>
-      <div className="vis-actions">
-        <Button className="vis-full" onClick={save}>{tr('welcome.save')}</Button>
-        {onboarded && <Button variant="secondary" className="vis-full" onClick={leave}>{tr('welcome.cancel')}</Button>}
-        {!onboarded && <button type="button" className="vis-quiet" onClick={finishOnboarding}>{tr('welcome.skip')}</button>}
+      <p className="outline-sun rounded-xl bg-band p-3 text-sm">{tr('welcome.disclaimer')}</p>
+      <div className="flex flex-col gap-2">
+        <Button className="w-full" onClick={save}>{tr('welcome.save')}</Button>
+        {onboarded && <Button variant="secondary" className="w-full" onClick={leave}>{tr('welcome.cancel')}</Button>}
+        {!onboarded && <button type="button" className="min-h-11 cursor-pointer font-medium text-muted-foreground underline underline-offset-4" onClick={finishOnboarding}>{tr('welcome.skip')}</button>}
       </div>
     </main>
   );

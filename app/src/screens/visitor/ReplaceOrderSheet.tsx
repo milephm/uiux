@@ -3,7 +3,6 @@ import { useT, useTParts } from '../../i18n';
 import { useStall } from '../../state/catalog';
 import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
-import './visitor.css';
 
 /** Asks before replacing an order from another stall with `dish` (doc 03 V5). */
 export function ReplaceOrderSheet({ open, dish, onConfirm, onClose }: {
@@ -16,7 +15,7 @@ export function ReplaceOrderSheet({ open, dish, onConfirm, onClose }: {
     <Sheet open={open} onClose={onClose}
       title={<>{titleBefore}<span lang="vi">{stall?.name}</span>{titleAfter}</>}>
       <p>{tr('dish.newOrder.body')}</p>
-      <div className="vis-actions">
+      <div className="flex flex-col gap-2">
         <Button onClick={onConfirm}>{tr('dish.newOrder.confirm')}</Button>
         <Button variant="secondary" onClick={onClose}>{tr('dish.newOrder.keep')}</Button>
       </div>

@@ -4,7 +4,6 @@ import { useT } from '../../i18n';
 import { useSettings } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
-import './visitor.css';
 
 /** Asks before adding a dish that does not fit, is not sold today, or whose stall reported sold out or closed. */
 export function AddWarningSheet({ open, warnings, onAdd, onClose }: {
@@ -22,10 +21,10 @@ export function AddWarningSheet({ open, warnings, onAdd, onClose }: {
   };
   return (
     <Sheet open={open} onClose={onClose} title={tr('warn.title')}>
-      <ul className="vis-warn-list">
+      <ul className="m-0 flex list-disc flex-col gap-2 pl-6">
         {warnings.map((w) => <li key={w.kind}>{line(w)}</li>)}
       </ul>
-      <div className="vis-actions">
+      <div className="flex flex-col gap-2">
         <Button onClick={onClose}>{tr('warn.cancel')}</Button>
         <Button variant="secondary" onClick={onAdd}>{tr('warn.addAnyway')}</Button>
       </div>

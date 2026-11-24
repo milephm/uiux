@@ -10,9 +10,9 @@ export function LanguageSwitch({ legend }: { legend: string }) {
   const lang = useSettings((s) => s.lang);
   const setLang = useSettings((s) => s.setLang);
   return (
-    <fieldset className="vis-group">
-      <legend className="vis-group__legend">{legend}</legend>
-      <div className="vis-options">
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="mb-2 p-0 text-lg leading-6 font-extrabold tracking-tight">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
         {LANGS.map((l) => (
           <RadioPill key={l} name="lang" checked={lang === l} onChange={() => setLang(l)}>
             <span lang={l}>{tr(`lang.${l}`)}</span>
