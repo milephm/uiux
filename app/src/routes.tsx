@@ -12,11 +12,16 @@ import DietCardPage from './screens/visitor/DietCardPage';
 import TourPage from './screens/visitor/TourPage';
 import TourRequestPage from './screens/visitor/TourRequestPage';
 import GuidePage from './screens/visitor/GuidePage';
-import VendorSim from './screens/sim/VendorSim';
 import VendorPage from './screens/vendor/VendorPage';
+import { AdminGuard } from './screens/admin/AdminGuard';
+import AdminLogin from './screens/admin/AdminLogin';
 import AdminStalls from './screens/admin/AdminStalls';
 import AdminCorrections from './screens/admin/AdminCorrections';
 import AdminBookings from './screens/admin/AdminBookings';
+import AdminStallEdit from './screens/admin/AdminStallEdit';
+import AdminDishEdit from './screens/admin/AdminDishEdit';
+import AdminZalo from './screens/admin/AdminZalo';
+import AdminTools from './screens/admin/AdminTools';
 import NotFound from './screens/visitor/NotFound';
 
 export interface AppRoute {
@@ -39,11 +44,18 @@ const screens: Record<string, ReactElement> = {
   '/tour': <TourPage />,
   '/tour/requests/:requestId': <TourRequestPage />,
   '/guide': <GuidePage />,
-  '/sim/vendor': <VendorSim />,
   '/vendor': <VendorPage />,
-  '/admin': <AdminStalls />,
-  '/admin/corrections': <AdminCorrections />,
-  '/admin/bookings': <AdminBookings />,
+  '/admin/login': <AdminLogin />,
+  // Every other back-office page needs an admin session.
+  '/admin': <AdminGuard><AdminStalls /></AdminGuard>,
+  '/admin/corrections': <AdminGuard><AdminCorrections /></AdminGuard>,
+  '/admin/bookings': <AdminGuard><AdminBookings /></AdminGuard>,
+  '/admin/stalls/new': <AdminGuard><AdminStallEdit /></AdminGuard>,
+  '/admin/stalls/:stallId': <AdminGuard><AdminStallEdit /></AdminGuard>,
+  '/admin/dishes/new': <AdminGuard><AdminDishEdit /></AdminGuard>,
+  '/admin/dishes/:dishId': <AdminGuard><AdminDishEdit /></AdminGuard>,
+  '/admin/zalo': <AdminGuard><AdminZalo /></AdminGuard>,
+  '/admin/tools': <AdminGuard><AdminTools /></AdminGuard>,
 };
 
 export const routes: AppRoute[] = [
@@ -60,12 +72,12 @@ export function normalizePath(pathname: string): string {
 
 /**
  * Doc 03 §2: the bottom bar is on every visitor page except the two vendor cards, first-launch
- * Safety Profile, the vendor page, the vendor simulator and the back office. `active` is the tab to mark, or null.
+ * Safety Profile, the vendor page and the back office. `active` is the tab to mark, or null.
  */
 export function bottomBarFor(rawPath: string, onboarded: boolean, cameFrom = '/explore'): { active: string | null } | null {
   const pathname = normalizePath(rawPath);
   const inArea = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
-  if (inArea('/order/card') || inArea('/diet-card') || inArea('/sim') || inArea('/vendor') || inArea('/admin')) return null;
+  if (inArea('/order/card') || inArea('/diet-card') || inArea('/vendor') || inArea('/admin')) return null;
   if (pathname === '/welcome') return onboarded ? { active: null } : null;
   if (TAB_PATHS.includes(pathname)) return { active: pathname };
   if (inArea('/stall') || inArea('/dish')) return { active: cameFrom };

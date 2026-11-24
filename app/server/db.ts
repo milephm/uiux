@@ -1,10 +1,27 @@
-import type { Dish, Stall, StatusUpdate } from '../src/domain/types';
+import { normalise } from '../src/domain/text';
+import type { BookingRequest, Dish, Stall, StatusUpdate } from '../src/domain/types';
 
 interface DocRow { doc: string }
 interface UpdateRow { stall_id: string; status: StatusUpdate['status']; at: string; source: StatusUpdate['source'] }
 
-export function bumpVersion(db: D1Database): D1PreparedStatement {
-  return db.prepare("UPDATE settings SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'data_version'");
+/** Adds 1 to the data version; with `onlyIf` (an SQL condition and its arguments), only when that holds. */
+export function bumpVersion(db: D1Database, onlyIf?: { sql: string; args: unknown[] }): D1PreparedStatement {
+  const sql = "UPDATE settings SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'data_version'";
+  return onlyIf ? db.prepare(`${sql} AND ${onlyIf.sql}`).bind(...onlyIf.args) : db.prepare(sql);
+}
+
+/** Room left under the 60-character dish id limit for a `-2`, `-3`… suffix. */
+const MAX_SLUG = 50;
+
+/** The id base of a new dish: its Vietnamese name folded, spaces to `-`, only `[a-z0-9-]`; `mon` if nothing is left. */
+export function dishSlug(nameVi: string): string {
+  const slug = normalise(nameVi)
+    .replace(/ /g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-+/g, '-')
+    .slice(0, MAX_SLUG)
+    .replace(/^-|-$/g, '');
+  return slug || 'mon';
 }
 
 export function rowToStall(row: DocRow): Stall {
@@ -25,4 +42,16 @@ export async function latestUpdates(db: D1Database): Promise<StatusUpdate[]> {
     )
     .all<UpdateRow>();
   return rows.results.map((r) => ({ stallId: r.stall_id, status: r.status, at: r.at, source: r.source }));
+}
+
+export interface BookingRow {
+  id: string; date: string; slot: BookingRequest['slot']; group_size: number; contact_name: string; contact: string;
+  diet_note: string; status: BookingRequest['status']; created_at: string;
+}
+
+export function rowToBooking(r: BookingRow): BookingRequest {
+  return {
+    id: r.id, date: r.date, slot: r.slot, groupSize: r.group_size, contactName: r.contact_name, contact: r.contact,
+    dietNote: r.diet_note, status: r.status, createdAt: r.created_at,
+  };
 }

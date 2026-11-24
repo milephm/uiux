@@ -1,11 +1,6 @@
 import { create } from 'zustand';
 import type { StoreApi } from 'zustand';
-import type {
-  BookingRequest, Correction, Dish, OrderLine, Profile, StatusUpdate,
-} from '../domain/types';
-import { parseStatusMessage, replyFor } from '../domain/status';
-import { validateBooking } from '../domain/booking';
-import type { BookingInput } from '../domain/booking';
+import type { Dish, OrderLine, Profile } from '../domain/types';
 import type { Lang } from '../i18n';
 import { readJson, writeJson } from './storage';
 
@@ -14,28 +9,10 @@ const KEY = {
   settings: 'streetbite.v2.settings',
   saved: 'streetbite.v1.saved',
   order: 'streetbite.v1.order',
-  updates: 'streetbite.v1.statusUpdates',
-  corrections: 'streetbite.v1.corrections',
-  bookings: 'streetbite.v1.bookings',
+  myBookings: 'streetbite.v2.myBookings',
 } as const;
 
 const MAX_QTY = 9;
-const MAX_REPORT = 280;
-const REPORT_CATEGORIES = ['price', 'hours', 'ingredients', 'other'] as const;
-type ReportCategory = (typeof REPORT_CATEGORIES)[number];
-
-// crypto.randomUUID exists only in secure contexts; a phone on http://192.168.x.x is not one.
-let idCounter = 0;
-function newId(): string {
-  const c = globalThis.crypto as Crypto | undefined;
-  if (typeof c?.randomUUID === 'function') return c.randomUUID();
-  const bytes = new Uint8Array(8);
-  if (typeof c?.getRandomValues === 'function') c.getRandomValues(bytes);
-  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
-  const rand = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-  idCounter += 1;
-  return `${Date.now().toString(36)}-${idCounter.toString(36)}-${rand}`;
-}
 
 // --- guards ---
 
@@ -150,71 +127,12 @@ export const useOrder = create<OrderData & OrderActions>()((set, get) => ({
   count: () => get().lines.reduce((sum, l) => sum + l.qty, 0),
 }));
 
-// --- service (vendor messages, corrections, bookings) ---
+// --- this phone's tour requests (ids only; the server holds the requests) ---
 
-interface ServiceData { updates: StatusUpdate[]; corrections: Correction[]; bookings: BookingRequest[] }
-interface ServiceActions {
-  receiveMessage(stallId: string, text: string, at: Date): string;
-  reportWrongInfo(stallId: string, dishId: string | undefined, text: string, at: Date, category?: ReportCategory): void;
-  resolveCorrection(id: string, status: 'approved' | 'rejected' | 'pending'): void;
-  submitBooking(input: BookingInput, at: Date): BookingRequest;
-  resolveBooking(id: string, status: 'confirmed' | 'declined' | 'pending'): void;
-  reset(): void;
-}
-
-const isUpdate = (v: unknown): v is StatusUpdate =>
-  isRec(v) && isStr(v.stallId) && oneOf(v.status, ['open', 'sold_out', 'closed']) && isStr(v.at)
-  && oneOf(v.source, ['vendor', 'association']);
-const isCorrection = (v: unknown): v is Correction =>
-  isRec(v) && isStr(v.id) && isStr(v.stallId) && (v.dishId === undefined || isStr(v.dishId)) && isStr(v.text)
-  && (v.category === undefined || oneOf(v.category, REPORT_CATEGORIES))
-  && oneOf(v.source, ['regular', 'visitor']) && oneOf(v.status, ['pending', 'approved', 'rejected']) && isStr(v.createdAt);
-const isBooking = (v: unknown): v is BookingRequest =>
-  isRec(v) && isStr(v.id) && isStr(v.date) && oneOf(v.slot, ['08:30', '09:30']) && typeof v.groupSize === 'number'
-  && isStr(v.contactName) && isStr(v.contact) && isStr(v.dietNote)
-  && oneOf(v.status, ['pending', 'confirmed', 'declined']) && isStr(v.createdAt);
-
-export const useService = create<ServiceData & ServiceActions>()((set, get) => ({
-  updates: readJson(KEY.updates, [] as StatusUpdate[], arrayOf(isUpdate)),
-  corrections: readJson(KEY.corrections, [] as Correction[], arrayOf(isCorrection)),
-  bookings: readJson(KEY.bookings, [] as BookingRequest[], arrayOf(isBooking)),
-  receiveMessage: (stallId, text, at) => {
-    const parsed = parseStatusMessage(text);
-    if (parsed.kind === 'status') {
-      const update: StatusUpdate = { stallId, status: parsed.status, at: at.toISOString(), source: 'vendor' };
-      set({ updates: [...get().updates, update] });
-    } else if (parsed.kind === 'correction') {
-      const correction: Correction = {
-        id: newId(), stallId, text: parsed.text, source: 'regular',
-        status: 'pending', createdAt: at.toISOString(),
-      };
-      set({ corrections: [...get().corrections, correction] });
-    }
-    return replyFor(parsed, at);
-  },
-  reportWrongInfo: (stallId, dishId, text, at, category) => {
-    const trimmed = text.trim().slice(0, MAX_REPORT);
-    if (trimmed === '') return;
-    const correction: Correction = {
-      id: newId(), stallId, ...(dishId === undefined ? {} : { dishId }),
-      ...(category === undefined ? {} : { category }), text: trimmed, source: 'visitor', status: 'pending', createdAt: at.toISOString(),
-    };
-    set({ corrections: [...get().corrections, correction] });
-  },
-  resolveCorrection: (id, status) => set((s) => ({
-    corrections: s.corrections.map((c) => (c.id === id ? { ...c, status } : c)),
-  })),
-  submitBooking: (input, at) => {
-    // Screens validate first; this guards against being called with invalid input.
-    if (Object.keys(validateBooking(input, at)).length > 0) throw new Error('Invalid booking request');
-    const booking: BookingRequest = { ...input, id: newId(), status: 'pending', createdAt: at.toISOString() };
-    set({ bookings: [...get().bookings, booking] });
-    return booking;
-  },
-  resolveBooking: (id, status) => set((s) => ({
-    bookings: s.bookings.map((b) => (b.id === id ? { ...b, status } : b)),
-  })),
-  reset: () => set({ updates: [], corrections: [], bookings: [] }),
+export const useMyBookings = create<{ ids: string[]; add(id: string): void; remove(id: string): void }>()((set) => ({
+  ids: readJson(KEY.myBookings, [] as string[], isStrArray),
+  add: (id) => set((s) => (s.ids.includes(id) ? s : { ids: [...s.ids, id] })),
+  remove: (id) => set((s) => ({ ids: s.ids.filter((x) => x !== id) })),
 }));
 
 // --- persistence and reset ---
@@ -230,9 +148,5 @@ persist(useSettings, [[KEY.settings, (s): SettingsData => ({
 })]]);
 persist(useProfile, [[KEY.profile, (s) => s.profile]]);
 persist(useSaved, [[KEY.saved, (s) => s.ids]]);
+persist(useMyBookings, [[KEY.myBookings, (s) => s.ids]]);
 persist(useOrder, [[KEY.order, (s): OrderData => ({ stallId: s.stallId, lines: s.lines })]]);
-persist(useService, [
-  [KEY.updates, (s) => s.updates],
-  [KEY.corrections, (s) => s.corrections],
-  [KEY.bookings, (s) => s.bookings],
-]);

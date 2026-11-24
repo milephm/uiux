@@ -2,9 +2,11 @@ import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, test } from 'vitest';
 import App from './App';
+import type { BookingRequest } from './domain/types';
 import { resetAllStores } from './state/reset';
-import { useService, useSettings } from './state/stores';
-import { renderApp, seedCatalog } from './test-utils';
+import { useBookingCache } from './state/bookingSync';
+import { useSettings } from './state/stores';
+import { fixtureOverview, mockApi, renderApp, seedCatalog } from './test-utils';
 
 beforeEach(() => { localStorage.clear(); resetAllStores(); seedCatalog(); });
 
@@ -44,12 +46,13 @@ describe('where the bottom bar shows and which tab is current (doc 03 §2)', () 
   });
 
   test('a tour request shows the bar with Tour current', () => {
-    const b = useService.getState().submitBooking({ date: '2026-11-28', slot: '09:30', groupSize: 2, contactName: 'Ann', contact: 'ann@example.com', dietNote: '' }, new Date('2026-11-23T01:00:00Z'));
+    const b: BookingRequest = { id: 'b1', date: '2026-11-28', slot: '09:30', groupSize: 2, contactName: 'Ann', contact: 'ann@example.com', dietNote: '', status: 'pending', createdAt: '2026-11-23T01:00:00.000Z' };
+    useBookingCache.getState().put(b);
     renderApp(`/tour/requests/${b.id}`);
     expect(current()).toEqual(['Tour']);
   });
 
-  test.each(['/order/card', '/diet-card/pho-bo', '/sim/vendor', '/admin', '/admin/corrections', '/admin/bookings'])(
+  test.each(['/order/card', '/diet-card/pho-bo', '/admin', '/admin/corrections', '/admin/bookings'])(
     '%s has no bottom bar', (path) => {
       renderApp(path);
       expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
@@ -65,7 +68,7 @@ describe('where the bottom bar shows and which tab is current (doc 03 §2)', () 
     expect(current()).toEqual(tabs);
   });
 
-  test.each(['/ORDER/CARD', '/order/card/', '/Admin', '/admin/', '/SIM/vendor', '/Diet-Card/pho-bo'])(
+  test.each(['/ORDER/CARD', '/order/card/', '/Admin', '/admin/', '/Diet-Card/pho-bo'])(
     '%s has no bottom bar however it is spelled', (path) => {
       renderApp(path);
       expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
@@ -92,9 +95,10 @@ describe('without a catalog snapshot', () => {
     expect(screen.getByText('Loading the stalls…')).toBeInTheDocument();
   });
 
-  test.each(['/admin', '/admin/corrections'])('%s does not wait for it', (path) => {
+  test.each(['/admin', '/admin/corrections'])('%s does not wait for it', async (path) => {
+    mockApi('GET /api/admin/overview', 200, fixtureOverview());
     renderApp(path);
     expect(screen.queryByText('Loading the stalls…')).toBeNull();
-    expect(screen.getByRole('navigation', { name: 'Hội' })).toBeInTheDocument();
+    expect(await screen.findByRole('navigation', { name: 'Hội' })).toBeInTheDocument();
   });
 });

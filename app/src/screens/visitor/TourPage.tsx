@@ -7,8 +7,11 @@ import type { BookingField } from '../../domain/booking';
 import type { BookingRequest } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
-import { useService, useSettings } from '../../state/stores';
+import { ApiFailure, sendBooking } from '../../api/client';
+import { useBookingCache, useBookingSync } from '../../state/bookingSync';
+import { useMyBookings, useSettings } from '../../state/stores';
 import { useNow } from '../../state/useNow';
+import { useOnline } from '../../state/useOnline';
 import { useTourDraft } from '../../state/useTourDraft';
 import { Button } from '../../ui/Button';
 import { formatDate, peopleKey } from '../../ui/format';
@@ -26,8 +29,12 @@ export default function TourPage() {
   const lang = useSettings((s) => s.lang);
   const navigate = useNavigate();
   const now = useNow();
-  const bookings = useService((s) => s.bookings);
-  const submitBooking = useService((s) => s.submitBooking);
+  const online = useOnline();
+  const ids = useMyBookings((s) => s.ids);
+  const cached = useBookingCache((s) => s.byId);
+  useBookingSync(ids);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<TKey | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   const { date, slot, groupSize, contactName, contact, dietNote } = useTourDraft((s) => s.draft);
@@ -46,14 +53,25 @@ export default function TourPage() {
     formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]')?.focus();
   }, [errors]);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const found = validateBooking({ date, slot, groupSize, contactName, contact, dietNote }, now);
     setErrors(found);
     if (Object.keys(found).length > 0 || slot === undefined) return;
-    const booking = submitBooking({ date, slot, groupSize, contactName, contact, dietNote }, now);
-    useTourDraft.getState().clear();
-    navigate(`/tour/requests/${booking.id}`);
+    setBusy(true);
+    setFailure(null);
+    try {
+      const booking = await sendBooking({ date, slot, groupSize, contactName, contact, dietNote });
+      useBookingCache.getState().put(booking);
+      useMyBookings.getState().add(booking.id);
+      useTourDraft.getState().clear();
+      navigate(`/tour/requests/${booking.id}`);
+    } catch (err) {
+      const tooMany = err instanceof ApiFailure && (err.code === 'rate_limited' || err.code === 'too_many_pending');
+      setFailure(tooMany ? 'send.tooMany' : 'send.failed');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const invalid = (field: BookingField) => (errors[field] === undefined ? {} : {
@@ -64,7 +82,7 @@ export default function TourPage() {
     return key === undefined ? null : <p id={`tour-err-${field}`} className="vis-error">{tr(key as TKey)}</p>;
   };
 
-  const mine = [...bookings].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const mine = ids.flatMap((id) => cached[id] ?? []).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
     <main className="screen vis">
@@ -91,7 +109,7 @@ export default function TourPage() {
         </section>
       )}
 
-      <form ref={formRef} className="vis" noValidate onSubmit={submit}>
+      <form ref={formRef} className="vis" noValidate onSubmit={(e) => { void submit(e); }}>
         <div className="vis-field">
           <label htmlFor="tour-date">{tr('tour.date')}</label>
           <input id="tour-date" type="date" className="vis-input" value={date}
@@ -137,7 +155,9 @@ export default function TourPage() {
             onChange={(e) => setDietNote(e.target.value)} />
         </div>
 
-        <Button type="submit">{tr('tour.send')}</Button>
+        {!online && <p className="vis-hint">{tr('net.needed')}</p>}
+        {failure !== null && <p role="alert" className="vis-error">{tr(failure)}</p>}
+        <Button type="submit" disabled={!online || busy}>{tr('tour.send')}</Button>
       </form>
 
     </main>

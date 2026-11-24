@@ -16,4 +16,5 @@ export interface AdminOverview {
   latestUpdates: StatusUpdate[]; corrections: AdminCorrection[]; bookings: BookingRequest[];
   outbox: OutboxMessage[]; threads: ThreadMessage[];
 }
-export interface ApiErrorBody { error: { code: string; message: string } }
+/** `fields` comes only with a validation failure (`invalid`): a message per field path. */
+export interface ApiErrorBody { error: { code: string; message: string; fields?: Record<string, string> } }

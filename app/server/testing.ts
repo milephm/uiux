@@ -4,6 +4,7 @@ import { getPlatformProxy } from 'wrangler';
 import { app } from './app';
 import { setPin } from './auth';
 import type { Env } from './env';
+import { hashSecret } from './password';
 import { ensureSeeded } from './seed';
 
 const MIGRATIONS_DIR = join(process.cwd(), 'migrations');
@@ -62,5 +63,18 @@ export async function signInVendor(env: Env, stallId: string, pin = '482913'): P
   const res = await call(env, 'POST', '/api/vendor/login', { body: { stallNumber: stall.number, pin } });
   const setCookie = res.headers.get('Set-Cookie');
   if (res.status !== 200 || !setCookie) throw new Error(`vendor sign-in failed: ${res.status}`);
+  return setCookie.split(';')[0];
+}
+
+/** Puts the admin `hoi` with the password `test-password` in place, signs in and returns the `Cookie` header value. */
+export async function signInAdmin(env: Env): Promise<string> {
+  const { hash, salt } = await hashSecret('test-password');
+  await env.DB
+    .prepare("INSERT OR REPLACE INTO admins (username, password_hash, salt, failed_attempts, locked_until) VALUES ('hoi', ?, ?, 0, NULL)")
+    .bind(hash, salt)
+    .run();
+  const res = await call(env, 'POST', '/api/admin/login', { body: { username: 'hoi', password: 'test-password' } });
+  const setCookie = res.headers.get('Set-Cookie');
+  if (res.status !== 200 || !setCookie) throw new Error(`admin sign-in failed: ${res.status}`);
   return setCookie.split(';')[0];
 }

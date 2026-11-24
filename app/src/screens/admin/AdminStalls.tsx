@@ -1,16 +1,17 @@
-import { FIXTURES } from '../../fixtures';
+import { Link } from 'react-router-dom';
 import { displayStatus, latestUpdate, statusLine } from '../../domain/status';
 import { vnDate, vnEpochDay, vnTime } from '../../domain/time';
-import { useService } from '../../state/stores';
-import { useNow } from '../../state/useNow';
+import { useAdmin, useAdminNow } from '../../state/admin';
+import { ButtonLink } from '../../ui/ButtonLink';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { AdminNav } from './AdminNav';
 import './admin.css';
 
 export default function AdminStalls() {
-  const now = useNow();
-  const updates = useService((s) => s.updates);
-  const rows = [...FIXTURES.stalls].sort((a, b) => (
+  const now = useAdminNow();
+  const overview = useAdmin((s) => s.overview);
+  const updates = overview?.latestUpdates ?? [];
+  const rows = [...(overview?.stalls ?? [])].sort((a, b) => (
     a.dataConfirmedOn.localeCompare(b.dataConfirmedOn) || a.number - b.number
   ));
   const today = vnDate(now);
@@ -19,6 +20,7 @@ export default function AdminStalls() {
     <main className="screen adm" lang="vi">
       <ScreenHeader title="Hội – Tổng quan các quán" back backLabel="Quay lại" />
       <AdminNav />
+      <ButtonLink variant="secondary" to="/admin/stalls/new">Thêm quán</ButtonLink>
       <div className="adm-table-wrap" role="region" aria-label="Danh sách các quán" tabIndex={0}>
         <table className="adm-table">
           <thead>
@@ -28,6 +30,8 @@ export default function AdminStalls() {
               <th scope="col">Xác nhận lần cuối</th>
               <th scope="col">Trạng thái hiện tại</th>
               <th scope="col">Báo trạng thái hôm nay</th>
+              <th scope="col">Hiển thị</th>
+              <th scope="col"><span className="adm-sr">Sửa</span></th>
             </tr>
           </thead>
           <tbody>
@@ -45,6 +49,10 @@ export default function AdminStalls() {
                   </td>
                   <td>{statusLine('vi', displayStatus(stall, latest, now))}</td>
                   <td>{lastToday}</td>
+                  <td>{stall.listed ? 'Có' : 'Không'}</td>
+                  <td>
+                    <Link className="adm-nav__link" to={`/admin/stalls/${encodeURIComponent(stall.id)}`} aria-label={`Sửa quán ${stall.name}`}>Sửa</Link>
+                  </td>
                 </tr>
               );
             })}

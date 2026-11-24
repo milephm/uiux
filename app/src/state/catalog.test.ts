@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { displayStatus } from '../domain/status';
 import { FIXTURES } from '../fixtures';
+import type { Snapshot } from '../shared/api';
 import { fixtureSnapshot, seedCatalog, seedCatalogRaw } from '../test-utils';
 import {
   getDishes, getStalls, isStale, readCatalogFromStorage, useCatalog, useDishesOfStall, useStall,
@@ -92,4 +93,37 @@ test('selectors find a stall by id or number and the dishes of a stall', () => {
   expect(renderHook(() => useStall('5')).result.current?.id).toBe('s05');
   expect(renderHook(() => useStall('S05')).result.current?.id).toBe('s05');
   expect(renderHook(() => useDishesOfStall('s05')).result.current.map((d) => d.id)).toEqual(['com-chay', 'pho-chay']);
+});
+
+// A snapshot whose ids are fine but which lacks fields the screens read.
+const missingFields: Array<[string, (s: Snapshot) => Snapshot]> = [
+  ['stall without number', (s) => ({ ...s, stalls: [{ ...s.stalls[0]!, number: undefined as never }, ...s.stalls.slice(1)] })],
+  ['stall without name', (s) => ({ ...s, stalls: [{ ...s.stalls[0]!, name: 5 as never }, ...s.stalls.slice(1)] })],
+  ['stall without listed', (s) => ({ ...s, stalls: [{ ...s.stalls[0]!, listed: undefined as never }, ...s.stalls.slice(1)] })],
+  ['stall without geo', (s) => ({ ...s, stalls: [{ ...s.stalls[0]!, geo: undefined as never }, ...s.stalls.slice(1)] })],
+  ['stall geo.lng not a number', (s) => ({ ...s, stalls: [{ ...s.stalls[0]!, geo: { lat: 1, lng: '2' as never } }, ...s.stalls.slice(1)] })],
+  ['stall without pattern', (s) => ({ ...s, stalls: [{ ...s.stalls[0]!, pattern: undefined as never }, ...s.stalls.slice(1)] })],
+  ['stall pattern.usuallyEndsBy missing', (s) => ({ ...s, stalls: [{ ...s.stalls[0]!, pattern: { ...s.stalls[0]!.pattern, usuallyEndsBy: undefined as never } }, ...s.stalls.slice(1)] })],
+  ['dish without nameVi', (s) => ({ ...s, dishes: [{ ...s.dishes[0]!, nameVi: undefined as never }, ...s.dishes.slice(1)] })],
+  ['dish without price', (s) => ({ ...s, dishes: [{ ...s.dishes[0]!, price: undefined as never }, ...s.dishes.slice(1)] })],
+  ['dish price.max not a number', (s) => ({ ...s, dishes: [{ ...s.dishes[0]!, price: { ...s.dishes[0]!.price, max: 'x' as never } }, ...s.dishes.slice(1)] })],
+  ['dish without contains', (s) => ({ ...s, dishes: [{ ...s.dishes[0]!, contains: undefined as never }, ...s.dishes.slice(1)] })],
+  ['dish without mayContain', (s) => ({ ...s, dishes: [{ ...s.dishes[0]!, mayContain: 'x' as never }, ...s.dishes.slice(1)] })],
+  ['dish without removable', (s) => ({ ...s, dishes: [{ ...s.dishes[0]!, removable: undefined as never }, ...s.dishes.slice(1)] })],
+];
+
+test.each(missingFields)('a snapshot with a %s is refused by applySnapshot and from storage', (_name, break_) => {
+  seedCatalog();
+  const before = useCatalog.getState().snapshot;
+  const bad = break_(fixtureSnapshot());
+  useCatalog.getState().applySnapshot(bad, '"v9"', Date.now());
+  expect(useCatalog.getState().snapshot).toBe(before);
+  expect(useCatalog.getState().etag).toBe('"v1"');
+  localStorage.setItem('streetbite.v2.catalog', JSON.stringify({ snapshot: bad, etag: '"v9"', lastSyncAt: 1, clockOffsetMs: 0 }));
+  expect(readCatalogFromStorage().snapshot).toBeNull();
+});
+
+test('the fixture snapshot passes the stricter guard', () => {
+  localStorage.setItem('streetbite.v2.catalog', JSON.stringify({ snapshot: snap, etag: '"v1"', lastSyncAt: 1, clockOffsetMs: 0 }));
+  expect(readCatalogFromStorage().snapshot).not.toBeNull();
 });

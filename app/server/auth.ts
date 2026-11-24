@@ -17,6 +17,7 @@ export const LOCK_MS = 15 * 60_000;
 export const VENDOR_SIGN_IN_AGAIN = 'Cô chú vui lòng đăng nhập lại.';
 export const ADMIN_SIGN_IN_AGAIN = 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.';
 export const WRONG_PIN = 'Số quán hoặc mã PIN chưa đúng.';
+export const WRONG_LOGIN = 'Tên đăng nhập hoặc mật khẩu chưa đúng.';
 export const LOCKED = 'Nhập sai quá nhiều lần. Thử lại sau 15 phút.';
 
 export async function sha256Hex(text: string): Promise<string> {
@@ -121,16 +122,43 @@ export async function setPin(db: D1Database, stallId: string, pin: string): Prom
     .run();
 }
 
-// Used for an unknown stall or one with no PIN, so every refusal costs the same hashing time.
+// Used for an unknown stall or one with no PIN, and an unknown admin, so every refusal costs the same hashing time.
 const DUMMY = { hash: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', salt: 'AAAAAAAAAAAAAAAAAAAAAA==' };
 
+/** The accounts that lock after too many wrong secrets: where each keeps its secret and its count. */
+const LOCKABLE = {
+  vendor: { table: 'vendor_access', key: 'stall_id', hash: 'pin_hash', salt: 'pin_salt' },
+  admin: { table: 'admins', key: 'username', hash: 'password_hash', salt: 'salt' },
+} as const;
+
 /**
- * Checks a stall number and PIN; returns the stall id or throws `unauthorized` / `locked`.
+ * Counts one try against the account and returns its stored secret, or null while it is locked.
  *
- * Each try is counted before the PIN is checked, in one statement, so guesses sent at once
+ * Each try is counted before the secret is checked, in one statement, so guesses sent at once
  * cannot all slip in under the limit. The try that reaches the limit sets the lock at once;
- * a right PIN lifts it again. The count starts over once a lock has run out.
+ * a right secret lifts it again (`clearTries`). The count starts over once a lock has run out.
  */
+async function claimTry(db: D1Database, kind: SessionKind, key: string, nowMs: number): Promise<{ hash: string; salt: string } | null> {
+  const t = LOCKABLE[kind];
+  return db
+    .prepare(
+      `UPDATE ${t.table} SET
+         failed_attempts = CASE WHEN locked_until IS NULL THEN failed_attempts + 1 ELSE 1 END,
+         locked_until = CASE WHEN (CASE WHEN locked_until IS NULL THEN failed_attempts + 1 ELSE 1 END) >= ?1
+                             THEN ?2 ELSE NULL END
+       WHERE ${t.key} = ?3 AND (locked_until IS NULL OR locked_until <= ?4)
+       RETURNING ${t.hash} AS hash, ${t.salt} AS salt`,
+    )
+    .bind(MAX_FAILED_ATTEMPTS, new Date(nowMs + LOCK_MS).toISOString(), key, new Date(nowMs).toISOString())
+    .first<{ hash: string; salt: string }>();
+}
+
+async function clearTries(db: D1Database, kind: SessionKind, key: string): Promise<void> {
+  const t = LOCKABLE[kind];
+  await db.prepare(`UPDATE ${t.table} SET failed_attempts = 0, locked_until = NULL WHERE ${t.key} = ?`).bind(key).run();
+}
+
+/** Checks a stall number and PIN; returns the stall id or throws `unauthorized` / `locked`. See `claimTry`. */
 export async function checkVendorPin(db: D1Database, stallNumber: number, pin: string, nowMs: number): Promise<string> {
   const stall = await db
     .prepare(
@@ -143,24 +171,29 @@ export async function checkVendorPin(db: D1Database, stallNumber: number, pin: s
     await verifySecret(pin, DUMMY.hash, DUMMY.salt);
     fail(401, 'unauthorized', WRONG_PIN);
   }
-  const now = new Date(nowMs).toISOString();
-  const lockUntil = new Date(nowMs + LOCK_MS).toISOString();
-  const claimed = await db
-    .prepare(
-      `UPDATE vendor_access SET
-         failed_attempts = CASE WHEN locked_until IS NULL THEN failed_attempts + 1 ELSE 1 END,
-         locked_until = CASE WHEN (CASE WHEN locked_until IS NULL THEN failed_attempts + 1 ELSE 1 END) >= ?1
-                             THEN ?2 ELSE NULL END
-       WHERE stall_id = ?3 AND (locked_until IS NULL OR locked_until <= ?4)
-       RETURNING pin_hash, pin_salt`,
-    )
-    .bind(MAX_FAILED_ATTEMPTS, lockUntil, stall.id, now)
-    .first<{ pin_hash: string; pin_salt: string }>();
+  const claimed = await claimTry(db, 'vendor', stall.id, nowMs);
   if (!claimed) fail(423, 'locked', LOCKED);
-  if (!(await verifySecret(pin, claimed.pin_hash, claimed.pin_salt))) fail(401, 'unauthorized', WRONG_PIN);
-  await db
-    .prepare('UPDATE vendor_access SET failed_attempts = 0, locked_until = NULL WHERE stall_id = ?')
-    .bind(stall.id)
-    .run();
+  if (!(await verifySecret(pin, claimed.hash, claimed.salt))) fail(401, 'unauthorized', WRONG_PIN);
+  await clearTries(db, 'vendor', stall.id);
   return stall.id;
+}
+
+/**
+ * Checks an admin's username and password; returns the username or throws `unauthorized` / `locked`.
+ * An unknown username costs the same hashing time and gets the same answer as a wrong password. See `claimTry`.
+ */
+export async function checkAdminPassword(db: D1Database, username: string, password: string, nowMs: number): Promise<string> {
+  const admin = await db
+    .prepare('SELECT username FROM admins WHERE username = ? AND password_hash IS NOT NULL AND salt IS NOT NULL')
+    .bind(username)
+    .first<{ username: string }>();
+  if (!admin) {
+    await verifySecret(password, DUMMY.hash, DUMMY.salt);
+    fail(401, 'unauthorized', WRONG_LOGIN);
+  }
+  const claimed = await claimTry(db, 'admin', admin.username, nowMs);
+  if (!claimed) fail(423, 'locked', LOCKED);
+  if (!(await verifySecret(password, claimed.hash, claimed.salt))) fail(401, 'unauthorized', WRONG_LOGIN);
+  await clearTries(db, 'admin', admin.username);
+  return admin.username;
 }

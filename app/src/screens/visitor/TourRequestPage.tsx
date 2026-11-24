@@ -4,7 +4,8 @@ import { useParams } from 'react-router-dom';
 import { t, useT } from '../../i18n';
 import type { TKey } from '../../i18n';
 import type { BookingRequest } from '../../domain/types';
-import { useService, useSettings } from '../../state/stores';
+import { useBookingCache, useBookingSync } from '../../state/bookingSync';
+import { useSettings } from '../../state/stores';
 import { ButtonLink } from '../../ui/ButtonLink';
 import { formatDate, peopleKey } from '../../ui/format';
 import { ScreenHeader } from '../../ui/ScreenHeader';
@@ -33,8 +34,18 @@ export default function TourRequestPage() {
   const tr = useT();
   const lang = useSettings((s) => s.lang);
   const { requestId } = useParams();
-  const booking = useService((s) => s.bookings.find((b) => b.id === requestId));
-  if (!booking) return <NotFound />;
+  const id = requestId ?? '';
+  useBookingSync(id === '' ? [] : [id]);
+  const booking = useBookingCache((s) => s.byId[id]);
+  const gone = useBookingCache((s) => s.gone[id] === true);
+  if (gone || id === '') return <NotFound />;
+  if (!booking) {
+    return (
+      <main className="screen vis" aria-busy="true">
+        <ScreenHeader title={tr('tour.request.title')} back />
+      </main>
+    );
+  }
 
   const next = booking.status === 'confirmed'
     ? t(lang, 'tour.next.confirmed', { slot: booking.slot, date: formatDate(lang, booking.date) })

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Mock } from 'vitest';
-import { seedCatalog, snapshotResponse, stubFetch } from '../test-utils';
+import { fixtureSnapshot, seedCatalog, snapshotResponse, stubFetch } from '../test-utils';
 import { getStalls, useCatalog } from './catalog';
 import { resetAllStores } from './reset';
 import { startSync, syncOnce } from './sync';
@@ -86,4 +86,11 @@ test('two syncs at once share one request', async () => {
   const [a, b] = await Promise.all([syncOnce(), syncOnce()]);
   expect([a, b]).toEqual(['ok', 'ok']);
   expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test('a snapshot with ids but without the fields screens read is "failed" and not stored', async () => {
+  const bad = { ...fixtureSnapshot(), stalls: fixtureSnapshot().stalls.map((s) => ({ id: s.id })) };
+  fetchMock.mockImplementation(async () => snapshotResponse(bad as never));
+  expect(await syncOnce()).toBe('failed');
+  expect(useCatalog.getState().snapshot).toBeNull();
 });

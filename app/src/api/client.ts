@@ -1,15 +1,19 @@
-import type { Stall, StatusUpdate } from '../domain/types';
-import type { ApiErrorBody, Snapshot, ThreadMessage, VendorMe } from '../shared/api';
+import type { BookingInput } from '../domain/booking';
+import type { BookingRequest, Dish, Stall, StatusUpdate } from '../domain/types';
+import type { AdminCorrection, AdminDish, AdminOverview, AdminStall, ApiErrorBody, Snapshot, ThreadMessage, VendorMe } from '../shared/api';
 
 /** A failed API call. `code` is the server's error code, or `network` when no JSON answer came back. */
 export class ApiFailure extends Error {
   status: number;
   code: string;
-  constructor(status: number, code: string, message: string) {
+  /** A message per field path, with an `invalid` answer. */
+  fields: Record<string, string>;
+  constructor(status: number, code: string, message: string, fields: Record<string, string> = {}) {
     super(message);
     this.name = 'ApiFailure';
     this.status = status;
     this.code = code;
+    this.fields = fields;
   }
 }
 
@@ -41,7 +45,7 @@ async function readJsonBody(res: Response): Promise<unknown> {
 
 async function failure(res: Response): Promise<ApiFailure> {
   const body = await res.json().catch(() => null) as unknown;
-  if (isErrorBody(body)) return new ApiFailure(res.status, body.error.code, body.error.message);
+  if (isErrorBody(body)) return new ApiFailure(res.status, body.error.code, body.error.message, body.error.fields);
   return new ApiFailure(res.status, 'network', `The server answered ${res.status}.`);
 }
 
@@ -66,4 +70,51 @@ export const vendorLogin = (stallNumber: number, pin: string): Promise<{ stall: 
   api<{ stall: Stall }>('POST', '/api/vendor/login', { stallNumber, pin });
 export const vendorSend = (text: string): Promise<{ reply: string; message: ThreadMessage; latest: StatusUpdate | null }> =>
   api<{ reply: string; message: ThreadMessage; latest: StatusUpdate | null }>('POST', '/api/vendor/messages', { text });
-export const vendorLogout = (): Promise<unknown> => api<unknown>('POST', '/api/vendor/logout');
+// A POST without a JSON body is refused by the server, so logout sends an empty object.
+export const vendorLogout = (): Promise<unknown> => api<unknown>('POST', '/api/vendor/logout', {});
+
+export interface CorrectionInput { stallId: string; dishId?: string; text: string; category?: 'price' | 'hours' | 'ingredients' | 'other' }
+export const sendCorrection = async (input: CorrectionInput): Promise<void> => {
+  await api<{ id: string }>('POST', '/api/corrections', input);
+};
+export const sendBooking = (input: BookingInput): Promise<BookingRequest> => api<BookingRequest>('POST', '/api/bookings', input);
+/** The request with this id, or null when the server does not know it. Other failures throw `ApiFailure`. */
+export async function fetchBooking(id: string): Promise<BookingRequest | null> {
+  try {
+    return await api<BookingRequest>('GET', `/api/bookings/${encodeURIComponent(id)}`);
+  } catch (e) {
+    if (e instanceof ApiFailure && e.code === 'not_found') return null;
+    throw e;
+  }
+}
+
+export const adminLogin = (username: string, password: string): Promise<{ username: string }> =>
+  api<{ username: string }>('POST', '/api/admin/login', { username, password });
+export const adminLogout = (): Promise<unknown> => api<unknown>('POST', '/api/admin/logout', {});
+export const adminOverview = (): Promise<AdminOverview> => api<AdminOverview>('GET', '/api/admin/overview');
+export const setCorrectionStatus = (id: string, status: 'rejected' | 'pending'): Promise<AdminCorrection> =>
+  api<AdminCorrection>('POST', `/api/admin/corrections/${encodeURIComponent(id)}`, { status });
+export const setBookingStatus = (id: string, status: BookingRequest['status']): Promise<BookingRequest> =>
+  api<BookingRequest>('POST', `/api/admin/bookings/${encodeURIComponent(id)}`, { status });
+
+/** What a save of an existing stall or dish carries besides the document. */
+export interface SaveOptions { expectedUpdatedAt: string; resolvesCorrectionId?: string }
+export const createStall = async (stall: Stall): Promise<AdminStall> =>
+  (await api<{ stall: AdminStall }>('POST', '/api/admin/stalls', { stall })).stall;
+export const saveStall = async (stall: Stall, opts: SaveOptions): Promise<AdminStall> =>
+  (await api<{ stall: AdminStall }>('PUT', `/api/admin/stalls/${encodeURIComponent(stall.id)}`, { stall, ...opts })).stall;
+export const createDish = async (dish: Dish): Promise<AdminDish> =>
+  (await api<{ dish: AdminDish }>('POST', '/api/admin/dishes', { dish })).dish;
+export const saveDish = async (dish: Dish, opts: SaveOptions): Promise<AdminDish> =>
+  (await api<{ dish: AdminDish }>('PUT', `/api/admin/dishes/${encodeURIComponent(dish.id)}`, { dish, ...opts })).dish;
+/** A new vendor PIN for the stall; the old one stops working. The PIN is shown once. */
+export const newPin = async (stallId: string): Promise<string> =>
+  (await api<{ pin: string }>('POST', `/api/admin/stalls/${encodeURIComponent(stallId)}/pin`, {})).pin;
+/** Plays a vendor's Zalo message through the stand-in. */
+export const zaloSimSend = (stallId: string, text: string): Promise<{ reply: string; message: ThreadMessage }> =>
+  api<{ reply: string; message: ThreadMessage }>('POST', '/api/admin/zalo-sim/messages', { stallId, text });
+/** Sets the shared demo clock (an ISO instant), or returns every device to real time with null. */
+export const setDemoClock = (demoNow: string | null): Promise<{ demoNow: string | null }> =>
+  api<{ demoNow: string | null }>('PUT', '/api/admin/demo-clock', { demoNow });
+/** Restores the sample data and clears every status, message, correction and tour request. */
+export const resetDemoData = (): Promise<{ ok: true }> => api<{ ok: true }>('POST', '/api/admin/reset', { confirm: 'RESET' });

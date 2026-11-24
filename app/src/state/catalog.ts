@@ -17,16 +17,25 @@ const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !
 const isStr = (v: unknown): v is string => typeof v === 'string';
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isInstant = (v: unknown): v is string => isStr(v) && !Number.isNaN(Date.parse(v));
-const withId = (v: unknown): boolean => isRec(v) && isStr(v.id);
+const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
+const isStrArray = (v: unknown): boolean => Array.isArray(v) && v.every(isStr);
+const isStallShape = (v: unknown): boolean =>
+  isRec(v) && isStr(v.id) && isNum(v.number) && isStr(v.name) && isBool(v.listed)
+  && isRec(v.geo) && isNum(v.geo.lat) && isNum(v.geo.lng)
+  && isRec(v.pattern) && isStr(v.pattern.opens) && isStr(v.pattern.usuallyEndsBy);
+const isDishShape = (v: unknown): boolean =>
+  isRec(v) && isStr(v.id) && isStr(v.stallId) && isStr(v.nameVi)
+  && isRec(v.price) && isNum(v.price.min) && isNum(v.price.max)
+  && isStrArray(v.contains) && isStrArray(v.mayContain) && isStrArray(v.removable);
 const isUpdate = (v: unknown): v is StatusUpdate =>
   isRec(v) && isStr(v.stallId) && isInstant(v.at)
   && ['open', 'sold_out', 'closed'].includes(v.status as string) && ['vendor', 'association'].includes(v.source as string);
 
-/** The shape of a snapshot: arrays of objects with string ids, the clocks, the version and the entrance. */
+/** The shape of a snapshot: the clocks, the version, the entrance, and stalls and dishes with the fields the screens read. */
 export function isSnapshot(v: unknown): v is Snapshot {
   return isRec(v) && isNum(v.version) && isInstant(v.serverNow) && (v.demoNow === null || isInstant(v.demoNow))
-    && Array.isArray(v.stalls) && v.stalls.every(withId)
-    && Array.isArray(v.dishes) && v.dishes.every((d) => withId(d) && isStr((d as Rec).stallId))
+    && Array.isArray(v.stalls) && v.stalls.every(isStallShape)
+    && Array.isArray(v.dishes) && v.dishes.every(isDishShape)
     && Array.isArray(v.latestUpdates) && v.latestUpdates.every(isUpdate)
     && isRec(v.entrance) && isNum(v.entrance.lat) && isNum(v.entrance.lng);
 }

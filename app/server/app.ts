@@ -2,6 +2,9 @@ import { Hono } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { Env } from './env';
 import { ApiError, fail } from './http';
+import type { ApiErrorBody } from '../src/shared/api';
+import { adminRoutes } from './routes/admin';
+import { adminEditRoutes } from './routes/adminEdit';
 import { publicRoutes } from './routes/public';
 import { vendorRoutes } from './routes/vendor';
 
@@ -25,10 +28,11 @@ app.onError((err, c) => {
   const known = err instanceof ApiError;
   if (!known) console.error(err);
   const status = (known ? err.status : 500) as ContentfulStatusCode;
-  const body = {
+  const body: ApiErrorBody = {
     error: {
       code: known ? err.code : 'internal',
       message: known ? err.message : 'Internal error',
+      ...(known && err.fields ? { fields: err.fields } : {}),
     },
   };
   return c.json(body, status, { 'Cache-Control': 'no-store' });
@@ -41,3 +45,5 @@ app.notFound((c) =>
 app.get('/health', (c) => c.json({ ok: true }));
 app.route('/', publicRoutes);
 app.route('/', vendorRoutes);
+app.route('/', adminRoutes);
+app.route('/', adminEditRoutes);

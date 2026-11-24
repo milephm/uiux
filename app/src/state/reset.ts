@@ -1,6 +1,8 @@
 import {
-  defaultProfile, defaultSettings, emptyOrder, useOrder, useProfile, useSaved, useService, useSettings,
+  defaultProfile, defaultSettings, emptyOrder, useMyBookings, useOrder, useProfile, useSaved, useSettings,
 } from './stores';
+import { useAdmin } from './admin';
+import { useBookingCache } from './bookingSync';
 import { useCatalog } from './catalog';
 import { useFilters } from './useFilters';
 import { useTourDraft } from './useTourDraft';
@@ -11,7 +13,9 @@ export function resetAllStores(): void {
   useProfile.setState({ profile: defaultProfile });
   useSaved.setState({ ids: [] });
   useOrder.setState(emptyOrder);
-  useService.getState().reset();
+  useMyBookings.setState({ ids: [] });
+  useBookingCache.setState({ byId: {}, gone: {} });
+  useAdmin.setState(useAdmin.getInitialState());
   useFilters.getState().clear();
   useTourDraft.getState().clear();
   useCatalog.getState().clear();

@@ -1,0 +1,174 @@
+import { Hono, type Context } from 'hono';
+import type { BookingRequest, Correction } from '../../src/domain/types';
+import { vnDate } from '../../src/domain/time';
+import type { AdminCorrection, AdminDish, AdminOverview, AdminStall, OutboxMessage, ThreadMessage } from '../../src/shared/api';
+import { checkAdminPassword, createSession, endSession, requireAdmin } from '../auth';
+import { getDemoNow, serviceNow, setDemoNowStmt } from '../clock';
+import { bumpVersion, latestUpdates, rowToBooking, rowToDish, rowToStall, type BookingRow } from '../db';
+import type { Env } from '../env';
+import { fail, readBody as readBodyOf } from '../http';
+import { datasetFor, ensureSeeded, seedDatabase } from '../seed';
+import { receiveZaloEvent, simulatedEvent } from '../zalo';
+
+type C = Context<{ Bindings: Env }>;
+
+const BAD_BODY = 'Dữ liệu gửi lên chưa đúng.';
+const MAX_USERNAME = 64;
+const MAX_PASSWORD = 1000;
+const THREAD_LIMIT = 200;
+const OUTBOX_LIMIT = 100;
+/** Tour requests are deleted once their date is more than this many days before today (spec §5.4). */
+const KEEP_BOOKING_DAYS = 30;
+const DAY_MS = 86_400_000;
+
+const CORRECTION_STATUSES: readonly string[] = ['rejected', 'pending'];
+const BOOKING_STATUSES: readonly string[] = ['confirmed', 'declined', 'pending'];
+
+export const adminRoutes = new Hono<{ Bindings: Env }>();
+
+const readBody = (c: C) => readBodyOf(c, BAD_BODY);
+
+interface CorrectionRow {
+  id: string; stall_id: string; dish_id: string | null; text: string; category: Correction['category'] | null;
+  source: Correction['source']; status: Correction['status']; created_at: string; resolved_at: string | null; resolved_by: string | null;
+}
+function toCorrection(r: CorrectionRow): AdminCorrection {
+  const c: AdminCorrection = { id: r.id, stallId: r.stall_id, text: r.text, source: r.source, status: r.status, createdAt: r.created_at };
+  if (r.dish_id !== null) c.dishId = r.dish_id;
+  if (r.category !== null) c.category = r.category;
+  if (r.resolved_at !== null) c.resolvedAt = r.resolved_at;
+  if (r.resolved_by !== null) c.resolvedBy = r.resolved_by;
+  return c;
+}
+
+adminRoutes.post('/admin/login', async (c) => {
+  const { username, password } = await readBody(c);
+  if (typeof username !== 'string' || typeof password !== 'string' || username.length > MAX_USERNAME || password.length > MAX_PASSWORD) {
+    fail(400, 'invalid', 'Nhập tên đăng nhập và mật khẩu.');
+  }
+  const who = await checkAdminPassword(c.env.DB, username, password, Date.now());
+  const { cookie } = await createSession(c.env.DB, { kind: 'admin', username: who }, Date.now());
+  c.header('Set-Cookie', cookie);
+  return c.json({ username: who });
+});
+
+adminRoutes.post('/admin/logout', async (c) => {
+  await requireAdmin(c);
+  const { cookie } = await endSession(c.env.DB, c.req.raw, 'admin');
+  c.header('Set-Cookie', cookie);
+  return c.json({ ok: true });
+});
+
+adminRoutes.get('/admin/me', async (c) => c.json(await requireAdmin(c)));
+
+adminRoutes.get('/admin/overview', async (c) => {
+  await requireAdmin(c);
+  await ensureSeeded(c.env);
+  const db = c.env.DB;
+  const now = await serviceNow(db);
+  // Vietnam keeps one offset all year, so 30 × 24 h back is exactly 30 Vietnam days back.
+  const oldestKept = vnDate(new Date(now.getTime() - KEEP_BOOKING_DAYS * DAY_MS));
+  await db.prepare('DELETE FROM bookings WHERE date < ?').bind(oldestKept).run();
+
+  const [stalls, dishes, updates, corrections, bookings, outbox, threads, demoNow] = await Promise.all([
+    db.prepare(
+      `SELECT s.doc AS doc, s.updated_at AS updated_at, (v.pin_hash IS NOT NULL) AS has_pin
+       FROM stalls s LEFT JOIN vendor_access v ON v.stall_id = s.id ORDER BY s.number`,
+    ).all<{ doc: string; updated_at: string; has_pin: number }>(),
+    db.prepare('SELECT doc, updated_at FROM dishes ORDER BY rowid').all<{ doc: string; updated_at: string }>(),
+    latestUpdates(db),
+    db.prepare('SELECT * FROM corrections ORDER BY created_at, rowid').all<CorrectionRow>(),
+    db.prepare('SELECT * FROM bookings ORDER BY created_at, rowid').all<BookingRow>(),
+    db.prepare('SELECT id, channel, recipient, text, created_at FROM outbox ORDER BY created_at DESC, rowid DESC LIMIT ?')
+      .bind(OUTBOX_LIMIT)
+      .all<{ id: string; channel: 'zalo'; recipient: string; text: string; created_at: string }>(),
+    db.prepare('SELECT id, stall_id, channel, text, reply, at FROM messages ORDER BY at DESC, rowid DESC LIMIT ?')
+      .bind(THREAD_LIMIT)
+      .all<{ id: string; stall_id: string; channel: ThreadMessage['channel']; text: string; reply: string; at: string }>(),
+    getDemoNow(db),
+  ]);
+
+  const body: AdminOverview = {
+    serverNow: now.toISOString(),
+    demoNow,
+    stalls: stalls.results.map((r): AdminStall => ({ ...rowToStall(r), updatedAt: r.updated_at, hasPin: r.has_pin === 1 })),
+    dishes: dishes.results.map((r): AdminDish => ({ ...rowToDish(r), updatedAt: r.updated_at })),
+    latestUpdates: updates,
+    corrections: corrections.results.map(toCorrection),
+    bookings: bookings.results.map(rowToBooking),
+    // Oldest first, like a thread.
+    outbox: outbox.results
+      .map((r): OutboxMessage => ({ id: r.id, channel: r.channel, recipient: r.recipient, text: r.text, createdAt: r.created_at }))
+      .reverse(),
+    threads: threads.results
+      .map((r): ThreadMessage => ({ id: r.id, stallId: r.stall_id, channel: r.channel, text: r.text, reply: r.reply, at: r.at }))
+      .reverse(),
+  };
+  return c.json(body);
+});
+
+adminRoutes.post('/admin/corrections/:id', async (c) => {
+  const { username } = await requireAdmin(c);
+  const { status } = await readBody(c);
+  if (typeof status !== 'string' || !CORRECTION_STATUSES.includes(status)) fail(400, 'invalid', 'Trạng thái chưa đúng.');
+  const db = c.env.DB;
+  const id = c.req.param('id');
+  const at = status === 'rejected' ? (await serviceNow(db)).toISOString() : null;
+  const by = status === 'rejected' ? username : null;
+  // An approved correction has had its edit saved, which is not rolled back: it stays approved.
+  const row = await db
+    .prepare("UPDATE corrections SET status = ?, resolved_at = ?, resolved_by = ? WHERE id = ? AND status <> 'approved' RETURNING *")
+    .bind(status, at, by, id)
+    .first<CorrectionRow>();
+  if (!row) {
+    const exists = await db.prepare('SELECT 1 AS ok FROM corrections WHERE id = ?').bind(id).first();
+    if (!exists) fail(404, 'not_found', 'Không tìm thấy góp ý này.');
+    fail(409, 'conflict', 'Góp ý này đã được duyệt, không đổi lại được.');
+  }
+  return c.json(toCorrection(row));
+});
+
+adminRoutes.post('/admin/bookings/:id', async (c) => {
+  await requireAdmin(c);
+  const { status } = await readBody(c);
+  if (typeof status !== 'string' || !BOOKING_STATUSES.includes(status)) fail(400, 'invalid', 'Trạng thái chưa đúng.');
+  const row = await c.env.DB
+    .prepare('UPDATE bookings SET status = ? WHERE id = ? RETURNING *')
+    .bind(status as BookingRequest['status'], c.req.param('id'))
+    .first<BookingRow>();
+  if (!row) fail(404, 'not_found', 'Không tìm thấy yêu cầu này.');
+  return c.json(rowToBooking(row));
+});
+
+// The Zalo stand-in: the admin plays a vendor's Zalo message. Only here; there is no public webhook.
+adminRoutes.post('/admin/zalo-sim/messages', async (c) => {
+  await requireAdmin(c);
+  await ensureSeeded(c.env);
+  const { stallId, text } = await readBody(c);
+  if (typeof stallId !== 'string' || stallId.length > MAX_USERNAME || typeof text !== 'string') fail(400, 'invalid', BAD_BODY);
+  return c.json(await receiveZaloEvent(c.env.DB, simulatedEvent(stallId, text, await serviceNow(c.env.DB))));
+});
+
+// Demo tools. The clock is shared by every device; the reset keeps the admins, sessions and PINs.
+adminRoutes.put('/admin/demo-clock', async (c) => {
+  await requireAdmin(c);
+  const { demoNow } = await readBody(c);
+  let iso: string | null = null;
+  if (demoNow !== null) {
+    const at = typeof demoNow === 'string' && demoNow.trim() !== '' ? new Date(demoNow) : null;
+    if (at === null || Number.isNaN(at.getTime())) fail(400, 'invalid', 'Giờ chưa đúng.');
+    iso = at.toISOString();
+  }
+  const db = c.env.DB;
+  await ensureSeeded(c.env);
+  await db.batch([setDemoNowStmt(db, iso), bumpVersion(db)]);
+  return c.json({ demoNow: iso });
+});
+
+adminRoutes.post('/admin/reset', async (c) => {
+  await requireAdmin(c);
+  const { confirm } = await readBody(c);
+  if (confirm !== 'RESET') fail(400, 'invalid', 'Cần xác nhận để đặt lại dữ liệu mẫu.');
+  await seedDatabase(c.env.DB, datasetFor(c.env));
+  return c.json({ ok: true });
+});

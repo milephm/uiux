@@ -16,6 +16,7 @@
 
 .adm-empty { color: var(--ink-soft); }
 .adm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.adm-section { display: flex; flex-direction: column; gap: var(--space-3); }
 .adm-item { border: var(--outline); border-radius: var(--radius-card); background: var(--surface); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
 .adm-item__title { font-weight: var(--w-bold); }
 .adm-item__meta { color: var(--ink-soft); font-size: var(--t-label); line-height: var(--t-label-lh); }
@@ -40,3 +41,30 @@
 .adm-compose { display: flex; gap: var(--space-2); }
 .adm-seen { background: var(--primary-tint); border: var(--outline); border-radius: var(--radius-card); padding: var(--space-4); }
 .adm-seen__title { font-size: var(--t-heading); line-height: var(--t-heading-lh); font-weight: var(--w-heavy); }
+
+/* Sign-in, sign-out and errors (A0). */
+.adm-signin { display: flex; flex-direction: column; gap: var(--space-4); max-width: 420px; }
+.adm-error { color: var(--primary); font-weight: var(--w-bold); }
+.adm-nav__logout { margin-left: auto; }
+
+/* Stall and dish editors (A4, A5). */
+.adm-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.adm-field label { font-weight: var(--w-medium); }
+.adm-field__hint { color: var(--ink-soft); font-size: var(--t-label); line-height: var(--t-label-lh); }
+.adm-field__error { color: var(--primary); font-weight: var(--w-bold); font-size: var(--t-label); line-height: var(--t-label-lh); }
+.adm-field-row { display: flex; align-items: flex-end; gap: var(--space-3); flex-wrap: wrap; }
+.adm-field-row .adm-field { flex: 1; min-width: 160px; }
+.adm-check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); }
+.adm-check input { width: 24px; height: 24px; flex: none; }
+.adm-group { border: var(--outline); border-radius: var(--radius-card); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.adm-group legend { font-weight: var(--w-bold); padding: 0 var(--space-2); }
+.adm-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-1) var(--space-3); }
+.adm-pairs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.adm-pair { display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line-soft); }
+.adm-savebar { display: flex; flex-direction: column; gap: var(--space-2); }
+.adm-ok { color: var(--ok); font-weight: var(--w-bold); }
+.adm-block { display: flex; flex-direction: column; gap: var(--space-3); }
+.adm-block__title { font-size: var(--t-heading); line-height: var(--t-heading-lh); font-weight: var(--w-heavy); }
+.adm-item--row { flex-direction: row; align-items: center; justify-content: space-between; }
+.adm-pin { font-size: var(--t-display, var(--t-heading)); font-weight: var(--w-heavy); letter-spacing: 0.2em; }
+.adm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

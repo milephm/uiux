@@ -88,7 +88,7 @@ test('clearing the phone clears the stores and the catalog, loads the catalog ag
   useSaved.getState().toggle('s01');
   renderApp('/settings');
   await userEvent.click(screen.getByRole('button', { name: "Clear this phone's data" }));
-  await userEvent.click(screen.getByRole('button', { name: 'Yes, reset everything' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Yes, clear it' }));
   expect(useProfile.getState().profile).toEqual({ avoid: [], allergies: [] });
   expect(useSaved.getState().ids).toEqual([]);
   expect(await screen.findByRole('heading', { name: 'Your Safety Profile' })).toBeInTheDocument();

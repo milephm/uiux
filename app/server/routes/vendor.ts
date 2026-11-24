@@ -6,7 +6,7 @@ import { checkVendorPin, createSession, endSession, requireVendor, VENDOR_SIGN_I
 import { getDemoNow, serviceNow } from '../clock';
 import { rowToStall } from '../db';
 import type { Env } from '../env';
-import { fail } from '../http';
+import { fail, readBody as readBodyOf } from '../http';
 import { ensureSeeded } from '../seed';
 import { handleVendorMessage } from '../vendorMessage';
 
@@ -18,16 +18,7 @@ const BAD_BODY = 'Dữ liệu gửi lên chưa đúng.';
 
 export const vendorRoutes = new Hono<{ Bindings: Env }>();
 
-async function readBody(c: C): Promise<Record<string, unknown>> {
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    fail(400, 'invalid', BAD_BODY);
-  }
-  if (typeof body !== 'object' || body === null || Array.isArray(body)) fail(400, 'invalid', BAD_BODY);
-  return body as Record<string, unknown>;
-}
+const readBody = (c: C) => readBodyOf(c, BAD_BODY);
 
 async function stallOf(db: D1Database, stallId: string) {
   const row = await db.prepare('SELECT doc FROM stalls WHERE id = ?').bind(stallId).first<{ doc: string }>();

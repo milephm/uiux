@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
-import { useService } from '../../state/stores';
-import { useNow } from '../../state/useNow';
+import { ApiFailure, sendCorrection } from '../../api/client';
+import { useOnline } from '../../state/useOnline';
 import { Button } from '../../ui/Button';
 import { RadioPill } from '../../ui/RadioPill';
 import { Sheet } from '../../ui/Sheet';
@@ -13,15 +13,30 @@ const MAX = 280;
 
 function ReportForm({ stallId, dishId }: { stallId: string; dishId?: string | undefined }) {
   const tr = useT();
-  const now = useNow();
-  const report = useService((s) => s.reportWrongInfo);
+  const online = useOnline();
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('price');
   const [text, setText] = useState('');
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<TKey | null>(null);
+
+  const submit = async () => {
+    setBusy(true);
+    setFailure(null);
+    try {
+      await sendCorrection({ stallId, ...(dishId === undefined ? {} : { dishId }), text: text.trim(), category });
+      setSent(true);
+    } catch (e) {
+      const tooMany = e instanceof ApiFailure && (e.code === 'rate_limited' || e.code === 'too_many_pending');
+      setFailure(tooMany ? 'send.tooMany' : 'send.failed');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (sent) return <p className="vis-thanks" role="status">{tr('report.thanks')}</p>;
   return (
-    <form className="vis" onSubmit={(e) => { e.preventDefault(); report(stallId, dishId, text, now, category); setSent(true); }}>
+    <form className="vis" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
       <fieldset className="vis-group">
         <legend className="vis-group__legend">{tr('report.what')}</legend>
         <div className="vis-options">
@@ -36,7 +51,9 @@ function ReportForm({ stallId, dishId }: { stallId: string; dishId?: string | un
         <span>{tr('report.text')}</span>
         <textarea className="vis-textarea" rows={4} maxLength={MAX} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
-      <Button type="submit" disabled={text.trim() === ''}>{tr('report.send')}</Button>
+      {!online && <p className="vis-hint">{tr('net.needed')}</p>}
+      {failure !== null && <p role="alert" className="vis-error">{tr(failure)}</p>}
+      <Button type="submit" disabled={text.trim() === '' || !online || busy}>{tr('report.send')}</Button>
     </form>
   );
 }

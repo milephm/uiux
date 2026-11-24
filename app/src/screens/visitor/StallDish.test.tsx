@@ -3,9 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { FIXTURE_DISHES as DISHES } from '../../fixtures/dishes';
 import { PRESETS } from '../../domain/substances';
-import { useOrder, useProfile, useSaved, useService, useSettings } from '../../state/stores';
+import { useOrder, useProfile, useSaved, useSettings } from '../../state/stores';
 import { resetAllStores } from '../../state/reset';
-import { renderApp, seedCatalog, statusUpdate } from '../../test-utils';
+import { lastBody, mockApi, renderApp, seedCatalog, setOnline, statusUpdate } from '../../test-utils';
 
 beforeEach(() => {
   localStorage.clear();
@@ -47,7 +47,7 @@ test('"Ask the vendor" is absent when the dish fits', () => {
   expect(screen.queryByRole('link', { name: 'Ask the vendor' })).toBeNull();
 });
 
-test('stall page: pattern, extras, photo rule, save and report', async () => {
+test('stall page: pattern, extras, photo rule and save', async () => {
   renderApp('/stall/s01');
   expect(screen.getByText('Opens about 05:00, until sold out, usually before 11:30')).toBeInTheDocument();
   expect(screen.getByText('Cash only')).toBeInTheDocument();
@@ -55,11 +55,6 @@ test('stall page: pattern, extras, photo rule, save and report', async () => {
   expect(screen.getByText('No photos of the owner, please')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Save' }));
   expect(useSaved.getState().ids).toEqual(['s01']);
-  await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
-  await userEvent.type(screen.getByRole('textbox'), 'Phở bò is 60k now');
-  await userEvent.click(screen.getByRole('button', { name: 'Send' }));
-  expect(useService.getState().corrections).toMatchObject([{ stallId: 's01', source: 'visitor', text: 'Phở bò is 60k now' }]);
-  expect(screen.getByText('Thank you. The association checks reports before changing anything.')).toBeInTheDocument();
 });
 
 test.each(['/dish/nope', '/stall/nope', '/no/such/page'])('%s shows Not found, not a crash', (path) => {
@@ -155,21 +150,61 @@ test('saved list: empty state, rows and remove', async () => {
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
-test('report stores the chosen category beside the text', async () => {
+test('sending a report posts it and shows the thank-you; the visitor then closes the sheet', async () => {
+  mockApi('POST /api/corrections', 201, { id: 'c1' });
   renderApp('/stall/s01');
   await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
   await userEvent.click(screen.getByRole('radio', { name: 'Hours' }));
   await userEvent.type(screen.getByRole('textbox'), 'Closed on Mondays');
   await userEvent.click(screen.getByRole('button', { name: 'Send' }));
-  expect(useService.getState().corrections).toMatchObject([{ category: 'hours', text: 'Closed on Mondays' }]);
+  expect(lastBody('POST /api/corrections')).toEqual({ stallId: 's01', text: 'Closed on Mondays', category: 'hours' });
+  expect(await screen.findByText('Thank you. The association checks reports before changing anything.')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-test('report sheet: Price is the default category and stores price', async () => {
+test('a report about a dish carries the dish and defaults to Price', async () => {
+  mockApi('POST /api/corrections', 201, { id: 'c1' });
   renderApp('/dish/pho-bo');
   await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
   await userEvent.type(screen.getByRole('textbox'), '60k');
   await userEvent.click(screen.getByRole('button', { name: 'Send' }));
-  expect(useService.getState().corrections).toMatchObject([{ category: 'price', dishId: 'pho-bo' }]);
+  expect(lastBody('POST /api/corrections')).toEqual({ stallId: 's01', dishId: 'pho-bo', text: '60k', category: 'price' });
+});
+
+test('offline, Send is disabled and the connection line shows; what was typed is kept', async () => {
+  const fetchMock = mockApi('POST /api/corrections', 201, { id: 'c1' });
+  renderApp('/stall/s01');
+  await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
+  await userEvent.type(screen.getByRole('textbox'), 'Closed on Mondays');
+  expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
+  act(() => { setOnline(false); });
+  expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+  expect(screen.getByText('This needs a connection. What you typed is kept.')).toBeInTheDocument();
+  expect(screen.getByRole('textbox')).toHaveValue('Closed on Mondays');
+  const posts = fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST');
+  expect(posts).toHaveLength(0);
+});
+
+test('a 429 shows "Too many requests from this phone. Try again in an hour." and keeps the text', async () => {
+  mockApi('POST /api/corrections', 429, { error: { code: 'rate_limited', message: 'Too many' } });
+  renderApp('/stall/s01');
+  await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
+  await userEvent.type(screen.getByRole('textbox'), 'Closed on Mondays');
+  await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Too many requests from this phone. Try again in an hour.');
+  expect(screen.getByRole('textbox')).toHaveValue('Closed on Mondays');
+  expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
+});
+
+test('any other failure says it could not send and keeps the text', async () => {
+  mockApi('POST /api/corrections', 500, { error: { code: 'internal', message: 'Internal error' } });
+  renderApp('/stall/s01');
+  await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
+  await userEvent.type(screen.getByRole('textbox'), 'Closed on Mondays');
+  await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not send. Try again.');
+  expect(screen.getByRole('textbox')).toHaveValue('Closed on Mondays');
 });
 
 test('report sheet: only the checked category shows the selected mark', async () => {
@@ -185,6 +220,7 @@ test('report sheet: only the checked category shows the selected mark', async ()
 });
 
 test('report sheet: Send is disabled while blank, text is capped at 280', async () => {
+  mockApi('POST /api/corrections', 201, { id: 'c1' });
   renderApp('/stall/s01');
   await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
   const send = screen.getByRole('button', { name: 'Send' });
@@ -195,7 +231,7 @@ test('report sheet: Send is disabled while blank, text is capped at 280', async 
   await userEvent.paste('x'.repeat(300));
   expect(screen.getByRole('textbox')).toHaveValue(' '.repeat(3) + 'x'.repeat(277));
   await userEvent.click(send);
-  expect(useService.getState().corrections[0]?.text.length).toBeLessThanOrEqual(280);
+  expect((lastBody('POST /api/corrections') as { text: string }).text.length).toBeLessThanOrEqual(280);
 });
 
 test('stall that allows photos says to ask before filming', () => {

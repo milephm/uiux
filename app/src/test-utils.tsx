@@ -5,7 +5,7 @@ import type { Mock } from 'vitest';
 import App from './App';
 import type { Dataset, StatusUpdate } from './domain/types';
 import { FIXTURES } from './fixtures';
-import type { Snapshot } from './shared/api';
+import type { AdminOverview, Snapshot } from './shared/api';
 import { useCatalog } from './state/catalog';
 
 export function renderApp(path: string) {
@@ -24,6 +24,24 @@ export function fixtureSnapshot(overrides: Partial<Snapshot> = {}, data: Dataset
     dishes: data.dishes.filter((d) => d.listed && ids.has(d.stallId)),
     latestUpdates: [],
     entrance: { lat: 21.0335, lng: 105.8497 },
+    ...overrides,
+  };
+}
+
+/** The back-office overview of the fixtures (every stall and dish, none with a PIN, no activity), with `overrides` on top. */
+export function fixtureOverview(overrides: Partial<AdminOverview> = {}, data: Dataset = FIXTURES): AdminOverview {
+  const updatedAt = '2026-11-20T02:00:00.000Z';
+  const now = new Date().toISOString();
+  return {
+    serverNow: now,
+    demoNow: null,
+    stalls: data.stalls.map((s) => ({ ...s, updatedAt, hasPin: false })),
+    dishes: data.dishes.map((d) => ({ ...d, updatedAt })),
+    latestUpdates: [],
+    corrections: [],
+    bookings: [],
+    outbox: [],
+    threads: [],
     ...overrides,
   };
 }

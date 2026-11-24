@@ -1,7 +1,27 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
+import { validateBooking, type BookingInput } from '../../src/domain/booking';
+import type { BookingRequest } from '../../src/domain/types';
+import { serviceNow } from '../clock';
+import { rowToBooking, type BookingRow } from '../db';
 import type { Env } from '../env';
+import { fail, readBody } from '../http';
+import { clientKey, hitLimit } from '../rateLimit';
 import { ensureSeeded } from '../seed';
 import { buildSnapshot } from '../snapshot';
+import { notifyAssociation } from '../zalo';
+
+type C = Context<{ Bindings: Env }>;
+
+const BAD_BODY = 'The request body must be a JSON object.';
+const MAX_PENDING = 200;
+const WRITES_PER_HOUR = 10;
+const HOUR_SEC = 3600;
+const MAX_REPORT = 280;
+const MAX_NAME = 200;
+const MAX_CONTACT = 200;
+const MAX_DIET = 1000;
+const CATEGORIES: readonly string[] = ['price', 'hours', 'ingredients', 'other'];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export const publicRoutes = new Hono<{ Bindings: Env }>();
 
@@ -12,4 +32,85 @@ publicRoutes.get('/snapshot', async (c) => {
   if (c.req.header('If-None-Match') === etag) return c.body(null, 304, { ETag: etag });
   const snap = await buildSnapshot(c.env.DB);
   return c.json(snap, 200, { ETag: `"v${snap.version}"` });
+});
+
+/** One public write from this address, shared by every public POST. */
+async function countPublicWrite(c: C): Promise<void> {
+  const key = 'pub:' + (await clientKey(c.req.raw));
+  if (!(await hitLimit(c.env.DB, key, WRITES_PER_HOUR, HOUR_SEC, Date.now()))) {
+    fail(429, 'rate_limited', 'Too many requests from this address. Try again in an hour.');
+  }
+}
+
+async function refuseWhenFull(db: D1Database, table: 'corrections' | 'bookings'): Promise<void> {
+  const row = await db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE status = 'pending'`).first<{ n: number }>();
+  if ((row?.n ?? 0) >= MAX_PENDING) fail(429, 'too_many_pending', 'Too many requests are waiting. Try again later.');
+}
+
+const isStr = (v: unknown): v is string => typeof v === 'string';
+
+publicRoutes.post('/corrections', async (c) => {
+  const body = await readBody(c, BAD_BODY);
+  const { stallId, dishId, category } = body;
+  if (!isStr(stallId) || !isStr(body.text) || (dishId !== undefined && !isStr(dishId))
+    || (category !== undefined && !(isStr(category) && CATEGORIES.includes(category)))) {
+    fail(400, 'invalid', 'The report is not in the expected form.');
+  }
+  const text = body.text.trim();
+  if (text.length < 1 || text.length > MAX_REPORT) fail(400, 'invalid', `The report must be 1 to ${String(MAX_REPORT)} characters.`);
+
+  const db = c.env.DB;
+  await ensureSeeded(c.env);
+  const stall = await db.prepare('SELECT doc FROM stalls WHERE id = ?').bind(stallId).first<{ doc: string }>();
+  if (!stall || (JSON.parse(stall.doc) as { listed?: unknown }).listed !== true) fail(400, 'invalid', 'That stall is not listed.');
+  if (dishId !== undefined) {
+    const dish = await db.prepare('SELECT 1 AS ok FROM dishes WHERE id = ? AND stall_id = ?').bind(dishId, stallId).first();
+    if (!dish) fail(400, 'invalid', 'That dish does not belong to the stall.');
+  }
+
+  await countPublicWrite(c);
+  await refuseWhenFull(db, 'corrections');
+  const id = crypto.randomUUID();
+  const at = (await serviceNow(db)).toISOString();
+  await db
+    .prepare("INSERT INTO corrections (id, stall_id, dish_id, text, category, source, status, created_at) VALUES (?, ?, ?, ?, ?, 'visitor', 'pending', ?)")
+    .bind(id, stallId, dishId ?? null, text, category ?? null, at)
+    .run();
+  return c.json({ id }, 201);
+});
+
+publicRoutes.post('/bookings', async (c) => {
+  const body = await readBody(c, BAD_BODY);
+  const { date, slot, groupSize, contactName, contact, dietNote } = body;
+  if (!isStr(date) || !isStr(slot) || typeof groupSize !== 'number' || !isStr(contactName) || !isStr(contact) || !isStr(dietNote)
+    || contactName.length > MAX_NAME || contact.length > MAX_CONTACT || dietNote.length > MAX_DIET) {
+    fail(400, 'invalid', 'The tour request is not in the expected form.');
+  }
+  const db = c.env.DB;
+  await ensureSeeded(c.env);
+  const now = await serviceNow(db);
+  const input = { date, slot, groupSize, contactName: contactName.trim(), contact: contact.trim(), dietNote: dietNote.trim() } as BookingInput;
+  const first = Object.values(validateBooking(input, now))[0];
+  if (first !== undefined) fail(400, 'invalid', first);
+
+  await countPublicWrite(c);
+  await refuseWhenFull(db, 'bookings');
+  const booking: BookingRequest = { ...input, id: crypto.randomUUID(), status: 'pending', createdAt: now.toISOString() };
+  const announcement = `Yêu cầu tour mới: ${date.slice(8, 10)}/${date.slice(5, 7)}, ${input.slot}, ${String(input.groupSize)} người — ${input.contactName}`;
+  await db.batch([
+    db
+      .prepare("INSERT INTO bookings (id, date, slot, group_size, contact_name, contact, diet_note, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)")
+      .bind(booking.id, booking.date, booking.slot, booking.groupSize, booking.contactName, booking.contact, booking.dietNote, booking.createdAt),
+    notifyAssociation(db, announcement, now),
+  ]);
+  return c.json(booking, 201);
+});
+
+publicRoutes.get('/bookings/:id', async (c) => {
+  const id = c.req.param('id');
+  const row = UUID.test(id)
+    ? await c.env.DB.prepare('SELECT * FROM bookings WHERE id = ?').bind(id).first<BookingRow>()
+    : null;
+  if (!row) fail(404, 'not_found', 'Not found');
+  return c.json(rowToBooking(row));
 });
