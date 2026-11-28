@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarX } from 'lucide-react';
 import { isSoldToday } from '../../domain/diet';
-import { orderTotal } from '../../domain/orderCard';
+import { buildOrderCard, orderTotal } from '../../domain/orderCard';
 import { useT } from '../../i18n';
 import { useDishes, useStall } from '../../state/catalog';
-import { useOrder, useSettings } from '../../state/stores';
+import { useOrder, useProfile, useSettings } from '../../state/stores';
 import { useNow } from '../../state/useNow';
 import { Button } from '../../ui/Button';
 import { ButtonLink } from '../../ui/ButtonLink';
@@ -15,6 +15,7 @@ import { FitBadge } from '../../ui/FitBadge';
 import { formatPrice } from '../../ui/format';
 import { Photo } from '../../ui/Photo';
 import { ScreenHeader } from '../../ui/ScreenHeader';
+import { SayButton } from '../../ui/SayButton';
 import { Sheet } from '../../ui/Sheet';
 import { StatusLine } from '../../ui/StatusLine';
 import { Stepper } from '../../ui/Stepper';
@@ -41,6 +42,12 @@ export default function OrderPage() {
   const [confirmClear, setConfirmClear] = useState(false);
   const dishes = useDishes();
   const stall = useStall(stallId ?? '');
+  const profile = useProfile((s) => s.profile);
+
+  // What the vendor is asked, read aloud: the greeting and the dishes (the server reads at most 100 characters).
+  const card = stall && lines.length > 0 ? buildOrderCard(stall, lines, dishes, profile) : undefined;
+  const sentence = card ? `${card.greeting.replace(/:$/, '')} ${card.items.map((i) => i.text.replace(' × ', ' ')).join(', ')}` : '';
+  const spoken = sentence.length > 0 && sentence.length <= 100 ? sentence : undefined;
 
   if (lines.length === 0) {
     return (
@@ -96,6 +103,7 @@ export default function OrderPage() {
             );
           })}
         </ul>
+        {spoken && <SayButton text={spoken} name={tr('say.orderName')} label={tr('say.order')} className="self-start" />}
         <p className="text-sm text-muted-foreground">{tr('order.cash')}</p>
         <Button variant="link" className="self-start" onClick={() => setConfirmClear(true)}>{tr('order.clear')}</Button>
       </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SayButton } from '../../ui/SayButton';
 import { Link, useParams } from 'react-router-dom';
 import { Flag } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -99,6 +100,7 @@ function DishDetail({ dish }: { dish: Dish }) {
             <span className="font-semibold text-foreground">{tr('dish.say', { sayIt: dish.sayIt })}</span>
             {stall && <>{' · '}<Link to={`/stall/${stall.id}`} lang="vi" className="font-semibold text-foreground underline underline-offset-4">{stall.name}</Link></>}
           </p>
+          <SayButton text={dish.nameVi} name={dish.nameVi} className="mt-2" />
         </div>
         <p>{dish.desc[lang]}</p>
         <PriceLine price={dish.price} />
