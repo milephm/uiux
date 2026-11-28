@@ -113,7 +113,7 @@ Phase: **P** = prototype, **M** = MVP only. For the M rows, the phase column als
 | FR-21 | Sun mode (higher contrast) and three text sizes. | P | UR14 |
 | FR-22 | Works with no network after first load: stalls, dishes, cards, guide. Shows "Saved offline". | P | UR14, S6 |
 | FR-23 | District map with stall pins labelled by status; landmark text for each stall; "Directions" (opens Maps) when online. | P | UR1 |
-| FR-24 | Offline walking routes on real map tiles. | M — partly: real tiles and walking routes online; offline only the tiles already viewed and the last route | UR14, S6 |
+| FR-24 | Offline walking routes on real map tiles. | MVP — done: our own vector map of the area (`docs/map-data.md`, about 8 MB) that the visitor saves once from Settings or Explore → Map, never downloaded unasked; the last route is kept per stall; outside the saved area the map falls back to OpenStreetMap tiles when online | UR14, S6 |
 | FR-25 | Pronunciation audio for dish names. Optional; never the only channel. | M | UR3 |
 
 ### Vendor channel

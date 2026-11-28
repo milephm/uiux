@@ -88,7 +88,7 @@ Top to bottom:
 - Search field (accent-insensitive; matches dish names first, then the dish's stall name or kind, then descriptions and ingredients), then the filter bar of V1 (same filters, same sheet).
 - Segmented control: List · Map.
 - List: dishes as rows with their photo when a query is typed (they follow the filters); otherwise stalls in the two groups of V1. The order comes from the sheet's "Order of the list": with "Nearest" and a location, each group is ordered by distance. Every row shows how far the stall is once the location is known.
-- Map: district map with one pin per stall that the filters leave; each pin carries the stall number and a status icon; tapping a pin shows a stall row.
+- Map: district map with one pin per stall that the filters leave; each pin carries the stall number and a status icon; tapping a pin shows a stall row. The map is our own vector map of Hà Nội (light, dark, or plain for sun mode, following Appearance and Sun mode); outside its area it uses OpenStreetMap tiles when online. Under the map, until the map is saved, a short card shows "Map of Hà Nội · 8 MB" with **Save the map for offline**: nothing is downloaded before the button is pressed, and offline the button waits for a connection.
 - The location is asked for only when a distance or "Nearest" is chosen; if refused, that choice goes back to Any or Fair order and the sheet (or, once it is closed, the line under the filter bar) says why.
 - Empty states: "No stalls match right now" with "Clear filters"; for a search, "No dishes found. Try another word or clear the filters."
 
@@ -100,7 +100,7 @@ Top to bottom:
 - Links to the three sections of the page: Menu · Good to know · Map.
 - **Menu**: a row per dish with name, description, price, fit label and photo. The row opens the dish; a round **+** adds one to the order, through the same warnings as "Add to order". A dish that is *Not for you* has no +.
 - **Good to know**: the usual-hours sentence ("Opens about 05:00, until sold out, usually before 11:30"), the busy-hours chart when there is data, cash only, extra charges, "Please ask before filming" / "No photos of the owner, please", the date the data was confirmed, and for a stall whose data is not confirmed the line "Ingredients follow the usual recipe · not yet confirmed by this stall".
-- **Map**: the map, "Show walking route" and its result. When the browser already lets this site use the visitor's location (Permissions API says `granted`), the route is drawn by itself when the page opens, with one request (offline: the saved route, if it starts within 150 m of the visitor, else the straight line); for "ask", "denied" or no Permissions API the page asks for nothing and the button is the only way. The route is drawn with a named dot where it starts ("You are here") and reaches the stall's pin. A route always starts where the visitor is, however far: with location off, refused or unavailable no route or line is drawn, and the page says "Turn on location to see the walking route from where you are."
+- **Map**: the map (the same vector map as V2; once saved on the phone it needs no connection), "Show walking route" and its result. When the browser already lets this site use the visitor's location (Permissions API says `granted`), the route is drawn by itself when the page opens, with one request (offline: the saved route, if it starts within 150 m of the visitor, else the straight line); for "ask", "denied" or no Permissions API the page asks for nothing and the button is the only way. The route is drawn with a named dot where it starts ("You are here") and reaches the stall's pin. A route always starts where the visitor is, however far: with location off, refused or unavailable no route or line is drawn, and the page says "Turn on location to see the walking route from where you are."
 - "Report wrong information" as a text link at the end.
 
 ### V4 Dish — FR-07 to FR-11, FR-14
@@ -159,6 +159,7 @@ Top to bottom:
 ### V12 Settings — FR-20, FR-21, FR-22
 - Language · Text size (Normal / Large / Larger) · Sun mode · Appearance (System / Light / Dark; while sun mode is on the app stays light and the page says so) · Edit Safety Profile.
 - Offline status and data date.
+- Offline map: "Map of Hà Nội · 8 MB" and **Save the map for offline**. While saving: a progress bar, the megabytes done and **Cancel**. Once saved: "Map saved on this phone. The street map works without a connection." and **Remove the saved map**. After a failure: "The map did not finish saving. Check your connection and try again." and **Try again**. A browser that cannot keep files says so and tells the visitor to open the app in Chrome or Safari.
 - Prototype tools: For vendors (VD1), For the association (A1), Clear this phone's data. In the MVP the demo clock and the data reset are in A7 and apply to every device.
 
 ### V13 Report wrong information — FR-18
