@@ -79,7 +79,11 @@ export default function StallMap({ stalls, selectedId, onSelect, route, routeSta
     }).addTo(map);
     if (routeStartLabel) start.bindTooltip(routeStartLabel, { permanent: true, direction: 'top', offset: [0, -10], className: 'stall-map__start-label' });
     drawn.push(start);
-    return () => { for (const layer of drawn) layer.remove(); };
+    return () => {
+      // Leaflet fades a removed tooltip out over 200 ms; drop its element now so a redrawn route never shows two labels.
+      start.getTooltip()?.getElement()?.remove();
+      for (const layer of drawn) layer.remove();
+    };
   }, [map, route, places, routeStartLabel]);
 
   const pickedLat = picker?.value?.lat;
