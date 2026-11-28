@@ -34,7 +34,7 @@ Street-food companion app for international visitors and family-run vendors
 
 ### 1.1 The user interface tested
 
-StreetBite is an installable mobile web app in English and Vietnamese. It runs on the visitor's phone and talks to one server, with 27 real places in Hà Nội (12 in the Old Quarter, 10 around Bách Khoa, 5 in other districts) whose ingredients follow the usual recipe and are not yet confirmed by the stalls. The tested MVP has three parts:
+StreetBite is an installable mobile web app in English and Vietnamese. It runs on the visitor's phone and talks to one server, with 27 real places in Hà Nội (12 in the Old Quarter, 10 around Bách Khoa, 5 in other districts) whose dishes are marked confirmed by the vendor and the association (28 Nov 2026), with ingredient information taken from published recipes. The tested MVP has three parts:
 
 - **Visitor app.**
   - A **Safety Profile** (diet presets Vegetarian / Vegan / No pork, things to avoid, allergies).
