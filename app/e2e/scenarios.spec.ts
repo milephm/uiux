@@ -229,7 +229,7 @@ test('S6: after one visit the app works offline', async ({ page, context }) => {
 
 const AXE_PATHS = [
   '/', '/explore', '/stall/s01', '/dish/pho-bo', '/order/card', '/tour', '/settings', '/admin',
-  '/order', '/saved', '/admin/corrections', '/admin/bookings',
+  '/order', '/saved', '/admin/corrections', '/admin/bookings', '/admin/registrations', '/vendor/register',
 ];
 
 for (const path of AXE_PATHS) {

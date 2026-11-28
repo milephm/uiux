@@ -1,4 +1,4 @@
-import type { BookingRequest, Correction, Dish, Stall, StatusUpdate } from '../domain/types';
+import type { BookingRequest, Correction, Dish, FoodKind, Stall, StatusUpdate } from '../domain/types';
 
 export interface Snapshot {
   version: number; serverNow: string; demoNow: string | null;
@@ -11,7 +11,23 @@ export type AdminStall = Stall & { updatedAt: string; hasPin: boolean };
 export type AdminDish = Dish & { updatedAt: string };
 export type AdminCorrection = Correction & { resolvedAt?: string; resolvedBy?: string };
 export interface OutboxMessage { id: string; channel: 'zalo'; recipient: string; text: string; createdAt: string }
+export interface AdminAccount { username: string; lastSignIn: string | null; locked: boolean }
+/** A vendor's request to be listed (FR-35). `stallId` is the stall made when it was approved. */
+export interface Registration {
+  id: string; stallName: string; ownerName: string; phone: string; address: string; foodKind: FoodKind; hours: string;
+  allowOwnerPhotos: boolean; status: 'pending' | 'approved' | 'rejected'; createdAt: string;
+  rejectReason?: string; stallId?: string; resolvedAt?: string; resolvedBy?: string;
+}
+/** What the public form sends. `consentListing` must be true. */
+export interface RegistrationInput {
+  stallName: string; ownerName: string; phone: string; address: string; foodKind: FoodKind; hours: string;
+  consentListing: boolean; allowOwnerPhotos: boolean;
+}
 export interface AdminOverview {
+  /** The signed-in account. */
+  username: string;
+  accounts: AdminAccount[];
+  registrations: Registration[];
   serverNow: string; demoNow: string | null; stalls: AdminStall[]; dishes: AdminDish[];
   latestUpdates: StatusUpdate[]; corrections: AdminCorrection[]; bookings: BookingRequest[];
   outbox: OutboxMessage[]; threads: ThreadMessage[];

@@ -90,6 +90,12 @@ interface Photo {
 - Uploaded photos (back office): an address `/api/photos/{id}` (32 hex characters) is also accepted. They live in the D1 table `uploads (id, kind 'thumb'|'large', mime, bytes BLOB, width, height, created_at, created_by)`, one row per image: `POST /api/admin/photos?kind=&width=&height=` (admin session, same-origin, the raw image as body; JPEG, PNG or WebP checked by its bytes; at most 60 KB for a thumb and 400 KB for a large image) and a public `GET /api/photos/{id}` with `Cache-Control: public, max-age=31536000, immutable`. The browser sends a thumb of at most 240px and a large image of at most 800px (WebP, else JPEG). The snapshot holds only the addresses. "Đặt lại dữ liệu mẫu" keeps `uploads`, so a photo stays available; only the stall and dish documents are reseeded. Unused uploads are not cleaned up. The storage sits behind `PhotoStore` (`app/server/photoStore.ts`) so R2 can replace D1.
 - Where the demo photos come from: `docs/demo-data/README.md`, "Photos".
 
+**Server tables added for staff accounts and registration (migration `0003_registrations.sql`).**
+
+- `admins` gains `last_sign_in` (ISO time of the latest sign-in, null if never). Each account has its own `failed_attempts` and `locked_until`, so a lock-out affects one user name only.
+- `bookings` gains `resolved_by` (the user name that confirmed or declined; null while pending).
+- `registrations(id, stall_name, owner_name, phone, address, food_kind, hours, allow_owner_photos, status, reject_reason, stall_id, created_at, resolved_at, resolved_by)`: `status` is `pending`, `approved` or `rejected`; `food_kind` is one of the five stall kinds; `stall_id` is set when approval created the stall. Phone numbers live only here, never in a stall document. "Đặt lại dữ liệu mẫu" deletes the rows.
+
 Data invariants: every `dish.stallId` exists; `price.min ≤ price.max`; `removable ⊆ contains`; `pork ∈ contains ⇒ meat ∈ contains`; `contains ∩ mayContain = ∅`; option ids are unique within a dish.
 
 ## 2. Substances

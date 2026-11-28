@@ -1,6 +1,8 @@
 import type { BookingInput } from '../domain/booking';
 import type { BookingRequest, Dish, Stall, StatusUpdate } from '../domain/types';
-import type { AdminCorrection, AdminDish, AdminOverview, AdminStall, ApiErrorBody, Snapshot, ThreadMessage, VendorMe } from '../shared/api';
+import type {
+  AdminCorrection, AdminDish, AdminOverview, AdminStall, ApiErrorBody, Registration, RegistrationInput, Snapshot, ThreadMessage, VendorMe,
+} from '../shared/api';
 
 /** A failed API call. `code` is the server's error code, or `network` when no JSON answer came back. */
 export class ApiFailure extends Error {
@@ -102,6 +104,10 @@ export async function fetchBooking(id: string): Promise<BookingRequest | null> {
   }
 }
 
+export const sendRegistration = async (input: RegistrationInput): Promise<void> => {
+  await api<{ id: string }>('POST', '/api/registrations', input);
+};
+
 export const adminLogin = (username: string, password: string): Promise<{ username: string }> =>
   api<{ username: string }>('POST', '/api/admin/login', { username, password });
 export const adminLogout = (): Promise<unknown> => api<unknown>('POST', '/api/admin/logout', {});
@@ -110,6 +116,11 @@ export const setCorrectionStatus = (id: string, status: 'rejected' | 'pending'):
   api<AdminCorrection>('POST', `/api/admin/corrections/${encodeURIComponent(id)}`, { status });
 export const setBookingStatus = (id: string, status: BookingRequest['status']): Promise<BookingRequest> =>
   api<BookingRequest>('POST', `/api/admin/bookings/${encodeURIComponent(id)}`, { status });
+
+export const approveRegistration = (id: string): Promise<{ registration: Registration; stallId: string }> =>
+  api<{ registration: Registration; stallId: string }>('POST', `/api/admin/registrations/${encodeURIComponent(id)}/approve`, {});
+export const rejectRegistration = async (id: string, reason: string): Promise<Registration> =>
+  (await api<{ registration: Registration }>('POST', `/api/admin/registrations/${encodeURIComponent(id)}/reject`, { reason })).registration;
 
 /** What a save of an existing stall or dish carries besides the document. */
 export interface SaveOptions { expectedUpdatedAt: string; resolvesCorrectionId?: string }

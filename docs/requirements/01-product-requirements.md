@@ -125,7 +125,7 @@ Phase: **P** = prototype, **M** = MVP only. For the M rows, the phase column als
 | FR-32 | A wrong status is corrected by sending another message; the latest wins. | P | S7 |
 | FR-33 | Nothing is required of the vendor during the rush. If no message arrives, the app falls back to the usual pattern and says so. | P | P2, X1 |
 | FR-34 | Only messages from a stall's registered number change its status. | M — done with a per-stall PIN on `/vendor` standing in for the number; mock sender ids in the Zalo stand-in | UR9 |
-| FR-35 | Vendors opt in to being listed and may forbid photos of their face. | P (data flags), M (workflow) — MVP: "listed" and photo consent editable in the stall editor; no opt-in workflow. For the course project the 27 demo places are treated as opted in | UR11 |
+| FR-35 | Vendors opt in to being listed and may forbid photos of their face. | P (data flags), M (workflow) — MVP: "listed" and photo consent editable in the stall editor. Simple workflow done: a vendor fills in `/vendor/register` (VD2), the association approves (an unlisted stall is created and its editor opens) or rejects in A8, and a message goes to "Zalo của Hội"; no calls or paperwork are tracked. For the course project the 27 demo places are treated as opted in | UR11 |
 
 ### Association back office
 
@@ -135,7 +135,7 @@ Phase: **P** = prototype, **M** = MVP only. For the M rows, the phase column als
 | FR-41 | Queue of corrections from regulars and visitors; approve or reject. Nothing from the queue is published without approval. | P | UR9, S7 |
 | FR-42 | List of tour requests; confirm or decline; the requester sees the result. | P | S8, P10 |
 | FR-43 | Edit stall and dish data, including confirmation dates. | M — done | P9 |
-| FR-44 | Sign-in for association staff. | M — done, one shared account | UR9 |
+| FR-44 | Sign-in for association staff. | M — done: several accounts (`hoi`, `lan`, `minh`, `thu`) with the same rights and no roles; the signed-in name is shown and recorded on each decision | UR9 |
 | FR-45 | New tour requests are also pushed to the association's Zalo. | M — mocked: shown in "Zalo của Hội" at `/admin/zalo` | P10 |
 
 ### Regular customers

@@ -22,6 +22,8 @@ import AdminStallEdit from './screens/admin/AdminStallEdit';
 import AdminDishEdit from './screens/admin/AdminDishEdit';
 import AdminZalo from './screens/admin/AdminZalo';
 import AdminTools from './screens/admin/AdminTools';
+import AdminRegistrations from './screens/admin/AdminRegistrations';
+import VendorRegister from './screens/vendor/VendorRegister';
 import NotFound from './screens/visitor/NotFound';
 
 export interface AppRoute {
@@ -45,11 +47,13 @@ const screens: Record<string, ReactElement> = {
   '/tour/requests/:requestId': <TourRequestPage />,
   '/guide': <GuideRedirect />, // a saved address: Home with the guide sheet (V11) open
   '/vendor': <VendorPage />,
+  '/vendor/register': <VendorRegister />,
   '/admin/login': <AdminLogin />,
   // Every other back-office page needs an admin session.
   '/admin': <AdminGuard><AdminStalls /></AdminGuard>,
   '/admin/corrections': <AdminGuard><AdminCorrections /></AdminGuard>,
   '/admin/bookings': <AdminGuard><AdminBookings /></AdminGuard>,
+  '/admin/registrations': <AdminGuard><AdminRegistrations /></AdminGuard>,
   '/admin/stalls/new': <AdminGuard><AdminStallEdit /></AdminGuard>,
   '/admin/stalls/:stallId': <AdminGuard><AdminStallEdit /></AdminGuard>,
   '/admin/dishes/new': <AdminGuard><AdminDishEdit /></AdminGuard>,

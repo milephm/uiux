@@ -1,7 +1,7 @@
 import { Hono, type Context } from 'hono';
 import type { BookingRequest, Correction } from '../../src/domain/types';
 import { vnDate } from '../../src/domain/time';
-import type { AdminCorrection, AdminDish, AdminOverview, AdminStall, OutboxMessage, ThreadMessage } from '../../src/shared/api';
+import type { AdminAccount, AdminCorrection, AdminDish, AdminOverview, AdminStall, OutboxMessage, ThreadMessage } from '../../src/shared/api';
 import { checkAdminPassword, createSession, endSession, requireAdmin } from '../auth';
 import { getDemoNow, serviceNow, setDemoNowStmt } from '../clock';
 import { bumpVersion, latestUpdates, rowToBooking, rowToDish, rowToStall, type BookingRow } from '../db';
@@ -9,6 +9,7 @@ import type { Env } from '../env';
 import { fail, readBody as readBodyOf } from '../http';
 import { datasetFor, ensureSeeded, seedDatabase } from '../seed';
 import { receiveZaloEvent, simulatedEvent } from '../zalo';
+import { toRegistration } from './registrations';
 
 type C = Context<{ Bindings: Env }>;
 
@@ -47,6 +48,7 @@ adminRoutes.post('/admin/login', async (c) => {
     fail(400, 'invalid', 'Nhập tên đăng nhập và mật khẩu.');
   }
   const who = await checkAdminPassword(c.env.DB, username, password, Date.now());
+  await c.env.DB.prepare('UPDATE admins SET last_sign_in = ? WHERE username = ?').bind(new Date().toISOString(), who).run();
   const { cookie } = await createSession(c.env.DB, { kind: 'admin', username: who }, Date.now());
   c.header('Set-Cookie', cookie);
   return c.json({ username: who });
@@ -62,7 +64,7 @@ adminRoutes.post('/admin/logout', async (c) => {
 adminRoutes.get('/admin/me', async (c) => c.json(await requireAdmin(c)));
 
 adminRoutes.get('/admin/overview', async (c) => {
-  await requireAdmin(c);
+  const { username } = await requireAdmin(c);
   await ensureSeeded(c.env);
   const db = c.env.DB;
   const now = await serviceNow(db);
@@ -70,7 +72,7 @@ adminRoutes.get('/admin/overview', async (c) => {
   const oldestKept = vnDate(new Date(now.getTime() - KEEP_BOOKING_DAYS * DAY_MS));
   await db.prepare('DELETE FROM bookings WHERE date < ?').bind(oldestKept).run();
 
-  const [stalls, dishes, updates, corrections, bookings, outbox, threads, demoNow] = await Promise.all([
+  const [stalls, dishes, updates, corrections, bookings, outbox, threads, demoNow, admins, registrations] = await Promise.all([
     db.prepare(
       `SELECT s.doc AS doc, s.updated_at AS updated_at, (v.pin_hash IS NOT NULL) AS has_pin
        FROM stalls s LEFT JOIN vendor_access v ON v.stall_id = s.id ORDER BY s.number`,
@@ -86,9 +88,16 @@ adminRoutes.get('/admin/overview', async (c) => {
       .bind(THREAD_LIMIT)
       .all<{ id: string; stall_id: string; channel: ThreadMessage['channel']; text: string; reply: string; at: string }>(),
     getDemoNow(db),
+    db.prepare('SELECT username, last_sign_in, locked_until FROM admins ORDER BY username')
+      .all<{ username: string; last_sign_in: string | null; locked_until: string | null }>(),
+    db.prepare('SELECT * FROM registrations ORDER BY created_at, rowid').all<Parameters<typeof toRegistration>[0]>(),
   ]);
 
+  const nowIso = new Date().toISOString();
   const body: AdminOverview = {
+    username,
+    accounts: admins.results.map((a): AdminAccount => ({ username: a.username, lastSignIn: a.last_sign_in, locked: a.locked_until !== null && a.locked_until > nowIso })),
+    registrations: registrations.results.map(toRegistration),
     serverNow: now.toISOString(),
     demoNow,
     stalls: stalls.results.map((r): AdminStall => ({ ...rowToStall(r), updatedAt: r.updated_at, hasPin: r.has_pin === 1 })),
@@ -129,12 +138,12 @@ adminRoutes.post('/admin/corrections/:id', async (c) => {
 });
 
 adminRoutes.post('/admin/bookings/:id', async (c) => {
-  await requireAdmin(c);
+  const { username } = await requireAdmin(c);
   const { status } = await readBody(c);
   if (typeof status !== 'string' || !BOOKING_STATUSES.includes(status)) fail(400, 'invalid', 'Trạng thái chưa đúng.');
   const row = await c.env.DB
-    .prepare('UPDATE bookings SET status = ? WHERE id = ? RETURNING *')
-    .bind(status as BookingRequest['status'], c.req.param('id'))
+    .prepare('UPDATE bookings SET status = ?, resolved_by = ? WHERE id = ? RETURNING *')
+    .bind(status as BookingRequest['status'], status === 'pending' ? null : username, c.req.param('id'))
     .first<BookingRow>();
   if (!row) fail(404, 'not_found', 'Không tìm thấy yêu cầu này.');
   return c.json(rowToBooking(row));

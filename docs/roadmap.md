@@ -19,7 +19,7 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 
 - One server for every device: stalls, dishes, statuses, reports, tour requests and vendor messages live in a D1 database behind an API. The business rules in `app/src/domain/` run unchanged on the server.
 - The visitor app reads a snapshot from the server when it opens and every 10 seconds, keeps the last one for offline use and says "Offline · showing what we knew at …" when it is out of date.
-- Back-office sign-in for one shared account, `hoi` (FR-44). Five wrong passwords lock it for 15 minutes; a session lasts 12 hours.
+- Back-office sign-in with several accounts of the same rights and no roles: `hoi`, `lan`, `minh`, `thu` (FR-44). Five wrong passwords lock that account for 15 minutes; a session lasts 12 hours. The frame shows who is signed in and decisions record the user name; Công cụ lists the accounts.
 - Stall and dish editors with every field, the confirmation dates, "listed" and the map picker (FR-43). Approving a report means editing the data ("Sửa và duyệt").
 - Uploading a photo from the back office ("Tải ảnh lên" in the "Ảnh" group). The browser shrinks it to a thumb and a large image and the server keeps both in D1 (table `uploads`); moving them to R2 later only means a new `PhotoStore` in `app/server/photoStore.ts`.
 - A shared demo clock and "reset the demo data" in the back office, so the presentation can run at any hour.
@@ -27,7 +27,7 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 
 **Left**
 
-- Several staff accounts and roles, password reset, an audit trail beyond "who resolved it and when".
+- Roles, password reset from the back office, an audit trail beyond "who resolved it and when".
 - Sending a report or a tour request while offline (today the button waits for a connection).
 
 ## Phase 4: real vendor channel
@@ -51,6 +51,7 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 **Done**
 
 - A real map (Leaflet on OpenStreetMap tiles) on Explore and the stall page, with keyboard-usable pins, and a walking route from a public routing server. The route always starts where the visitor is; it is drawn by itself when the browser already allows location, otherwise on request. With location off there is no route.
+- Opt-in workflow (FR-35), simple: `/vendor/register` collects the request, the back office approves (an unlisted stall is created for the association to complete) or rejects it. Follow-up calls and paperwork are not tracked.
 - Opt-in (FR-35) and permission for the photos: for the course project the 27 places are treated as having opted in and allowed their photos from beFood and their own websites (`docs/demo-data/README.md`, "Photos").
 
 **Partly done**

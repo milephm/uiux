@@ -8,6 +8,7 @@ import { adminEditRoutes } from './routes/adminEdit';
 import { photoRoutes } from './routes/photos';
 import { publicRoutes } from './routes/public';
 import { sayRoutes } from './routes/say';
+import { registrationRoutes } from './routes/registrations';
 import { vendorRoutes } from './routes/vendor';
 
 export const app = new Hono<{ Bindings: Env }>().basePath('/api');
@@ -53,3 +54,4 @@ app.route('/', vendorRoutes);
 app.route('/', adminRoutes);
 app.route('/', adminEditRoutes);
 app.route('/', photoRoutes);
+app.route('/', registrationRoutes);

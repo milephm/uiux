@@ -6,7 +6,7 @@ import { resetAllStores } from '../../state/reset';
 import { useSettings } from '../../state/stores';
 
 const NOW = '2026-11-23T00:40:00.000Z'; // 07:40 in Vietnam
-const CONFIRM = 'Xoá mọi trạng thái, tin nhắn, góp ý và yêu cầu tour, và đưa dữ liệu quán về ban đầu. Tiếp tục?';
+const CONFIRM = 'Xoá mọi trạng thái, tin nhắn, góp ý yêu cầu tour và đăng ký quán, và đưa dữ liệu quán về ban đầu. Tiếp tục?';
 const overview = (over: Parameters<typeof fixtureOverview>[0] = {}) => fixtureOverview({ serverNow: NOW, demoNow: null, ...over });
 
 beforeEach(() => {

@@ -22,7 +22,8 @@ StreetBite
 │   ├── V12 Settings                        /settings
 │   └── V13 Report wrong information        (sheet over V3 or V4)
 ├── Vendor
-│   └── VD1 Vendor page (PIN sign-in)       /vendor   (/vendor?stall=5 fills in the stall)
+│   ├── VD1 Vendor page (PIN sign-in)       /vendor   (/vendor?stall=5 fills in the stall)
+│   └── VD2 Register a stall                /vendor/register
 └── Association back office (signed in)
     ├── A0  Sign-in                         /admin/login
     ├── A1  Stalls overview                 /admin
@@ -31,7 +32,8 @@ StreetBite
     ├── A4  Stall editor                    /admin/stalls/:stallId, /admin/stalls/new
     ├── A5  Dish editor                     /admin/dishes/:dishId, /admin/dishes/new?stall=:stallId
     ├── A6  Zalo (simulated)                /admin/zalo
-    └── A7  Demo tools                      /admin/tools
+    ├── A7  Demo tools                      /admin/tools
+    └── A8  Stall registrations             /admin/registrations
 ```
 
 In the MVP the prototype's vendor message simulator, `/sim/vendor` (SIM1), is gone: vendors use VD1, and A6 plays a vendor's Zalo message. Every A page except A0 sends a signed-out user to A0.
@@ -167,12 +169,16 @@ Top to bottom:
 - Confirmation: "Thank you. The association checks reports before changing anything."
 
 ### VD1 Vendor page — FR-30 to FR-34, FR-50
-- Signed out: stall number, 6-digit PIN, **Vào**; "Chưa có mã? Hỏi Hội." Five wrong PINs lock that stall's sign-in for 15 minutes.
+- Signed out: stall number, 6-digit PIN, **Vào**; "Chưa có mã? Hỏi Hội."; "Chưa có quán trên StreetBite? Đăng ký" (to VD2). Five wrong PINs lock that stall's sign-in for 15 minutes.
 - Signed in: "#5 Cơm chay Chị Mai" with **Thoát**; "Khách đang thấy:" with the line visitors see; today's thread (vendor messages and replies); quick-send keys 1 · 2 · 3 and a free-text field.
 - Replaces the prototype's SIM1 message simulator (`/sim/vendor`).
 
+### VD2 Register a stall — FR-35
+- Public, Vietnamese, the same look as VD1. Fields: tên quán, tên chủ quán, số điện thoại, địa chỉ hoặc chỗ dễ tìm, loại món (the same kinds as the stall editor), giờ bán thường ngày (free text); checkboxes "Đồng ý cho StreetBite hiển thị quán" (required) and "Cho phép chụp ảnh chủ quán". **Gửi đăng ký**.
+- Each error is shown under its field and linked to it. Success (`role="status"`): "Hội sẽ gọi lại trong vài ngày để xác nhận…" and a link back to VD1. At most 5 registrations an hour from one address.
+
 ### A0 Sign-in — FR-44
-- User name, password, **Đăng nhập**. One shared account; five wrong passwords lock it for 15 minutes; a session lasts 12 hours.
+- User name, password, **Đăng nhập**. Several staff accounts with the same rights (`hoi`, `lan`, `minh`, `thu`); five wrong passwords lock that account only, for 15 minutes; a session lasts 12 hours. After sign-in the frame shows "Đang đăng nhập: {name}", and the name is recorded as `resolved_by` on corrections, tour requests and registrations.
 
 ### A1 Stalls overview — FR-40
 - Four summary tiles: stalls shown to visitors · open now · stalls whose data needs checking (confirmed more than 30 days ago) · items waiting (pending corrections plus pending tour requests).
@@ -197,7 +203,12 @@ Top to bottom:
 - "Zalo của Hội": the messages the service would send to the association's Zalo account, such as "Yêu cầu tour mới: 26/11, 08:30, 4 người — Alex".
 
 ### A7 Demo tools
-- The shared demo clock (Vietnam time) with **Đặt giờ** and **Dùng giờ thật**, and **Đặt lại dữ liệu mẫu** after a confirmation.
+- The shared demo clock (Vietnam time) with **Đặt giờ** and **Dùng giờ thật**, and **Đặt lại dữ liệu mẫu** after a confirmation (it also clears registrations).
+- "Tài khoản": a read-only list of the staff accounts with the last sign-in and whether the account is locked.
+
+### A8 Stall registrations — FR-35
+- Menu entry "Đăng ký quán (n)" with the number pending. Pending first (oldest first), then decided (newest first). Each item: stall, owner, phone, address, kind of food, hours, photo permission, time.
+- **Duyệt** creates a stall with the next free number, `listed: false` (the position on the map is a stand-in until the association sets it), the details copied, and opens A4. **Từ chối** asks for an optional reason. A decided item shows who decided and when. A new registration also posts a message to "Zalo của Hội" (A6).
 
 ## 4. Storyboard (S1 → S3, Sarah)
 
