@@ -150,7 +150,7 @@ function DishDetail({ dish }: { dish: Dish }) {
           )}
         </Accordion>
 
-        {stall?.demo && <DemoLine />}
+        {stall?.demo && !confirmed && <DemoLine />}
         <Button variant="link" onClick={() => setReporting(true)}>
           <Flag size={18} aria-hidden="true" />{tr('stall.report')}
         </Button>

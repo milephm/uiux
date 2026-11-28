@@ -66,7 +66,7 @@ const dish = (nameVi: string): Dish => {
   return found;
 };
 
-test('there are 27 valid places numbered 1 to 27, all demo, none confirmed', () => {
+test('there are 27 valid places numbered 1 to 27, all demo, every dish and stall confirmed on 28 Nov 2026', () => {
   const numbers = Array.from({ length: 27 }, (_, i) => i + 1);
   expect(DEMO.stalls.map((s) => s.number)).toEqual(numbers);
   expect(DEMO.stalls.map((s) => s.id)).toEqual(numbers.map((n) => 'd' + String(n).padStart(2, '0')));
@@ -78,11 +78,12 @@ test('there are 27 valid places numbered 1 to 27, all demo, none confirmed', () 
     expect(s.busyHours).toEqual([]);
     expect(s.extras).toEqual([]);
     expect(s.pattern.untilSoldOut).toBe(false);
+    expect(s.dataConfirmedOn).toBe('2026-11-28');
   }
   for (const d of DEMO.dishes) {
     expect(validateDish(d)).toEqual({ ok: true, value: d });
-    expect(d.vendorConfirmedOn).toBeUndefined();
-    expect(d.associationVerifiedOn).toBeUndefined();
+    expect(d.vendorConfirmedOn).toBe('2026-11-28');
+    expect(d.associationVerifiedOn).toBe('2026-11-28');
     expect(d.price.source).toMatch(/^(beFood|shop menu|press)$/);
   }
 });
@@ -161,15 +162,26 @@ test('spot checks against the research', () => {
   expect(dish('Bún bò thập cẩm').contains).toEqual(expect.arrayContaining(['shellfish', 'pork', 'bone_broth']));
 });
 
-test('no demo dish can be shown as "Fits": a vegan profile gets ask_first or not_for_you for every dish', () => {
-  const vegan = { preset: 'vegan' as const, avoid: ['meat', 'pork', 'fish', 'shellfish', 'bone_broth', 'fish_sauce', 'egg', 'dairy'] as Substance[], allergies: [] };
-  for (const d of DEMO.dishes) expect(dietFit(d, vegan).fit).not.toBe('fits');
-  for (const d of DEMO.dishes) expect(dietFit(d, { avoid: [], allergies: ['sesame'] }).fit).not.toBe('fits');
+test('confirmed demo dishes can be "Fits", but never for a profile that avoids something they contain or may contain', () => {
+  const vegan = { avoid: ['meat', 'pork', 'fish', 'shellfish', 'bone_broth', 'fish_sauce', 'egg', 'dairy'] as Substance[], allergies: [] };
+  const vegetarian = { avoid: ['meat', 'pork', 'fish', 'shellfish', 'bone_broth', 'fish_sauce'] as Substance[], allergies: [] };
+  const fits = (profile: typeof vegan) => DEMO.dishes.filter((d) => dietFit(d, profile).fit === 'fits').map((d) => d.id);
+  // Vegetarian: the vegetarian spring rolls and the tofu dish at Bún Chả Ta (soy-based sauces, no fish sauce), and sweets.
+  expect(fits(vegetarian)).toEqual(expect.arrayContaining(['d01-bun-nem-chay-ta', 'd01-bun-dau-chay-ta', 'd07-che-buoi']));
+  // Vegan: not the spring rolls (egg may bind the filling); a plain chè bưởi, yes.
+  expect(fits(vegan)).not.toContain('d01-bun-nem-chay-ta');
+  expect(fits(vegan)).toContain('d07-che-buoi');
+  // Nothing that has a substance in contains or mayContain is ever "Fits" for a profile avoiding it.
+  for (const d of DEMO.dishes) {
+    for (const s of [...d.contains, ...d.mayContain]) expect(dietFit(d, { avoid: [s], allergies: [] }).fit, `${d.id} ${s}`).not.toBe('fits');
+  }
+  // A peanut allergy: Bún chả Ta fits, Bún bò Nam Bộ (roasted peanuts) is not for you.
+  expect(dietFit(dish('Bún chả Ta'), { avoid: [], allergies: ['peanut'] }).fit).toBe('fits');
+  expect(dietFit(dish('Bún bò Nam Bộ'), { avoid: [], allergies: ['peanut'] }).fit).toBe('not_for_you');
 });
 
-test('every dish names at least one tracked substance, and removable ones are ones it contains', () => {
+test('removable ones are ones the dish contains, and nothing is in both lists', () => {
   for (const d of DEMO.dishes) {
-    expect(d.contains.length + d.mayContain.length, d.id).toBeGreaterThan(0);
     for (const s of d.removable) expect(d.contains, d.id).toContain(s);
     for (const s of d.mayContain) expect(d.contains, d.id).not.toContain(s);
   }
