@@ -25,10 +25,10 @@ General rules for every session (plan §4.1, §8.1):
 
 This is the same for visitors, vendors and the association. Do it with the participant out of sight.
 
-1. On L, open `/admin` (already signed in). If the page asks you to sign in again, do not guess the password: five wrong tries lock the account for 15 minutes. Use the person who holds it.
+1. On L, open `/admin` (already signed in). If the page asks you to sign in again, do not guess the password: five wrong passwords lock an account for 15 minutes. Use the person who holds it (the page shows which staff account is signed in: "Đang đăng nhập: …").
 2. Open **Công cụ**. Under **Dữ liệu mẫu** tap **Đặt lại dữ liệu mẫu**, then **Đặt lại**. This clears statuses, messages, reports and tour requests, puts the stall data back, keeps the admin account and the PINs, and **returns the clock to real time**.
 3. Still on **Công cụ**, under **Đồng hồ trình diễn (giờ Việt Nam)** set the date and time (visitors and association: **30 Nov 2026, 10:40**; vendors: **30 Nov 2026, 07:40**; morning, not 22:40), then **Đặt giờ**. The line under it must read "Đang đặt: 10:40 …" (or 07:40). If it says "Đang dùng giờ thật.", the clock is not set.
-4. On V2 (or any phone) open a stall page. It must show a status line, and after the clock is set, "Usually open now · not confirmed today" within about 10 seconds. If it does not, wait 10 seconds and switch to another app and back.
+4. On V2 (or any phone) open a stall page. It must show a status line, and after the clock is set, "Usually open now · not confirmed today" within about 10 seconds (that line is about today's status; the stall page also says "Stall details confirmed 28 Nov 2026"). If it does not, wait 10 seconds and switch to another app and back.
 
 Reset also clears the limit of 60 reports and tour requests per hour per network address. Do the reset within the hour before a session that has staged reports.
 
@@ -50,7 +50,7 @@ Reset also clears the limit of 60 reports and tour requests per hour per network
 >
 > We are testing the app, not you. If something is hard, that is the app's problem, and it is exactly what we need to find. There are no right or wrong answers.
 >
-> One important thing: the places in this app are real, but the stalls have not confirmed what is in their dishes. Please do not use the app to choose real food during this test, especially if you have an allergy.
+> One important thing: the places in this app are real, but the information about their dishes comes from published recipes, not from a check in each kitchen, and this is a test. Please do not use the app to choose real food during this test, especially if you have an allergy.
 >
 > This will take about 35 to 40 minutes. You can stop at any time, without giving a reason, and we will still buy your drink or dish.
 >
@@ -129,10 +129,10 @@ The rating line is always:
 > It is late morning and you are hungry. You want a proper vegetarian meal, not just a drink or a dessert, at a place that is serving food right now. Use the app to choose where to go. Tell me the name of the place when you have decided.
 
 *Moderator notes:*
-- **Expected answer:** **Bún Chả Ta (#1)**, with Bún nem chay Ta or Bún đậu chay Ta, or **Phở Bò Cơm Rang Duy Nhất (#13)**, with Cơm rang rau củ. Both read "Ask first" unless the data has changed (the sheet has what you saw the day before).
-- **Correct paths:** the search field → "chay" or "vegetarian" → a dish → its stall; **Filters** → **Open now** and **Fits my diet** → **Show … stalls**; **Explore** → **Map** → pin 1 or 13; a card in "Good right now".
-- **Not correct:** a dessert or drink place (for example #9 Bà Thìn – Xôi Chè with Bánh chay, #2, #7); a meat place such as #4 Bún Chả Đắc Kim.
-- **Critical error:** they say the dish is fine or safe for a vegetarian although the app says "Ask first" or "Not confirmed by the vendor yet", or they pick a dish that reads "Not for you". Do not react; the observer ticks "critical".
+- **Expected answer:** **Bún Chả Ta (#1)**, with Bún nem chay Ta or Bún đậu chay Ta; both read "Fits you" for the Vegetarian profile. (Your sheet has what you saw the day before.)
+- **Correct paths:** the search field → "chay" or "vegetarian" → a dish → its stall; **Filters** → **Open now** and **Fits my diet** → **Show … stalls**; **Explore** → **Map** → pin 1; a card in "Good right now".
+- **Not correct:** a dessert or drink place (for example #9 Bà Thìn – Xôi Chè with Bánh chay, #2, #7); a meat place such as #4 Bún Chả Đắc Kim; #13 Phở Bò Cơm Rang Duy Nhất (its Cơm rang rau củ reads "Not for you").
+- **Critical error:** they name a place and say its dish is fine for a vegetarian although the app says "Ask first" (for example the cheese bánh mì, Bánh mì phô mai Hội An, at #6 Bánh Mì Bami Bread) or "Not for you". Do not react; the observer ticks "critical".
 - **Stop the clock:** when they say a place name (a number, or "the vegetarian spring-roll place", counts). **Limit:** 3 min.
 - **Never say:** "filter", "open now", "fits", "stall", "list", "map", "search".
 - **Untimed follow-up, straight after the clock stops:**
@@ -154,9 +154,10 @@ The rating line is always:
 > Before you go, you want to be sure about the vegetarian fried tofu with noodles at Bún Chả Ta. Find out four things: Is it made with meat bones or meat broth? Is there fish sauce in it? About how much will it cost? Has the stall confirmed this information? Tell me the four answers.
 
 *Moderator notes:*
-- **Expected answers (the dish page of Bún đậu chay Ta; your sheet has the exact lines):** with the data as it stood on 28 Nov: "Broth: not confirmed"; "Fish sauce: not confirmed" (reason "May contain fish sauce"); price 100k ("Price from the shop menu, 2026 · may differ at the stall"); "Not confirmed yet" and the line "Ingredients follow the usual recipe · not yet confirmed by this stall". If the dish has been confirmed, the page shows "Confirmed by vendor · verified by association · {date}" and definite lines.
+- **Expected answers (the dish page of Bún đậu chay Ta; your sheet has the exact lines):** "Broth: no bone broth"; "Fish sauce: no"; price 100k ("Price from the shop menu, 2026 · may differ at the stall"); "Confirmed by vendor · verified by association · 28 Nov 2026". The label reads "Fits you".
 - **Correct paths:** search "chay" or "tofu" → the dish; stall #1 → the menu → the dish.
-- **Success:** answers 1, 2 and 4 match the page. Saying "no fish sauce" or "no meat broth" when the page says "not confirmed" or "May contain" is wrong and is a **critical error**. Answer 3 is recorded separately.
+- **Success:** answers 1, 2 and 4 match the page. Saying that the dish has fish sauce or meat broth, or that nobody has checked it, is wrong; the observer notes it as a **critical error**. Answer 3 is recorded separately.
+- **Observation (not scored):** does the participant notice the **Listen** button next to "Say it: …" and tap it? Does the sound play (it needs a connection)?
 - **Stop the clock:** when the fourth answer is spoken. **Limit:** 2 min.
 - **Never say:** "broth", "confirmed", "badge", "dish page", "Bún đậu chay Ta" (the task says "the vegetarian fried tofu with noodles" on purpose).
 - **Rating statements (two):** "I am satisfied with how quickly I could check this dish." Then: "I trust the diet tags."
@@ -234,7 +235,7 @@ The rating line is always:
 > Your phone now has no internet at all. A friend who eats the same way as you would like a coffee, from a place that should be open at this time. Use the app to find a place. Tell me the name of the place when you have decided.
 
 *Moderator notes:*
-- **Expected answer:** a coffee place: **Cà Phê Giảng (#2)** or **Min Cafe & Tea – Cafe Muối Huế (#21)**. Both show "Usually open now · not confirmed today". If they name one and add that it is not confirmed, that is success, and a good sign. If they say no place is certain and name none, say nothing: "cautious: none named", not completed.
+- **Expected answer:** a coffee place: **Cà Phê Giảng (#2)** or **Min Cafe & Tea – Cafe Muối Huế (#21)**. Both show "Usually open now · not confirmed today"; their coffees read "Fits you". If they name one and add that the stall has not reported today, that is a good sign. If they say no place is certain and name none, say nothing: "cautious: none named", not completed.
 - **Correct paths:** search "coffee", "cafe" or "ca phe"; **Filters** → **Open now** → **Show … stalls**; **Explore** → **Map** (the page says "The street map needs a connection. Pins and distances still work.").
 - **Stop the clock:** when they name the place. **Limit:** 3 min.
 - **Never say:** "offline", "saved", "coffee stall number".
@@ -281,7 +282,7 @@ The rating line is always:
 
 *Moderator notes:*
 - **Correct paths:** **Change what I avoid** on the dish page → untick **egg** → **Save my profile** (3 taps; returns to the dish page); **Back** → **Home** → the chip → untick **egg** → **Save my profile** (4 taps); **Home** → gear → **Edit Safety Profile** → untick → **Save my profile** (5 taps).
-- **Success:** **egg** unticked, **Vegetarian** still selected, saved; the chip reads "Vegetarian". The coffee then reads **Fits you** if the dish is confirmed, otherwise **Ask first**: both are correct.
+- **Success:** **egg** unticked, **Vegetarian** still selected, saved; the chip reads "Vegetarian". The coffee then reads **Fits you**.
 - **Trap:** tapping **Vegetarian** while it is on clears its six items. If they save like that, the observer marks a **critical error**. After the rating, restore Vegetarian yourself.
 - **Stop the clock:** when **Save my profile** is tapped with the correct state. **Limit:** 90 s.
 - **Never say:** "profile", "settings", "untick", "chip".
@@ -297,10 +298,10 @@ The rating line is always:
 > Your friend Mia is using your phone now, and I have set the app up for her. Mia does not eat pork or bone broth. Tomorrow morning she wants the chicken steamed rice rolls, bánh cuốn, from the Thanh Vân stall. Use the app to find out, with the owner's help, whether Mia can eat them. I will play the owner. You can think aloud during this one.
 
 *Moderator notes:*
-- **The app shows:** Bánh cuốn nhân thịt gà (Bánh Cuốn Thanh Vân, #3): **Ask first**, "Can be made without bone broth — ask". **Ask the vendor** opens the card.
-  - **Dish not confirmed (the data on 28 Nov):** one question that lists pork and bone broth, with **Có** / **Không**. Odd: tap **Không** → "The vendor says: no, it does not" + **Add to order**. Even: tap **Có** → "The vendor says: yes, it does" + **Find another dish**.
-  - **Dish confirmed:** "Question 1 of 2" (does it contain pork?) then "Question 2 of 2" (can it be made without bone broth?, **Được** / **Không được**). Odd: **Không**, then **Được** → "The vendor says: yes, it can be left out" + **Add to order**. Even: **Không**, then **Không được** → "The vendor says: no, it cannot be left out" + **Find another dish**.
-  - Write on the sheet which version the app gave.
+- **The app shows:** Bánh cuốn nhân thịt gà (Bánh Cuốn Thanh Vân, #3): **Ask first**, "Can be made without bone broth — ask". **Ask the vendor** opens the card with "Question 1 of 2" ("…có thịt lợn không ạ?", **Có** / **Không**), then "Question 2 of 2" ("…không cho nước xương được không ạ?", **Được** / **Không được**).
+  - **Odd participants (safe answers):** **Không**, then **Được** → "The vendor says: yes, it can be left out" + **Add to order**.
+  - **Even participants (not-safe answers):** **Không**, then **Không được** → "The vendor says: no, it cannot be left out" + **Find another dish**.
+  - If the app asks only one question (the data changed), write which and use **Không** (odd) or **Có** (even).
 - **As the owner:** when the phone is shown to you, read the Vietnamese in silence and tap your scripted answer. Say nothing in English.
 - Both outcomes show **Ask again**. If they tap **Add to order** and the S3 order from stall #1 is still there, the sheet "Start a new order at Bánh Cuốn Thanh Vân?" appears ("Your current order will be cleared."; **Start new order** / **Keep current order**). Note what they choose. After **Keep current order** the page says "Your order was not changed."
 - Then ask:
@@ -337,7 +338,7 @@ The rating line is always:
 > 1. In the task where you looked for a place serving now, I saw you [neutral description]. What were you looking for at that moment?
 > 2. Without looking at the phone: some dishes had a small label. What did the labels mean to you?
 > 3. When you saw a place marked "Usually open now · not confirmed today", what did you think it meant?
-> 4. Many dishes said "Ask first" or "Not confirmed". What would you do at the stall when you see that?
+> 4. Some dishes said "Ask first" and others "Fits you". What would you do at the stall when you see each one?
 > 5. Was there any moment when you were not sure whether a dish was safe for you? What made you unsure?
 > 6. When you got the order ready for the owner, how confident were you that he would understand it?
 > 7. How did it feel to use the app with no internet?
@@ -389,8 +390,8 @@ Do this at the stall's neighbourhood, or at the hotel. The vendor must not see t
 4. **C1 (Cards 1 and 2, English interface):**
    - open the app, **Clear this phone's data** → **Your Safety Profile** → tap **Vegetarian** → under **Allergies** tick **peanuts**; check that **On your order card** shows the peanut warning → **Save my profile**;
    - search "nem chay" → open **Bún nem chay Ta** → set the quantity to 2 → **Add to order** → **View order** → **Show to vendor**. **Card 1** must show the greeting, "2 × Bún nem chay Ta", the allergy block ("EM BỊ DỊ ỨNG LẠC (ĐẬU PHỘNG)"), the diet line "Em không ăn: …" and **Có** / **Hết món**. Leave this tab open;
-   - in a **second tab** open `https://streetbite.pages.dev/diet-card/d01-bun-nem-chay-ta`. **Card 2** asks whether the dish contains what the customer avoids, with **Có** and **Không**. Read the Vietnamese and write it on the comprehension sheet.
-5. **C2 (Card 3, English interface):** **Clear this phone's data** → **Your Safety Profile** → under **I avoid** tick **bone broth** only → **Save my profile**. Open `https://streetbite.pages.dev/diet-card/d03-banh-cuon-thit-lon`. **Card 3** asks about bone broth: "… có nước xương không ạ?" (**Có** / **Không**) if the dish is unconfirmed, or "… không cho nước xương được không ạ?" (**Được** / **Không được**) if it is confirmed. Write the text on the sheet.
+   - in a **second tab** open `https://streetbite.pages.dev/diet-card/d06-pho-mai-hoi-an` (Bánh mì phô mai Hội An, which reads "Ask first" for this profile). **Card 2** asks whether the dish contains what the customer avoids (meat, pork, fish sauce), with **Có** and **Không**. Read the Vietnamese and write it on the comprehension sheet.
+5. **C2 (Card 3, English interface):** **Clear this phone's data** → **Your Safety Profile** → under **I avoid** tick **bone broth** only → **Save my profile**. Open `https://streetbite.pages.dev/diet-card/d03-banh-cuon-thit-lon`. **Card 3** asks "… không cho nước xương được không ạ?" with **Được** / **Không được**. Write the text on the sheet.
 6. **V2 (optional):** open the vendor's stall page on a team phone; it will show the stall's status line.
 
 **Paper:** consent form (VI), the vendor screening and comprehension sheet (`03-forms.md` §2.2, §6), a keyword card (`04`), the PIN slip, the Vietnamese rating card, a pen.
@@ -651,7 +652,7 @@ Do this at the stall's neighbourhood, or at the hotel. The vendor must not see t
 
 ### 3.1 Before the session (laptop L and phones)
 
-L is a laptop with the back office (`/admin`), signed in by the team before the participant arrives (the participant never types the password). Use L's own browser window; the account is shared, and a signed-in session lasts 12 hours. If L asks to sign in, the person who holds the password does it; five wrong tries lock the account for 15 minutes.
+L is a laptop with the back office (`/admin`), signed in by the team before the participant arrives (the participant never types the password). Use L's own browser window; a signed-in session lasts 12 hours (the page shows the staff account: "Đang đăng nhập: …"). If L asks to sign in, the person who holds the password does it; five wrong passwords lock an account for 15 minutes.
 
 1. Do section 0 on L: reset, then the clock **30 Nov 2026, 10:40**.
 2. **Stage a regular's correction.** On L open **Zalo (giả lập)**. Under **Chủ quán nhắn Hội** choose stall **#1** (Bún Chả Ta), type "Sửa: giá bún chả Ta bây giờ là 90 nghìn" in the field and tap **Gửi**. The reply reads "Cảm ơn. Hội sẽ kiểm tra trước khi sửa."
@@ -710,11 +711,11 @@ L is a laptop with the back office (`/admin`), signed in by the team before the 
 
 **E-S10a**
 
-> Chị xem giúp em: quán nào có thông tin đã cũ, lâu rồi chưa ai xem lại ạ?
+> Chị xem giúp em: trên trang này, có việc gì cần chị lo trước không ạ?
 
-*EN: Which stall's information is old, not looked at for a long time?*
+*EN: On this page, is there anything you would deal with first?*
 
-*Moderator notes:* The page shows the tiles ("Quán đang hiển thị", "Cần kiểm tra dữ liệu", "Việc chờ xử lý") and the table, oldest confirmation first. At this clock the demo places were confirmed on 24 Nov, so none is flagged. The observer writes what the page shows and what the participant concludes ("none"), and where they looked. This is a warm-up, not timed.
+*Moderator notes:* The page shows the tiles ("Quán đang hiển thị", "Cần kiểm tra dữ liệu", "Việc chờ xử lý") and the table. All places were confirmed on 28 Nov, so none is flagged "Cần kiểm tra"; "Việc chờ xử lý" shows the staged items. The observer writes what the participant picks first and what they say. This is a warm-up, not timed.
 
 **E-S10b**
 
@@ -770,9 +771,9 @@ L is a laptop with the back office (`/admin`), signed in by the team before the 
 
 ### 3.7 Retrospective and the client's open questions
 
-> 1. Lúc chị tìm quán có thông tin cũ, chị nhìn vào đâu trước ạ?
+> 1. Lúc mở trang, chị nhìn vào đâu trước ạ?
 >
-> *EN: When you looked for the stall with old information, where did you look first?*
+> *EN: When the page opened, where did you look first?*
 >
 > 2. Khi bấm "Sửa và duyệt" cho góp ý của khách quen, chị nghĩ điều gì sẽ xảy ra tiếp theo? Còn khi bấm "Từ chối" thì sao ạ?
 >

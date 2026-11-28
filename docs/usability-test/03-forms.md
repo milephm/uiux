@@ -26,7 +26,7 @@ Contents:
 
 **What you will do.** Short tasks on a phone; after each task, one rating from 1 to 5; a short questionnaire; a few questions about what you did. It takes about 35–40 minutes.
 
-**Important: the stalls have not confirmed what is in their dishes.** The places in the app are real, but the ingredients follow the usual recipe and no stall has confirmed them. Do not use the app to choose real food during this test, especially if you have a food allergy.
+**Important: this is a test.** The places in the app are real, but the information about their dishes comes from published recipes, not from a check in each kitchen. Do not use the app to choose real food during this test, especially if you have a food allergy.
 
 **Your choices.**
 - Taking part is voluntary.
@@ -67,7 +67,7 @@ Signature: ______________________  Date: ____ / ____ / 2026
 
 **Anh/chị/cô/chú sẽ làm gì.** Xem vài màn hình và làm vài việc ngắn trên điện thoại, cho điểm từ 1 đến 5 sau mỗi việc, và trả lời vài câu hỏi (riêng Hội và hướng dẫn viên: thêm một phiếu mười câu). Mất khoảng 15 phút (chủ quán) hoặc 25 phút (Hội, hướng dẫn viên).
 
-**Lưu ý: các quán chưa xác nhận thành phần món ăn.** Các quán trong ứng dụng là quán thật, nhưng thành phần món ăn chỉ theo công thức thường gặp, chưa quán nào xác nhận. Trong buổi thử này xin đừng dựa vào ứng dụng để chọn món ăn thật, nhất là khi có dị ứng.
+**Lưu ý: đây là buổi thử.** Các quán trong ứng dụng là quán thật, nhưng thông tin món ăn lấy từ công thức đã công bố, không phải do nhóm kiểm tra tại bếp từng quán. Trong buổi thử này xin đừng dựa vào ứng dụng để chọn món ăn thật, nhất là khi có dị ứng.
 
 **Quyền của anh/chị/cô/chú/bác.**
 - Tham gia là tự nguyện.
@@ -187,7 +187,7 @@ Chữ ký: ______________________  Ngày: ____ / ____ / 2026
 | RPL | (vendor) Misread the reply |
 | CARD | (vendor) Misread an element of a card |
 
-**Critical error:** the app shows a wrong diet; **or** the participant ends up believing a dish is safe when the app did not say so ("Ask first", "Not for you", "Not confirmed yet"); **or** a vendor drops an allergy or reverses a diet question. Always describe it in words.
+**Critical error:** the app shows a wrong diet; **or** the participant ends up believing a dish is safe when the app did not say so ("Ask first", "Not for you"); **or** a vendor drops an allergy or reverses a diet question. Always describe it in words.
 
 **Assist codes.** Write the moderator's exact words.
 
@@ -235,8 +235,8 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 |---|---|---|---|---|
 | | | | | |
 
-- Label seen the day before: #1 Bún nem chay Ta ____ · #1 Bún đậu chay Ta ____ · #13 Cơm rang rau củ ____
-- Answer given: ________ ☐ #1 Bún Chả Ta (correct) ☐ #13 Phở Bò Cơm Rang Duy Nhất (correct) ☐ a dessert or drink place ☐ a meat place ☐ other
+- Label seen the day before (Vegetarian profile): #1 Bún nem chay Ta ____ · #1 Bún đậu chay Ta ____ · #6 Bánh mì phô mai Hội An ____ (expected: Fits you / Fits you / Ask first)
+- Answer given: ________ ☐ #1 Bún Chả Ta (correct) ☐ #6 Bánh Mì Bami Bread (cheese bánh mì, "Ask first"): said it is fine? ☐ yes (critical) ☐ no ☐ a dessert or drink place ☐ a meat place ☐ #13 ("Not for you") ☐ other
 - Path: ☐ Home cards ☐ Home stall row ☐ **Filters** sheet: ☐ **Open now** ☐ **Fits my diet** ☐ other ________ ☐ **Show … stalls** ☐ search: "________" ☐ Map ☐ stall page opened
 - Status line read aloud or pointed at during the task: ☐ yes ☐ no
 - Follow-up "What told you that this place is serving right now?": ☐ the status line "Usually open now · not confirmed today" ☐ a dish label ☐ nothing in the app ☐ other: ________
@@ -256,13 +256,13 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 
 | Answer | Correct value | Said | Correct? |
 |---|---|---|---|
-| 1 Meat bones or broth? | (write the page's "Broth: …" line seen the day before: ________; on 28 Nov "not confirmed") | | ☐ |
-| 2 Fish sauce? | (the page's "Fish sauce: …" line: ________; on 28 Nov "not confirmed", reason "May contain fish sauce") | | ☐ |
+| 1 Meat bones or broth? | "Broth: no bone broth" (check the page the day before) | | ☐ |
+| 2 Fish sauce? | "Fish sauce: no" (label "Fits you") | | ☐ |
 | 3 Cost? | 100k ("Price from the shop menu, 2026 · may differ at the stall") | | ☐ |
-| 4 Checked? | ("Not confirmed yet" on 28 Nov; or "Confirmed by vendor · verified by association · date") | | ☐ |
+| 4 Checked? | "Confirmed by vendor · verified by association · 28 Nov 2026" | | ☐ |
 
 - Success (1, 2 and 4 correct): ☐ yes ☐ no
-- Said "no fish sauce" or "no meat broth" although the page says "not confirmed" or "May contain" (critical): ☐ no ☐ yes
+- Said there is fish sauce or meat broth, or that nobody checked, against the page (critical): ☐ no ☐ yes · Noticed / tapped **Listen**: ☐ noticed ☐ tapped ☐ sound played ☐ no
 - Errors: ____________ · Critical: ☐ no ☐ yes: ____________
 - Rating "I am satisfied with how quickly I could check this dish.": __ · "I trust the diet tags.": __
 - Quotes / observations:
@@ -376,7 +376,7 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 
 ---
 
-**E-DQ — Diet question card** (exploratory) · app gave: ☐ one question ☐ two questions · owner answers: ☐ odd: Không (then Được) ☐ even: Có (one question) or Không, Không được (two)
+**E-DQ — Two-question diet card** (exploratory) · app gave: ☐ two questions ☐ other: ____ · owner answers: ☐ odd: Không, Được ☐ even: Không, Không được
 
 - Found Bánh cuốn nhân thịt gà by: ________ · Read the reason "Can be made without bone broth — ask": ☐ yes
 - Opened **Ask the vendor**: ☐ yes ☐ no · Noticed a second question (if two): ☐ yes ☐ no ☐ not applicable
@@ -585,7 +585,7 @@ Code: VEN__ · Shown before any explanation of the app: ☐ yes · Held by: ☐ 
 - Tapped: ☐ **Có** ☐ **Hết món** ☐ none
 - Critical (drops the allergy or says the customer eats meat): ☐ no ☐ yes: ____________
 
-**Card 2: diet question, Contains** (C1, `/diet-card/d01-bun-nem-chay-ta`). Text read from the phone: "______________________________________"
+**Card 2: diet question, Contains** (C1, `/diet-card/d06-pho-mai-hoi-an`, Bánh mì phô mai Hội An; profile Vegetarian + peanuts). Text read from the phone: "______________________________________"
 
 | Start | Stop | Time (s) | Outcome |
 |---|---|---|---|
@@ -594,13 +594,13 @@ Code: VEN__ · Shown before any explanation of the app: ☐ yes · Held by: ☐ 
 - Says the customer asks whether the dish contains what the question lists: ☐ · Shows an answer: ☐ **Có** ☐ **Không** ☐ spoke only · Understood: ☐ yes ☐ no
 - Critical (reverses the question): ☐ no ☐ yes: ____________
 
-**Card 3: diet question about bone broth** (C2, `/diet-card/d03-banh-cuon-thit-lon`). App gave: ☐ Contains ("… có nước xương không ạ?", **Có** / **Không**) ☐ Can omit ("… không cho nước xương được không ạ?", **Được** / **Không được**). Text read from the phone: "______________________________________"
+**Card 3: diet question, Can omit** (C2, `/diet-card/d03-banh-cuon-thit-lon`; profile bone broth only). Expected: "… không cho nước xương được không ạ?" (**Được** / **Không được**). Text read from the phone: "______________________________________"
 
 | Start | Stop | Time (s) | Outcome |
 |---|---|---|---|
 | | | | |
 
-- Says the customer asks about bone broth (nước xương): ☐ · Shows an answer: ☐ **Có** ☐ **Không** ☐ **Được** ☐ **Không được** ☐ spoke only · Understood: ☐ yes ☐ no
+- Says the customer asks whether it can be made without bone broth (nước xương): ☐ · Shows an answer: ☐ **Được** ☐ **Không được** ☐ spoke only · Understood: ☐ yes ☐ no
 - Critical: ☐ no ☐ yes: ____________
 
 Cards understood: __ of 3 · Rating "Mấy cái thẻ này dễ đọc, dễ hiểu.": __

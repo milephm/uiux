@@ -68,7 +68,7 @@ The test questions are Q1–Q10 in `01-test-plan.md` §2.
 - **Method:** performance measurement (first attempt, timed, no prompting), a 1–5 rating after each task, the SUS (visitors), and a short retrospective interview (L12 s23, s24, s25).
 - **Participants:** [6] international visitors, [3] stall vendors, [1–2] association / guide participants ([real / proxy]). Each session had a moderator and an observer.
 - **Setting:** [pavement café terrace beside stalls / indoor fallback for __ sessions], mornings, [own phones for __ of 6 visitors]. Shared demo clock set in the back office to Mon 30 Nov 2026 10:40 (visitors, association) and 07:40 (vendors); one session at a time.
-- **Limits:** ingredients not confirmed by the stalls, so most dishes read "Ask first"; a PIN page stands in for a registered phone number, and Zalo is simulated; venue network and public map and routing services; small sample. All results are **indicative**.
+- **Limits:** dish information taken from published recipes and marked confirmed, not checked in each kitchen; a PIN page stands in for a registered phone number, and Zalo is simulated; venue network and public map and routing services; small sample. All results are **indicative**.
 
 ---
 

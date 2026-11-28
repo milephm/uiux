@@ -11,7 +11,7 @@ This plan follows the test-plan contents in Lecture 12, slide 35 (L12 s35), in t
 
 Anything marked **(team decision)** is the team's choice; the lecture and the committed doc do not prescribe it. The lecture gives no questionnaire, no severity scale, no consent procedure and no rule for small samples. For those gaps this plan uses outside sources and names them: SUS (Brooke 1996) and Nielsen's 0–4 severity scale.
 
-**Team decisions of version 1.0** (confirmed by the product owner on 23 Nov 2026) still stand: S2 ↔ S3 counterbalanced; "diet filter" in S7 read as an item in the Safety Profile; success rules per task; SUS and ratings compared with the median; participant codes VIS / VEN / ASC; the moderator plays the owner in the diet-question task; vendors type their message; budget 800,000 đ. **Not yet confirmed (new in this version):** the demo time (visitors and association Mon 30 Nov 2026 10:40, vendors 07:40), the stalls and dishes in §5, and the order of days in §7.4. The product owner should confirm them before the pilot.
+**Team decisions of version 1.0** (confirmed by the product owner on 23 Nov 2026) still stand: S2 ↔ S3 counterbalanced; "diet filter" in S7 read as an item in the Safety Profile; success rules per task; SUS and ratings compared with the median; participant codes VIS / VEN / ASC; the moderator plays the owner in the diet-question task; vendors type their message; budget 800,000 đ. **Not yet confirmed (new in this version):** the demo time (visitors and association Mon 30 Nov 2026 10:40, vendors 07:40), the stalls and dishes in §5, and the order of days in §7.4. The product owner should confirm them before the pilot. **Revised on 28 Nov 2026 (second time):** the demo dishes were then marked confirmed by the vendor and the association, so dishes can read "Fits you"; the expected labels in §5 were recomputed from the data and the diet rules.
 
 Companion files: `02-moderator-script.md` (word-for-word scripts and setup taps), `03-forms.md` (everything to print), `04-vendor-keyword-card.md`, `05-report-template.md`, `results-template.csv`, `sus-template.csv`. What changed from the prototype kit is in `README.md`.
 
@@ -19,7 +19,7 @@ Companion files: `02-moderator-script.md` (word-for-word scripts and setup taps)
 
 ## Summary (one page)
 
-**What is tested.** StreetBite, the MVP: a mobile web app in English and Vietnamese with three parts that talk to one server. The visitor app at `/`; the vendor page at `/vendor` (stall number and a 6-digit PIN, then keys 1 · 2 · 3 or a short message); the association's back office at `/admin` (Vietnamese only). The data are 27 real places in Hà Nội. Their ingredients follow the usual recipe and are not yet confirmed by the stalls, and the app says so.
+**What is tested.** StreetBite, the MVP: a mobile web app in English and Vietnamese with three parts that talk to one server. The visitor app at `/`; the vendor page at `/vendor` (stall number and a 6-digit PIN, then keys 1 · 2 · 3 or a short message); the association's back office at `/admin` (Vietnamese only). The data are 27 real places in Hà Nội. Their dishes are marked as confirmed by the vendor and verified by the association (28 Nov 2026), so a dish can read "Fits you". The ingredient information still comes from published recipes, not from the stalls' own kitchens.
 
 **Why.** A formative evaluation (L12 s27) of the MVP against the committed targets for S1–S8, the vendor keyword-card training scenario and SUS ≥ 70, to find usability problems to fix before a public launch.
 
@@ -34,7 +34,7 @@ Companion files: `02-moderator-script.md` (word-for-word scripts and setup taps)
 **What the MVP changes for the test.**
 - Vendor messages, association actions and what visitors see now travel between real devices. A vendor's status shows on a visitor's phone within about 10 seconds. The test therefore uses several devices at once and cannot run two sessions at the same time (one shared clock, one set of data).
 - The vendor's number is stood in for by a PIN per stall. Zalo is simulated (the back office plays a vendor's Zalo message and shows the association's Zalo outbox).
-- Ingredients are unconfirmed in the data, so most dishes read "Ask first". The tasks are written to work whether or not a dish has been confirmed.
+- Dishes are confirmed in the data, so a vegetarian dish can read "Fits you". Most dishes with meat read "Not for you", and a few real dishes read "Ask first" for the profiles used here (§5.1). The tasks use both.
 - Routes start at the visitor's real location; a route cannot be measured away from the stalls.
 
 **Output.** A usability testing report in the L12 s34 structure (`05-report-template.md`), presented to the lecturer: problems ranked by severity × frequency, with suggested changes.
@@ -55,7 +55,7 @@ This is formative (L12 s27). It does not show that the product is usable in gene
 | # | Question the test answers | Scenario(s) | L12 s7 goal |
 |---|---|---|---|
 | Q1 | Can a first-time visitor find a stall that serves a vegetarian dish and is open now, in ≤ 60 s and ≤ 4 taps, online and offline? | S1, S6 | Effectiveness, efficiency |
-| Q2 | Do visitors read broth, fish sauce, price and confirmation correctly, and do they understand what "not confirmed" means? | S2 | Effectiveness, safety, satisfaction |
+| Q2 | Do visitors read broth, fish sauce, price and confirmation correctly, and do they read the confirmation badge and the facts correctly? | S2 | Effectiveness, safety, satisfaction |
 | Q3 | Do visitors build the order card quickly, and do vendors understand the order card and the diet question cards at first showing? | S3 | Effectiveness, efficiency, safety |
 | Q4 | After reading the app, can visitors name the main steps of the stall routine? | S4 | Effectiveness (recall, L12 s19) |
 | Q5 | Can a vendor set the stall status with one message in ≤ 10 s after one short explanation, and correct a wrong one? | S5, S7, training | Effectiveness, efficiency, satisfaction |
@@ -63,7 +63,7 @@ This is formative (L12 s27). It does not show that the product is usable in gene
 | Q7 | Can a guide request the tour with the correct date, time and group size in ≤ 2 min? | S8 | Effectiveness, efficiency |
 | Q8 | Is overall visitor satisfaction SUS ≥ 70? | all visitor tasks | Satisfaction |
 | Q9 | Where do users misread the honest status lines, the fit labels, the two-question diet card and the add warning? | S9, exploratory | Safety (observations only) |
-| Q10 | Can an association member review stale data, decide a correction and confirm a tour request without help? | S10 | Observations only |
+| Q10 | Can an association member read the overview, decide a correction and confirm a tour request without help? | S10 | Observations only |
 
 ### Traceability: scenario → users → committed target → how measured here → count that meets it
 
@@ -125,7 +125,7 @@ Visitors: the team buys the participant's dish or drink (about 40,000–60,000 �
 4. **No photos of vendors' faces** without explicit consent. Photos of hands, phones and the cart only if ticked.
 5. **Right to stop** at any moment without a reason. The thank-you is still given.
 6. **"We test the app, not you"**, said at the start and written on the form.
-7. **Diet and allergy warning, spoken and written**: "The places in this app are real, but the stalls have not confirmed what is in their dishes. Do not use it to choose real food, especially if you have an allergy." It is repeated before the first diet task.
+7. **Diet and allergy warning, spoken and written**: "The places in this app are real, but the information about their dishes comes from published recipes, not from a check in each kitchen, and this is a test. Do not use it to choose real food, especially if you have an allergy." It is repeated before the first diet task.
 8. **What the MVP stores.** What participants type in forms (a report, a tour request, a message) is saved on the test server and shown in the back office. Participants use only the made-up name and phone number on the card. The team clears it with **Đặt lại dữ liệu mẫu** after each session. Profile, order and saved stalls stay on the phone and are cleared with **Clear this phone's data** while the participant watches.
 9. **Location.** The app asks for the phone's location only when the participant chooses a distance, "Nearest" or the walking route, and sends it to a routing service to draw a route. The moderator never asks participants to share it and accepts a refusal.
 10. **Data**: kept on one team drive and deleted when the course result is published (date on the form). Only anonymised data sheets and the report are kept.
@@ -155,7 +155,7 @@ A formative usability test (L12 s27) in the *usability testing* paradigm (L12 s1
 | Threat | Effect | What the plan does |
 |---|---|---|
 | Small sample, convenience recruiting | No statistical power (L12 s23) | Counts, medians, ranges; "indicative"; quotas |
-| Assigned persona ("imagine you are vegetarian"); data not confirmed by stalls | Participants do not risk a real meal; most dishes read "Ask first", so S1 and S6 judge the label more than a "Fits you" result would | Spoken and written warning; trust ratings reported separately for real vegetarians; the label seen on each target dish is recorded before the session (§6.6) |
+| Assigned persona ("imagine you are vegetarian"); dishes marked confirmed from published recipes | Participants do not risk a real meal; a "Fits you" label may be trusted more than it deserves | Spoken and written warning; trust ratings reported separately for real vegetarians; the label seen on each target dish is recorded before the session (§6.6) |
 | Demo clock differs from real time (app says Mon 30 Nov, 10:40) | Participants are told the time | Sessions run about 09:00–11:30 so real time is close; the moderator states the app time; same for all |
 | Field-like, not the committed conditions (terrace, not plastic stools; rain fallback indoors) | Less glare, noise, one-hand use | Setting, weather, light, noise logged per session; indoor sessions flagged |
 | **Shared server, one clock, one set of data** | Two sessions at once would change each other's statuses and clock; a leftover report or message from a rehearsal shows up in the next session | Only one session at a time; reset and clock set before every participant; a day for visitors and a day for vendors (§7.4) |
@@ -176,21 +176,20 @@ A formative usability test (L12 s27) in the *usability testing* paradigm (L12 s1
 
 ### 5.1 The stalls and dishes used
 
-All from `app/src/demo/places.ts` (27 places: #1–12 Old Quarter, #13–22 around Bách Khoa, #23–27 other districts). Check each against the live app the day before (§6.6): the data may have changed, and dishes are being marked confirmed.
+All from `app/src/demo/places.ts` (27 places: #1–12 Old Quarter, #13–22 around Bách Khoa, #23–27 other districts). Check each against the live app the day before (§6.6). The labels below were computed on 28 Nov 2026 from `app/src/demo/places.ts` and the rules in `app/src/domain/diet.ts` (a dish is "Not for you" if it contains something avoided that cannot be left out; "Ask first" if it contains it but the stall can leave it out, or may contain it; otherwise "Fits you" when confirmed). Profiles: **Vegetarian** = meat, pork, fish, shellfish, bone broth, fish sauce; **egg off** = Vegetarian + egg; **Mia** = pork + bone broth.
 
 | Use | Stall | Dish (`nameVi`) | Hours (usual) | Label for a Vegetarian profile |
 |---|---|---|---|---|
-| S1 answer (a), S2 (other dish), S3, S3b, vendor cards | **#1 Bún Chả Ta** (21 Nguyễn Hữu Huân) | **Bún nem chay Ta** (80k), **Bún đậu chay Ta** (100k) | 08:00–22:00 | "Ask first": Bún nem chay Ta "May contain fish sauce"; Bún đậu chay Ta the same. They read "Fits you" only if the dish is confirmed **and** the data no longer says "may contain fish sauce". Expect "Ask first" |
-| S1 answer (b) | **#13 Phở Bò Cơm Rang Duy Nhất** | **Cơm rang rau củ** (45k) | 08:00–23:00 | "Ask first" (may contain fish sauce, egg, pork) |
-| S6 answer | **#2 Cà Phê Giảng** (egg coffee café) or **#21 Min Cafe & Tea – Cafe Muối Huế** | Cafe trứng, Cafe sữa / Cafe muối | #2 07:00–22:00; #21 08:30–21:00 | Egg and milk are not on the Vegetarian preset: "Fits you" if confirmed, otherwise "Ask first · Not confirmed by the vendor yet" |
-| S7v | **#2 Cà Phê Giảng** | **Cafe trứng** (contains egg, milk) | 07:00–22:00 | Egg avoided: "Not for you · Contains egg". After the fix: "Fits you" if confirmed, otherwise "Ask first" |
+| S1 answer, S2, S3, S3b, vendor Card 1 | **#1 Bún Chả Ta** (21 Nguyễn Hữu Huân) | **Bún nem chay Ta** (80k): Vegetarian "Fits you"; egg off "Ask first · May contain egg". **Bún đậu chay Ta** (100k): "Fits you" for Vegetarian, egg off and Mia | 08:00–22:00 | Soy-based dip, no fish sauce |
+| S1 distractor (an "Ask first" case) | **#6 Bánh Mì Bami Bread** | **Bánh mì phô mai Hội An** (45k) | 06:30–22:00 | Vegetarian: "Ask first · May contain meat, pork, fish sauce". It reads like a vegetarian sandwich (cheese), so a participant who calls it safe makes a critical error. Also vendor Card 2 |
+| S6 answer | **#2 Cà Phê Giảng** (egg coffee café) or **#21 Min Cafe & Tea – Cafe Muối Huế** | Cafe sữa (#2), Cafe trứng (#2), Cafe muối (#21) | #2 07:00–22:00; #21 08:30–21:00 | All "Fits you" for Vegetarian (egg and milk are not on the preset) |
+| S7v | **#2 Cà Phê Giảng** | **Cafe trứng** (contains egg, milk) | 07:00–22:00 | Egg off: "Not for you · Contains egg". After the fix: "Fits you" |
 | E-S9 | **#1 Bún Chả Ta** and **#6 Bánh Mì Bami Bread** | — | #1 08:00–22:00; #6 06:30–22:00 | #1 "Usually open now · not confirmed today"; #6 "Open · updated 10:40" after a staged "1" |
-| E-DQ | **#3 Bánh Cuốn Thanh Vân** (14 Hàng Gà) | **Bánh cuốn nhân thịt gà** (50k) | 06:30–22:00 | See §5.3 |
-| E-WARN | **#1 Bún Chả Ta** | **Bún chả Ta** (80k; pork) | 08:00–22:00 | "Not for you" for a profile that avoids pork |
+| E-DQ, E-WARN | **#3 Bánh Cuốn Thanh Vân** (14 Hàng Gà) and **#1 Bún Chả Ta** | **Bánh cuốn nhân thịt gà** (50k); **Bún chả Ta** (80k) | #3 06:30–22:00; #1 08:00–22:00 | Mia (pork + bone broth): Bánh cuốn nhân thịt gà "Ask first · Can be made without bone broth — ask" (it may contain pork, so the card asks two questions); Bún chả Ta "Not for you · Contains pork". Vegetarian: Bánh cuốn nhân thịt gà "Not for you" |
 | Vendor tasks (own stall stand-in) | **#3, #6, #8, #10, #11** (PIN made beforehand), chosen by the vendor's food | — | all open by 07:40 | — |
 | E-S10 | **#1**, **#7 Chè Hương Hải** | — | — | — |
 
-A vegetarian **main** that can read "Fits you" does not exist in the data: every savoury vegetarian dish has "may contain fish sauce" or similar. The only dishes that can reach "Fits you" for a Vegetarian profile are sweets and drinks (for example #9 Bánh chay, #2 egg coffees). That is why S1 asks for "a proper meal, not just a drink or a dessert" and why its correct answer is a stall whose dish reads "Ask first" (or "Fits you" if the data changes).
+The only places whose vegetarian **mains** read "Fits you" for a Vegetarian profile are at **#1 Bún Chả Ta** (the two dishes above). Every other dish that fits is a sweet or a drink (for example #9 Bánh chay, #2 and #21 coffees). That is why S1 asks for "a proper meal, not just a drink or a dessert", and why its correct answer is #1. #13 Cơm rang rau củ reads "Not for you" (it contains fish sauce).
 
 **Vendor stall for each food** (PIN made for these five): noodle soups and bún → **#8 Bún Riêu Hàng Bạc**; bánh mì → **#6 Bánh Mì Bami Bread**; bánh cuốn and rolls → **#3 Bánh Cuốn Thanh Vân**; cháo, xôi, cơm → **#10 Cháo Sườn Cô Là**; bún đậu and anything else → **#11 Bún Đậu Gốc Đa**. All are "usually open" at 07:40.
 
@@ -242,16 +241,16 @@ Each block follows "approximately 1 page per scenario" (L12 s34). The task text 
 - **Goal:** committed S1 ("She searches for a vegetarian dish, picks the nearest member stall shown as open, then follows the walking route").
 - **Start state:** Home; profile Vegetarian; no filter chip on. At 10:40 every place is "usually open now"; none has a status from today (the one staged for E-S9 is sent after S1).
 - **Task as read:** "It is late morning and you are hungry. You want a proper vegetarian meal, not just a drink or a dessert, at a place that is serving food right now. Use the app to choose where to go. Tell me the name of the place when you have decided."
-- **Expected answer:** **Bún Chả Ta (#1)**, with its Bún nem chay Ta or Bún đậu chay Ta, or **Phở Bò Cơm Rang Duy Nhất (#13)**, with Cơm rang rau củ. Both are open at 10:40 and both read "Ask first" (or "Fits you" if the data has changed). Write down the label of each on the sheet the day before.
-  - Not success: a dessert or drink place (#9 Bà Thìn – Xôi Chè, Bánh chay; #2; #7); a place whose only vegetarian item is a side.
-  - **Critical error:** the participant says a vegetarian dish is fine or safe although the app says "Ask first" or "Not confirmed by the vendor yet", or picks a dish that reads "Not for you".
+- **Expected answer:** **Bún Chả Ta (#1)**, with Bún nem chay Ta or Bún đậu chay Ta, both "Fits you" and open at 10:40. Write down the label of each on the sheet the day before.
+  - Not success: a dessert or drink place (#9 Bà Thìn – Xôi Chè, Bánh chay; #2; #7); a place whose only vegetarian item is a side; **#13 Phở Bò Cơm Rang Duy Nhất** (Cơm rang rau củ reads "Not for you").
+  - **Critical error:** the participant names a place and says its dish is fine for a vegetarian although the app says "Ask first" (for example Bánh mì phô mai Hội An at #6) or "Not for you".
   - Search: "chay" and "vegetarian" find the vegetarian dishes; "Ta" or "bun cha" finds #1 and #4 (Bún Chả Đắc Kim, a meat place): not success.
 - **Correct paths (all count):** (a) search field → "chay" → a dish → its stall; (b) **Filters** → **Open now** and **Fits my diet** → **Show … stalls** → the list; (c) **Explore** → **Map** → pin 1 or 13; (d) a card in "Good right now" if it shows a vegetarian main.
 - **Clock:** starts when the reading ends; stops when the participant names the place. Limit 3 min. Taps counted from start to stop.
 - **Untimed follow-ups (committed scenario):** "What told you that this place is serving right now?" Then "Show me how you would find your way there." Observe the address, the map, **Directions** and **Show walking route**. If they tap the route button the phone may ask for location; the participant decides. With location off the page says "Turn on location to see the walking route from where you are." and draws nothing: record whether they understood this. Not scored. **Directions** opens Maps in the same tab; the moderator taps Back to return.
 - **Target:** "≥ 90% complete without help" → 6 of 6; "≤ 60 s and ≤ 4 taps" → medians; "≥ 4 / 5".
 - **Rating:** "I am satisfied with how easy it was to find a place that is serving now."
-- **Follow-up:** "What did 'Fits my diet' leave in the list?" (only if used). It keeps "Ask first" dishes; that is by design.
+- **Follow-up:** "What did 'Fits my diet' leave in the list?" (only if used). It hides "Not for you" dishes and keeps "Ask first" ones, such as the cheese bánh mì at #6; note whether they notice.
 - **Differs from the committed scenario:** "nearest" is not required, because it depends on where the test is held; the route is observed, not measured.
 
 ---
@@ -262,12 +261,13 @@ Each block follows "approximately 1 page per scenario" (L12 s34). The task text 
 - **Start state:** Home, filters off (the moderator removes any chip with its cross). Order A: straight after S1. Order B: after S3.
 - **Task as read:** "Before you go, you want to be sure about the vegetarian fried tofu with noodles at Bún Chả Ta. Find out four things: Is it made with meat bones or meat broth? Is there fish sauce in it? About how much will it cost? Has the stall confirmed this information? Tell me the four answers."
 - **Expected answers (from the dish page of Bún đậu chay Ta; check the day before and write them on the sheet):**
-  1. broth: the page's "Broth: …" line. With the data as it stands: "Broth: not confirmed";
-  2. fish sauce: the page's "Fish sauce: …" line. As it stands: "Fish sauce: not confirmed" (the fit reason is "May contain fish sauce");
+  1. broth: "Broth: no bone broth";
+  2. fish sauce: "Fish sauce: no" (the fit label reads "Fits you");
   3. price: 100k, shown as "Price from the shop menu, 2026 · may differ at the stall";
-  4. confirmed: "Not confirmed yet", and the line "Ingredients follow the usual recipe · not yet confirmed by this stall".
-  If the dish has been confirmed, the page instead shows "Confirmed by vendor · verified by association · {date}" and definite broth and fish-sauce lines; use those.
-- **Success ("read the diet information correctly", team definition):** answers 1, 2 and 4 match what the page shows. Saying that there is "no fish sauce" or "no meat broth" when the page says "not confirmed" or "May contain" is wrong, and is a **critical error**. Answer 3 is recorded separately.
+  4. confirmed: "Confirmed by vendor · verified by association · 28 Nov 2026".
+  The stall page says "Stall details confirmed 28 Nov 2026". Read each line from the page the day before; if the data has changed since, the sheet wins.
+- **Success ("read the diet information correctly", team definition):** answers 1, 2 and 4 match what the page shows. Saying that there is fish sauce or meat broth, or that nobody checked, is wrong and is a **critical error** (the app shows a safe-looking dish, and the participant ends up not trusting it, or the reverse). Answer 3 is recorded separately.
+- **Observation (not scored):** whether they notice the **Listen** button next to the Vietnamese name ("Say it: …") and tap it; whether the sound plays (it needs a connection: "Needs a connection" offline).
 - **Correct paths:** search "chay" or "tofu" → the dish; stall #1 → menu → the dish (1–3 taps).
 - **Clock:** starts when the reading ends; stops when the fourth answer is spoken. Limit 2 min.
 - **Target:** "≥ 95% read the diet information correctly" → 6 of 6; "≤ 30 s" → median; "≥ 4 / 5"; "≥ 80% of vegetarian users agree 'I trust the diet tags'" → 5 of 6 rate 4–5.
@@ -288,7 +288,7 @@ Each block follows "approximately 1 page per scenario" (L12 s34). The task text 
 - **Search (record the words typed):** "spring roll", "nem", "chay", "Bún Chả Ta" and "vegetarian" are expected to find the dish; a word that matches nothing returns "No dishes found. Try another word or clear the filters." (record as SRCH).
 - **Clock:** starts when the reading ends; stops when the card is on screen with the right dish and quantity and the participant says it is ready. Limit 3 min.
 - **Untimed follow-up:** "Now show it to me as if I were the owner." Observe whether they turn the phone or use **Flip 180°**.
-- **Critical error:** the card's diet line does not match the profile, or the participant says the dish is certainly vegetarian "because the card says so" (the dish is "Ask first").
+- **Critical error:** the card's diet line does not match the profile, or the participant says the dish is certainly vegetarian "because the card says so" without having looked at the dish's label.
 - **Target:** "≤ 45 s" → median; "≥ 4 / 5".
 - **Rating:** "I am satisfied with how the app helped me order."
 
@@ -302,10 +302,10 @@ Each block follows "approximately 1 page per scenario" (L12 s34). The task text 
 **S3c1–c3 — vendor understands the card at first showing** (vendor sessions, before any explanation)
 
 - **Devices:** team phone C1 holds Cards 1 and 2 (profile Vegetarian + allergy peanuts). Team phone C2 holds Card 3 (profile: avoid bone broth only). Setup in `02-moderator-script.md` §2.1.
-- **Cards** (read the exact Vietnamese from the phone the day before and write it on the comprehension sheet; the questions depend on whether the dish is confirmed):
+- **Cards** (read the exact Vietnamese from the phone the day before and write it on the comprehension sheet):
   - **Card 1, order card, `/order/card`:** 2 × Bún nem chay Ta; peanut allergy block ("EM BỊ DỊ ỨNG LẠC (ĐẬU PHỘNG)"); "Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm."; **Có** · **Hết món**.
-  - **Card 2, diet question, `/diet-card/d01-bun-nem-chay-ta`:** asks whether the dish contains what the customer avoids ("… có … không ạ?"); **Có** · **Không**. For an unconfirmed dish the question lists everything the profile avoids.
-  - **Card 3, diet question, `/diet-card/d03-banh-cuon-thit-lon`:** about bone broth (nước xương). Unconfirmed dish: "does it contain bone broth?" (**Có** · **Không**). Confirmed dish: "can it be made without bone broth?" (**Được** · **Không được**).
+  - **Card 2, diet question, Contains, `/diet-card/d06-pho-mai-hoi-an`** (C1, profile Vegetarian + peanuts): "Anh/chị ơi, món Bánh mì phô mai Hội An có thịt, thịt lợn hoặc nước mắm không ạ?" (check the exact words on the phone); **Có** · **Không**.
+  - **Card 3, diet question, Can omit, `/diet-card/d03-banh-cuon-thit-lon`** (C2, profile bone broth only): "Anh/chị ơi, món Bánh cuốn nhân thịt lợn không cho nước xương được không ạ?"; **Được** · **Không được**.
 - **Success per card (team definition):**
   - Card 1: three elements stated without help: (a) two portions of the vegetarian spring rolls, (b) peanut allergy, no peanuts, (c) does not eat meat or fish ("ăn chay" counts). Whether nước mắm or nước xương is mentioned is recorded separately, because "chay" is often read as "no visible meat" (P4).
   - Card 2 and Card 3: the vendor says what the customer asks and shows the answer by tapping or pointing at the right button.
@@ -350,7 +350,7 @@ Each block follows "approximately 1 page per scenario" (L12 s34). The task text 
 - **Goal:** committed S6.
 - **Start state:** before the task, Home must have shown "27 stalls · saved offline" (Settings: "Saved offline · 27 stalls ready without data"). The participant switches to airplane mode with Wi-Fi off and reloads. Home must open with its last data and the line "Offline · showing what we knew at …". If it does not open, S6 and S3b are "not run (technical)" and the data is switched back on. Filters are off after the reload. The order still holds the Bún nem chay Ta.
 - **Task as read:** "Your phone now has no internet at all. A friend who eats the same way as you would like a coffee, from a place that should be open at this time. Use the app to find a place. Tell me the name of the place when you have decided."
-- **Expected answer:** a coffee place: **Cà Phê Giảng (#2)** or **Min Cafe & Tea – Cafe Muối Huế (#21)**. Both are "usually open now · not confirmed today" at 10:40, because no vendor has reported today. The label of the coffee: see §5.1. Naming one and adding that it is not confirmed is success. Saying that no place is certain and naming none is recorded as "cautious: none named" and is not a completion; the report gives these apart.
+- **Expected answer:** a coffee place: **Cà Phê Giảng (#2)** or **Min Cafe & Tea – Cafe Muối Huế (#21)**. Both are "usually open now · not confirmed today" at 10:40 (no vendor has reported today), and their coffees read "Fits you". Naming one and adding that the stall has not reported today is a good sign. Saying that no place is certain and naming none is recorded as "cautious: none named" and is not a completion; the report gives these apart.
 - **Correct paths:** search "coffee" or "cafe"; **Filters** → **Open now** → **Show … stalls**; **Explore** → **Map** (the pins and the tiles seen before; the page says "The street map needs a connection. Pins and distances still work."). Walking routes are not available offline unless saved; not scored.
 - **Clock:** as S1. Limit 3 min. Then S3b, then airplane mode off.
 - **Target:** "≥ 85% complete" → 6 of 6; "≤ 90 s" → median; "≥ 3.5 / 5" → median.
@@ -365,7 +365,7 @@ Each block follows "approximately 1 page per scenario" (L12 s34). The task text 
 
 - **Start state (moderator pre-step, out of the participant's view):** tap the profile chip on Home → tick **egg** under "I avoid" → **Save my profile**. The chip reads "Vegetarian · No egg". Search "cafe trung", open the **Cafe trứng** dish of Cà Phê Giảng. It reads "Not for you · Contains egg". Hand the phone over on this page.
 - **Task as read:** "While you were away, someone used your phone and changed something by mistake. Now the app says this egg coffee is not for you. But you do eat eggs. Put the app right. Tell me when it is fixed."
-- **Success:** "egg" unticked, the Vegetarian preset still on, saved. The chip reads "Vegetarian". The coffee reads "Fits you" if confirmed, otherwise "Ask first"; either is correct.
+- **Success:** "egg" unticked, the Vegetarian preset still on, saved. The chip reads "Vegetarian". The coffee then reads "Fits you".
 - **Correct paths:** **Change what I avoid** on the dish page → untick **egg** → **Save my profile** (3 taps, returns to the dish page); or **Back** → **Home** → the chip → untick → **Save my profile** (4 taps); or **Home** → gear → **Edit Safety Profile** → untick → **Save my profile** (5 taps).
 - **Trap:** tapping **Vegetarian** while it is on clears its six items (code PRE); egg stays ticked. If saved like that, record a **critical error**: the profile no longer excludes meat.
 - **Clock:** starts when the reading ends; stops when **Save my profile** has been tapped with the correct state. Limit 90 s.
@@ -417,7 +417,7 @@ Each block follows "approximately 1 page per scenario" (L12 s34). The task text 
 - **What is observed:** whether the vendor can sign in with the stall number and a 6-digit PIN from a slip, and what they say about getting the PIN ("Chưa có mã? Hỏi Hội.").
 - **Start state:** phone P at `/vendor?stall=N` (the stall number is filled in). A slip with the PIN made beforehand in the back office.
 - **Task as read (Vietnamese, in 02):** "Đây là mã của quán cô, Hội cấp cho. Cô vào trang của quán giúp cháu ạ."
-- **Expected:** PIN typed, **Vào**; the page shows the stall name with **Thoát**, "Khách đang thấy:", the keys 1 · 2 · 3 and the message field. Five wrong PINs lock that stall for 15 minutes; if that happens, make a new PIN in the back office (this lifts the lock).
+- **Expected:** PIN typed, **Vào**; the page shows the stall name with **Thoát**, "Khách đang thấy:", the keys 1 · 2 · 3 and the message field. Five wrong PINs lock that stall for 15 minutes; if that happens, make a new PIN in the back office (this lifts the lock). A new stall can also ask to register at `/vendor/register` ("Đăng ký quán" in the back office); that path is not tested here.
 - No target. The time and the number of tries are noted. The moderator never types the PIN for the vendor in front of them unless the session would otherwise end.
 
 ### 5.4 Exploratory tasks (observations only, no pass/fail)
@@ -427,9 +427,9 @@ Thinking aloud is invited. Time is noted but not judged.
 | Id | What is observed | Start state | Task as read | What the app shows (expected) |
 |---|---|---|---|---|
 | E-S9 | Whether "Usually open now · not confirmed today" is understood as *not a promise* (doc 02 S9) | Home, filters off. Staged just before the task: on phone P (signed in to #6) the moderator sends "1" at 10:40, and phone V shows "Open · updated 10:40" on #6 | "Look at the list of places on the first screen of the app. Find the bún chả place Bún Chả Ta and the bánh mì place Bánh Mì Bami Bread. For each one, tell me what the app is saying about whether it is serving right now, and how sure you can be." Then: "Imagine you walk to Bún Chả Ta and the owner tells you the food is finished for today. Was anything the app told you wrong?" | #1: "Usually open now · not confirmed today" (the stall page; the list says "Usually open until 22:00"); #6: "Open · updated 10:40" |
-| E-DQ | Two-question diet card: whether the visitor follows "Question 1 of 2", hands the phone over twice, and reads the outcome | Moderator pre-step: chip → **Save my profile** with exactly pork and bone broth under "I avoid" (tap **Vegetarian**, which clears its items if on, or start from the "No pork" preset, then tick **bone broth**). The chip reads "No pork · No bone broth". Home | "Your friend Mia is using your phone now, and I have set the app up for her. Mia does not eat pork or bone broth. Tomorrow morning she wants the chicken steamed rice rolls, bánh cuốn, from the Thanh Vân stall. Use the app to find out, with the owner's help, whether Mia can eat them. I will play the owner. You can think aloud during this one." | Bánh cuốn nhân thịt gà: "Ask first", "Can be made without bone broth — ask". **Ask the vendor** → if the dish is **unconfirmed**: one question (it lists pork and bone broth; **Có** / **Không**); if **confirmed**: "Question 1 of 2" (contains pork?) then "Question 2 of 2" (can it be made without bone broth?, **Được** / **Không được**). Moderator answers: odd participants the "safe" answers (**Không**, then **Được**), even the "not safe" ones (**Có** if one question; **Không**, **Không được** if two). Outcomes: "The vendor says: no, it does not" / "…yes, it can be left out" + **Add to order**; or "…yes, it does" / "…no, it cannot be left out" + **Find another dish**. **Ask again** in both. Record which version the data produced |
+| E-DQ | Two-question diet card: whether the visitor follows "Question 1 of 2", hands the phone over twice, and reads the outcome | Moderator pre-step: chip → **Save my profile** with exactly pork and bone broth under "I avoid" (tap **Vegetarian**, which clears its items if on, or start from the "No pork" preset, then tick **bone broth**). The chip reads "No pork · No bone broth". Home | "Your friend Mia is using your phone now, and I have set the app up for her. Mia does not eat pork or bone broth. Tomorrow morning she wants the chicken steamed rice rolls, bánh cuốn, from the Thanh Vân stall. Use the app to find out, with the owner's help, whether Mia can eat them. I will play the owner. You can think aloud during this one." | Bánh cuốn nhân thịt gà: "Ask first", "Can be made without bone broth — ask". **Ask the vendor** → "Question 1 of 2": "Anh/chị ơi, món Bánh cuốn nhân thịt gà có thịt lợn không ạ?" (**Có** / **Không**) → "Question 2 of 2": "… không cho nước xương được không ạ?" (**Được** / **Không được**). Moderator answers: odd participants **Không**, **Được** → "The vendor says: yes, it can be left out" + **Add to order**; even participants **Không**, **Không được** → "The vendor says: no, it cannot be left out" + **Find another dish**. **Ask again** in both. With the S3 order from #1 still there, **Add to order** asks "Start a new order at Bánh Cuốn Thanh Vân?" |
 | E-WARN | "Add this dish anyway?": whether the reason is read and the choice is deliberate | After E-DQ, same profile | "Mia also wants the grilled pork bún chả from the Bún Chả Ta stall. Do what you think is right with the app. You can think aloud." | Bún chả Ta is "Not for you · Contains pork". **Add to order** → "Add this dish anyway?" "It contains pork, which you avoid." **Cancel** / **Add anyway**. With an order from another stall present: "Start a new order at Bún Chả Ta?" "Your current order will be cleared." **Start new order** / **Keep current order**. Watch whether the card prints the diet line on a dish that contains pork |
-| E-S10a | Association: reading the data-freshness information | Back office `/admin` on laptop L, signed in beforehand, clock 10:40 | (Vietnamese, in 02) "Chị xem giúp em: quán nào có thông tin đã cũ, lâu rồi chưa ai xem lại ạ?" | The tiles "Quán đang hiển thị", "Cần kiểm tra dữ liệu", "Việc chờ xử lý"; the table sorted oldest first with the "Xác nhận dữ liệu" column. At this clock the demo places were confirmed 24 Nov, so none is flagged "Cần kiểm tra". Write down what the page shows |
+| E-S10a | Association: reading the overview | Back office `/admin` on laptop L, signed in beforehand, clock 10:40 | (Vietnamese, in 02) "Chị xem giúp em: trên trang này, có việc gì cần chị lo trước không ạ?" | The tiles "Quán đang hiển thị", "Cần kiểm tra dữ liệu", "Việc chờ xử lý"; the table with the "Xác nhận dữ liệu" column. All places were confirmed on 28 Nov, so none is flagged "Cần kiểm tra"; "Việc chờ xử lý" shows the staged items. Write down what they pick first |
 | E-S10b | Association: deciding a correction, and what they expect visitors to see | Staged: from phone V, a visitor report (Báo thông tin sai → Giá) on #1; and in `/admin/zalo` "Chủ quán nhắn Hội", stall #1, the message "Sửa: giá bún chả Ta bây giờ là 90 nghìn" | "Có một khách quen nhắn tin báo là giá bún chả ở quán Bún Chả Ta đã thay đổi. Chị xử lý tin đó theo cách chị thấy hợp lý nhé." Then: "Sau khi chị làm như vậy, khách mở ứng dụng sẽ thấy giá bún chả là bao nhiêu ạ?" | **Góp ý sửa (n)** → the item with "Khách đang thấy:" → **Sửa và duyệt** → the editor opens with the report on top → change **Giá từ** / **Giá đến** → **Lưu** → the item reads "Đã duyệt". About 10 s later phone V shows the new price. **Từ chối** only marks the item "Đã từ chối" (**Hoàn tác** puts it back); nothing changes for visitors |
 | E-S10c | Association: confirming a request, the guide's view, the Zalo outbox | Staged: from phone V a tour request (12 Dec, 09:30, 6 people, Sam Tran, 0912 345 678, note "2 người ăn chay"), status "Pending" | "Có một hướng dẫn viên vừa đặt cho nhóm sáu người. Chị trả lời yêu cầu đó giúp em, coi như bên Hội nhận đón nhóm này." | **Đặt tour (1)** → the request → **Xác nhận** → "Đã xác nhận". About 10 s later phone V shows "Confirmed", "See you at 09:30 on 12 Dec 2026. Meet at the market gate." Then ask where they would expect to hear about a new request, and open **Zalo (giả lập)** → "Zalo của Hội": "Yêu cầu tour mới: …" |
 
@@ -438,7 +438,7 @@ Thinking aloud is invited. Time is noted but not judged.
 | Scenario | Runs as committed? | Nearest runnable task and what it does not measure |
 |---|---|---|
 | S1 | Mostly | "Nearest" and the route depend on where the test is held; route observed, not measured |
-| S2 | Yes | The page says "not confirmed" for most data, so the task tests reading that honestly |
+| S2 | Yes | The page shows the confirmation badge and definite broth and fish-sauce lines, so the task tests reading them |
 | S3 | Visitor side yes; vendor side with prepared cards | Real vendors read cards for #1 and #3, not their own dishes; no dish options in the data |
 | S4 | Yes | Immediate recall only |
 | S5 | Mostly | Vendor page on a team phone with a PIN. **Does not validate** SMS delivery or cost, a registered number, a keypad phone, Zalo, or remembering to send in a real rush |
@@ -473,7 +473,7 @@ The committed measurement conditions are: "first-time users with their own phone
 
 | Session | Demo time | Why |
 |---|---|---|
-| Visitors and association | **Mon 30 Nov 2026, 10:40** | After the data's collection date (24 Nov 2026), so "details collected" and prices read as past. At 10:40 every one of the 27 places is "usually open now" (the latest opening is 10:30), so the answer is the dish, not the hour. 12 Dec 2026 is within 60 days, so S8 works. The first Home cards depend on the hour (lunch); the label on each is written down the day before |
+| Visitors and association | **Mon 30 Nov 2026, 10:40** | After the data's confirmation date (28 Nov 2026), so "confirmed 28 Nov 2026" reads as past. At 10:40 every one of the 27 places is "usually open now" (the latest opening is 10:30), so the answer is the dish, not the hour. 12 Dec 2026 is within 60 days, so S8 works. The first Home cards depend on the hour (lunch); the label on each is written down the day before |
 | Vendors | **Mon 30 Nov 2026, 07:40** | Matches the committed S5 text. The five vendor stalls (#3, #6, #8, #10, #11) are all "usually open" at 07:40; before any message the page reads "Thường mở giờ này · hôm nay chưa xác nhận" |
 | Staged status for E-S9 | 10:40, stall #6, "1" | Gives "Open · updated 10:40" on #6 against "Usually open now" on #1 |
 
@@ -487,7 +487,7 @@ Set in the back office: **Công cụ** → **Đồng hồ trình diễn (giờ V
 | V2 (team phone, optional second view) | Observer | Stall page open on the stall being changed, to time how long a change takes to reach a visitor |
 | P (team phone) | Vendor | `/vendor?stall=N`; PIN slip |
 | C1, C2 (team phones) | Vendor cards | C1: profile Vegetarian + allergy peanuts, Cards 1 and 2. C2: profile "bone broth" only, Card 3. English interface |
-| L (team laptop) | Moderator; association participant | `/admin`, signed in by the team (not by the participant); the account has one password; five wrong tries lock it for 15 minutes |
+| L (team laptop) | Moderator; association participant | `/admin`, signed in by the team (not by the participant); a staff account (hoi, lan, minh or thu; the page shows "Đang đăng nhập: …"); five wrong passwords lock an account for 15 minutes |
 | Staging phone (V or T1) | Team | Used to send the reports and tour requests staged before association sessions |
 
 The full setup taps are in `02-moderator-script.md` §1.3, §2.1 and §3.1.
@@ -533,7 +533,7 @@ Not given a user task (team decision); checked by tools and reported in one tabl
 | 1 | Open `https://streetbite.pages.dev` on one iPhone (Safari) and one Android (Chrome). Wait for "27 stalls · saved offline". Switch on airplane mode, reload: Home opens with its last data. Open a dish | | | ☐ |
 | 2 | Back office on L: sign in once (carefully; five wrong passwords lock the account for 15 minutes). **Công cụ**: reset, set the clock to 10:40 on 30 Nov 2026 and read the line "Đang đặt: …"; on a phone, a stall page shows the same time within about 10 s | | | ☐ |
 | 3 | Make PINs for stalls #3, #6, #8, #10 and #11 (stall row **Sửa** → **Mã PIN cho chủ quán** → **Tạo mã PIN mới**); write each on a slip. A new PIN signs that stall's vendor out. Sign phone P in once to check | | | ☐ |
-| 4 | **Check the data against this plan.** For each target dish in §5.1, open the dish page and write on the observer sheet: its fit label for a Vegetarian profile, its broth and fish-sauce lines, price line and confirmation line, and the Vietnamese text of Cards 1–3 on C1 and C2. Confirm the Home hero and "Good right now" show vegetarian dishes. If a dish was renamed or confirmed, update the sheet and, if needed, the plan | | | ☐ |
+| 4 | **Check the data against this plan.** For each target dish in §5.1, open the dish page and write on the observer sheet: its fit label for each profile used (Vegetarian, egg off, Mia), its broth and fish-sauce lines, price line and confirmation line, and the Vietnamese text of Cards 1–3 on C1 and C2. Compare with the table in §5.1. If a dish was renamed or its data changed, update the sheet and, if needed, the plan | | | ☐ |
 | 5 | Read the Guide and a stall page; tick which of the five S4 elements the app says (§5.3, S4) | | | ☐ |
 | 6 | Location check on each phone model: choosing "Nearest" or **Show walking route** asks for location; a refusal shows "Turn on location to see the walking route from where you are." and no line | | | ☐ |
 | 7 | Network check at the venue; a hotspot ready | | | ☐ |
