@@ -56,6 +56,20 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
   return await readJsonBody(res) as T;
 }
 
+/** Uploads one resized image (back office). Returns the address to store in the photo. Throws `ApiFailure`. */
+export async function uploadPhoto(kind: 'thumb' | 'large', image: Blob, width: number, height: number): Promise<{ id: string; url: string }> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/admin/photos?kind=${kind}&width=${width}&height=${height}`, {
+      method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'Content-Type': image.type }, body: image,
+    });
+  } catch {
+    throw new ApiFailure(0, 'network', 'The request did not reach the server.');
+  }
+  if (!res.ok) throw await failure(res);
+  return await readJsonBody(res) as { id: string; url: string };
+}
+
 /** The catalog snapshot, or 'unchanged' when the server's version still matches `etag`. Throws `ApiFailure`. */
 export async function fetchSnapshot(etag: string | null): Promise<{ snapshot: Snapshot; etag: string } | 'unchanged'> {
   const res = await send('GET', '/api/snapshot', etag === null ? {} : { 'If-None-Match': etag });

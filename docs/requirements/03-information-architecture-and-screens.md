@@ -185,7 +185,7 @@ Top to bottom:
 - Pending first. Each item: date, slot, group size, contact, diet note. Actions: Xác nhận / Từ chối.
 
 ### A4 Stall editor — FR-35, FR-43
-- Every stall field, the photo group ("Ảnh": the address of the picture, its source, the page it came from, the date, and whether it is a logo; a preview; emptying the address removes the photo; there is no upload), a map to set the position by tapping (the latitude and longitude fields stay editable), "Đang hiển thị cho khách", "Cho phép ảnh chủ quán", "Xác nhận hôm nay", **Lưu**.
+- Every stall field, the photo group ("Ảnh": the address of the picture, its source, the page it came from, the date, and whether it is a logo; a preview; emptying the address removes the photo; above them "Tải ảnh lên": pick or take a picture, or drop one, and it is shrunk, sent and the address, source ("Hội tải lên") and date are filled in, with a preview and the line "Bấm Lưu ở cuối trang để giữ ảnh này"; typing an address still works), a map to set the position by tapping (the latitude and longitude fields stay editable), "Đang hiển thị cho khách", "Cho phép ảnh chủ quán", "Xác nhận hôm nay", **Lưu**.
 - For an existing stall: its dishes with "Sửa" and "Thêm món", and **Tạo mã PIN mới**, which shows the PIN and the vendor link once.
 
 ### A5 Dish editor — FR-43

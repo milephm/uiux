@@ -21,6 +21,7 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 - The visitor app reads a snapshot from the server when it opens and every 10 seconds, keeps the last one for offline use and says "Offline · showing what we knew at …" when it is out of date.
 - Back-office sign-in for one shared account, `hoi` (FR-44). Five wrong passwords lock it for 15 minutes; a session lasts 12 hours.
 - Stall and dish editors with every field, the confirmation dates, "listed" and the map picker (FR-43). Approving a report means editing the data ("Sửa và duyệt").
+- Uploading a photo from the back office ("Tải ảnh lên" in the "Ảnh" group). The browser shrinks it to a thumb and a large image and the server keeps both in D1 (table `uploads`); moving them to R2 later only means a new `PhotoStore` in `app/server/photoStore.ts`.
 - A shared demo clock and "reset the demo data" in the back office, so the presentation can run at any hour.
 - 27 real places in Hà Nội as demo data (12 in the Old Quarter, 10 around Bách Khoa, 5 in other districts), with menus and prices from the shops' own pages, beFood and the press, and the line "Ingredients follow the usual recipe · not yet confirmed by this stall" on each stall and dish page.
 
@@ -60,7 +61,6 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 
 - Vendor-confirmed data for all 30 stalls. None of the demo dishes is confirmed by the stall (no `vendorConfirmedOn`), so the app never shows them as "Fits", only "Ask first". Confirming the ingredients with each vendor comes before any public launch.
 - Pronunciation audio (FR-25).
-- Uploading a photo from the back office. Today an editor types the address of a picture that is already online or among the app's own files.
 
 ## The redesign (24 Nov 2026)
 

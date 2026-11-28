@@ -97,6 +97,7 @@ const MAX_SOURCE = 80;
 /** A picture address: one of our own files under /photos/, or an https address. */
 function isPictureAddress(v: string): boolean {
   if (v.length === 0 || v.length > MAX_ADDRESS) return false;
+  if (/^\/api\/photos\/[a-f0-9]{32}$/.test(v)) return true;
   if (v.startsWith('/photos/')) return !v.includes('..') && !v.includes('\\');
   return isHttps(v);
 }

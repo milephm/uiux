@@ -125,7 +125,7 @@ StreetBite's own (`app/src/ui/`, and `app/src/screens/admin/` for the back offic
 | **VendorCard** | The card a vendor reads (V6, V7). Very large Vietnamese text, no photo, no decoration, a firm black frame; the warning is a solid red panel. **Its whole page is black on white in every mode**, dark included: it is read in daylight, and a white card on a dark page is hard on the eye. Rotates 180° on request. |
 | **StallMap** | The Leaflet map with numbered pins that carry the status icon. A walking route is a red line with a named dot where it starts ("You are here"; with no location there is no route) and a dashed line from the street to the stall's pin. |
 | **AdminShell** | The frame of the back office: a sidebar from 900px wide, a row of tabs below that. |
-| **PhotoFields** | The "Ảnh" group of the stall and dish editors. |
+| **PhotoFields** | The "Ảnh" group of the stall and dish editors: "Tải ảnh lên" (file input, camera on phones, or drop; shrunk in the browser to 240 px and 800 px, progress and result in a `role="status"` line, errors in `role="alert"`), then the typed address, source, page and date. |
 
 ## 6. Accessibility checklist
 
