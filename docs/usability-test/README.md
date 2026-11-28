@@ -1,35 +1,56 @@
-# Usability test: StreetBite prototype
+# Usability test: StreetBite MVP
 
 Everything needed to plan, run and report the team's formative usability test (HCI Lecture 12).
 
-**Where the prototype is now.** This kit is written against the prototype. Since 24 Nov 2026 `https://streetbite.pages.dev` serves the MVP, which has no visitor demo clock and no `/sim/vendor`. The prototype is at `https://cabdfc66.streetbite.pages.dev`: use that address wherever the kit says to open the app, or update the scripts for the MVP first (the demo clock and the reset are in the back office under **Công cụ**; vendor messages are sent from `/vendor` or `/admin/zalo`).
+**Where the kit stands.** This kit targets the MVP at `https://streetbite.pages.dev`, run on real devices. It has **not been run yet**: no dry run and no pilot. The first version of the kit (23 Nov 2026) was written for the prototype; `06-dry-run-report.md` is the expert review of that version and is kept as history. The prototype is still at `https://cabdfc66.streetbite.pages.dev` but this kit no longer fits it.
 
 | File | What it is for |
 |---|---|
-| `01-test-plan.md` | The plan, in the order of L12 s35: purpose, objectives and traceability to the committed targets, participants and ethics, method and validity threats, the per-scenario task plans, environment and the demo-clock settings, roles and schedule, measures and analysis, report contents |
-| `02-moderator-script.md` | Word-for-word scripts. Visitor session in English; vendor and association sessions in Vietnamese with English glosses. Each has the device setup taps, task wording, moderator notes and reset steps |
+| `01-test-plan.md` | The plan, in the order of L12 s35: purpose, objectives and traceability to the committed targets, participants and ethics, method and validity threats, the stalls and dishes used, the per-scenario task plans, environment, the shared demo clock, roles and schedule, measures and analysis, report contents |
+| `02-moderator-script.md` | Word-for-word scripts. Back-office setup first; then visitor session in English; vendor and association sessions in Vietnamese with English glosses. Each has the device setup taps, task wording, moderator notes and reset steps |
 | `03-forms.md` | Everything to print: consent forms (EN/VI), screening questions, observer data sheets, rating cards, SUS (EN/VI) with scoring, the vendor card-comprehension sheet, debrief notes |
 | `04-vendor-keyword-card.md` | The printable Vietnamese keyword card (1 / 2 / 3, replies, corrections with "Sửa: …") and the one-minute spoken explanation |
 | `05-report-template.md` | The report skeleton in the L12 s34 structure, with result tables, SUS formula, findings table and chart suggestions |
-| `06-dry-run-report.md` | Expert review done before the pilot (no participants): what passed, the app and test-material problems found, and the order to fix them in |
-| `results-template.csv` | One row per participant × task (98 rows, pre-filled with codes, order, demo clock, limits and targets). `position` counts rows within the session, so S6 and S3b are positions 7 and 8 here, although plan §5.1 numbers them as one block (7) |
+| `06-dry-run-report.md` | Expert review of the **prototype** version of the kit (history). The MVP kit has not been dry-run |
+| `results-template.csv` | One row per participant × task (101 rows, pre-filled with codes, order, demo clock, limits and targets). `position` counts rows within the session, so S6 and S3b are positions 7 and 8 here, although plan §5.2 numbers them as one block (7) |
 | `sus-template.csv` | One row per SUS respondent. The score formula is in `05-report-template.md` §3.4 |
 
 ## Order of use
 
 1. Read `01-test-plan.md`. Fill in the owners and dates in §6.6 and §7.4.
-2. Do the "Before the first session" checklist (plan §6.6).
+2. Do the "Before the first session" checklist (plan §6.6), above all item 4: write on the sheets what each target dish shows today.
 3. Print `03-forms.md` and `04-vendor-keyword-card.md`. Print the task cards from the read-aloud text in `02`.
 4. Run the pilots with `02`. Fix the wording in `02` and `03`.
-5. Run the sessions with `02` and `03`. Copy the sheets into the two CSV files the same day.
+5. Run the sessions with `02` and `03`, one session at a time. Copy the sheets into the two CSV files the same day.
 6. Analyse as in plan §8.3. Write the report from `05-report-template.md`.
+
+## Changes from the prototype version
+
+The first kit was written against the prototype, where everything ran on one phone. The MVP is three connected parts, so the kit changed as follows.
+
+| What changed | Why |
+|---|---|
+| Demo clock and data reset moved from the visitor's Settings to the back office (**Công cụ**: **Đồng hồ trình diễn (giờ Việt Nam)**, **Đặt lại dữ liệu mẫu**). The clock is shared by every device, and a reset also returns it to real time, so it is set after the reset | In the MVP the clock lives on the server. This also means only one session can run at a time, and visitor and vendor sessions (10:40 and 07:40) run on different mornings (plan §7.4) |
+| The vendor message simulator `/sim/vendor` is replaced by the real vendor page `/vendor?stall=N` on a second phone, with a 6-digit PIN made beforehand in the back office. `/admin/zalo` plays a vendor's Zalo message and shows "Zalo của Hội". A new exploratory task, E-PIN, watches the vendor sign in | The simulator is gone; vendors now sign in per stall. Phones update within about 10 seconds, so the observer can time how long a change takes to reach a visitor |
+| Association tasks run on a laptop already signed in to `/admin`, one session per laptop. The participant never types the password (five wrong tries lock the account for 15 minutes) | One shared account with a lock-out |
+| The 8 fictional stalls (s01–s08) are replaced by real places from the 27 demo places: **#1 Bún Chả Ta**, **#13 Phở Bò Cơm Rang Duy Nhất**, **#2 Cà Phê Giảng**, **#21 Min Cafe & Tea**, **#3 Bánh Cuốn Thanh Vân**, **#6 Bánh Mì Bami Bread**, **#7 Chè Hương Hải**, and the vendor stalls #3, #6, #8, #10, #11 | The old stalls no longer exist. Plan §5.1 lists each scenario and its stall and dish |
+| The vegetarian tasks work whether or not a dish is confirmed. The moderator writes the label each target dish shows the day before, and expects "Fits you" for a confirmed dish and "Ask first" otherwise. With today's data every vegetarian main reads "Ask first" (it "may contain fish sauce"), so S1 now tests reading that label, and S2 tests reading "not confirmed" honestly | The data say "Ingredients follow the usual recipe · not yet confirmed by this stall", and dishes are being marked confirmed |
+| S3 now builds the card for 2 portions of Bún nem chay Ta instead of "less chili, more herbs" | The demo dishes have no options such as less chili |
+| S1 and S6 expected answers changed (S1: Bún Chả Ta or Phở Bò Cơm Rang Duy Nhất; S6: Cà Phê Giảng or Min Cafe & Tea). The lunar-day note, the staged stall #5 and the 53-day stale stall are gone | The new places have no lunar dishes, no stall confirmed at the start, and every place was collected on 24 Nov 2026 |
+| Filters are used through the **Filters** button and its sheet (Open, My diet, Price of a dish, Kind of food, Distance, Order of the list); each active filter is a chip with a cross | The filter bar changed. The S1 tap target of 4 is now tight on the filter path |
+| The walking route always starts at the visitor's location; with location off it says "Turn on location to see the walking route from where you are." and draws nothing. The route is observed, not scored, and refusing location is a valid outcome | Routes are real now |
+| E-DQ and E-WARN use Bánh cuốn nhân thịt gà and Bún chả Ta. Whether the diet card asks one question or two depends on whether the dish is confirmed | Doc 04 §6; the old shellfish scenario no longer fits the data |
+| E-S10a–c rewritten: **Sửa và duyệt** opens the editor and changes what visitors see; **Từ chối** only marks the item and has **Hoàn tác**; the guide's phone shows "Confirmed" about 10 seconds after **Xác nhận**; the "Zalo của Hội" outbox is part of E-S10c. The old "Duyệt only marks it seen" debrief is gone | The MVP back office edits real data |
+| Consent text, ethics and the diet warning rewritten: the places are real but unconfirmed; typed requests are saved on the test server and cleared by the reset; location is the participant's choice | Different data and storage |
+| Hosting and build steps removed from the checklist; new checks for real devices (offline on iPhone and Android, location, venue network, PINs, admin sign-in) and a requirement to re-measure data use (the prototype's 260 kB figure no longer holds) | The app is already deployed |
+| Target values are unchanged | They are the committed Usability Requirements; no target referred to a prototype-only step |
 
 ## Team decisions
 
-All ten team decisions listed at the top of `01-test-plan.md` (demo times, S2 ↔ S3 counterbalancing, the S6 target dish, the reading of "diet filter" in S7, the success rules, median comparison of SUS and ratings, participant codes, the moderator as owner in the diet-question task, vendors typing their message, and the budget of 800,000 đ for the sessions and pilots) were confirmed by the product owner on 23 Nov 2026.
+The ten team decisions of version 1.0 of the plan were confirmed by the product owner on 23 Nov 2026. The new ones (demo date 30 Nov 2026, the stalls and dishes in plan §5.1, the schedule) are listed at the top of `01-test-plan.md` and still need to be confirmed.
 
 ## Three things that must be true before the first session
 
-1. **The production build is on a free HTTPS host, at the root path, with an SPA fallback** (Netlify or Cloudflare Pages). On one iPhone and one Android it reaches "Saved offline · 8 stalls ready without data" and opens again in airplane mode. Without this there is no S6 and no own-phone testing.
-2. **Every test phone passes the setup check at demo time 23 Nov 2026, 10:40** (or 07:40 for vendors). Stall #5 shows "Open · updated 10:40" after the simulator message, and `/dish/pho-chay` shows "today is one of them". The lunar note needs the browser's Chinese calendar.
-3. **The pilots have been run, and a second native Vietnamese speaker has read the vendor and association scripts, forms and keyword card.** The changes must be made before VIS1 and VEN1.
+1. **Real-device checks pass** (plan §6.6 items 1–7): on one iPhone and one Android the app reaches "27 stalls · saved offline" and opens again in airplane mode; the back office sets the clock and the phones follow within about 10 seconds; PINs are made for stalls #3, #6, #8, #10 and #11; the label of every target dish is written on the sheets.
+2. **The back-office password is held by one person**, who signs in on the laptop before each association session. Nobody guesses it.
+3. **The pilots have been run, and a second native Vietnamese speaker has read the vendor and association scripts, forms, keyword card and the Vietnamese text of the vendor page and back office.** The changes must be made before VIS1 and VEN1.

@@ -20,7 +20,7 @@ On the line "Nhắn đến", print the association's real number in the MVP. For
 | | |
 |---|---|
 | **BÁO CHO KHÁCH: QUÁN MỞ HAY HẾT** | |
-| Nhắn **một con số** (1, 2 hoặc 3) đến số máy: ______________ *(bản thử: soạn vào ô tin nhắn trên máy của nhóm, rồi bấm **Gửi**)* | |
+| Vào trang của quán (mã PIN do Hội cấp, **không in ở đây**), rồi nhắn **một con số** (1, 2 hoặc 3) vào ô tin nhắn và bấm **Gửi**. Số quán của cô: ______ *(trong buổi thử: trang này nằm trên máy của nhóm)* | |
 | **1** | **MỞ HÀNG** · đang bán |
 | **2** | **HẾT HÀNG** · đã hết |
 | **3** | **NGHỈ** · hôm nay không bán |
@@ -28,7 +28,7 @@ On the line "Nhắn đến", print the association's real number in the MVP. For
 
 *EN gloss (not printed):*
 - Title: "Tell customers: open or sold out".
-- "Send **one digit** (1, 2 or 3) to the number: ______ (test version: write it in the message box on the team's phone, then tap **Gửi**)".
+- "Sign in to your stall's page (the PIN comes from the association and is not printed here), then write **one digit** (1, 2 or 3) in the message box and tap **Gửi**. Your stall number: ______ (in the test, this page is on the team's phone)". In a real roll-out the card would say to send the digit to the association's number or Zalo; the MVP stands in a PIN page for that.
 - 1 = OPEN, selling now · 2 = SOLD OUT · 3 = CLOSED, not selling today.
 - "You get a reply straight away, for example: 'Recorded: SOLD OUT at 07:40. Sent by mistake? Send 1 to reopen.'"
 
@@ -66,7 +66,7 @@ Messages are matched in any letter case, with or without diacritics, and with st
 
 ## 2. The one-minute spoken explanation
 
-Read it word for word at a normal speaking pace; it takes about 60–70 seconds. In the test, the observer starts the learning clock at the first word (plan §5.2, TRN). Do not add examples or answer questions until the vendor has sent the first message.
+Read it word for word at a normal speaking pace; it takes about 60–70 seconds. In the test, the observer starts the learning clock at the first word (plan §5.3, TRN). Do not add examples or answer questions until the vendor has sent the first message.
 
 The script uses **cô** and **cháu**. Change them to fit the vendor's age and sex (see `02-moderator-script.md` §2).
 
@@ -98,13 +98,13 @@ The script uses **cô** and **cháu**. Change them to fit the vendor's age and s
 
 *EN: It's all written on this card.*
 
-*Moderator note:* Hand over the card front up at this point (`02-moderator-script.md` §2.5).
+*Moderator note:* Hand over the card front up at this point (`02-moderator-script.md` §2.6).
 
 ## 3. Consistency check (done when this card was written)
 
 | Card or explanation says | Source | Matches the app? |
 |---|---|---|
-| 1 = MỞ HÀNG, 2 = HẾT HÀNG, 3 = NGHỈ | doc 04 §4; simulator captions "Mở hàng", "Hết hàng", "Nghỉ" | Yes |
+| 1 = MỞ HÀNG, 2 = HẾT HÀNG, 3 = NGHỈ | doc 04 §4; the vendor page's quick keys 1 · 2 · 3 are captioned "Mở hàng", "Hết hàng", "Nghỉ" | Yes |
 | Words mở / hết / nghỉ, with or without accents | doc 04 §4 normalisation | Yes (other accepted words are not printed, to keep the card short) |
 | Spoken "nhắn số một / số hai / số ba" | doc 04 §4 | Yes: "một", "số 1", "nhắn số một" and the like are accepted |
 | Example reply "Đã ghi: HẾT HÀNG lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại." | doc 04 §4 | Yes |

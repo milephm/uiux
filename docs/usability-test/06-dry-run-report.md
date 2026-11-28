@@ -1,5 +1,7 @@
 # Dry-run report: what to fix before the pilot
 
+> **Note (28 Nov 2026): this report is history.** It reviews the first version of the test kit against the **prototype** (the 8 fictional stalls, the visitor demo clock and `/sim/vendor`), as it stood on 23 Nov 2026. The kit was then rewritten for the MVP at `https://streetbite.pages.dev` (see "Changes from the prototype version" in `README.md`). **The MVP kit has not been dry-run yet**, and it has not been piloted. Findings below that name the simulator, the visitor demo clock, the seed stalls (#1–#8 of the prototype) or the prototype's hosting no longer apply; the Vietnamese-wording findings may still apply to the parts of the kit that were kept (the keyword card and the consent forms). Do not read this report as evidence about the MVP kit.
+
 23 Nov 2026 · production build served the way Cloudflare Pages serves it (`wrangler pages dev`)
 
 ## 1. What this report is

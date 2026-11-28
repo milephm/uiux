@@ -8,13 +8,13 @@ How to fill it in:
 - `[…]` marks a gap to fill.
 - Tables are shaped for the data in `results-template.csv` and `sus-template.csv`.
 - Delete these instructions before submitting.
-- Lecture 5 (L05 s25) names ISO/IEC 25062 (Common Industry Format) for evaluation reports of a completed implementation. This report is for a prototype and follows L12 s34. It does not claim CIF conformance.
+- Lecture 5 (L05 s25) names ISO/IEC 25062 (Common Industry Format) for evaluation reports of a completed implementation. This report is for the MVP and follows L12 s34. It does not claim CIF conformance.
 
 ---
 
 ## Cover page
 
-**Usability Testing Report: StreetBite prototype**
+**Usability Testing Report: StreetBite MVP**
 Street-food companion app for international visitors and family-run vendors
 
 | | |
@@ -26,7 +26,7 @@ Street-food companion app for international visitors and family-run vendors
 | Session team | Moderators: [names] · Observers: [names] |
 | Test dates | [__/__ – __/__/2026] |
 | Report date | [__/__/2026] |
-| Prototype version | [git commit or build date], hosted at [URL] |
+| App version | [git commit or build date], tested at `https://streetbite.pages.dev` |
 
 ---
 
@@ -34,27 +34,27 @@ Street-food companion app for international visitors and family-run vendors
 
 ### 1.1 The user interface tested
 
-StreetBite is an installable mobile web app in English and Vietnamese. It runs entirely on the phone, with seeded data for 8 fictional stalls of a street-food district. The tested prototype has three parts:
+StreetBite is an installable mobile web app in English and Vietnamese. It runs on the visitor's phone and talks to one server, with 27 real places in Hà Nội (12 in the Old Quarter, 10 around Bách Khoa, 5 in other districts) whose ingredients follow the usual recipe and are not yet confirmed by the stalls. The tested MVP has three parts:
 
 - **Visitor app.**
   - A **Safety Profile** (diet presets Vegetarian / Vegan / No pork, things to avoid, allergies).
-  - **Home** and **Explore**: search, the chips **Open now**, **Fits my diet** and **Under 50k**, a list and a map.
-  - **Stall pages** with an honest status line ("Open · updated 07:40", "Usually open now · not confirmed today"), the usual pattern and busy hours.
+  - **Home** and **Explore**: search, the **Filters** button and sheet (Open, My diet, Price of a dish, Kind of food, Distance, Order of the list) with a chip and a cross for each active filter, a list and a map.
+  - **Stall pages** with a walking route from the visitor's location and an honest status line ("Open · updated 07:40", "Usually open now · not confirmed today"), the usual pattern and busy hours.
   - **Dish pages** with a fit label (**Fits you** / **Ask first** / **Not for you**) and its reason, broth and fish-sauce lines, allergens, price with confirmation date, and the "Confirmed by vendor · verified by association" badge.
   - An **order** and a full-screen Vietnamese **"show to vendor" card** with a **Flip 180°** button.
-  - A **diet question card** ("Question 1 of 2") the vendor answers by tapping Có / Không or Được / Không được.
+  - A **diet question card** (one or two questions) the vendor answers by tapping Có / Không or Được / Không được.
   - An **"Add this dish anyway?"** warning, a **Guide** to the stall routine, and a **walking food tour** request form with request status.
-  - Offline use after the first visit.
-- **Vendor message simulator** (Vietnamese). It stands in for one-digit SMS: 1 = open, 2 = sold out, 3 = closed, and "Sửa: …" for corrections. Each message gets a confirmation reply.
-- **Association back office** (Vietnamese): stall overview with stale-data flag "Cần kiểm tra", a corrections queue (**Duyệt** / **Từ chối**), and tour requests (**Xác nhận** / **Từ chối**).
+  - Offline use with the last data after the first visit.
+- **Vendor page** (Vietnamese, `/vendor`): sign in with the stall number and a 6-digit PIN, then keys or a short message: 1 = open, 2 = sold out, 3 = closed, and "Sửa: …" for corrections. Each message gets a confirmation reply, and visitors' phones update within about 10 seconds. It stands in for one-digit SMS.
+- **Association back office** (Vietnamese, `/admin`): stall overview with the data-freshness flag "Cần kiểm tra", stall and dish editors, a corrections queue (**Sửa và duyệt** / **Từ chối**), tour requests (**Xác nhận** / **Từ chối**), a simulated Zalo page, and the shared demo clock and reset (**Công cụ**).
 
-There is no backend. A vendor message or an association decision is visible only on the same device.
+Vendor messages, association decisions and tour requests travel between devices through the server. Zalo is simulated; there is no real SMS.
 
-[Insert 3–4 screenshots: Home with chips, dish page, vendor card, simulator.]
+[Insert 3–4 screenshots: Home with the Filters sheet, dish page, vendor card, vendor page.]
 
 ### 1.2 Test goals
 
-A formative evaluation (L12 s27) of the prototype against the team's committed *Usability Requirements Document* (15 Nov 2026). It covers:
+A formative evaluation (L12 s27) of the MVP against the team's committed *Usability Requirements Document* (15 Nov 2026). It covers:
 
 - scenarios S1–S8 and their target values;
 - the vendor keyword-card training scenario;
@@ -67,14 +67,14 @@ The test questions are Q1–Q10 in `01-test-plan.md` §2.
 
 - **Method:** performance measurement (first attempt, timed, no prompting), a 1–5 rating after each task, the SUS (visitors), and a short retrospective interview (L12 s23, s24, s25).
 - **Participants:** [6] international visitors, [3] stall vendors, [1–2] association / guide participants ([real / proxy]). Each session had a moderator and an observer.
-- **Setting:** [pavement café terrace beside stalls / indoor fallback for __ sessions], mornings, [own phones for __ of 6 visitors]. Demo clock fixed at Mon 23 Nov 2026 10:40 (visitors, association) and 07:40 (vendors).
-- **Limits:** fictional stalls; simulated vendor channel (Wizard-of-Oz-style stand-in, L09 s22); staging on one device; small sample. All results are **indicative**.
+- **Setting:** [pavement café terrace beside stalls / indoor fallback for __ sessions], mornings, [own phones for __ of 6 visitors]. Shared demo clock set in the back office to Mon 30 Nov 2026 10:40 (visitors, association) and 07:40 (vendors); one session at a time.
+- **Limits:** ingredients not confirmed by the stalls, so most dishes read "Ask first"; a PIN page stands in for a registered phone number, and Zalo is simulated; venue network and public map and routing services; small sample. All results are **indicative**.
 
 ---
 
 ## 2. Test plans (about 1 page per scenario)
 
-The plans used are `01-test-plan.md` §5.2 (T0, S1, S2, S3/S3b/S3c, S4, S5, S6, S7v/S7n, S8, TRN) and §5.3 (exploratory). Paste each block here as run, one page per scenario, and add the deviations below.
+The plans used are `01-test-plan.md` §5.3 (T0, S1, S2, S3/S3b/S3c, S4, S5, S6, S7v/S7n, S8, TRN, E-PIN) and §5.4 (exploratory). Paste each block here as run, one page per scenario, and add the deviations below.
 
 | Scenario | Deviation from the plan | Sessions affected | Effect on the result |
 |---|---|---|---|
@@ -148,7 +148,7 @@ Explanation: [2–4 sentences per figure: what the chart shows, which targets we
 | S3c all cards | 9 showings | | | | | | ≥ 90%; 0 critical errors | 9 of 9; 0 | |
 | TRN keyword card | | (first message correct: __) | | | learning: | | ≥ 95% correct after one reading; ≤ 2 min; ≥ 4/5 | 3 of 3; ≤ 120; ≥ 4 | |
 | S7n wrong status | | | | | | | ≥ 90% corrected; ≤ 20 s; ≥ 4/5 | 3 of 3; ≤ 20; ≥ 4 | |
-| S5 sold out | | (reply understood: __) | | | | ("no extra work":) | ≥ 95% messages accepted; ≤ 10 s; ≥ 4/5 | all messages (__ of __); ≤ 10; ≥ 4 | indicative: simulated channel |
+| S5 sold out | | (reply understood: __) | | | | ("no extra work":) | ≥ 95% messages accepted; ≤ 10 s; ≥ 4/5 | all messages (__ of __); ≤ 10; ≥ 4 | indicative: PIN page, not SMS |
 
 **Card elements (Card 1):**
 
@@ -165,7 +165,7 @@ Explanation: [2–4 sentences per figure: what the chart shows, which targets we
 - **Figure 4:** a 3 × 3 grid (vendors × cards), each cell understood / not understood. A table-chart works here.
 - **Figure 5:** the S5 and S7n times of each vendor against the 10 s and 20 s lines.
 
-Explanation: [what vendors understood at first showing, what they missed, and how the simulator stand-in limits the S5 result.]
+Explanation: [what vendors understood at first showing, what they missed, and how the PIN page and the touchscreen team phone limit the S5 result.]
 
 ### 3.4 Satisfaction: SUS
 
@@ -219,8 +219,8 @@ Target: "0 critical errors (wrong diet shown)", extended in the plan to any mome
 | E-S9 Honest status | [__ of 6 understood "Usually open now · not confirmed today" as not a promise; …] | |
 | E-DQ Two-question diet card | [noticed "Question 2 of 2": __ of 6; outcome understood: __ of 6; …] | |
 | E-WARN Add warning | [Cancel __ / Add anyway __; read the reason: __; …] | |
-| E-S10a Stale stall | | |
-| E-S10b Correction | [expected the price to change after **Duyệt**: yes / no] | |
+| E-S10a Data checks | | |
+| E-S10b Correction | [expected visitors to see the new price after **Sửa và duyệt**: yes / no; update delay on the visitor phone: __ s] | |
 | E-S10c Tour request | | |
 | T0 Safety Profile | [time, taps, preset chosen] | |
 | S1 way-finding follow-up | | |
@@ -229,9 +229,9 @@ Target: "0 critical errors (wrong diet shown)", extended in the plan to any mome
 
 | Committed target | How checked | Result at the time of the report |
 |---|---|---|
-| Data use ≤ 2 MB per online session | Production build size; network panel on the hosted URL | [__ kB; the last build measured about 260 kB first load] |
+| Data use ≤ 2 MB per online session | Network panel on `https://streetbite.pages.dev` with the cache cleared | [__ kB, with what was counted (photos on demand, map tiles); re-measure on the deployed MVP, the prototype's 260 kB figure does not apply] |
 | Text contrast ≥ 4.5:1 | `npm run e2e` (axe WCAG 2 A/AA, sun mode) | [pass / fail, date] |
-| Touch targets ≥ 44 × 44 px | `npm run e2e`: height ≥ 44 px on 6 screens, English and Vietnamese | [pass / fail]; width not checked; simulator and back office not covered |
+| Touch targets ≥ 44 × 44 px | `npm run e2e`: height ≥ 44 px on 6 screens, English and Vietnamese | [pass / fail]; width not checked; say whether the vendor page and back office were covered |
 | Adjustable text size | Settings → Text size | Present |
 
 ---
@@ -264,12 +264,12 @@ Includes every severity 3–4 finding and every finding linked to a critical err
 The committed doc calls every target a "provisional requirement, subject to further negotiation after usability testing of the prototype". Prompts:
 
 - Which targets were met on this small sample, and which should stay as they are?
-- Which were missed because of the design, and which because the target or the measurement was unrealistic? Use S5 "no app" and the simulator, and S4 "can name the main steps", as examples.
+- Which were missed because of the design, and which because the target or the measurement was unrealistic? Use S5 "no app" and the PIN page, and S4 "can name the main steps", as examples.
 - Which targets should be re-worded for the next test? For example: count-based targets for small samples; S7's "diet filter"; S3's "saved dish".
 
 ### 4.4 What this test does not show
 
-Real SMS or Zalo delivery and cost; vendors' behaviour over weeks; trust in real (not fictional) data; crowding effects (X2); the 22 stalls not in the seed data; statistical generalisation beyond [6 / 3 / 1–2] participants.
+Real SMS or Zalo delivery and cost; vendors' behaviour over weeks; whether stalls will confirm their ingredients; crowding effects (X2); places and stalls that are not in the 27; statistical generalisation beyond [6 / 3 / 1–2] participants.
 
 ### 4.5 Answers to the client's open questions (doc 01 §10)
 
@@ -284,7 +284,7 @@ Real SMS or Zalo delivery and cost; vendors' behaviour over weeks; trust in real
 
 ### 4.6 Next steps
 
-[e.g. fix F1–F3, re-test S1 and S3 with 3 new visitors; connect a real SMS gateway before re-testing S5.]
+[e.g. fix F1–F3, re-test S1 and S3 with 3 new visitors; connect a real SMS or Zalo gateway before re-testing S5.]
 
 ---
 
