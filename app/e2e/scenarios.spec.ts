@@ -443,7 +443,16 @@ for (const lang of ['en', 'vi'] as const) {
         await page.setViewportSize({ width: 390, height: 520 }); // short enough that the real page must scroll
         await page.goto(path);
         await expect(page.locator('main')).toBeVisible();
-        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await page.waitForLoadState('networkidle');
+        // Scroll to the end until the page stops growing (photos and late content can add height after the first scroll).
+        await page.evaluate(async () => {
+          let last = -1;
+          for (let i = 0; i < 20 && document.documentElement.scrollHeight !== last; i++) {
+            last = document.documentElement.scrollHeight;
+            window.scrollTo(0, last);
+            await new Promise((r) => setTimeout(r, 50));
+          }
+        });
         const m = await page.evaluate(() => {
           const controls = [...document.querySelectorAll('main button, main a, main input, main select')]
             .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')
