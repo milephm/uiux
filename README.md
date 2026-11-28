@@ -9,7 +9,7 @@ The `main` branch is the **MVP** built for the course project presentation. Unli
 - **The district food association** signs in to the back office at `/admin` (Vietnamese only) with a personal account. Staff edit stalls and dishes, approve or reject reports, confirm tour requests, hand out vendor PINs, set a shared demo clock and reset the demo data.
 - **Zalo is simulated.** `/admin/zalo` plays a vendor's Zalo message and shows the messages the service would send to the association's Zalo account, such as a new tour request. There is no real Zalo connection.
 
-The demo data is 27 real places in Hà Nội: 12 in the Old Quarter, 10 around Bách Khoa (Hanoi University of Science and Technology) and 5 in other districts. Their names, addresses, hours, dishes and prices come from the shops' own pages, beFood and the press (`docs/demo-data/`); ingredients follow the usual recipe of each dish, and every stall and dish page whose data the stall has not confirmed says "Ingredients follow the usual recipe · not yet confirmed by this stall". For the course project the 27 places are treated as having opted in and given permission for their photos. The tests use 8 fictional stalls instead.
+The demo data is 27 real places in Hà Nội: 12 in the Old Quarter, 10 around Bách Khoa (Hanoi University of Science and Technology) and 5 in other districts. Their names, addresses, hours, dishes and prices come from the shops' own pages, beFood and the press (`docs/demo-data/`); ingredients come from the shop's own description and published recipes, and every dish is marked confirmed (28 Nov 2026). A dish without confirmation would say "Ingredients follow the usual recipe · not yet confirmed by this stall". For the course project the 27 places are treated as having opted in and given permission for their photos. The tests use 8 fictional stalls instead.
 
 The MVP runs at `https://streetbite.pages.dev` (since 24 Nov 2026). The prototype it replaced is still reachable at `https://cabdfc66.streetbite.pages.dev` and as git tag `prototype-v1`; the usability-test kit in `docs/usability-test/` now targets the MVP and has not been run yet.
 
@@ -103,7 +103,7 @@ Until 24 Nov 2026 `https://streetbite.pages.dev` served the prototype and the MV
 - The prototype is still at `https://cabdfc66.streetbite.pages.dev` (its original deployment) and in git as the tag `prototype-v1`.
 - The usability-test kit (`docs/usability-test/`) was first written against the prototype and has been rewritten for the MVP: it uses the shared demo clock and the reset in the back office's **Công cụ**, the vendor page `/vendor` with a PIN, and `/admin/zalo`. It has not been dry-run or run with participants yet; `docs/usability-test/README.md` lists what changed.
 
-For the course project the stalls are treated as having opted in (FR-35). What is still left before a public launch is each vendor confirming the ingredients of their dishes (recorded per dish in the back office); see `docs/roadmap.md`.
+For the course project the stalls are treated as having opted in (FR-35). The demo dishes are marked confirmed on 28 Nov 2026, with ingredients from the shops' descriptions and published recipes (`docs/demo-data/recipes.json`); before a public launch each vendor would confirm them in person. See `docs/roadmap.md`.
 
 ## Photos
 
