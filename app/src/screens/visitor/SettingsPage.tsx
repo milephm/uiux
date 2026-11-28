@@ -12,6 +12,7 @@ import { RadioPill } from '../../ui/RadioPill';
 import { Button } from '../../ui/Button';
 import { formatDate } from '../../ui/format';
 import { ScreenHeader } from '../../ui/ScreenHeader';
+import { OfflineMap } from '../../ui/OfflineMap';
 import { Sheet } from '../../ui/Sheet';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ButtonLink } from '../../ui/ButtonLink';
@@ -79,6 +80,8 @@ export default function SettingsPage() {
         <p>{tr(offlineReady ? 'settings.offlineLine' : 'settings.offlineNotReady', { n: stalls.length })}</p>
         <p className="text-sm text-muted-foreground">{tr('settings.dataDate', { date: formatDate(lang, dataDate) })}</p>
       </section>
+
+      <OfflineMap />
 
       <section aria-labelledby="about-title">
         <h2 id="about-title" className="mb-2 text-lg leading-6 font-extrabold tracking-tight">{tr('about.title')}</h2>

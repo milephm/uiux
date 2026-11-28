@@ -9,7 +9,7 @@ Version 0.4 · 2026-11-28. Version 0.2 (22 Nov 2026) planned phases 3–5 after 
 | **2. Usability test** | Test protocol for S1–S10 against the targets in the Usability Requirements Document; 5 visitors, 2 vendors, 1 association member; findings and a fix list | Kit written for the MVP in `usability-test/` (rewritten 28 Nov 2026; plans 6 visitors, 3 vendors and 1–2 association participants); not yet dry-run or run |
 | **3. MVP backend** | Shared database and API; association sign-in; data editing (FR-43, FR-44) | Done in the MVP (see below) |
 | **4. Real vendor channel** | Vendors report from their own phone (FR-34); tour requests reach the association's Zalo (FR-45) | Partly done, partly mocked (see below) |
-| **5. District rollout** | All 30 stalls with vendor-confirmed data and opt-in (FR-35); offline map and routes (FR-24); pronunciation audio (FR-25, done) | Mostly left (see below) |
+| **5. District rollout** | All 30 stalls with vendor-confirmed data and opt-in (FR-35); offline map and routes (FR-24, done); pronunciation audio (FR-25, done) | Mostly done (see below) |
 
 The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It runs on Cloudflare Pages with a D1 database at `https://streetbite.pages.dev`.
 
@@ -50,14 +50,12 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 
 **Done**
 
-- A real map (Leaflet on OpenStreetMap tiles) on Explore and the stall page, with keyboard-usable pins, and a walking route from a public routing server. The route always starts where the visitor is; it is drawn by itself when the browser already allows location, otherwise on request. With location off there is no route.
+- A real map (Leaflet; our vector tiles of Hà Nội, OpenStreetMap tiles outside them) on Explore and the stall page, with keyboard-usable pins, and a walking route from a public routing server. The route always starts where the visitor is; it is drawn by itself when the browser already allows location, otherwise on request. With location off there is no route.
+- Offline map (FR-24): our own vector map of the area (`docs/map-data.md`, about 8 MB), saved once on request from Settings or Explore → Map and read from the phone afterwards; the last route to each stall is kept. Outside the area the map uses OpenStreetMap tiles when online.
 - Opt-in workflow (FR-35), simple: `/vendor/register` collects the request, the back office approves (an unlisted stall is created for the association to complete) or rejects it. Follow-up calls and paperwork are not tracked.
 - Opt-in (FR-35) and permission for the photos: for the course project the 27 places are treated as having opted in and allowed their photos from beFood and their own websites (`docs/demo-data/README.md`, "Photos").
 
-**Partly done**
-
-- Pronunciation audio (FR-25): done. A "Listen" button on the dish page and the order page plays the Vietnamese name with Google Translate's text-to-speech, through our own `/api/say` proxy (cached, rate limited); offline it uses the sounds already played, then the phone's own Vietnamese voice.
-- Offline map (FR-24): the phone keeps the tiles it has shown and the last route to each stall. Tiles are never fetched in advance, because OpenStreetMap's tile policy forbids it, so a fully offline map needs our own tile server or a bundled map of the district.
+- Pronunciation audio (FR-25): a "Listen" button on the dish page and the order page plays the Vietnamese name with Google Translate's text-to-speech, through our own `/api/say` proxy (cached, rate limited); offline it uses the sounds already played, then the phone's own Vietnamese voice.
 
 **Left**
 
@@ -76,7 +74,8 @@ The interface was rebuilt on Tailwind CSS and shadcn/ui as a photo-first food-or
 ## Known limits
 
 - Lunar 1st/15th days come from the browser's built-in Chinese calendar, which can be a day off when a new moon falls near midnight (it places Tết 2027 on 7 Feb instead of 6 Feb). A table of dates checked by the association would fix it.
-- The tile and routing servers are public services for light use and outside our control. If either is down, the app falls back to pins on a plain background and a straight-line distance.
+- The routing server is a public service for light use and outside our control. If it is down, the app falls back to a straight-line distance. Only the last route to each stall is kept offline.
+- The offline map covers the box in `docs/map-data.md` only. Outside it, and while the map is not saved and the phone is offline, the map needs OpenStreetMap's tile server; if that is unreachable the map shows pins on a plain background. A new map build is a new download: phones keep the old copy until the visitor removes it and saves again.
 
 ## Client decisions still needed
 

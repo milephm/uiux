@@ -22,7 +22,7 @@ Requirements are in `docs/requirements/`, the MVP design in `docs/superpowers/sp
 - The business rules in `app/src/domain/` (diet fit, opening status, the vendor message parser, booking checks, Vietnam time) are shared by the app and the server.
 - The interface is styled with Tailwind CSS. The base components are shadcn/ui (on Radix), kept in the repository in `app/src/components/ui/`; StreetBite's own components are in `app/src/ui/`. Every colour, for light, dark and sun mode, is a variable in `app/src/styles/theme.css`. See `docs/requirements/05-design-system.md`.
 - Photos of dishes and stalls are files in `app/public/photos/`, two sizes each. The small ones travel with the app for offline use; a large one is fetched when its page is opened.
-- The map uses Leaflet with OpenStreetMap tiles; walking routes come from the public OSRM server at `routing.openstreetmap.de`. Both are outside services, used only when a map or a route is shown.
+- The map is Leaflet drawing our own vector map of Hà Nội: `app/public/map/hanoi.pmtiles`, a PMTiles file of about 8 MB cut from a Protomaps build by `npm run map:build` (`docs/map-data.md`). A visitor can save it on the phone once (Settings, or Explore → Map; it is never downloaded unasked) and the map then works offline; unsaved, tiles stream from the same file with HTTP range requests. Outside that area the map uses OpenStreetMap tiles when online. Walking routes come from the public OSRM server at `routing.openstreetmap.de`, used only when a route is shown.
 - The "Listen" button plays a Vietnamese name with Google Translate's text-to-speech. The phone never talks to Google: it asks our `/api/say` (`app/server/routes/say.ts`), which checks and rate-limits the text, fetches the sound once, and keeps it in the Cloudflare cache; the service worker keeps the sounds a visitor has played. Only the phrase is sent. Offline, the phone's own Vietnamese voice is the fallback.
 
 ## Run it on your computer
@@ -104,6 +104,11 @@ Until 24 Nov 2026 `https://streetbite.pages.dev` served the prototype and the MV
 - The usability-test kit (`docs/usability-test/`) was first written against the prototype and has been rewritten for the MVP: it uses the shared demo clock and the reset in the back office's **Công cụ**, the vendor page `/vendor` with a PIN, and `/admin/zalo`. It has not been dry-run or run with participants yet; `docs/usability-test/README.md` lists what changed.
 
 For the course project the stalls are treated as having opted in (FR-35). The demo dishes are marked confirmed on 28 Nov 2026, with ingredients from the shops' descriptions and published recipes (`docs/demo-data/recipes.json`); before a public launch each vendor would confirm them in person. See `docs/roadmap.md`.
+
+## Known limits
+
+- The offline map covers only the box in `docs/map-data.md`. Outside it, or before the map is saved, the map needs OpenStreetMap's tile server; the routing server is a public service too. Only the last route to each stall is kept offline. More in `docs/roadmap.md`.
+- The map file is not part of the app's own offline copy and is never downloaded unasked; the map code itself (Leaflet and `protomaps-leaflet`, about 280 kB) is part of it.
 
 ## Photos
 

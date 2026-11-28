@@ -322,7 +322,7 @@ test.describe('the fair order', () => {
   });
 });
 
-test('map tiles are kept in their own cache, not in the one for photos from other sites', async ({ page }) => {
+test('raster tiles (used outside our own map of Hà Nội) are kept in their own cache, not in the one for photos from other sites', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Skip for now' }).click();
   await page.evaluate(async () => {
@@ -334,6 +334,8 @@ test('map tiles are kept in their own cache, not in the one for photos from othe
   await page.goto('/explore');
   await page.getByRole('tab', { name: 'Map' }).click();
   await expect(page.locator('.leaflet-container')).toBeVisible();
+  // The map of Hà Nội is our own vector file, so a raster tile is only asked for outside it (a tile far to the east here).
+  await page.evaluate(() => fetch('https://tile.openstreetmap.org/12/2600/1800.png', { mode: 'no-cors' }).then(() => undefined));
   const hosts = (name: string) => page.evaluate(async (cacheName) => {
     if (!(await caches.has(cacheName))) return [];
     return (await (await caches.open(cacheName)).keys()).map((r) => new URL(r.url).hostname);

@@ -13,6 +13,7 @@ import { Button } from '../../ui/Button';
 import { DishCard } from '../../ui/DishCard';
 import { FilterBar } from '../../ui/FilterBar';
 import { LazyStallMap } from '../../ui/LazyStallMap';
+import { OfflineMap } from '../../ui/OfflineMap';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { StaleLine } from '../../ui/StaleLine';
 import { StallGroups } from '../../ui/StallGroups';
@@ -124,6 +125,7 @@ export default function Explore() {
             <p className={HINT}>{tr('explore.mapHint')}</p>
             {!online && <p className={HINT} role="status">{tr('map.offline')}</p>}
             <LazyStallMap stalls={pins} selectedId={selectedId} onSelect={setSelectedId} />
+            <OfflineMap compact />
             {pins.length === 0 && <NoStalls clear={clear} />}
             {selected && <StallRow stall={selected} />}
           </div>

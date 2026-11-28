@@ -16,7 +16,8 @@
     "photos:fixtures": "node scripts/make-fixture-photos.ts",
     "photos:manifest": "node scripts/fetch-photos.ts manifest",
     "photos:fetch": "node scripts/fetch-photos.ts",
-    "admin:password": "node scripts/set-admin-password.ts"
+    "admin:password": "node scripts/set-admin-password.ts",
+    "map:build": "node scripts/build-map.ts"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.0",
@@ -25,6 +26,8 @@
     "hono": "^4.13.21",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.77.0",
+    "pmtiles": "^3.2.1",
+    "protomaps-leaflet": "^5.1.0",
     "radix-ui": "^1.8.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
