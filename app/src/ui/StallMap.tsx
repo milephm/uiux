@@ -2,15 +2,31 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { leafletLayer } from 'protomaps-leaflet';
 import type { LatLng } from '../domain/geo';
 import type { Stall } from '../domain/types';
 import { useT } from '../i18n';
+import { mapArchive, resetMapArchive } from '../map/archive';
+import { mapFlavor, tileTouchesBox } from '../map/tiles';
+import type { GeoBox } from '../map/tiles';
+import { useSettings } from '../state/stores';
+import { useResolvedDark } from '../state/useAppearance';
 import { useStallPins } from './stallPins';
 import { STATUS_LOOK } from './statusLook';
 import './StallMap.css';
 
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const ATTRIBUTION = '<a href="https://protomaps.com">Protomaps</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+/** OpenStreetMap's raster tiles, only where `box` (the area of our own map) does not reach: a tile that overlaps the box is left to the vector layer. */
+function rasterOutside(box: GeoBox | null): L.TileLayer {
+  const layer = L.tileLayer(TILES, { crossOrigin: 'anonymous', attribution: ATTRIBUTION, maxZoom: 19 }) as L.TileLayer & { _isValidTile: (c: L.Coords) => boolean };
+  if (box) {
+    const valid = layer._isValidTile.bind(layer);
+    layer._isValidTile = (c) => valid(c) && !tileTouchesBox(c.z, c.x, c.y, box);
+  }
+  return layer;
+}
 /** The north end of Hoàn Kiếm Lake: where the map looks when it has nothing to show. */
 const DEFAULT_CENTER: L.LatLngTuple = [21.0318, 105.8523];
 const PIN_SIZE = 44;
@@ -41,11 +57,36 @@ export default function StallMap({ stalls, selectedId, onSelect, route, routeSta
   useEffect(() => {
     if (!box.current) return;
     const m = L.map(box.current, { center: start, zoom: 17 });
-    L.tileLayer(TILES, { crossOrigin: 'anonymous', attribution: ATTRIBUTION, maxZoom: 19 }).addTo(m);
     m.on('click', (e: L.LeafletMouseEvent) => { onPick.current?.({ lat: e.latlng.lat, lng: e.latlng.lng }); });
     setMap(m);
     return () => { m.remove(); setMap(null); };
   }, [start]);
+
+  // Our own vector map of Hà Nội (saved on the phone, or streamed from our server); OpenStreetMap's raster tiles outside it.
+  // Without our map (offline and not saved, or no file) the raster tiles cover everything, as before.
+  const flavor = mapFlavor(useResolvedDark(), useSettings((s) => s.sunMode));
+  useEffect(() => {
+    if (!map) return;
+    let gone = false;
+    const layers: L.Layer[] = [];
+    const archive = mapArchive();
+    archive.getHeader().then((h) => {
+      if (gone) return;
+      const box = { minLon: h.minLon, minLat: h.minLat, maxLon: h.maxLon, maxLat: h.maxLat };
+      layers.push(
+        rasterOutside(box).addTo(map),
+        leafletLayer({
+          url: archive, flavor, attribution: ATTRIBUTION, maxDataZoom: h.maxZoom, maxZoom: 19,
+          bounds: [[box.minLat, box.minLon], [box.maxLat, box.maxLon]],
+        }).addTo(map),
+      );
+    }, () => {
+      // Offline and not saved, or the file is missing: read the header again next time.
+      resetMapArchive();
+      if (!gone) layers.push(rasterOutside(null).addTo(map));
+    });
+    return () => { gone = true; for (const layer of layers) layer.remove(); };
+  }, [map, flavor]);
 
   // The stalls' places, as a value that changes only when a stall or its place does (callers pass new arrays freely).
   const geoKey = stalls.map((s) => `${s.id}@${String(s.geo.lat)},${String(s.geo.lng)}`).join('|');
@@ -101,7 +142,7 @@ export default function StallMap({ stalls, selectedId, onSelect, route, routeSta
 
   return (
     <>
-      <div ref={box} className={`stall-map${picker ? ' stall-map--picker' : ''}`} role="region"
+      <div ref={box} className={`stall-map${picker ? ' stall-map--picker' : ''}${flavor === 'dark' ? ' stall-map--dark' : ''}`} role="region"
         aria-label={picker?.label ?? tr('map.label')} />
       {pins.map(({ stall, state, label }) => {
         const el = holders.get(stall.id);
