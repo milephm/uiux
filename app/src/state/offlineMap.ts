@@ -88,6 +88,9 @@ export const useOfflineMap = create<OfflineMapState>((set, get) => ({
     controller = new AbortController();
     const { signal } = controller;
     set({ phase: 'saving', info, loaded: 0 });
+    // The map's code is not in the precache (it would put the app over its 2 MB budget); loading it now lets
+    // the service worker keep it, so the saved map can also be drawn offline.
+    void import('../ui/StallMap').catch(() => undefined);
     try {
       const res = await fetch(MAP_URL, { signal, cache: 'no-store' });
       if (!res.ok || !res.body) throw new Error(`Map download: ${String(res.status)}`);

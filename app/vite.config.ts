@@ -15,10 +15,21 @@ export default defineConfig({
       includeAssets: ['favicon.svg'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,png,svg}', 'photos/*-thumb.webp'],
+        // The map's code (Leaflet and the vector renderer) stays out of the precache to keep it under 2 MB (NFR-05).
+        // It is kept by the rule below the first time a map is shown or the offline map is saved.
+        globIgnores: ['**/StallMap-*.{js,css}'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         // Map tiles the visitor has looked at, so the map still shows them offline. Nothing is fetched ahead.
         runtimeCaching: [{
+          urlPattern: ({ sameOrigin, url }) => sameOrigin && /^\/assets\/StallMap-[^/]+\.(js|css)$/.test(url.pathname),
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'map-code',
+            expiration: { maxEntries: 8 },
+            cacheableResponse: { statuses: [200] },
+          },
+        }, {
           // A large photo is fetched when its page is opened, then kept on the phone.
           urlPattern: ({ sameOrigin, url }) => sameOrigin && /^\/photos\/.+-large\.webp$/.test(url.pathname),
           handler: 'CacheFirst',
