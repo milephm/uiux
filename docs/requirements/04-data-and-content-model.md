@@ -247,7 +247,8 @@ Tour request validation:
 ## 7. Fixed copy
 
 - Disclaimer (V0, V6, V7): "Translation helps you communicate but does not guarantee safety. With a severe allergy, always confirm with the vendor."
-- Confirmation badge: "Confirmed by vendor · verified by association · {date}" / unconfirmed: "Not confirmed yet".
+- Confirmation badge: "Confirmed by vendor · verified by association" / Chủ quán đã xác nhận · Hội đã kiểm tra (no date) · more than 180 days after `vendorConfirmedOn` (`CONFIRMATION_FRESH_DAYS` in `app/src/domain/time.ts`): "Last confirmed {date} · may have changed, ask the vendor" / Xác nhận lần cuối {date} · có thể đã thay đổi, hãy hỏi chủ quán · unconfirmed: "Not confirmed yet".
+- Stall page: the date of `dataConfirmedOn` is shown only after 180 days: "Stall details last confirmed {date} · may have changed" / Thông tin quán xác nhận lần cuối {date} · có thể đã thay đổi.
 - Price: "{min}–{max}k · confirmed {date}"; when `min = max`, "{min}k".
 - Offline line: "Saved offline · {n} stalls ready without data".
 - Guide — At the stall: 1 Find a free stool and sit down; there is no queue and no waiter. 2 Say the dish name, or show your card. 3 Taste first, then add herbs, lime, chili or sauce. 4 Pay cash when you finish; ask "Bao nhiêu tiền?" 5 At busy times, free the seat when you are done.

@@ -264,8 +264,8 @@ Each block follows "approximately 1 page per scenario" (L12 s34). The task text 
   1. broth: "Broth: no bone broth";
   2. fish sauce: "Fish sauce: no" (the fit label reads "Fits you");
   3. price: 100k, shown as "Price from the shop menu, 2026 · may differ at the stall";
-  4. confirmed: "Confirmed by vendor · verified by association · 28 Nov 2026".
-  The stall page says "Stall details confirmed 28 Nov 2026". Read each line from the page the day before; if the data has changed since, the sheet wins.
+  4. confirmed: "Confirmed by vendor · verified by association".
+  The stall page shows no confirmation date (it appears only when the data is more than 180 days old). Read each line from the page the day before; if the data has changed since, the sheet wins.
 - **Success ("read the diet information correctly", team definition):** answers 1, 2 and 4 match what the page shows. Saying that there is fish sauce or meat broth, or that nobody checked, is wrong and is a **critical error** (the app shows a safe-looking dish, and the participant ends up not trusting it, or the reverse). Answer 3 is recorded separately.
 - **Observation (not scored):** whether they notice the **Listen** button next to the Vietnamese name ("Say it: …") and tap it; whether the sound plays (it needs a connection: "Needs a connection" offline).
 - **Correct paths:** search "chay" or "tofu" → the dish; stall #1 → menu → the dish (1–3 taps).
@@ -473,7 +473,7 @@ The committed measurement conditions are: "first-time users with their own phone
 
 | Session | Demo time | Why |
 |---|---|---|
-| Visitors and association | **Mon 30 Nov 2026, 10:40** | After the data's confirmation date (28 Nov 2026), so "confirmed 28 Nov 2026" reads as past. At 10:40 every one of the 27 places is "usually open now" (the latest opening is 10:30), so the answer is the dish, not the hour. 12 Dec 2026 is within 60 days, so S8 works. The first Home cards depend on the hour (lunch); the label on each is written down the day before |
+| Visitors and association | **Mon 30 Nov 2026, 10:40** | After the data's confirmation date (28 Nov 2026) and well within 180 days of it, so badges read "Confirmed by vendor · verified by association" with no date. At 10:40 every one of the 27 places is "usually open now" (the latest opening is 10:30), so the answer is the dish, not the hour. 12 Dec 2026 is within 60 days, so S8 works. The first Home cards depend on the hour (lunch); the label on each is written down the day before |
 | Vendors | **Mon 30 Nov 2026, 07:40** | Matches the committed S5 text. The five vendor stalls (#3, #6, #8, #10, #11) are all "usually open" at 07:40; before any message the page reads "Thường mở giờ này · hôm nay chưa xác nhận" |
 | Staged status for E-S9 | 10:40, stall #6, "1" | Gives "Open · updated 10:40" on #6 against "Usually open now" on #1 |
 

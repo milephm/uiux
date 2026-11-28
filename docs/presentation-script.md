@@ -31,7 +31,7 @@ About 10 minutes. Each step says what to do and what to point at.
 
 1. On the welcome screen tap **Vegetarian**, then **Save my profile**.
 2. On Home tap **Filters**, tick **Open now** and **Fits my diet**, then **Show … stalls**. Point at the two chips under the search field: a tap on a chip's cross removes it.
-3. Open **Bún nem chay Ta** (Explore → search "nem chay" if it is not on screen). For the Vegetarian profile it reads "Fits you" with "Confirmed by vendor · verified by association · 28 Nov 2026": its dipping sauce is the vegetarian soy-based one, so there is no fish sauce. Say that its egg stays under "may contain" (recipes differ), which would make it "Ask first" for a vegan profile. For contrast, open **Bún chả Ta** (it has meat and fish sauce): "Not for you".
+3. Open **Bún nem chay Ta** (Explore → search "nem chay" if it is not on screen). For the Vegetarian profile it reads "Fits you" with "Confirmed by vendor · verified by association": its dipping sauce is the vegetarian soy-based one, so there is no fish sauce. Say that its egg stays under "may contain" (recipes differ), which would make it "Ask first" for a vegan profile. For contrast, open **Bún chả Ta** (it has meat and fish sauce): "Not for you".
 4. Tap **Add to order**, **View order**, **Show to vendor**. The card reads "Anh/chị ơi, cho em:" and "Em không ăn: …" in large Vietnamese. Turn the phone to the audience.
 
 ### 2. A vendor sends "2" (vendor phone, then visitor phone)

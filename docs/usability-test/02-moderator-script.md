@@ -28,7 +28,7 @@ This is the same for visitors, vendors and the association. Do it with the parti
 1. On L, open `/admin` (already signed in). If the page asks you to sign in again, do not guess the password: five wrong passwords lock an account for 15 minutes. Use the person who holds it (the page shows which staff account is signed in: "Đang đăng nhập: …").
 2. Open **Công cụ**. Under **Dữ liệu mẫu** tap **Đặt lại dữ liệu mẫu**, then **Đặt lại**. This clears statuses, messages, reports and tour requests, puts the stall data back, keeps the admin account and the PINs, and **returns the clock to real time**.
 3. Still on **Công cụ**, under **Đồng hồ trình diễn (giờ Việt Nam)** set the date and time (visitors and association: **30 Nov 2026, 10:40**; vendors: **30 Nov 2026, 07:40**; morning, not 22:40), then **Đặt giờ**. The line under it must read "Đang đặt: 10:40 …" (or 07:40). If it says "Đang dùng giờ thật.", the clock is not set.
-4. On V2 (or any phone) open a stall page. It must show a status line, and after the clock is set, "Usually open now · not confirmed today" within about 10 seconds (that line is about today's status; the stall page also says "Stall details confirmed 28 Nov 2026"). If it does not, wait 10 seconds and switch to another app and back.
+4. On V2 (or any phone) open a stall page. It must show a status line, and after the clock is set, "Usually open now · not confirmed today" within about 10 seconds (that line is about today's status, not about the ingredients). If it does not, wait 10 seconds and switch to another app and back.
 
 Reset also clears the limit of 60 reports and tour requests per hour per network address. Do the reset within the hour before a session that has staged reports.
 
@@ -154,7 +154,7 @@ The rating line is always:
 > Before you go, you want to be sure about the vegetarian fried tofu with noodles at Bún Chả Ta. Find out four things: Is it made with meat bones or meat broth? Is there fish sauce in it? About how much will it cost? Has the stall confirmed this information? Tell me the four answers.
 
 *Moderator notes:*
-- **Expected answers (the dish page of Bún đậu chay Ta; your sheet has the exact lines):** "Broth: no bone broth"; "Fish sauce: no"; price 100k ("Price from the shop menu, 2026 · may differ at the stall"); "Confirmed by vendor · verified by association · 28 Nov 2026". The label reads "Fits you".
+- **Expected answers (the dish page of Bún đậu chay Ta; your sheet has the exact lines):** "Broth: no bone broth"; "Fish sauce: no"; price 100k ("Price from the shop menu, 2026 · may differ at the stall"); "Confirmed by vendor · verified by association". The label reads "Fits you".
 - **Correct paths:** search "chay" or "tofu" → the dish; stall #1 → the menu → the dish.
 - **Success:** answers 1, 2 and 4 match the page. Saying that the dish has fish sauce or meat broth, or that nobody has checked it, is wrong; the observer notes it as a **critical error**. Answer 3 is recorded separately.
 - **Observation (not scored):** does the participant notice the **Listen** button next to "Say it: …" and tap it? Does the sound play (it needs a connection)?

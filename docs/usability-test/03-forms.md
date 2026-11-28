@@ -259,7 +259,7 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 | 1 Meat bones or broth? | "Broth: no bone broth" (check the page the day before) | | ☐ |
 | 2 Fish sauce? | "Fish sauce: no" (label "Fits you") | | ☐ |
 | 3 Cost? | 100k ("Price from the shop menu, 2026 · may differ at the stall") | | ☐ |
-| 4 Checked? | "Confirmed by vendor · verified by association · 28 Nov 2026" | | ☐ |
+| 4 Checked? | "Confirmed by vendor · verified by association" | | ☐ |
 
 - Success (1, 2 and 4 correct): ☐ yes ☐ no
 - Said there is fish sauce or meat broth, or that nobody checked, against the page (critical): ☐ no ☐ yes · Noticed / tapped **Listen**: ☐ noticed ☐ tapped ☐ sound played ☐ no
