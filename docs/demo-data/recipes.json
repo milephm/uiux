@@ -1,0 +1,1126 @@
+{
+  "d01-bun-cha-ta": {
+    "sources": [
+      "https://vnexpress.net/bun-cha-ha-noi-huong-vi-xua-4594150.html",
+      "https://hoanghamobile.com/tin-tuc/bun-cha-cham/",
+      "https://www.dienmayxanh.com/vao-bep/huong-dan-cach-lam-bun-cha-ha-noi-thom-ngon-nhu-ngoai-hang-01018"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Hanoi recipes: grilled pork patties and belly marinated in fish sauce, shallot, sugar, caramel, pepper; fish-sauce dipping sauce with sugar, vinegar, garlic, chili. No oyster sauce or soy sauce in the Hanoi-style recipe (the VnExpress article says the old style leaves oyster sauce out; one other recipe lists it, so it was not assumed). Bún (rice vermicelli) has no wheat. The shop's own marinade (research-c.json) is fish sauce, shallot, garlic, sugar, pepper. Shop menu: docs/demo-data/research-c.json (bunchata.com 2026 menu)."
+  },
+  "d01-bun-nem-ta": {
+    "sources": [
+      "https://vnexpress.net/doi-song-cooking-nem-ran-4419689.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-mon-nem-ran-thom-ngon-chuan-vi-don-gian-tai-nha-00430"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Hanoi fried spring roll: minced pork, wood-ear mushroom, glass noodles, egg in the filling (also used to seal the roll), fish sauce in the seasoning; rice-paper wrapper (no wheat). Dip: fish sauce. Shrimp or crab only in the seafood versions, which are separate menu items. Shop menu: docs/demo-data/research-c.json (bunchata.com 2026 menu)."
+  },
+  "d01-bun-nem-chay-ta": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-nem-chay-nam-thom-ngon-ca-nha-deu-thich-me-14959",
+      "https://www.bachhoaxanh.com/kinh-nghiem-hay/cach-lam-cha-gio-chay-cho-ngay-tet-thanh-tinh-1143809",
+      "https://voh.com.vn/nau-nuong/la-mieng-voi-mon-cha-gio-chay-doc-dao-334923.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Vegetarian spring rolls: mushrooms, glass noodles, carrot, soy sauce; the vegetarian dipping sauce is nước mắm chay (a soy-based sauce) with lime, garlic, chili. ASSUMED: the shop's vegetarian dip is soy-based, not fish sauce (its menu only says \"nước chấm\"; the vegetarian section is cooked without animal products). Egg as a binder varies between recipes, so it stays \"may contain\". Shop menu: docs/demo-data/research-c.json (bunchata.com 2026 menu). UNSURE: the shop does not publish its vegetarian dip; assumed soy-based."
+  },
+  "d01-bun-dau-chay-ta": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-bun-dau-mam-tom-chay-sieu-don-gian-cho-ngay-chay-03143",
+      "https://dienmaycholon.com/mon-ngon/cach-lam-bun-dau-mam-tom-chay"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Vegetarian bún đậu: fried tofu (soy) in tomato sauce with bún; vegetarian recipes use a vegetarian shrimp-paste substitute, not mắm tôm. ASSUMED: no fish sauce or shrimp paste in the vegetarian dish at this shop (its menu lists only tofu, tomato sauce, bún). Shop menu: docs/demo-data/research-c.json (bunchata.com 2026 menu). UNSURE: assumed no fish sauce or shrimp paste in the vegetarian dish."
+  },
+  "d02-cafe-trung": {
+    "sources": [
+      "https://cafegiang.vn/products/cafe-trung",
+      "https://vietnamnet.vn/en/wake-up-and-smell-the-egg-coffee-647728.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "The shop's own product pages and the press article it cites: egg cream is whisked egg yolk, condensed milk, butter and cheese. Every egg drink has egg and dairy. Shop pages: docs/demo-data/research-b.json (cafegiang.vn)."
+  },
+  "d02-cacao-trung": {
+    "sources": [
+      "https://cafegiang.vn/products/cafe-trung",
+      "https://vietnamnet.vn/en/wake-up-and-smell-the-egg-coffee-647728.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "The shop's own product pages and the press article it cites: egg cream is whisked egg yolk, condensed milk, butter and cheese. Every egg drink has egg and dairy. Shop pages: docs/demo-data/research-b.json (cafegiang.vn)."
+  },
+  "d02-kem-trung": {
+    "sources": [
+      "https://cafegiang.vn/products/cafe-trung",
+      "https://vietnamnet.vn/en/wake-up-and-smell-the-egg-coffee-647728.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "The shop's own product pages and the press article it cites: egg cream is whisked egg yolk, condensed milk, butter and cheese. Every egg drink has egg and dairy. Shop pages: docs/demo-data/research-b.json (cafegiang.vn)."
+  },
+  "d02-que-trung-cafe": {
+    "sources": [
+      "https://cafegiang.vn/products/cafe-trung",
+      "https://vietnamnet.vn/en/wake-up-and-smell-the-egg-coffee-647728.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "The shop's own product pages and the press article it cites: egg cream is whisked egg yolk, condensed milk, butter and cheese. Every egg drink has egg and dairy. Shop pages: docs/demo-data/research-b.json (cafegiang.vn)."
+  },
+  "d02-matcha-trung": {
+    "sources": [
+      "https://cafegiang.vn/products/cafe-trung",
+      "https://vietnamnet.vn/en/wake-up-and-smell-the-egg-coffee-647728.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "The shop's own product pages and the press article it cites: egg cream is whisked egg yolk, condensed milk, butter and cheese. Every egg drink has egg and dairy. Shop pages: docs/demo-data/research-b.json (cafegiang.vn)."
+  },
+  "d02-cafe-sua": {
+    "sources": [
+      "https://cafegiang.vn/products/cafe-sua",
+      "https://www.dienmayxanh.com/vao-bep/cach-pha-ca-phe-sua-da-thom-ngon-dung-dieu-ma-ban-nen-biet-12935"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Vietnamese coffee with sweetened condensed milk: dairy only. Shop pages: docs/demo-data/research-b.json (cafegiang.vn)."
+  },
+  "d03-banh-cuon-thit-lon": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-cuon-bang-banh-trang-nhan-thit-thom-ngon-don-13824",
+      "https://hoanghamobile.com/tin-tuc/banh-cuon-cao-bang/",
+      "https://www.dienmayxanh.com/vao-bep/cach-pha-bot-lam-banh-cuon-mong-min-dai-ngon-chuan-vi-tai-nha-23867"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Rice-flour sheet (no wheat); filling seasoned with fish sauce. The recipes do not describe the bone-broth dip, so the dip comes from the shop's press description in research-d.json (fish sauce with chicken or pork bone broth, which can be left off). Shop description: docs/demo-data/research-d.json (press: bánh cuốn with fish-sauce and bone-broth dip)."
+  },
+  "d03-banh-cuon-thit-ga": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-cuon-bang-banh-trang-nhan-thit-thom-ngon-don-13824",
+      "https://hoanghamobile.com/tin-tuc/banh-cuon-cao-bang/",
+      "https://www.dienmayxanh.com/vao-bep/cach-pha-bot-lam-banh-cuon-mong-min-dai-ngon-chuan-vi-tai-nha-23867"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Rice-flour sheet (no wheat); filling seasoned with fish sauce. The recipes do not describe the bone-broth dip, so the dip comes from the shop's press description in research-d.json (fish sauce with chicken or pork bone broth, which can be left off). Shop description: docs/demo-data/research-d.json (press: bánh cuốn with fish-sauce and bone-broth dip)."
+  },
+  "d03-banh-cuon-tom": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-cuon-bang-banh-trang-nhan-thit-thom-ngon-don-13824",
+      "https://hoanghamobile.com/tin-tuc/banh-cuon-cao-bang/",
+      "https://www.dienmayxanh.com/vao-bep/cach-pha-bot-lam-banh-cuon-mong-min-dai-ngon-chuan-vi-tai-nha-23867"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Rice-flour sheet (no wheat); filling seasoned with fish sauce. The recipes do not describe the bone-broth dip, so the dip comes from the shop's press description in research-d.json (fish sauce with chicken or pork bone broth, which can be left off). Shop description: docs/demo-data/research-d.json (press: bánh cuốn with fish-sauce and bone-broth dip)."
+  },
+  "d04-bun-cha": {
+    "sources": [
+      "https://vnexpress.net/bun-cha-ha-noi-huong-vi-xua-4594150.html",
+      "https://hoanghamobile.com/tin-tuc/bun-cha-cham/",
+      "https://www.dienmayxanh.com/vao-bep/huong-dan-cach-lam-bun-cha-ha-noi-thom-ngon-nhu-ngoai-hang-01018"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Hanoi recipes: grilled pork patties and belly marinated in fish sauce, shallot, sugar, caramel, pepper; fish-sauce dipping sauce with sugar, vinegar, garlic, chili. No oyster sauce or soy sauce in the Hanoi-style recipe (the VnExpress article says the old style leaves oyster sauce out; one other recipe lists it, so it was not assumed). Bún (rice vermicelli) has no wheat. The shop's own marinade (research-c.json) is fish sauce, shallot, garlic, sugar, pepper. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d04-nem-cua-be": {
+    "sources": [
+      "https://vnexpress.net/doi-song-cooking-nem-ran-4419689.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-mon-nem-ran-thom-ngon-chuan-vi-don-gian-tai-nha-00430",
+      "https://vnexpress.net/cach-lam-nem-cua-be-4537964.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Hanoi fried spring roll: minced pork, wood-ear mushroom, glass noodles, egg in the filling (also used to seal the roll), fish sauce in the seasoning; rice-paper wrapper (no wheat). Dip: fish sauce. Shrimp or crab only in the seafood versions, which are separate menu items. The crab (sea crab) is shellfish; it was added to the egg-and-pork recipe; egg is in the VnExpress nem cua bể recipe (second source). The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d04-bun-nem": {
+    "sources": [
+      "https://vnexpress.net/doi-song-cooking-nem-ran-4419689.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-mon-nem-ran-thom-ngon-chuan-vi-don-gian-tai-nha-00430"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Hanoi fried spring roll: minced pork, wood-ear mushroom, glass noodles, egg in the filling (also used to seal the roll), fish sauce in the seasoning; rice-paper wrapper (no wheat). Dip: fish sauce. Shrimp or crab only in the seafood versions, which are separate menu items. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d05-bun-bo-nam-bo": {
+    "sources": [
+      "https://vnexpress.net/cach-lam-bun-bo-nam-bo-4653163.html",
+      "https://vinpearl.com/vi/cach-nau-bun-bo-nam-bo-thit-bo-mem-ngot-vi-thanh-mat-ngon-ba-chay",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-mon-bun-bo-nam-bo-don-gian-thom-ngon-chuan-vi-02060"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Stir-fried beef on bún with roasted peanuts, fried shallots, herbs, sweet-sour fish-sauce dressing. One recipe marinates the beef with oyster sauce and soy sauce, so shellfish and soy stay \"may contain\"; the shop (research-c.json) states only garlic, peanuts, sweet-sour sauce. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d05-bun-bo-nam-bo-dac-biet": {
+    "sources": [
+      "https://vnexpress.net/cach-lam-bun-bo-nam-bo-4653163.html",
+      "https://vinpearl.com/vi/cach-nau-bun-bo-nam-bo-thit-bo-mem-ngot-vi-thanh-mat-ngon-ba-chay",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-mon-bun-bo-nam-bo-don-gian-thom-ngon-chuan-vi-02060"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Stir-fried beef on bún with roasted peanuts, fried shallots, herbs, sweet-sour fish-sauce dressing. One recipe marinates the beef with oyster sauce and soy sauce, so shellfish and soy stay \"may contain\"; the shop (research-c.json) states only garlic, peanuts, sweet-sour sauce. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d05-ga-ac-tan": {
+    "sources": [
+      "https://quantrimang.com/cuoc-song/che-bien-ga-ham-thuoc-bac-175936",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-ga-tiem-thuoc-bac-ngon-de-lam-tai-nha-01310"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Black chicken simmered with Chinese herbs (red dates, goji, ginger) in its own broth; seasoned with salt. No fish sauce in the recipes. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d05-nem-chua-ran": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-nem-chua-ran-tai-nha-gion-xop-thom-ngon-cuc-don-gian-24170",
+      "https://en.wikipedia.org/wiki/Nem_chua_r%C3%A1n"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Fermented pork roll (pork, pork skin, roasted rice powder, garlic, chili); coated in egg and breadcrumbs (wheat) and deep-fried; chili sauce. No fish sauce in the recipes. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d05-nem-chua": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-nem-chua-ran-tai-nha-gion-xop-thom-ngon-cuc-don-gian-24170",
+      "https://vtcnews.vn/cach-lam-nem-chua-ngon-ar915163.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Fermented pork roll: pork, pork skin, roasted rice powder, garlic, chili, guava leaf. Nothing else tracked. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d05-gio": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-gio-lua-mien-bac-truyen-thong-dai-min-cuc-ngon-cho-24156",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-gio-lua-bang-may-xay-thit-174284"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Giò lụa: lean pork, fish sauce, tapioca starch, banana leaf. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d06-pate-ruoc-hanh-phi": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-mi-pate-don-gian-kinh-doanh-thom-ngon-sieu-hut-23504",
+      "https://vnexpress.net/cach-lam-pate-4642894.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-pate-gan-heo-174279",
+      "https://hoanghamobile.com/tin-tuc/lam-ruoc-bang-may-lam-banh-mi/",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-ruoc-bang-may-xay-sinh-to-157313"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Pâté recipes: pork liver, pork fat, milk (liver soaked in it, bread soaked in it) and butter, so the pâté is taken to contain dairy. Baguette: wheat; milk and egg in the bread are not confirmed by any source, so they stay \"may contain\". Pork floss (ruốc) is seasoned with fish sauce (Điện máy Xanh, FPT Shop). Sauces: see the dish notes. Pork floss: pork, fish sauce, sugar. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d06-hoi-an-dac-biet": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-mi-pate-don-gian-kinh-doanh-thom-ngon-sieu-hut-23504",
+      "https://vnexpress.net/cach-lam-pate-4642894.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-pate-gan-heo-174279",
+      "https://www.vickypham.com/blog/house-mayo-banh-mi",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-sot-trung-an-banh-mi-com-ga-00499"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Pâté recipes: pork liver, pork fat, milk (liver soaked in it, bread soaked in it) and butter, so the pâté is taken to contain dairy. Baguette: wheat; milk and egg in the bread are not confirmed by any source, so they stay \"may contain\". Pork floss (ruốc) is seasoned with fish sauce (Điện máy Xanh, FPT Shop). Sauces: see the dish notes. The yellow \"bơ\" sauce of a bánh mì is a Vietnamese mayonnaise: egg yolk, oil, lime, sugar. Taken to contain egg. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d06-pho-mai-hoi-an": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-mi-pate-don-gian-kinh-doanh-thom-ngon-sieu-hut-23504",
+      "https://vnexpress.net/cach-lam-pate-4642894.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-pate-gan-heo-174279",
+      "https://www.vickypham.com/blog/house-mayo-banh-mi",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-sot-trung-an-banh-mi-com-ga-00499"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Pâté recipes: pork liver, pork fat, milk (liver soaked in it, bread soaked in it) and butter, so the pâté is taken to contain dairy. Baguette: wheat; milk and egg in the bread are not confirmed by any source, so they stay \"may contain\". Pork floss (ruốc) is seasoned with fish sauce (Điện máy Xanh, FPT Shop). Sauces: see the dish notes. The yellow \"bơ\" sauce of a bánh mì is a Vietnamese mayonnaise: egg yolk, oil, lime, sugar. Taken to contain egg. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe. UNSURE: the beFood item lists only cheese; the sauce and any meat are guesses, hence the \"may contain\" list."
+  },
+  "d06-pate-trung": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-mi-pate-don-gian-kinh-doanh-thom-ngon-sieu-hut-23504",
+      "https://vnexpress.net/cach-lam-pate-4642894.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-pate-gan-heo-174279"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Pâté recipes: pork liver, pork fat, milk (liver soaked in it, bread soaked in it) and butter, so the pâté is taken to contain dairy. Baguette: wheat; milk and egg in the bread are not confirmed by any source, so they stay \"may contain\". Pork floss (ruốc) is seasoned with fish sauce (Điện máy Xanh, FPT Shop). Sauces: see the dish notes. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d06-ga-nuong-sa": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-mi-pate-don-gian-kinh-doanh-thom-ngon-sieu-hut-23504",
+      "https://vnexpress.net/cach-lam-pate-4642894.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-pate-gan-heo-174279"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Pâté recipes: pork liver, pork fat, milk (liver soaked in it, bread soaked in it) and butter, so the pâté is taken to contain dairy. Baguette: wheat; milk and egg in the bread are not confirmed by any source, so they stay \"may contain\". Pork floss (ruốc) is seasoned with fish sauce (Điện máy Xanh, FPT Shop). Sauces: see the dish notes. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d06-pate-cha": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-mi-pate-don-gian-kinh-doanh-thom-ngon-sieu-hut-23504",
+      "https://vnexpress.net/cach-lam-pate-4642894.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-pate-gan-heo-174279"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Pâté recipes: pork liver, pork fat, milk (liver soaked in it, bread soaked in it) and butter, so the pâté is taken to contain dairy. Baguette: wheat; milk and egg in the bread are not confirmed by any source, so they stay \"may contain\". Pork floss (ruốc) is seasoned with fish sauce (Điện máy Xanh, FPT Shop). Sauces: see the dish notes. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d07-che-buoi": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-che-buoi-dau-xanh-gion-khong-bi-dang-cuc-don-gian-13829",
+      "https://vnexpress.net/doi-song-cooking-che-buoi-4619336.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/che-buoi-dau-xanh-175123"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Chè bưởi: pomelo pith, mung beans, tapioca or arrowroot starch, sugar, coconut milk. No peanut or sesame in the recipes. Coconut is not one of the tracked substances. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d07-thai-buoi": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-che-thap-cam-truyen-thong-hat-dau-mem-bui-nuoc-cot-23713",
+      "https://vietnamnet.vn/en/che-specialties-a-heart-warming-vietnamese-tradition-E210728.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Chè Thái: fruit and jellies in coconut milk and sweet milk (fresh and condensed): dairy. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d07-che-thap-cam": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-che-thap-cam-nuoc-cot-dua-beo-ngay-dau-mem-tan-don-23714",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-nau-che-thap-cam-174524"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "The coconut-milk chè thập cẩm is topped with roasted crushed peanuts in the recipe, so peanut stays \"may contain\"; the northern version has no coconut milk. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d07-banh-troi-tau": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-troi-tau-me-den-thom-ngon-de-lam-chu-02273",
+      "https://baomoi.com/mon-banh-troi-tau-thom-lung-cho-ngay-lanh-gia-c32810331.epi",
+      "https://www.dienmayxanh.com/vao-bep/cach-phan-biet-banh-troi-banh-chay-va-banh-troi-tau-20717"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh trôi tàu: glutinous-rice shell, mung-bean filling and black-sesame filling (the sesame filling has a little lard in one recipe; roasted peanuts and sesame on top in another), ginger syrup. Sesame is certain; pork (lard) and peanut vary, so they stay \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe. UNSURE: lard and peanut vary between recipes."
+  },
+  "d07-che-san-nong": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-che-troi-nuoc-cot-dua-nhan-dau-xanh-deo-ngon-de-lam-09840",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-nuoc-cot-dua/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Cassava chè: cassava, ginger syrup, coconut milk: nothing tracked. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d08-bun-rieu": {
+    "sources": [
+      "https://vnexpress.net/bun-rieu-cua-nam-bo-4661244.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-canh-bun-rieu-cua-dam-vi-mien-bac-thom-ngon-hap-dan-07793",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-rieu-cua/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún riêu: paddy-crab paste (shellfish), tomato, mắm tôm (shellfish), fish sauce, fried tofu, herbs; egg is optional in the crab paste; broth sometimes from pork bones. Whether the stall's bowl has tofu, egg or pork-bone stock was not stated, so those stay \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d08-bun-rieu-dac-biet": {
+    "sources": [
+      "https://vnexpress.net/bun-rieu-cua-nam-bo-4661244.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-canh-bun-rieu-cua-dam-vi-mien-bac-thom-ngon-hap-dan-07793",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-rieu-cua/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún riêu: paddy-crab paste (shellfish), tomato, mắm tôm (shellfish), fish sauce, fried tofu, herbs; egg is optional in the crab paste; broth sometimes from pork bones. Whether the stall's bowl has tofu, egg or pork-bone stock was not stated, so those stay \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe. UNSURE: the \"extra toppings\" are not listed by the shop; meat, pork and bone broth stay \"may contain\"."
+  },
+  "d08-bun-bo-dau": {
+    "sources": [
+      "https://vnexpress.net/bun-rieu-cua-nam-bo-4661244.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-canh-bun-rieu-cua-dam-vi-mien-bac-thom-ngon-hap-dan-07793",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-rieu-cua/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún riêu: paddy-crab paste (shellfish), tomato, mắm tôm (shellfish), fish sauce, fried tofu, herbs; egg is optional in the crab paste; broth sometimes from pork bones. Whether the stall's bowl has tofu, egg or pork-bone stock was not stated, so those stay \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d08-bun-bo-gio-dau": {
+    "sources": [
+      "https://vnexpress.net/bun-rieu-cua-nam-bo-4661244.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-canh-bun-rieu-cua-dam-vi-mien-bac-thom-ngon-hap-dan-07793",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-rieu-cua/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún riêu: paddy-crab paste (shellfish), tomato, mắm tôm (shellfish), fish sauce, fried tofu, herbs; egg is optional in the crab paste; broth sometimes from pork bones. Whether the stall's bowl has tofu, egg or pork-bone stock was not stated, so those stay \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d09-xoi-che-hoa-cau": {
+    "sources": [
+      "https://vnexpress.net/che-ba-cot-nhung-ngay-cuoi-thu-ha-noi-3307454.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-che-hoa-cau-voi-bot-san-day-che-tao-xon-ngon-sanh-07218",
+      "https://vietcetera.com/en/3-traditional-hanoian-che-recipes-for-your-sweet-tooth"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Chè bà cốt: glutinous rice, ginger, sugar (no animal products); chè hoa cau: mung bean, starch, sugar; xôi vò: glutinous rice and mung bean. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d09-xoi-che-ba-cot": {
+    "sources": [
+      "https://vnexpress.net/che-ba-cot-nhung-ngay-cuoi-thu-ha-noi-3307454.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-che-hoa-cau-voi-bot-san-day-che-tao-xon-ngon-sanh-07218",
+      "https://vietcetera.com/en/3-traditional-hanoian-che-recipes-for-your-sweet-tooth"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Chè bà cốt: glutinous rice, ginger, sugar (no animal products); chè hoa cau: mung bean, starch, sugar; xôi vò: glutinous rice and mung bean. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d09-banh-troi-tau": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-troi-tau-me-den-thom-ngon-de-lam-chu-02273",
+      "https://baomoi.com/mon-banh-troi-tau-thom-lung-cho-ngay-lanh-gia-c32810331.epi",
+      "https://www.dienmayxanh.com/vao-bep/cach-phan-biet-banh-troi-banh-chay-va-banh-troi-tau-20717"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh trôi tàu: glutinous-rice shell, mung-bean filling and black-sesame filling (the sesame filling has a little lard in one recipe; roasted peanuts and sesame on top in another), ginger syrup. Sesame is certain; pork (lard) and peanut vary, so they stay \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe. UNSURE: lard and peanut vary between recipes."
+  },
+  "d09-banh-troi": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-troi-nuoc-nhan-duong-phen-truyen-thong-thom-04744",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-che-troi-nuoc-troi-nuoc-bang-bot-nep-nhan-dau-xanh-14045"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Plain bánh trôi: glutinous-rice dough around a piece of cane sugar (đường phên), in syrup; sesame is sometimes sprinkled on top (kept as \"may contain\"). The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds."
+  },
+  "d09-banh-chay": {
+    "sources": [
+      "https://hoanghamobile.com/tin-tuc/banh-chay/",
+      "https://www.dienmayxanh.com/vao-bep/cach-phan-biet-banh-troi-banh-chay-va-banh-troi-tau-20717"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh chay: glutinous rice shell, mung-bean filling, light syrup; sesame is often sprinkled on top (kept as \"may contain\"). The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d09-che-do-den": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-che-dau-do-bot-loc-mat-lanh-thom-beo-17970",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-che-dau-do-bot-loc-186636"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Sweet red or black beans with sugar and coconut milk: nothing tracked. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d10-chao-suon-ruoc": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-chao-suon-ha-noi-deo-dac-thom-ngon-chuan-vi-09389",
+      "https://vnexpress.net/chao-suon-ha-noi-4816507.html",
+      "https://vinpearl.com/vi/chao-suon-ha-noi",
+      "https://hoanghamobile.com/tin-tuc/lam-ruoc-bang-may-lam-banh-mi/",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-ruoc-bang-may-xay-sinh-to-157313"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Cháo sườn: rice flour cooked in pork-rib broth, seasoned with nước mắm and bột canh; ruốc, fried shallots, pepper; quẩy (wheat flour) on the side. Pork floss: pork, fish sauce, sugar. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d10-chao-trang": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-chao-suon-ha-noi-deo-dac-thom-ngon-chuan-vi-09389",
+      "https://vnexpress.net/chao-suon-ha-noi-4816507.html",
+      "https://vinpearl.com/vi/chao-suon-ha-noi"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Cháo sườn: rice flour cooked in pork-rib broth, seasoned with nước mắm and bột canh; ruốc, fried shallots, pepper; quẩy (wheat flour) on the side. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d10-chao-suon-quay": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-chao-suon-ha-noi-deo-dac-thom-ngon-chuan-vi-09389",
+      "https://vnexpress.net/chao-suon-ha-noi-4816507.html",
+      "https://vinpearl.com/vi/chao-suon-ha-noi"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Cháo sườn: rice flour cooked in pork-rib broth, seasoned with nước mắm and bột canh; ruốc, fried shallots, pepper; quẩy (wheat flour) on the side. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d10-chao-suon-quay-ruoc": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-chao-suon-ha-noi-deo-dac-thom-ngon-chuan-vi-09389",
+      "https://vnexpress.net/chao-suon-ha-noi-4816507.html",
+      "https://vinpearl.com/vi/chao-suon-ha-noi",
+      "https://hoanghamobile.com/tin-tuc/lam-ruoc-bang-may-lam-banh-mi/",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-ruoc-bang-may-xay-sinh-to-157313"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Cháo sườn: rice flour cooked in pork-rib broth, seasoned with nước mắm and bột canh; ruốc, fried shallots, pepper; quẩy (wheat flour) on the side. Pork floss: pork, fish sauce, sugar. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d11-bun-dau-cha-com": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-bun-dau-mam-tom-ngon-ngat-ngay-an-mot-lan-la-ghien-01020",
+      "https://www.dienmayxanh.com/vao-bep/cong-thuc-lam-cha-com-bun-dau-thom-ngon-don-gian-chuan-vi-ha-23563",
+      "https://hoanghamobile.com/tin-tuc/bun-dau-mam-tom/",
+      "https://nhathuoclongchau.com.vn/bai-viet/bun-dau-mam-tom-bao-nhieu-calo-an-nhieu-co-gay-tang-can-khong-69546.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún đậu: fried tofu (soy), bún lá, boiled pork, chả cốm (pork, giò sống, 3 eggs, green rice, fish sauce), herbs; mắm tôm dip (fermented shrimp: shellfish) with sugar, lime, chili, hot oil. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d11-bun-dau-cha-com-chan-gio": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-bun-dau-mam-tom-ngon-ngat-ngay-an-mot-lan-la-ghien-01020",
+      "https://www.dienmayxanh.com/vao-bep/cong-thuc-lam-cha-com-bun-dau-thom-ngon-don-gian-chuan-vi-ha-23563",
+      "https://hoanghamobile.com/tin-tuc/bun-dau-mam-tom/",
+      "https://nhathuoclongchau.com.vn/bai-viet/bun-dau-mam-tom-bao-nhieu-calo-an-nhieu-co-gay-tang-can-khong-69546.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún đậu: fried tofu (soy), bún lá, boiled pork, chả cốm (pork, giò sống, 3 eggs, green rice, fish sauce), herbs; mắm tôm dip (fermented shrimp: shellfish) with sugar, lime, chili, hot oil. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d11-bun-dau-day-du": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-bun-dau-mam-tom-ngon-ngat-ngay-an-mot-lan-la-ghien-01020",
+      "https://www.dienmayxanh.com/vao-bep/cong-thuc-lam-cha-com-bun-dau-thom-ngon-don-gian-chuan-vi-ha-23563",
+      "https://hoanghamobile.com/tin-tuc/bun-dau-mam-tom/",
+      "https://nhathuoclongchau.com.vn/bai-viet/bun-dau-mam-tom-bao-nhieu-calo-an-nhieu-co-gay-tang-can-khong-69546.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún đậu: fried tofu (soy), bún lá, boiled pork, chả cốm (pork, giò sống, 3 eggs, green rice, fish sauce), herbs; mắm tôm dip (fermented shrimp: shellfish) with sugar, lime, chili, hot oil. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe. UNSURE: the tray's extra items are not listed; gluten (fried nem chua) stays \"may contain\"."
+  },
+  "d12-banh-ran-duong": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-troi-nuoc-nhan-duong-phen-truyen-thong-thom-04744",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-che-troi-nuoc-troi-nuoc-bang-bot-nep-nhan-dau-xanh-14045"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh rán: glutinous-rice dough, mung-bean filling, deep-fried; mật version glazed in cane syrup and rolled in sesame; sugar version rolled in sugar. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d12-banh-ran-mat": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-troi-nuoc-nhan-duong-phen-truyen-thong-thom-04744",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-che-troi-nuoc-troi-nuoc-bang-bot-nep-nhan-dau-xanh-14045"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh rán: glutinous-rice dough, mung-bean filling, deep-fried; mật version glazed in cane syrup and rolled in sesame; sugar version rolled in sugar. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d13-com-rang-dua-bo": {
+    "sources": [
+      "https://vnexpress.net/com-rang-dua-bo-ha-noi-4665837.html",
+      "https://vnexpress.net/cach-lam-com-rang-dua-bo-tai-nha-4299703.html",
+      "https://hoanghamobile.com/tin-tuc/com-rang-dua-chua/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Fried rice: egg, fish sauce (nước mắm) and seasoning in every recipe; oyster sauce in one; soy sauce as a table dip. Egg and fish sauce are therefore in contains for all fried-rice dishes; oyster sauce and soy stay \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d13-com-rang-cai-bo": {
+    "sources": [
+      "https://vnexpress.net/com-rang-dua-bo-ha-noi-4665837.html",
+      "https://vnexpress.net/cach-lam-com-rang-dua-bo-tai-nha-4299703.html",
+      "https://hoanghamobile.com/tin-tuc/com-rang-dua-chua/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Fried rice: egg, fish sauce (nước mắm) and seasoning in every recipe; oyster sauce in one; soy sauce as a table dip. Egg and fish sauce are therefore in contains for all fried-rice dishes; oyster sauce and soy stay \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d13-com-rang-dui-ga": {
+    "sources": [
+      "https://vnexpress.net/com-rang-dua-bo-ha-noi-4665837.html",
+      "https://vnexpress.net/cach-lam-com-rang-dua-bo-tai-nha-4299703.html",
+      "https://hoanghamobile.com/tin-tuc/com-rang-dua-chua/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Fried rice: egg, fish sauce (nước mắm) and seasoning in every recipe; oyster sauce in one; soy sauce as a table dip. Egg and fish sauce are therefore in contains for all fried-rice dishes; oyster sauce and soy stay \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d13-com-rang-dao-trung": {
+    "sources": [
+      "https://vnexpress.net/com-rang-dua-bo-ha-noi-4665837.html",
+      "https://vnexpress.net/cach-lam-com-rang-dua-bo-tai-nha-4299703.html",
+      "https://hoanghamobile.com/tin-tuc/com-rang-dua-chua/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Fried rice: egg, fish sauce (nước mắm) and seasoning in every recipe; oyster sauce in one; soy sauce as a table dip. Egg and fish sauce are therefore in contains for all fried-rice dishes; oyster sauce and soy stay \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d13-com-rang-rau-cu": {
+    "sources": [
+      "https://vnexpress.net/com-rang-dua-bo-ha-noi-4665837.html",
+      "https://vnexpress.net/cach-lam-com-rang-dua-bo-tai-nha-4299703.html",
+      "https://hoanghamobile.com/tin-tuc/com-rang-dua-chua/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Fried rice: egg, fish sauce (nước mắm) and seasoning in every recipe; oyster sauce in one; soy sauce as a table dip. Egg and fish sauce are therefore in contains for all fried-rice dishes; oyster sauce and soy stay \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe. UNSURE: a vegetable fried rice at a shop that otherwise seasons with fish sauce; assumed the same seasoning and egg."
+  },
+  "d13-bun-to-vua": {
+    "sources": [
+      "https://vnexpress.net/com-rang-dua-bo-ha-noi-4665837.html",
+      "https://vnexpress.net/cach-lam-com-rang-dua-bo-tai-nha-4299703.html",
+      "https://hoanghamobile.com/tin-tuc/com-rang-dua-chua/",
+      "https://vnexpress.net/bun-bo-hue-don-gian-de-nau-4338084.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-bun-bo-hue-dam-da-dung-vi-cho-bua-sang-ngay-tet-00541",
+      "https://www.dienmayxanh.com/vao-bep/bat-mi-nguyen-lieu-nau-bun-bo-hue-ngon-chuan-vi-nhu-ngoai-23803"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Fried rice: egg, fish sauce (nước mắm) and seasoning in every recipe; oyster sauce in one; soy sauce as a table dip. Egg and fish sauce are therefore in contains for all fried-rice dishes; oyster sauce and soy stay \"may contain\". Bún bò Huế: beef and pork bones and knuckle, lemongrass, mắm ruốc (fermented shrimp: shellfish), fish sauce; chả cua (crab and pork) is a topping; mọc (pork meatball) may use egg white. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d14-bun-bo-thap-cam": {
+    "sources": [
+      "https://vnexpress.net/bun-bo-hue-don-gian-de-nau-4338084.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-bun-bo-hue-dam-da-dung-vi-cho-bua-sang-ngay-tet-00541",
+      "https://www.dienmayxanh.com/vao-bep/bat-mi-nguyen-lieu-nau-bun-bo-hue-ngon-chuan-vi-nhu-ngoai-23803"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún bò Huế: beef and pork bones and knuckle, lemongrass, mắm ruốc (fermented shrimp: shellfish), fish sauce; chả cua (crab and pork) is a topping; mọc (pork meatball) may use egg white. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d14-bun-bo-tai": {
+    "sources": [
+      "https://vnexpress.net/bun-bo-hue-don-gian-de-nau-4338084.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-bun-bo-hue-dam-da-dung-vi-cho-bua-sang-ngay-tet-00541",
+      "https://www.dienmayxanh.com/vao-bep/bat-mi-nguyen-lieu-nau-bun-bo-hue-ngon-chuan-vi-nhu-ngoai-23803"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún bò Huế: beef and pork bones and knuckle, lemongrass, mắm ruốc (fermented shrimp: shellfish), fish sauce; chả cua (crab and pork) is a topping; mọc (pork meatball) may use egg white. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d14-bun-bo-gan": {
+    "sources": [
+      "https://vnexpress.net/bun-bo-hue-don-gian-de-nau-4338084.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-bun-bo-hue-dam-da-dung-vi-cho-bua-sang-ngay-tet-00541",
+      "https://www.dienmayxanh.com/vao-bep/bat-mi-nguyen-lieu-nau-bun-bo-hue-ngon-chuan-vi-nhu-ngoai-23803"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún bò Huế: beef and pork bones and knuckle, lemongrass, mắm ruốc (fermented shrimp: shellfish), fish sauce; chả cua (crab and pork) is a topping; mọc (pork meatball) may use egg white. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d14-bun-bo-gio-heo": {
+    "sources": [
+      "https://vnexpress.net/bun-bo-hue-don-gian-de-nau-4338084.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-bun-bo-hue-dam-da-dung-vi-cho-bua-sang-ngay-tet-00541",
+      "https://www.dienmayxanh.com/vao-bep/bat-mi-nguyen-lieu-nau-bun-bo-hue-ngon-chuan-vi-nhu-ngoai-23803"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún bò Huế: beef and pork bones and knuckle, lemongrass, mắm ruốc (fermented shrimp: shellfish), fish sauce; chả cua (crab and pork) is a topping; mọc (pork meatball) may use egg white. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d14-bun-bo-cha-cua": {
+    "sources": [
+      "https://vnexpress.net/bun-bo-hue-don-gian-de-nau-4338084.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-bun-bo-hue-dam-da-dung-vi-cho-bua-sang-ngay-tet-00541",
+      "https://www.dienmayxanh.com/vao-bep/bat-mi-nguyen-lieu-nau-bun-bo-hue-ngon-chuan-vi-nhu-ngoai-23803"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún bò Huế: beef and pork bones and knuckle, lemongrass, mắm ruốc (fermented shrimp: shellfish), fish sauce; chả cua (crab and pork) is a topping; mọc (pork meatball) may use egg white. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d14-bun-bo-moc": {
+    "sources": [
+      "https://vnexpress.net/bun-bo-hue-don-gian-de-nau-4338084.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-bun-bo-hue-dam-da-dung-vi-cho-bua-sang-ngay-tet-00541",
+      "https://www.dienmayxanh.com/vao-bep/bat-mi-nguyen-lieu-nau-bun-bo-hue-ngon-chuan-vi-nhu-ngoai-23803"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún bò Huế: beef and pork bones and knuckle, lemongrass, mắm ruốc (fermented shrimp: shellfish), fish sauce; chả cua (crab and pork) is a topping; mọc (pork meatball) may use egg white. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d15-suon-cot-let": {
+    "sources": [
+      "https://hoanghamobile.com/tin-tuc/cach-lam-com-tam/",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-com-tam-174626",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-com-suon-trung-ngon-chuan-vi-dam-da-de-lam-ngay-tai-12096"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Cơm tấm: pork chop marinated in fish sauce and oyster sauce (both recipes), plus soy sauce, honey, fresh milk and condensed milk (one recipe) or sesame oil (the other); chả trứng is minced pork, duck egg, glass noodles and wood-ear mushroom; shredded pork skin (bì) with roasted rice powder; sweet fish-sauce dip; spring-onion oil made with lard. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d15-suon-bi-cha": {
+    "sources": [
+      "https://hoanghamobile.com/tin-tuc/cach-lam-com-tam/",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-com-tam-174626",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-com-suon-trung-ngon-chuan-vi-dam-da-de-lam-ngay-tai-12096"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Cơm tấm: pork chop marinated in fish sauce and oyster sauce (both recipes), plus soy sauce, honey, fresh milk and condensed milk (one recipe) or sesame oil (the other); chả trứng is minced pork, duck egg, glass noodles and wood-ear mushroom; shredded pork skin (bì) with roasted rice powder; sweet fish-sauce dip; spring-onion oil made with lard. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d15-suon-bi-cha-trung": {
+    "sources": [
+      "https://hoanghamobile.com/tin-tuc/cach-lam-com-tam/",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-com-tam-174626",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-com-suon-trung-ngon-chuan-vi-dam-da-de-lam-ngay-tai-12096"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Cơm tấm: pork chop marinated in fish sauce and oyster sauce (both recipes), plus soy sauce, honey, fresh milk and condensed milk (one recipe) or sesame oil (the other); chả trứng is minced pork, duck egg, glass noodles and wood-ear mushroom; shredded pork skin (bì) with roasted rice powder; sweet fish-sauce dip; spring-onion oil made with lard. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d15-ga-mat-ong": {
+    "sources": [
+      "https://hoanghamobile.com/tin-tuc/cach-lam-com-tam/",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-com-tam-174626",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-com-suon-trung-ngon-chuan-vi-dam-da-de-lam-ngay-tai-12096"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Cơm tấm: pork chop marinated in fish sauce and oyster sauce (both recipes), plus soy sauce, honey, fresh milk and condensed milk (one recipe) or sesame oil (the other); chả trứng is minced pork, duck egg, glass noodles and wood-ear mushroom; shredded pork skin (bì) with roasted rice powder; sweet fish-sauce dip; spring-onion oil made with lard. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d16-chao-ga": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-chao-suon-ha-noi-deo-dac-thom-ngon-chuan-vi-09389",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-chao-xuong-ngon-don-gian-bang-noi-com-dien-00129"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Porridge cooked in bone broth, seasoned with fish sauce and bột canh, pepper, spring onion, fried shallots. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d16-chao-thit": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-chao-suon-ha-noi-deo-dac-thom-ngon-chuan-vi-09389",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-chao-xuong-ngon-don-gian-bang-noi-com-dien-00129"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Porridge cooked in bone broth, seasoned with fish sauce and bột canh, pepper, spring onion, fried shallots. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d16-chao-tim-gan-bau-duc": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-chao-suon-ha-noi-deo-dac-thom-ngon-chuan-vi-09389",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-chao-xuong-ngon-don-gian-bang-noi-com-dien-00129"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Porridge cooked in bone broth, seasoned with fish sauce and bột canh, pepper, spring onion, fried shallots. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d16-chao-suon-sun": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-chao-suon-ha-noi-deo-dac-thom-ngon-chuan-vi-09389",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-chao-xuong-ngon-don-gian-bang-noi-com-dien-00129"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Porridge cooked in bone broth, seasoned with fish sauce and bột canh, pepper, spring onion, fried shallots. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d16-chao-gan": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-chao-suon-ha-noi-deo-dac-thom-ngon-chuan-vi-09389",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-chao-xuong-ngon-don-gian-bang-noi-com-dien-00129"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Porridge cooked in bone broth, seasoned with fish sauce and bột canh, pepper, spring onion, fried shallots. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d17-pate-thap-cam": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-mi-pate-don-gian-kinh-doanh-thom-ngon-sieu-hut-23504",
+      "https://vnexpress.net/cach-lam-pate-4642894.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-pate-gan-heo-174279",
+      "https://hoanghamobile.com/tin-tuc/lam-ruoc-bang-may-lam-banh-mi/",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-ruoc-bang-may-xay-sinh-to-157313",
+      "https://www.vickypham.com/blog/house-mayo-banh-mi",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-sot-trung-an-banh-mi-com-ga-00499"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Pâté recipes: pork liver, pork fat, milk (liver soaked in it, bread soaked in it) and butter, so the pâté is taken to contain dairy. Baguette: wheat; milk and egg in the bread are not confirmed by any source, so they stay \"may contain\". Pork floss (ruốc) is seasoned with fish sauce (Điện máy Xanh, FPT Shop). Sauces: see the dish notes. Pork floss: pork, fish sauce, sugar. The yellow \"bơ\" sauce of a bánh mì is a Vietnamese mayonnaise: egg yolk, oil, lime, sugar. Taken to contain egg. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d17-thap-cam-khong-pate": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-mi-pate-don-gian-kinh-doanh-thom-ngon-sieu-hut-23504",
+      "https://vnexpress.net/cach-lam-pate-4642894.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-pate-gan-heo-174279",
+      "https://hoanghamobile.com/tin-tuc/lam-ruoc-bang-may-lam-banh-mi/",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-ruoc-bang-may-xay-sinh-to-157313",
+      "https://www.vickypham.com/blog/house-mayo-banh-mi",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-sot-trung-an-banh-mi-com-ga-00499"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Pâté recipes: pork liver, pork fat, milk (liver soaked in it, bread soaked in it) and butter, so the pâté is taken to contain dairy. Baguette: wheat; milk and egg in the bread are not confirmed by any source, so they stay \"may contain\". Pork floss (ruốc) is seasoned with fish sauce (Điện máy Xanh, FPT Shop). Sauces: see the dish notes. Pork floss: pork, fish sauce, sugar. The yellow \"bơ\" sauce of a bánh mì is a Vietnamese mayonnaise: egg yolk, oil, lime, sugar. Taken to contain egg. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d17-pate-trung-ruoc": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-mi-pate-don-gian-kinh-doanh-thom-ngon-sieu-hut-23504",
+      "https://vnexpress.net/cach-lam-pate-4642894.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-pate-gan-heo-174279",
+      "https://hoanghamobile.com/tin-tuc/lam-ruoc-bang-may-lam-banh-mi/",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-ruoc-bang-may-xay-sinh-to-157313"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Pâté recipes: pork liver, pork fat, milk (liver soaked in it, bread soaked in it) and butter, so the pâté is taken to contain dairy. Baguette: wheat; milk and egg in the bread are not confirmed by any source, so they stay \"may contain\". Pork floss (ruốc) is seasoned with fish sauce (Điện máy Xanh, FPT Shop). Sauces: see the dish notes. Pork floss: pork, fish sauce, sugar. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d17-pate-cha-ruoc": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-mi-pate-don-gian-kinh-doanh-thom-ngon-sieu-hut-23504",
+      "https://vnexpress.net/cach-lam-pate-4642894.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-pate-gan-heo-174279",
+      "https://hoanghamobile.com/tin-tuc/lam-ruoc-bang-may-lam-banh-mi/",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-ruoc-bang-may-xay-sinh-to-157313"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Pâté recipes: pork liver, pork fat, milk (liver soaked in it, bread soaked in it) and butter, so the pâté is taken to contain dairy. Baguette: wheat; milk and egg in the bread are not confirmed by any source, so they stay \"may contain\". Pork floss (ruốc) is seasoned with fish sauce (Điện máy Xanh, FPT Shop). Sauces: see the dish notes. Pork floss: pork, fish sauce, sugar. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d17-hai-trung": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-mi-pate-don-gian-kinh-doanh-thom-ngon-sieu-hut-23504",
+      "https://vnexpress.net/cach-lam-pate-4642894.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-pate-gan-heo-174279"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Pâté recipes: pork liver, pork fat, milk (liver soaked in it, bread soaked in it) and butter, so the pâté is taken to contain dairy. Baguette: wheat; milk and egg in the bread are not confirmed by any source, so they stay \"may contain\". Pork floss (ruốc) is seasoned with fish sauce (Điện máy Xanh, FPT Shop). Sauces: see the dish notes. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe. UNSURE: the beFood item says only two fried eggs in a baguette; sauce and pâté not stated."
+  },
+  "d18-banh-xeo-tom": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-xeo-mien-bac-thom-ngon-gion-chuan-vi-09403",
+      "https://vnexpress.net/cach-lam-banh-xeo-mien-tay-4654925.html",
+      "https://vietnamnet.vn/ngay-gio-to-do-banh-xeo-dai-ca-nha-523235.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh xèo: rice-flour and turmeric batter (some recipes add egg, beer or crisping flour: egg and gluten stay \"may contain\"; coconut milk is not a tracked substance); filling shrimp, pork or beef, bean sprouts; fish-sauce dip. The shop's menu names only the one filling per pancake, so pork and peanut from other recipes were not assumed. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d18-banh-xeo-bo": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-xeo-mien-bac-thom-ngon-gion-chuan-vi-09403",
+      "https://vnexpress.net/cach-lam-banh-xeo-mien-tay-4654925.html",
+      "https://vietnamnet.vn/ngay-gio-to-do-banh-xeo-dai-ca-nha-523235.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh xèo: rice-flour and turmeric batter (some recipes add egg, beer or crisping flour: egg and gluten stay \"may contain\"; coconut milk is not a tracked substance); filling shrimp, pork or beef, bean sprouts; fish-sauce dip. The shop's menu names only the one filling per pancake, so pork and peanut from other recipes were not assumed. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d18-banh-xeo-muc": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-xeo-mien-bac-thom-ngon-gion-chuan-vi-09403",
+      "https://vnexpress.net/cach-lam-banh-xeo-mien-tay-4654925.html",
+      "https://vietnamnet.vn/ngay-gio-to-do-banh-xeo-dai-ca-nha-523235.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh xèo: rice-flour and turmeric batter (some recipes add egg, beer or crisping flour: egg and gluten stay \"may contain\"; coconut milk is not a tracked substance); filling shrimp, pork or beef, bean sprouts; fish-sauce dip. The shop's menu names only the one filling per pancake, so pork and peanut from other recipes were not assumed. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d18-banh-hoi-thit-heo": {
+    "sources": [
+      "https://fptshop.com.vn/tin-tuc/dien-may/banh-hoi-thit-nuong-171503",
+      "https://tuoitre.vn/nld-phu-nu/heo-quay.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-nuoc-mam-an-banh-hoi-188054"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh hỏi: fine rice-vermicelli mats (rice only), spring-onion oil, roast or boiled pork, sweet-sour fish sauce. Egg may be in the fried pork cake (not confirmed, \"may contain\"). The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d18-cha-ca-cuon-rau-ram": {
+    "sources": [
+      "https://hoanghamobile.com/tin-tuc/cach-lam-cha-ca/",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-bun-cha-ca-quy-nhon-chuan-vi-mien-bien-nuoc-trong-24078"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Quy Nhơn fish cake: pounded fish with seasoning; fish sauce or egg white may be in the paste (not confirmed, \"may contain\"). Rolled in Vietnamese coriander; chili sauce. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe. UNSURE: no recipe for this exact Quy Nhơn cake was found; fish sauce and egg stay \"may contain\"."
+  },
+  "d19-banh-trang-tron": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-trang-tron-ngon-dung-dieu-ngay-tai-nha-582",
+      "https://voh.com.vn/nau-nuong/cach-lam-banh-trang-tron-tai-nha-vua-ngon-lai-re-301837.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-banh-trang-tron-sa-te-155468"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh tráng trộn: rice paper, green mango, dried shrimp or shrimp salt (shellfish), quail egg, beef jerky, roasted peanuts, chili oil, soy-sauce-based sauce. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d19-banh-trang-cuon": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-trang-tron-ngon-dung-dieu-ngay-tai-nha-582",
+      "https://voh.com.vn/nau-nuong/cach-lam-banh-trang-tron-tai-nha-vua-ngon-lai-re-301837.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-banh-trang-tron-sa-te-155468"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh tráng trộn: rice paper, green mango, dried shrimp or shrimp salt (shellfish), quail egg, beef jerky, roasted peanuts, chili oil, soy-sauce-based sauce. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d19-banh-trang-bo": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-trang-tron-ngon-dung-dieu-ngay-tai-nha-582",
+      "https://voh.com.vn/nau-nuong/cach-lam-banh-trang-tron-tai-nha-vua-ngon-lai-re-301837.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-banh-trang-tron-sa-te-155468"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh tráng trộn: rice paper, green mango, dried shrimp or shrimp salt (shellfish), quail egg, beef jerky, roasted peanuts, chili oil, soy-sauce-based sauce. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe. UNSURE: \"bơ\" can be butter or mayonnaise; both dairy and egg stay \"may contain\"."
+  },
+  "d19-goi-xoai": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-trang-tron-ngon-dung-dieu-ngay-tai-nha-582",
+      "https://vinpearl.com/vi/5-cong-thuc-lam-cac-loai-banh-trang-tron-tay-ninh-don-gian-tai-nha"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Green-mango salad with dried shrimp, roasted peanuts, herbs and a fish-sauce dressing, as the shop's beFood description says; no separate recipe for this exact dish was found, so it follows the bánh tráng trộn recipes and the shop's description. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d19-che-dua-dam": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/2-cach-lam-dua-dam-che-dua-dam-sieu-ngon-don-gian-ngay-tai-01748",
+      "https://vnexpress.net/doi-song-cooking-che-dua-dam-hai-phong-4600276.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Chè dừa dầm: young coconut flesh, coconut water, jellies, condensed milk, ice. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d20-goi-cuon-tom-thit": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/lam-ngay-cong-thuc-goi-cuon-mam-nem-voi-bi-quyet-nuoc-cham-23138",
+      "https://fptshop.com.vn/tin-tuc/dien-may/2-cach-lam-nuoc-cham-goi-cuon-dam-da-cuc-ngon-163022",
+      "https://vietnamnet.vn/tro-tai-voi-mon-ngon-duoc-yeu-nhat-mua-he-goi-cuon-tom-thit-658968.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Gỏi cuốn: shrimp, boiled pork belly, rice vermicelli, herbs in rice paper. Mắm nêm sauce: fermented anchovy (fish) with pineapple, sugar, garlic, chili; no peanut in the recipes (the peanut sauce is a different dip). The sauce can be swapped for sweet-sour fish sauce at this shop (beFood note), so fish is removable, fish sauce is not. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d20-goi-cuon-thit-heo": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/lam-ngay-cong-thuc-goi-cuon-mam-nem-voi-bi-quyet-nuoc-cham-23138",
+      "https://fptshop.com.vn/tin-tuc/dien-may/2-cach-lam-nuoc-cham-goi-cuon-dam-da-cuc-ngon-163022",
+      "https://vietnamnet.vn/tro-tai-voi-mon-ngon-duoc-yeu-nhat-mua-he-goi-cuon-tom-thit-658968.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Gỏi cuốn: shrimp, boiled pork belly, rice vermicelli, herbs in rice paper. Mắm nêm sauce: fermented anchovy (fish) with pineapple, sugar, garlic, chili; no peanut in the recipes (the peanut sauce is a different dip). The sauce can be swapped for sweet-sour fish sauce at this shop (beFood note), so fish is removable, fish sauce is not. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d20-goi-cuon-tom": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/lam-ngay-cong-thuc-goi-cuon-mam-nem-voi-bi-quyet-nuoc-cham-23138",
+      "https://fptshop.com.vn/tin-tuc/dien-may/2-cach-lam-nuoc-cham-goi-cuon-dam-da-cuc-ngon-163022",
+      "https://vietnamnet.vn/tro-tai-voi-mon-ngon-duoc-yeu-nhat-mua-he-goi-cuon-tom-thit-658968.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Gỏi cuốn: shrimp, boiled pork belly, rice vermicelli, herbs in rice paper. Mắm nêm sauce: fermented anchovy (fish) with pineapple, sugar, garlic, chili; no peanut in the recipes (the peanut sauce is a different dip). The sauce can be swapped for sweet-sour fish sauce at this shop (beFood note), so fish is removable, fish sauce is not. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d21-cafe-muoi": {
+    "sources": [
+      "https://vnexpress.net/ca-phe-muoi-xu-hue-4149177.html",
+      "https://www.dienmayxanh.com/vao-bep/ca-phe-muoi-la-gi-cach-pha-ca-phe-muoi-va-cach-thuong-thuc-ca-15834",
+      "https://meta.vn/hotro/ca-phe-muoi-18137"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Salt coffee: coffee, condensed milk, a salted cream (whipping cream or fermented milk with salt): dairy. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d21-bac-xiu": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/bac-xiu-la-gi-nguon-goc-va-cach-lam-bac-xiu-thom-ngon-don-08388",
+      "https://www.dienmayxanh.com/vao-bep/cong-thuc-pha-ca-phe-nau-da-3-tang-thom-beo-de-mang-theo-voi-23044"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bạc xỉu and nâu đá: coffee with condensed milk (and fresh milk for bạc xỉu): dairy. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d21-nau-da": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/bac-xiu-la-gi-nguon-goc-va-cach-lam-bac-xiu-thom-ngon-don-08388",
+      "https://www.dienmayxanh.com/vao-bep/cong-thuc-pha-ca-phe-nau-da-3-tang-thom-beo-de-mang-theo-voi-23044"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bạc xỉu and nâu đá: coffee with condensed milk (and fresh milk for bạc xỉu): dairy. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d21-cafe-kem-beo": {
+    "sources": [
+      "https://meta.vn/hotro/ca-phe-muoi-18137",
+      "https://www.dienmayxanh.com/vao-bep/cach-pha-tra-sua-ca-phe-dam-vi-thom-ngon-la-mieng-uong-la-12444"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Coffee or tea with milk or cream (the shop's beFood description names milk or cream): dairy. No recipe covers the exact drink; the shop's description decides. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d21-tra-nhai-kem-muoi": {
+    "sources": [
+      "https://meta.vn/hotro/ca-phe-muoi-18137",
+      "https://www.dienmayxanh.com/vao-bep/cach-pha-tra-sua-ca-phe-dam-vi-thom-ngon-la-mieng-uong-la-12444"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Coffee or tea with milk or cream (the shop's beFood description names milk or cream): dairy. No recipe covers the exact drink; the shop's description decides. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d21-matcha-latte": {
+    "sources": [
+      "https://meta.vn/hotro/ca-phe-muoi-18137",
+      "https://www.dienmayxanh.com/vao-bep/cach-pha-tra-sua-ca-phe-dam-vi-thom-ngon-la-mieng-uong-la-12444"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Coffee or tea with milk or cream (the shop's beFood description names milk or cream): dairy. No recipe covers the exact drink; the shop's description decides. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d22-banh-troi-tau": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-troi-tau-me-den-thom-ngon-de-lam-chu-02273",
+      "https://baomoi.com/mon-banh-troi-tau-thom-lung-cho-ngay-lanh-gia-c32810331.epi",
+      "https://www.dienmayxanh.com/vao-bep/cach-phan-biet-banh-troi-banh-chay-va-banh-troi-tau-20717"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh trôi tàu: glutinous-rice shell, mung-bean filling and black-sesame filling (the sesame filling has a little lard in one recipe; roasted peanuts and sesame on top in another), ginger syrup. Sesame is certain; pork (lard) and peanut vary, so they stay \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe. UNSURE: lard and peanut vary between recipes."
+  },
+  "d22-che-ba-cot": {
+    "sources": [
+      "https://vnexpress.net/che-ba-cot-nhung-ngay-cuoi-thu-ha-noi-3307454.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-che-hoa-cau-voi-bot-san-day-che-tao-xon-ngon-sanh-07218",
+      "https://vietcetera.com/en/3-traditional-hanoian-che-recipes-for-your-sweet-tooth"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Chè bà cốt: glutinous rice, ginger, sugar (no animal products); chè hoa cau: mung bean, starch, sugar; xôi vò: glutinous rice and mung bean. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d22-che-san": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-che-troi-nuoc-cot-dua-nhan-dau-xanh-deo-ngon-de-lam-09840",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-nuoc-cot-dua/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Cassava chè: cassava, ginger syrup, coconut milk: nothing tracked. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d22-che-do-den": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-che-dau-do-bot-loc-mat-lanh-thom-beo-17970",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-che-dau-do-bot-loc-186636"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Sweet red or black beans with sugar and coconut milk: nothing tracked. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d22-sua-chua-deo": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-sua-chua-deo-mat-min-ngon-hon-ngoai-hang-00750",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-sua-chua-deo-bang-gelatin-164419"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Chewy yogurt: fresh milk, condensed milk, yogurt starter; set with gelatin (animal) in most recipes, with agar or tapioca in others, so \"meat\" stays \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d23-bun-oc-nho": {
+    "sources": [
+      "https://vnexpress.net/bun-oc-ha-noi-theo-loi-cu-4785234.html",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-oc/",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-bun-oc-nguoi-cua-nguoi-ha-noi-xua-00994"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún ốc: snails (shellfish), broth from pork bones with tomato and giấm bỗng, seasoned with fish sauce; tofu in some bowls; mắm tôm or chili to dip. Snails are tracked as shellfish. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d23-bun-oc-nho-suon": {
+    "sources": [
+      "https://vnexpress.net/bun-oc-ha-noi-theo-loi-cu-4785234.html",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-oc/",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-bun-oc-nguoi-cua-nguoi-ha-noi-xua-00994"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún ốc: snails (shellfish), broth from pork bones with tomato and giấm bỗng, seasoned with fish sauce; tofu in some bowls; mắm tôm or chili to dip. Snails are tracked as shellfish. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d23-bun-oc-lan-bo": {
+    "sources": [
+      "https://vnexpress.net/bun-oc-ha-noi-theo-loi-cu-4785234.html",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-oc/",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-bun-oc-nguoi-cua-nguoi-ha-noi-xua-00994"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún ốc: snails (shellfish), broth from pork bones with tomato and giấm bỗng, seasoned with fish sauce; tofu in some bowls; mắm tôm or chili to dip. Snails are tracked as shellfish. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d23-bun-dac-biet": {
+    "sources": [
+      "https://vnexpress.net/bun-oc-ha-noi-theo-loi-cu-4785234.html",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-oc/",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-bun-oc-nguoi-cua-nguoi-ha-noi-xua-00994"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún ốc: snails (shellfish), broth from pork bones with tomato and giấm bỗng, seasoned with fish sauce; tofu in some bowls; mắm tôm or chili to dip. Snails are tracked as shellfish. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d23-bun-bo": {
+    "sources": [
+      "https://vnexpress.net/bun-oc-ha-noi-theo-loi-cu-4785234.html",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-oc/",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-bun-oc-nguoi-cua-nguoi-ha-noi-xua-00994"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún ốc: snails (shellfish), broth from pork bones with tomato and giấm bỗng, seasoned with fish sauce; tofu in some bowls; mắm tôm or chili to dip. Snails are tracked as shellfish. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d24-mien-luon-nuoc": {
+    "sources": [
+      "https://vnexpress.net/mien-luon-ha-noi-kieu-co-4580266.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-mien-luon-nghe-an-chuan-vi-thom-ngon-dam-da-nhu-24368",
+      "https://hoanghamobile.com/tin-tuc/luon-lam-mon-gi-ngon/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Miến lươn: eel (fish) marinated in turmeric, mẻ and fish sauce, then coated in crisping flour (wheat) and fried; broth from eel and pork bones; or tossed with fish-sauce dressing, herbs and fried shallots. Eel is tracked as fish. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d24-mien-luon-tron": {
+    "sources": [
+      "https://vnexpress.net/mien-luon-ha-noi-kieu-co-4580266.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-mien-luon-nghe-an-chuan-vi-thom-ngon-dam-da-nhu-24368",
+      "https://hoanghamobile.com/tin-tuc/luon-lam-mon-gi-ngon/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Miến lươn: eel (fish) marinated in turmeric, mẻ and fish sauce, then coated in crisping flour (wheat) and fried; broth from eel and pork bones; or tossed with fish-sauce dressing, herbs and fried shallots. Eel is tracked as fish. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe. UNSURE: the side bowl of broth is assumed to be made with pork bones."
+  },
+  "d24-mien-luon-xao": {
+    "sources": [
+      "https://vnexpress.net/mien-luon-ha-noi-kieu-co-4580266.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-mien-luon-nghe-an-chuan-vi-thom-ngon-dam-da-nhu-24368",
+      "https://hoanghamobile.com/tin-tuc/luon-lam-mon-gi-ngon/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Miến lươn: eel (fish) marinated in turmeric, mẻ and fish sauce, then coated in crisping flour (wheat) and fried; broth from eel and pork bones; or tossed with fish-sauce dressing, herbs and fried shallots. Eel is tracked as fish. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d24-sup-luon": {
+    "sources": [
+      "https://vnexpress.net/doi-song-cooking-sup-luon-4531684.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-mien-luon-nghe-an-chuan-vi-thom-ngon-dam-da-nhu-24368"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Súp lươn: broth from bones, stir-fried eel, pepper, herbs; seasoned with fish sauce; egg and pork bones vary. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d24-nom-luon": {
+    "sources": [
+      "https://vnexpress.net/mien-luon-ha-noi-kieu-co-4580266.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-mien-luon-nghe-an-chuan-vi-thom-ngon-dam-da-nhu-24368",
+      "https://hoanghamobile.com/tin-tuc/luon-lam-mon-gi-ngon/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Miến lươn: eel (fish) marinated in turmeric, mẻ and fish sauce, then coated in crisping flour (wheat) and fried; broth from eel and pork bones; or tossed with fish-sauce dressing, herbs and fried shallots. Eel is tracked as fish. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d25-banh-goi": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-goi-nhan-thit-don-gian-ma-ngon-ngat-ngay-01111",
+      "https://nhathuoclongchau.com.vn/bai-viet/cach-lam-banh-goi-nhan-thit-gion-rum-dam-da-chuan-nha-lam-73016.html"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh gối: wheat-flour pastry, filling of minced pork, glass noodles, wood-ear mushroom and a quail egg; fried; fish-sauce dip. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d25-banh-ran-ngot": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-troi-nuoc-nhan-duong-phen-truyen-thong-thom-04744",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-che-troi-nuoc-troi-nuoc-bang-bot-nep-nhan-dau-xanh-14045"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bánh rán: glutinous-rice dough, mung-bean filling, deep-fried; mật version glazed in cane syrup and rolled in sesame; sugar version rolled in sugar. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d25-nem-chua-ran": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-nem-chua-ran-tai-nha-gion-xop-thom-ngon-cuc-don-gian-24170",
+      "https://en.wikipedia.org/wiki/Nem_chua_r%C3%A1n"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Fermented pork roll (pork, pork skin, roasted rice powder, garlic, chili); coated in egg and breadcrumbs (wheat) and deep-fried; chili sauce. No fish sauce in the recipes. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d25-nem-thit": {
+    "sources": [
+      "https://vnexpress.net/doi-song-cooking-nem-ran-4419689.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-mon-nem-ran-thom-ngon-chuan-vi-don-gian-tai-nha-00430"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Hanoi fried spring roll: minced pork, wood-ear mushroom, glass noodles, egg in the filling (also used to seal the roll), fish sauce in the seasoning; rice-paper wrapper (no wheat). Dip: fish sauce. Shrimp or crab only in the seafood versions, which are separate menu items. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d26-che-buoi-dau-do": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-che-buoi-dau-xanh-gion-khong-bi-dang-cuc-don-gian-13829",
+      "https://vnexpress.net/doi-song-cooking-che-buoi-4619336.html",
+      "https://fptshop.com.vn/tin-tuc/dien-may/che-buoi-dau-xanh-175123"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Chè bưởi: pomelo pith, mung beans, tapioca or arrowroot starch, sugar, coconut milk. No peanut or sesame in the recipes. Coconut is not one of the tracked substances. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d26-che-thap-cam": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-che-thap-cam-nuoc-cot-dua-beo-ngay-dau-mem-tan-don-23714",
+      "https://fptshop.com.vn/tin-tuc/dien-may/cach-nau-che-thap-cam-174524"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "The coconut-milk chè thập cẩm is topped with roasted crushed peanuts in the recipe, so peanut stays \"may contain\"; the northern version has no coconut milk. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d26-sua-chua-mit": {
+    "sources": [
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-sua-chua-mit-thach-la-dua-don-gian-de-lam-02492",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-banh-flan-sua-chua-bang-cach-nuong-cach-thuy-thom-11737"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Yogurt, jackfruit, jellies, condensed milk, caramel custard (flan: egg, milk, sugar). The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d26-che-dua-non": {
+    "sources": [
+      "https://fptshop.com.vn/tin-tuc/dien-may/che-hat-dac-164589",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-che-tran-chau-cot-dua-deo-ngon-thom-beo-don-gian-tai-11544",
+      "https://fptshop.com.vn/tin-tuc/dien-may/che-dua-non-173608"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Young coconut, jackfruit and sugar-palm seeds in coconut milk; red beans and tapioca pearls in coconut milk. One chè dừa non recipe is topped with peanuts; the shop does not say so, so no peanut was assumed. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d26-che-dau-do-tran-chau": {
+    "sources": [
+      "https://fptshop.com.vn/tin-tuc/dien-may/che-hat-dac-164589",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-che-tran-chau-cot-dua-deo-ngon-thom-beo-don-gian-tai-11544",
+      "https://fptshop.com.vn/tin-tuc/dien-may/che-dua-non-173608"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Young coconut, jackfruit and sugar-palm seeds in coconut milk; red beans and tapioca pearls in coconut milk. One chè dừa non recipe is topped with peanuts; the shop does not say so, so no peanut was assumed. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d27-bun-oc-dau": {
+    "sources": [
+      "https://vnexpress.net/bun-oc-ha-noi-theo-loi-cu-4785234.html",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-oc/",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-bun-oc-nguoi-cua-nguoi-ha-noi-xua-00994"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún ốc: snails (shellfish), broth from pork bones with tomato and giấm bỗng, seasoned with fish sauce; tofu in some bowls; mắm tôm or chili to dip. Snails are tracked as shellfish. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d27-bun-oc-bo-dau": {
+    "sources": [
+      "https://vnexpress.net/bun-oc-ha-noi-theo-loi-cu-4785234.html",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-oc/",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-bun-oc-nguoi-cua-nguoi-ha-noi-xua-00994"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún ốc: snails (shellfish), broth from pork bones with tomato and giấm bỗng, seasoned with fish sauce; tofu in some bowls; mắm tôm or chili to dip. Snails are tracked as shellfish. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d27-bun-oc-bo-gio-dau": {
+    "sources": [
+      "https://vnexpress.net/bun-oc-ha-noi-theo-loi-cu-4785234.html",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-oc/",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-bun-oc-nguoi-cua-nguoi-ha-noi-xua-00994"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún ốc: snails (shellfish), broth from pork bones with tomato and giấm bỗng, seasoned with fish sauce; tofu in some bowls; mắm tôm or chili to dip. Snails are tracked as shellfish. The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d27-bun-rieu-oc-dau": {
+    "sources": [
+      "https://vnexpress.net/bun-oc-ha-noi-theo-loi-cu-4785234.html",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-oc/",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-bun-oc-nguoi-cua-nguoi-ha-noi-xua-00994",
+      "https://vnexpress.net/bun-rieu-cua-nam-bo-4661244.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-canh-bun-rieu-cua-dam-vi-mien-bac-thom-ngon-hap-dan-07793",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-rieu-cua/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún ốc: snails (shellfish), broth from pork bones with tomato and giấm bỗng, seasoned with fish sauce; tofu in some bowls; mắm tôm or chili to dip. Snails are tracked as shellfish. Bún riêu: paddy-crab paste (shellfish), tomato, mắm tôm (shellfish), fish sauce, fried tofu, herbs; egg is optional in the crab paste; broth sometimes from pork bones. Whether the stall's bowl has tofu, egg or pork-bone stock was not stated, so those stay \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  },
+  "d27-bun-oc-rieu-bo-gio": {
+    "sources": [
+      "https://vnexpress.net/bun-oc-ha-noi-theo-loi-cu-4785234.html",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-oc/",
+      "https://www.dienmayxanh.com/vao-bep/cach-lam-bun-oc-nguoi-cua-nguoi-ha-noi-xua-00994",
+      "https://vnexpress.net/bun-rieu-cua-nam-bo-4661244.html",
+      "https://www.dienmayxanh.com/vao-bep/cach-nau-canh-bun-rieu-cua-dam-vi-mien-bac-thom-ngon-hap-dan-07793",
+      "https://hoanghamobile.com/tin-tuc/cach-nau-bun-rieu-cua/"
+    ],
+    "fetched": "2026-11-28",
+    "notes": "Bún ốc: snails (shellfish), broth from pork bones with tomato and giấm bỗng, seasoned with fish sauce; tofu in some bowls; mắm tôm or chili to dip. Snails are tracked as shellfish. Bún riêu: paddy-crab paste (shellfish), tomato, mắm tôm (shellfish), fish sauce, fried tofu, herbs; egg is optional in the crab paste; broth sometimes from pork bones. Whether the stall's bowl has tofu, egg or pork-bone stock was not stated, so those stay \"may contain\". The shop's own beFood description (docs/demo-data/befood/) decided what the dish holds where it differs from a generic recipe."
+  }
+}
