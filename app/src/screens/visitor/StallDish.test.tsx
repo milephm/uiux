@@ -328,10 +328,14 @@ test('C12: starting offline shows no Maps link', () => {
   expect(screen.queryByRole('link', { name: 'Directions' })).toBeNull();
 });
 
-describe('demo places', () => {
-  const DEMO_LINE = 'Ingredients follow the usual recipe · not yet confirmed by this stall';
+const DEMO_LINE = 'Ingredients follow the usual recipe · not yet confirmed by this stall';
+/** The demo places as they were before their dishes were confirmed. */
+const DEMO_UNCONFIRMED = {
+  ...DEMO, dishes: DEMO.dishes.map((d) => ({ ...d, vendorConfirmedOn: undefined, associationVerifiedOn: undefined })),
+};
 
-  test('a demo stall and its dish page show the demo line; a fixture stall does not', () => {
+describe('demo places', () => {
+  test('the line about unconfirmed ingredients shows only for a demo dish that is not confirmed', () => {
     const fixture = renderApp('/stall/s01');
     expect(screen.queryByText(DEMO_LINE)).toBeNull();
     fixture.unmount();
@@ -342,15 +346,24 @@ describe('demo places', () => {
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     const stall = renderApp('/stall/d01');
     expect(screen.getByRole('heading', { name: 'Bún Chả Ta' })).toBeInTheDocument();
-    expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
+    expect(screen.queryByText(DEMO_LINE)).toBeNull();
     stall.unmount();
-    renderApp('/dish/d01-bun-cha-ta');
+    const confirmed = renderApp('/dish/d01-bun-cha-ta');
+    expect(screen.queryByText(DEMO_LINE)).toBeNull();
+    expect(screen.getByText('Confirmed by vendor · verified by association · 28 Nov 2026')).toBeInTheDocument();
+    confirmed.unmount();
+
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO_UNCONFIRMED });
+    const dishPage = renderApp('/dish/d01-bun-cha-ta');
+    expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
+    dishPage.unmount();
+    renderApp('/stall/d01');
     expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
   });
 
   test('the demo line is in Vietnamese when the language is Vietnamese', () => {
     useSettings.getState().setLang('vi');
-    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO_UNCONFIRMED });
     renderApp('/stall/d01');
     expect(screen.getByText('Nguyên liệu theo công thức thông thường · quán chưa xác nhận')).toBeInTheDocument();
   });
@@ -383,18 +396,17 @@ describe('demo places', () => {
     expect(screen.getByText('Giá theo thực đơn của quán, tháng 7/2026 · tại quán có thể khác')).toBeInTheDocument();
   });
 
-  test('a demo stall says its details were collected, a fixture stall that they were confirmed', () => {
+  test('a demo stall says its details were confirmed on 28 Nov 2026', () => {
     const fixture = renderApp('/stall/s01');
     expect(screen.getByText('Stall details confirmed 12 Nov 2026')).toBeInTheDocument();
     fixture.unmount();
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     const demo = renderApp('/stall/d01');
-    expect(screen.getByText('Details collected 24 Nov 2026')).toBeInTheDocument();
-    expect(screen.queryByText(/Stall details confirmed/)).toBeNull();
+    expect(screen.getByText('Stall details confirmed 28 Nov 2026')).toBeInTheDocument();
     demo.unmount();
     useSettings.getState().setLang('vi');
     renderApp('/stall/d01');
-    expect(screen.getByText('Thông tin thu thập ngày 24/11/2026')).toBeInTheDocument();
+    expect(screen.getByText('Thông tin quán được xác nhận ngày 28/11/2026')).toBeInTheDocument();
   });
 
   test('a stall with no busy hours hides the chart heading', () => {
@@ -623,15 +635,16 @@ describe('dish page (redesign)', () => {
     expect(screen.getByRole('dialog', { name: 'Report wrong information' })).toBeInTheDocument();
   });
 
-  test('a demo dish is never "Fits you" and carries the demo line', () => {
+  test('a confirmed demo dish is "Fits you" when it holds nothing the visitor avoids, and "Not for you" when it does', () => {
     useProfile.getState().setProfile({ avoid: ['peanut'], allergies: ['peanut'] });
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
-    for (const dish of DEMO.dishes.slice(0, 12)) {
-      const page = renderApp(`/dish/${dish.id}`);
-      expect(screen.queryByText('Fits you')).toBeNull();
-      expect(screen.getByText('Ingredients follow the usual recipe · not yet confirmed by this stall')).toBeInTheDocument();
-      page.unmount();
-    }
+    const fits = renderApp('/dish/d01-bun-cha-ta');
+    expect(screen.getByText('Fits you')).toBeInTheDocument();
+    expect(screen.queryByText(DEMO_LINE)).toBeNull();
+    fits.unmount();
+    renderApp('/dish/d05-bun-bo-nam-bo');
+    expect(screen.queryByText('Fits you')).toBeNull();
+    expect(screen.getByText('Not for you')).toBeInTheDocument();
   });
 });
 
@@ -662,7 +675,7 @@ describe('plain wording about unconfirmed data', () => {
   });
 
   test('the fit panel of an unconfirmed dish says "not confirmed" once, not twice', () => {
-    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO_UNCONFIRMED });
     useProfile.getState().setProfile({ avoid: ['peanut'], allergies: ['peanut'] });
     renderApp('/dish/d04-bun-cha');
     const panel = screen.getByRole('region', { name: 'Does it fit you' });
@@ -676,7 +689,7 @@ describe('plain wording about unconfirmed data', () => {
   });
 
   test('an unconfirmed dish whose panel gives another reason still says it is not confirmed', () => {
-    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO_UNCONFIRMED });
     useProfile.getState().setProfile({ preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });
     renderApp('/dish/d04-bun-cha'); // contains meat: the reason is "Contains …"
     const panel = screen.getByRole('region', { name: 'Does it fit you' });

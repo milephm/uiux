@@ -209,7 +209,6 @@ export const en = {
   'stall.photos.no': 'No photos of the owner, please',
   'stall.photos.ask': 'Please ask before filming',
   'stall.confirmedOn': 'Stall details confirmed {date}',
-  'stall.collectedOn': 'Details collected {date}',
   'stall.where': 'Where to find it',
   'stall.directions': 'Directions',
   'stall.sections': 'On this page',

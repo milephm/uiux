@@ -8,7 +8,7 @@ The visitor app is in English (switch to Tiếng Việt in Settings if the audie
 
 Say this early, and point at the line on a stall page:
 
-> The 27 places are real places in Hà Nội: 12 in the Old Quarter, 10 around Bách Khoa and 5 in other districts. Their names, addresses, hours, dishes and prices come from the shops' own pages, beFood and the press. The ingredients follow the usual recipe of each dish; no stall has confirmed them yet, and every stall and dish page says "Ingredients follow the usual recipe · not yet confirmed by this stall". That is also why no dish shows as "Fits": the best a dish can get without the stall's confirmation is "Ask first".
+> The 27 places are real places in Hà Nội: 12 in the Old Quarter, 10 around Bách Khoa and 5 in other districts. Their names, addresses, hours, dishes and prices come from the shops' own pages, beFood and the press. The ingredients come from each shop's own description and from published recipes (`docs/demo-data/recipes.json`). For the course project the stalls' confirmation is treated as obtained, and every dish is marked confirmed on 28 Nov 2026, so dishes can show as "Fits you" when they hold nothing the visitor avoids.
 
 ## Before the talk
 
@@ -31,7 +31,7 @@ About 10 minutes. Each step says what to do and what to point at.
 
 1. On the welcome screen tap **Vegetarian**, then **Save my profile**.
 2. On Home tap **Filters**, tick **Open now** and **Fits my diet**, then **Show … stalls**. Point at the two chips under the search field: a tap on a chip's cross removes it.
-3. Open **Bún nem chay Ta** (Explore → search "nem chay" if it is not on screen). Point at "Ask first" and the line "Ingredients follow the usual recipe · not yet confirmed by this stall": the stall has not confirmed the recipe, so the app does not promise.
+3. Open **Bún nem chay Ta** (Explore → search "nem chay" if it is not on screen). For the Vegetarian profile it reads "Fits you" with "Confirmed by vendor · verified by association · 28 Nov 2026": its dipping sauce is the vegetarian soy-based one, so there is no fish sauce. Say that its egg stays under "may contain" (recipes differ), which would make it "Ask first" for a vegan profile. For contrast, open **Bún chả Ta** (it has meat and fish sauce): "Not for you".
 4. Tap **Add to order**, **View order**, **Show to vendor**. The card reads "Anh/chị ơi, cho em:" and "Em không ăn: …" in large Vietnamese. Turn the phone to the audience.
 
 ### 2. A vendor sends "2" (vendor phone, then visitor phone)

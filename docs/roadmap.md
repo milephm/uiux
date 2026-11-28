@@ -23,7 +23,7 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 - Stall and dish editors with every field, the confirmation dates, "listed" and the map picker (FR-43). Approving a report means editing the data ("Sửa và duyệt").
 - Uploading a photo from the back office ("Tải ảnh lên" in the "Ảnh" group). The browser shrinks it to a thumb and a large image and the server keeps both in D1 (table `uploads`); moving them to R2 later only means a new `PhotoStore` in `app/server/photoStore.ts`.
 - A shared demo clock and "reset the demo data" in the back office, so the presentation can run at any hour.
-- 27 real places in Hà Nội as demo data (12 in the Old Quarter, 10 around Bách Khoa, 5 in other districts), with menus and prices from the shops' own pages, beFood and the press, and the line "Ingredients follow the usual recipe · not yet confirmed by this stall" on each stall and dish page.
+- 27 real places in Hà Nội as demo data (12 in the Old Quarter, 10 around Bách Khoa, 5 in other districts), with menus and prices from the shops' own pages, beFood and the press, and the ingredients of every dish taken from the shop's own description and published recipes (`docs/demo-data/recipes.json`), marked confirmed on 28 Nov 2026 for the course project.
 
 **Left**
 
@@ -61,7 +61,7 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 
 **Left**
 
-- Vendor-confirmed data for all 30 stalls. None of the demo dishes is confirmed by the stall (no `vendorConfirmedOn`), so the app never shows them as "Fits", only "Ask first". Confirming the ingredients with each vendor comes before any public launch.
+- Vendor-confirmed data for all 30 stalls. The demo dishes are marked confirmed (28 Nov 2026) only for the course project: their ingredients come from published recipes and the shop's own descriptions, and the vendors' confirmation is treated as obtained, not collected. Confirming the ingredients with each vendor comes before any public launch.
 
 ## The redesign (24 Nov 2026)
 

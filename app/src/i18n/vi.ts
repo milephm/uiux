@@ -211,7 +211,6 @@ export const vi: Record<keyof typeof en, string> = {
   'stall.photos.no': 'Xin đừng chụp ảnh chủ quán',
   'stall.photos.ask': 'Hãy hỏi trước khi quay video',
   'stall.confirmedOn': 'Thông tin quán được xác nhận ngày {date}',
-  'stall.collectedOn': 'Thông tin thu thập ngày {date}',
   'stall.where': 'Quán ở đâu',
   'stall.directions': 'Chỉ đường',
   'stall.sections': 'Trong trang này',

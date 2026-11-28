@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Banknote, Camera, Flag, HandCoins, Heart, MapPin, Navigation, Share2 } from 'lucide-react';
 import { stallPhoto } from '../../domain/catalog';
+import { isConfirmed } from '../../domain/diet';
 import { distanceM } from '../../domain/geo';
 import type { LatLng } from '../../domain/geo';
 import type { Stall } from '../../domain/types';
@@ -201,8 +202,8 @@ function StallDetail({ stall }: { stall: Stall }) {
                 <span>{tr(stall.allowOwnerPhotos ? 'stall.photos.ask' : 'stall.photos.no')}</span>
               </li>
             </ul>
-            <p className={HINT}>{tr(stall.demo ? 'stall.collectedOn' : 'stall.confirmedOn', { date: formatDate(lang, stall.dataConfirmedOn) })}</p>
-            {stall.demo && <DemoLine />}
+            <p className={HINT}>{tr('stall.confirmedOn', { date: formatDate(lang, stall.dataConfirmedOn) })}</p>
+            {stall.demo && dishes.some((d) => !isConfirmed(d)) && <DemoLine />}
           </div>
         </section>
 

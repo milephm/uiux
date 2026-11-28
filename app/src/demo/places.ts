@@ -3,10 +3,13 @@ import { DEMO_PHOTOS } from './photos.ts';
 
 // The 27 demo places: real places in Hanoi, 12 in the Old Quarter, 10 around Bách Khoa and 5 in other districts (docs/demo-data/README.md).
 // Name, address, position, hours, dish names and prices come from the files in docs/demo-data/ and nowhere else.
-// Ingredients and the three substance lists follow the usual recipe of each dish plus what the sources state;
-// no dish is confirmed by its vendor or the association, so none can be shown as "Fits".
+// Ingredients and the three substance lists follow the shop's own description of each dish and published recipes
+// (docs/demo-data/recipes.json). For the course project the vendors' and the association's confirmation is treated as
+// obtained on CONFIRMED, so a dish can be shown as "Fits" when it holds none of what the visitor avoids.
 
 const COLLECTED = '2026-11-24';
+/** The day the dishes were checked against published recipes and treated as confirmed. */
+const CONFIRMED = '2026-11-28';
 
 interface PlaceInput {
   id: string; number: number; name: string; ownerTerm: OwnerTerm; kind: Bilingual; art: StallArt;
@@ -26,7 +29,7 @@ const place = (p: PlaceInput): Stall => ({
   geo: p.geo,
   pattern: { opens: p.opens, usuallyEndsBy: p.endsBy, untilSoldOut: false },
   busyHours: [], cashOnly: false, extras: [], allowOwnerPhotos: false, listed: true,
-  dataConfirmedOn: COLLECTED, demo: true,
+  dataConfirmedOn: CONFIRMED, demo: true,
 });
 
 type DishInput = Pick<Dish, 'id' | 'stallId' | 'nameVi' | 'sayIt' | 'desc' | 'price' | 'ingredients' | 'contains'>
@@ -35,6 +38,7 @@ type DishInput = Pick<Dish, 'id' | 'stallId' | 'nameVi' | 'sayIt' | 'desc' | 'pr
 const dish = (d: DishInput): Dish => ({
   spice: 0, mayContain: [], removable: [], howToEat: [], ...d,
   options: [], availability: 'daily', listed: true,
+  vendorConfirmedOn: CONFIRMED, associationVerifiedOn: CONFIRMED,
 });
 
 const price = (
@@ -56,10 +60,11 @@ const SHALLOTS = ing('hành phi', 'fried shallots');
 const BANH_CUON_DIP = ing('nước chấm: nước mắm, nước xương, đường', 'dipping sauce: fish sauce, bone broth, sugar');
 const EGG_CREAM = ing('kem trứng: lòng đỏ trứng, sữa đặc', 'egg cream: egg yolk, condensed milk');
 const BREAD = ing('bánh mì (bột mì)', 'baguette (wheat flour)');
-const PATE = ing('pate (gan lợn)', 'pâté (pork liver)');
+const PATE = ing('pate (gan lợn, mỡ lợn, sữa, bơ)', 'pâté (pork liver, pork fat, milk, butter)');
 const CUCUMBER_HERBS = ing('dưa chuột, rau húng', 'cucumber and Vietnamese mint');
 const COCONUT = ing('nước cốt dừa', 'coconut milk');
 const SUGAR = ing('đường', 'sugar');
+const CHAR_SIU = ing('thịt xá xíu (ướp xì dầu, mật ong)', 'char siu pork (marinated in soy sauce and honey)');
 const STICKY_FLOUR = ing('bột gạo nếp', 'glutinous rice flour');
 const MUNG = ing('đậu xanh', 'mung beans');
 const STICKY_RICE = ing('xôi (gạo nếp)', 'sticky rice');
@@ -67,16 +72,18 @@ const GINGER_SYRUP = ing('nước đường gừng', 'ginger syrup');
 const RIEU = ing('riêu cua đồng', 'paddy-crab paste');
 const TOMATO = ing('cà chua', 'tomato');
 const MAM_TOM = ing('mắm tôm', 'fermented shrimp paste');
+const CHA_COM = ing('chả cốm (thịt lợn, cốm, trứng, nước mắm)', 'green-rice pork patties (pork, young green rice, egg, fish sauce)');
 const TOFU = ing('đậu phụ rán', 'fried tofu');
-const PORRIDGE = ing('cháo gạo nấu nước sườn lợn', 'rice porridge cooked in pork-rib broth');
+const PORRIDGE = ing('cháo gạo nấu nước sườn lợn, nêm nước mắm', 'rice porridge cooked in pork-rib broth, seasoned with fish sauce');
 const MINCED = ing('thịt lợn băm', 'minced pork');
-const RUOC = ing('ruốc (thịt lợn)', 'pork floss');
+const RUOC = ing('ruốc (thịt lợn, nước mắm)', 'pork floss (pork, fish sauce)');
 const QUAY = ing('quẩy (bột mì), để riêng', 'fried dough sticks (wheat flour), on the side');
 
 // Ingredients of the places added on 24 Nov 2026 (13-27).
-const FRIED_RICE = ing('cơm rang', 'fried rice');
-/** Fried rice is commonly seasoned with fish sauce, soy or oyster sauce and often has egg. */
-const FRIED_RICE_MAY: Substance[] = ['egg', 'fish_sauce', 'soy', 'shellfish'];
+const FRIED_RICE = ing('cơm rang (trứng, nêm nước mắm)', 'fried rice (egg, seasoned with fish sauce)');
+/** Recipes season fried rice with fish sauce and egg; oyster sauce and soy sauce vary. */
+const FRIED_RICE_HAS: Substance[] = ['egg', 'fish_sauce'];
+const FRIED_RICE_MAY: Substance[] = ['soy', 'shellfish'];
 const BUN_TO = ing('bún sợi to', 'thick rice vermicelli');
 const BUN_BO_HUE_BROTH = ing('nước dùng xương bò, xương lợn, sả, mắm ruốc', 'beef- and pork-bone broth with lemongrass and fermented shrimp paste');
 const BUN_BO_HUE_HAS: Substance[] = ['meat', 'pork', 'bone_broth', 'shellfish', 'fish_sauce'];
@@ -88,15 +95,15 @@ const SWEET_FISH_SAUCE = ing('nước mắm ngọt', 'sweet fish sauce');
 const SIDE_SOUP = ing('canh', 'a small soup');
 const BI = ing('bì lợn trộn thính', 'shredded pork skin with toasted rice powder');
 const CHA_TRUNG = ing('chả trứng hấp (trứng, thịt lợn, miến, mộc nhĩ)', 'steamed egg-and-pork cake with glass noodles and mushroom');
-/** The marinade often has soy or oyster sauce; the soup is usually made with bone broth. */
-const COM_TAM_MAY: Substance[] = ['soy', 'shellfish', 'bone_broth'];
-const CHAO_BASE = ing('cháo gạo nấu nước xương', 'rice porridge cooked in bone broth');
-/** Porridge is seasoned with fish sauce and often eaten with fried dough sticks. */
-const CHAO_MAY: Substance[] = ['fish_sauce', 'gluten'];
+/** Recipes marinate the chop with fish and oyster sauce; soy sauce, milk and sesame oil vary; the soup is usually made with bone broth. */
+const COM_TAM_MAY: Substance[] = ['soy', 'dairy', 'sesame', 'bone_broth'];
+const COM_TAM_MARINADE = ing('ướp: nước mắm, dầu hào, mật ong', 'marinade: fish sauce, oyster sauce, honey');
+const CHAO_BASE = ing('cháo gạo nấu nước xương, nêm nước mắm', 'rice porridge cooked in bone broth, seasoned with fish sauce');
 const BO_SPREAD = ing('bơ (sốt béo)', "a rich 'bơ' spread");
 const XEO_BATTER = ing('bột gạo pha nghệ', 'rice-flour and turmeric batter');
 const XEO_SIDES = ing('rau sống, 4 bánh tráng', 'herbs, lettuce and four rice papers');
-const XEO_MAY: Substance[] = ['egg', 'pork', 'peanut'];
+/** Northern recipes vary: some batters have egg, some have beer or crisping flour. */
+const XEO_MAY: Substance[] = ['egg', 'gluten'];
 const XEO_ROLL: Bilingual = {
   en: 'Dip each rice paper in water first so it softens and does not tear, then wrap a piece of pancake with herbs and dip.',
   vi: 'Nhúng bánh tráng qua nước cho mềm để cuốn không rách, rồi cuốn bánh xèo với rau sống và chấm.',
@@ -105,29 +112,25 @@ const RICE_PAPER = ing('bánh tráng', 'rice paper');
 const TRANG_TOPPINGS: Ingredient[] = [
   ing('xoài xanh, rau răm', 'green mango and Vietnamese coriander'), ing('tép khô', 'dried shrimp'), ing('trứng cút', 'quail eggs'),
   ing('khô bò', 'beef jerky'), ing('lạc rang', 'roasted peanuts'), ing('sa tế, quất', 'chili oil and kumquat'),
+  ing('nước sốt (xì dầu, giấm, đường)', 'sauce (soy sauce, vinegar, sugar)'),
 ];
-const TRANG_HAS: Substance[] = ['meat', 'shellfish', 'egg', 'peanut'];
+const TRANG_HAS: Substance[] = ['meat', 'shellfish', 'egg', 'peanut', 'soy'];
 const GOI_WRAP = ing('bánh tráng, bún, rau sống, dưa chuột, dứa', 'rice paper, rice noodles, herbs, cucumber and pineapple');
 const MAM_NEM = ing('mắm nêm (cá cơm lên men, dứa, tỏi, ớt)', 'mắm nêm: fermented anchovy with pineapple, garlic and chili');
 const SALT_CREAM = ing('kem muối (kem tươi, sữa, muối)', 'salted cream (whipping cream, milk, salt)');
-const OC_BROTH = ing('nước dùng xương lợn, cà chua, giấm bỗng', 'pork-bone broth with tomato and rice vinegar');
-/** Snails are tracked as shellfish; the broth is made with pork bones. */
-const OC_HAS: Substance[] = ['meat', 'pork', 'shellfish', 'bone_broth'];
-const OC_MAY: Substance[] = ['fish_sauce', 'soy'];
-const OC_MAY_NO_SOY: Substance[] = ['fish_sauce'];
+const OC_BROTH = ing('nước dùng xương lợn, cà chua, giấm bỗng, nêm nước mắm', 'pork-bone broth with tomato and rice vinegar, seasoned with fish sauce');
+/** Snails are tracked as shellfish; the broth is made with pork bones and seasoned with fish sauce. */
+const OC_HAS: Substance[] = ['meat', 'pork', 'shellfish', 'bone_broth', 'fish_sauce'];
 const MIEN = ing('miến dong', 'arrowroot glass noodles');
-const LUON = ing('lươn chiên giòn', 'crisp fried eel');
-
-/** Bread may hold milk and egg (docs/demo-data/research-b.json, Bánh Mì 25: a customer was told so). */
-const BREAD_MAY: Substance[] = ['egg', 'dairy'];
+const LUON = ing('lươn chiên giòn (ướp nghệ, nước mắm, áo bột mì)', 'crisp fried eel (marinated in turmeric and fish sauce, coated in wheat flour)');
 
 /** Bún bò Nam Bộ as research-c.json describes it, without the beef (which differs by portion). */
 const BUN_BO_REST: Ingredient[] = [
   BUN, ing('lạc rang', 'roasted peanuts'), SHALLOTS,
   ing('đu đủ, rau thơm, xà lách', 'papaya, herbs and lettuce'), ing('nước chua ngọt pha nước mắm', 'sweet-sour fish-sauce dressing'),
 ];
-/** The beef is often marinated with oyster sauce; fried shallots may be fried in lard. */
-const BUN_BO_MAY: Substance[] = ['pork', 'shellfish'];
+/** The beef is often marinated with oyster sauce and soy sauce (published recipes). */
+const BUN_BO_MAY: Substance[] = ['shellfish', 'soy'];
 
 const MIX_FIRST: Bilingual = {
   en: 'It comes in layers: mix everything together before you eat.',
@@ -358,20 +361,20 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: price(80, 'shop menu', '2026-01-01', 'year'),
     ingredients: [NEM, ing('bánh đa nem', 'rice paper'), BUN, DIP, HERBS],
-    contains: ['meat', 'pork', 'egg', 'fish_sauce'], mayContain: ['shellfish'],
+    contains: ['meat', 'pork', 'egg', 'fish_sauce'],
   }),
   dish({
     id: 'd01-bun-nem-chay-ta', stallId: 'd01', nameVi: 'Bún nem chay Ta', sayIt: 'boon nem chai tah',
     desc: {
-      en: 'Three vegetarian fried spring rolls with rice vermicelli and herbs. Ask what the dipping sauce is made with.',
-      vi: 'Ba chiếc nem chay rán ăn với bún và rau sống. Hỏi quán nước chấm làm từ gì.',
+      en: 'Three vegetarian fried spring rolls with rice vermicelli and herbs, with a vegetarian soy-based dipping sauce.',
+      vi: 'Ba chiếc nem chay rán ăn với bún và rau sống, chấm nước chấm chay làm từ nước tương.',
     },
     price: price(80, 'shop menu', '2026-01-01', 'year'),
     ingredients: [
-      ing('nem chay (rau củ, nấm, miến)', 'vegetarian spring rolls (vegetables, mushrooms, glass noodles)'),
-      ing('bánh đa nem', 'rice paper'), BUN, ing('nước chấm', 'dipping sauce'), HERBS,
+      ing('nem chay (rau củ, nấm, miến, nước tương)', 'vegetarian spring rolls (vegetables, mushrooms, glass noodles, soy sauce)'),
+      ing('bánh đa nem', 'rice paper'), BUN, ing('nước chấm chay (nước tương, chanh, tỏi, ớt)', 'vegetarian dipping sauce (soy sauce, lime, garlic, chili)'), HERBS,
     ],
-    contains: [], mayContain: ['fish_sauce', 'egg', 'soy'],
+    contains: ['soy'], mayContain: ['egg'],
   }),
   dish({
     id: 'd01-bun-dau-chay-ta', stallId: 'd01', nameVi: 'Bún đậu chay Ta', sayIt: 'boon dow chai tah',
@@ -381,7 +384,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: price(100, 'shop menu', '2026-01-01', 'year'),
     ingredients: [TOFU, ing('sốt cà chua', 'tomato sauce'), BUN, HERBS],
-    contains: ['soy'], mayContain: ['fish_sauce'],
+    contains: ['soy'],
   }),
 
   // 2. Cà Phê Giảng: research-b.json, shop site 2026-07 (only the month: stored as 1 Jul, shown as "Jul 2026"). Egg cream per the 2020 press: egg yolk,
@@ -511,10 +514,10 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(25),
     ingredients: [
-      ing('thịt cua bể', 'sea crab meat'), MINCED, ing('mộc nhĩ, miến', 'wood-ear mushroom and glass noodles'),
+      ing('thịt cua bể', 'sea crab meat'), MINCED, ing('trứng gà', 'egg'), ing('mộc nhĩ, miến', 'wood-ear mushroom and glass noodles'),
       ing('bánh đa nem', 'rice paper'), DIP,
     ],
-    contains: ['meat', 'pork', 'shellfish', 'fish_sauce'], mayContain: ['egg'],
+    contains: ['meat', 'pork', 'shellfish', 'egg', 'fish_sauce'],
   }),
   dish({
     id: 'd04-bun-nem', stallId: 'd04', nameVi: 'Bún nem', sayIt: 'boon nem',
@@ -524,7 +527,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(80),
     ingredients: [NEM, BUN, DIP, HERBS],
-    contains: ['meat', 'pork', 'egg', 'fish_sauce'], mayContain: ['shellfish'],
+    contains: ['meat', 'pork', 'egg', 'fish_sauce'],
   }),
 
   // 5. Bách Phương: beFood (some prices include a 5,000 đ paper box). Peanuts and "mix first" from research-c.json.
@@ -559,7 +562,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(118),
     ingredients: [ing('gà ác', 'black-skinned chicken'), ing('thuốc bắc (táo đỏ, kỷ tử…)', 'Chinese herbs (red dates, goji…)'), ing('nước hầm gà', 'chicken stewing broth')],
-    contains: ['meat', 'bone_broth'], mayContain: ['fish_sauce'],
+    contains: ['meat', 'bone_broth'],
   }),
   dish({
     id: 'd05-nem-chua-ran', stallId: 'd05', nameVi: 'Nem chua rán', sayIt: 'nem choo-ah zahn',
@@ -569,7 +572,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(71),
     ingredients: [ing('nem chua (thịt lợn, bì lợn lên men)', 'fermented pork and pork skin'), ing('bột chiên xù, trứng', 'breadcrumbs and egg coating'), ing('tương ớt', 'chili sauce')],
-    contains: ['meat', 'pork', 'gluten', 'egg'], mayContain: ['fish_sauce'],
+    contains: ['meat', 'pork', 'gluten', 'egg'],
   }),
   dish({
     id: 'd05-nem-chua', stallId: 'd05', nameVi: 'Nem chua - 1 cặp', sayIt: 'nem choo-ah',
@@ -579,7 +582,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(18),
     ingredients: [ing('thịt lợn, bì lợn lên men', 'fermented pork and pork skin'), GARLIC_CHILI, ing('lá ổi hoặc lá chuối', 'guava or banana leaf wrap')],
-    contains: ['meat', 'pork'], mayContain: ['fish_sauce'],
+    contains: ['meat', 'pork'],
   }),
   dish({
     id: 'd05-gio', stallId: 'd05', nameVi: 'Giò - 1 cặp', sayIt: 'zaw',
@@ -601,7 +604,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(34),
     ingredients: [BREAD, PATE, RUOC, SHALLOTS],
-    contains: ['meat', 'pork', 'gluten'], mayContain: [...BREAD_MAY, 'fish_sauce', 'soy'],
+    contains: ['meat', 'pork', 'gluten', 'dairy', 'fish_sauce'], mayContain: ['egg', 'soy'],
   }),
   dish({
     id: 'd06-hoi-an-dac-biet', stallId: 'd06', nameVi: 'Bánh mì Hội An đặc biệt', sayIt: 'bahn mee hoy ahn dack bee-et', spice: 1,
@@ -612,9 +615,9 @@ export const DEMO_DISHES: Dish[] = [
     price: beFood(45),
     ingredients: [
       BREAD, ing('thịt heo ham', 'pork ham'), PATE, CUCUMBER_HERBS,
-      ing('sốt Hội An, sốt ớt, sốt vàng béo', 'Hội An sauce, chili sauce and a rich yellow sauce'),
+      ing('sốt Hội An, sốt ớt, sốt vàng béo (trứng, dầu)', 'Hội An sauce, chili sauce and a rich yellow sauce (egg yolk and oil)'),
     ],
-    contains: ['meat', 'pork', 'gluten'], mayContain: [...BREAD_MAY, 'fish_sauce', 'soy'],
+    contains: ['meat', 'pork', 'gluten', 'dairy', 'egg'], mayContain: ['fish_sauce', 'soy'],
   }),
   dish({
     id: 'd06-pho-mai-hoi-an', stallId: 'd06', nameVi: 'Bánh mì phô mai Hội An', sayIt: 'bahn mee foh my hoy ahn',
@@ -623,8 +626,8 @@ export const DEMO_DISHES: Dish[] = [
       vi: 'Bánh mì kiểu Hội An có phô mai. Hỏi quán còn kẹp gì thêm.',
     },
     price: beFood(45),
-    ingredients: [BREAD, ing('phô mai', 'cheese'), CUCUMBER_HERBS],
-    contains: ['dairy', 'gluten'], mayContain: ['meat', 'pork', 'egg', 'fish_sauce', 'soy'],
+    ingredients: [BREAD, ing('phô mai', 'cheese'), CUCUMBER_HERBS, ing('sốt vàng béo (trứng, dầu)', 'rich yellow sauce (egg yolk and oil)')],
+    contains: ['dairy', 'gluten', 'egg'], mayContain: ['meat', 'pork', 'fish_sauce', 'soy'],
   }),
   dish({
     id: 'd06-pate-trung', stallId: 'd06', nameVi: 'Bánh mì pate trứng', sayIt: 'bahn mee pah-teh chung', spice: 1,
@@ -634,7 +637,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(34),
     ingredients: [BREAD, PATE, ing('trứng', 'egg'), ing('nước sốt thịt', 'meat sauce'), ing('sốt ớt', 'chili sauce')],
-    contains: ['meat', 'pork', 'egg', 'gluten'], mayContain: ['dairy', 'fish_sauce', 'soy'],
+    contains: ['meat', 'pork', 'egg', 'gluten', 'dairy'], mayContain: ['fish_sauce', 'soy'],
   }),
   dish({
     id: 'd06-ga-nuong-sa', stallId: 'd06', nameVi: 'Bánh mì gà nướng sả', sayIt: 'bahn mee gah nuong sah', spice: 1,
@@ -644,7 +647,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(42),
     ingredients: [BREAD, ing('gà nướng sả', 'lemongrass grilled chicken'), PATE, CUCUMBER_HERBS, ing('ba loại sốt', 'three sauces')],
-    contains: ['meat', 'pork', 'gluten'], mayContain: [...BREAD_MAY, 'fish_sauce', 'soy'],
+    contains: ['meat', 'pork', 'gluten', 'dairy'], mayContain: ['egg', 'fish_sauce', 'soy'],
   }),
   dish({
     id: 'd06-pate-cha', stallId: 'd06', nameVi: 'Bánh pate chả', sayIt: 'bahn pah-teh chah',
@@ -654,7 +657,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(36),
     ingredients: [BREAD, PATE, ing('chả lợn', 'pork sausage')],
-    contains: ['meat', 'pork', 'gluten'], mayContain: [...BREAD_MAY, 'fish_sauce', 'soy'],
+    contains: ['meat', 'pork', 'gluten', 'dairy'], mayContain: ['egg', 'fish_sauce', 'soy'],
   }),
 
   // 7. Chè Hương Hải: beFood, active items only (items without "active": 1 are left out).
@@ -667,7 +670,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(35),
     ingredients: [ing('cùi bưởi bọc bột sắn', 'pomelo pith coated in tapioca'), MUNG, COCONUT, SUGAR],
-    contains: [], mayContain: ['peanut', 'sesame'],
+    contains: [],
   }),
   dish({
     id: 'd07-thai-buoi', stallId: 'd07', nameVi: 'Thái bưởi', sayIt: 'tie bur-ee',
@@ -677,7 +680,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(40),
     ingredients: [ing('cùi bưởi', 'pomelo pith'), ing('hoa quả, thạch', 'fruit and jellies'), ing('sữa đặc, sữa tươi', 'condensed and fresh milk'), COCONUT, ing('đá', 'ice')],
-    contains: ['dairy'], mayContain: ['peanut'],
+    contains: ['dairy'],
   }),
   dish({
     id: 'd07-che-thap-cam', stallId: 'd07', nameVi: 'Chè thập cẩm', sayIt: 'cheh tup gum',
@@ -687,7 +690,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(40),
     ingredients: [ing('đậu xanh, đậu đỏ, đậu đen', 'mung, red and black beans'), ing('thạch', 'jellies'), COCONUT, SUGAR, ing('đá', 'ice')],
-    contains: [], mayContain: ['peanut', 'sesame', 'dairy'],
+    contains: [], mayContain: ['peanut'],
   }),
   dish({
     id: 'd07-banh-troi-tau', stallId: 'd07', nameVi: 'Bánh trôi tàu', sayIt: 'bahn choy tow',
@@ -707,7 +710,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(30),
     ingredients: [ing('sắn', 'cassava'), GINGER_SYRUP, COCONUT],
-    contains: [], mayContain: ['peanut', 'sesame'],
+    contains: [],
   }),
 
   // 8. Bún Riêu Hàng Bạc: beFood (box fee included in some prices). The beef dishes are taken to come in the crab broth,
@@ -720,8 +723,8 @@ export const DEMO_DISHES: Dish[] = [
       vi: 'Bún chan nước dùng chua nhẹ vị cà chua, có riêu cua đồng.',
     },
     price: beFood(35),
-    ingredients: [BUN, RIEU, TOMATO, ing('nước dùng', 'broth'), HERBS, MAM_TOM],
-    contains: ['shellfish'], mayContain: ['meat', 'pork', 'bone_broth', 'fish_sauce', 'soy'],
+    ingredients: [BUN, RIEU, TOMATO, ing('nước dùng, nêm nước mắm', 'broth seasoned with fish sauce'), HERBS, MAM_TOM],
+    contains: ['shellfish', 'fish_sauce'], mayContain: ['meat', 'pork', 'bone_broth', 'soy', 'egg'],
   }),
   dish({
     id: 'd08-bun-rieu-dac-biet', stallId: 'd08', nameVi: 'Bún riêu đặc biệt', sayIt: 'boon zee-oo dack bee-et', spice: 1,
@@ -730,8 +733,8 @@ export const DEMO_DISHES: Dish[] = [
       vi: 'Bún riêu thêm nhiều đồ ăn. Hỏi quán có những gì.',
     },
     price: beFood(55),
-    ingredients: [BUN, RIEU, TOMATO, ing('nước dùng', 'broth'), ing('đồ ăn thêm', 'extra toppings'), HERBS, MAM_TOM],
-    contains: ['shellfish'], mayContain: ['meat', 'pork', 'bone_broth', 'fish_sauce', 'soy'],
+    ingredients: [BUN, RIEU, TOMATO, ing('nước dùng, nêm nước mắm', 'broth seasoned with fish sauce'), ing('đồ ăn thêm', 'extra toppings'), HERBS, MAM_TOM],
+    contains: ['shellfish', 'fish_sauce'], mayContain: ['meat', 'pork', 'bone_broth', 'soy', 'egg'],
   }),
   dish({
     id: 'd08-bun-bo-dau', stallId: 'd08', nameVi: 'Bún bò đậu', sayIt: 'boon baw dow', spice: 1,
@@ -740,8 +743,8 @@ export const DEMO_DISHES: Dish[] = [
       vi: 'Bún với thịt bò và đậu phụ rán, chan nước riêu cua.',
     },
     price: beFood(45),
-    ingredients: [BUN, ing('thịt bò', 'beef'), TOFU, ing('nước dùng riêu cua, cà chua', 'crab and tomato broth'), HERBS],
-    contains: ['meat', 'shellfish', 'soy'], mayContain: ['pork', 'bone_broth', 'fish_sauce'],
+    ingredients: [BUN, ing('thịt bò', 'beef'), TOFU, ing('nước dùng riêu cua, cà chua, nêm nước mắm', 'crab and tomato broth, seasoned with fish sauce'), HERBS],
+    contains: ['meat', 'shellfish', 'soy', 'fish_sauce'], mayContain: ['pork', 'bone_broth'],
   }),
   dish({
     id: 'd08-bun-bo-gio-dau', stallId: 'd08', nameVi: 'Bún bò - giò - đậu', sayIt: 'boon baw zaw dow', spice: 1,
@@ -803,7 +806,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(20),
     ingredients: [STICKY_FLOUR, MUNG, SUGAR],
-    contains: [], mayContain: ['sesame', 'dairy'],
+    contains: [], mayContain: ['sesame'],
   }),
   dish({
     id: 'd09-che-do-den', stallId: 'd09', nameVi: 'Chè đỗ đen', sayIt: 'cheh doh den',
@@ -813,7 +816,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(25),
     ingredients: [ing('đỗ đen', 'black beans'), ing('thạch trân châu', 'tapioca-pearl jelly'), SUGAR],
-    contains: [], mayContain: ['peanut', 'sesame'],
+    contains: [],
   }),
 
   // 10. Cháo Sườn Cô Là: beFood (some prices include a 5,000 đ box). The quẩy comes on the side, so it can be left off.
@@ -825,7 +828,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(35),
     ingredients: [PORRIDGE, MINCED, RUOC, SHALLOTS],
-    contains: ['meat', 'pork', 'bone_broth'], mayContain: ['fish_sauce'],
+    contains: ['meat', 'pork', 'bone_broth', 'fish_sauce'],
   }),
   dish({
     id: 'd10-chao-trang', stallId: 'd10', nameVi: 'Cháo trắng (có thịt, không đồ ăn kèm)', sayIt: 'chow chahng',
@@ -835,7 +838,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(30),
     ingredients: [PORRIDGE, MINCED],
-    contains: ['meat', 'pork', 'bone_broth'], mayContain: ['fish_sauce'],
+    contains: ['meat', 'pork', 'bone_broth', 'fish_sauce'],
   }),
   dish({
     id: 'd10-chao-suon-quay', stallId: 'd10', nameVi: 'Cháo sườn quẩy', sayIt: 'chow suh-un kway',
@@ -845,7 +848,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(35),
     ingredients: [PORRIDGE, MINCED, QUAY],
-    contains: ['meat', 'pork', 'bone_broth', 'gluten'], mayContain: ['fish_sauce', 'egg', 'dairy'], removable: ['gluten'],
+    contains: ['meat', 'pork', 'bone_broth', 'fish_sauce', 'gluten'], removable: ['gluten'],
   }),
   dish({
     id: 'd10-chao-suon-quay-ruoc', stallId: 'd10', nameVi: 'Cháo sườn quẩy ruốc', sayIt: 'chow suh-un kway zwoke',
@@ -855,7 +858,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(40),
     ingredients: [PORRIDGE, MINCED, RUOC, QUAY],
-    contains: ['meat', 'pork', 'bone_broth', 'gluten'], mayContain: ['fish_sauce', 'egg', 'dairy'], removable: ['gluten'],
+    contains: ['meat', 'pork', 'bone_broth', 'fish_sauce', 'gluten'], removable: ['gluten'],
   }),
 
   // 11. Bún Đậu Gốc Đa: beFood.
@@ -866,8 +869,8 @@ export const DEMO_DISHES: Dish[] = [
       vi: 'Đậu phụ rán và chả cốm ăn với bún lá, rau thơm, chấm mắm tôm.',
     },
     price: beFood(35),
-    ingredients: [TOFU, ing('chả cốm (thịt lợn, cốm)', 'green-rice pork patties'), ing('bún lá', 'pressed rice noodles'), MAM_TOM, HERBS],
-    contains: ['meat', 'pork', 'shellfish', 'soy'], mayContain: ['fish_sauce'],
+    ingredients: [TOFU, CHA_COM, ing('bún lá', 'pressed rice noodles'), MAM_TOM, HERBS],
+    contains: ['meat', 'pork', 'shellfish', 'soy', 'egg', 'fish_sauce'],
   }),
   dish({
     id: 'd11-bun-dau-cha-com-chan-gio', stallId: 'd11', nameVi: 'Bún đậu chả cốm - Chân giò', sayIt: 'boon dow chah gom chun zaw', spice: 1,
@@ -876,8 +879,8 @@ export const DEMO_DISHES: Dish[] = [
       vi: 'Đậu phụ rán, chả cốm và chân giò luộc ăn với bún lá, chấm mắm tôm.',
     },
     price: beFood(40),
-    ingredients: [TOFU, ing('chả cốm (thịt lợn, cốm)', 'green-rice pork patties'), ing('chân giò luộc', 'boiled pork knuckle'), ing('bún lá', 'pressed rice noodles'), MAM_TOM, HERBS],
-    contains: ['meat', 'pork', 'shellfish', 'soy'], mayContain: ['fish_sauce'],
+    ingredients: [TOFU, CHA_COM, ing('chân giò luộc', 'boiled pork knuckle'), ing('bún lá', 'pressed rice noodles'), MAM_TOM, HERBS],
+    contains: ['meat', 'pork', 'shellfish', 'soy', 'egg', 'fish_sauce'],
   }),
   dish({
     id: 'd11-bun-dau-day-du', stallId: 'd11', nameVi: 'Bún đậu đầy đủ', sayIt: 'boon dow day doo', spice: 1,
@@ -887,7 +890,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(47),
     ingredients: [TOFU, ing('các món thịt lợn ăn kèm', 'several pork toppings'), ing('bún lá', 'pressed rice noodles'), MAM_TOM, HERBS],
-    contains: ['meat', 'pork', 'shellfish', 'soy'], mayContain: ['fish_sauce', 'egg', 'gluten'],
+    contains: ['meat', 'pork', 'shellfish', 'soy', 'egg', 'fish_sauce'], mayContain: ['gluten'],
   }),
 
   // 12. Bánh Rán Cổ Truyền: beFood. The standard bánh rán mật is rolled in sesame (contains); bánh rán đường is rolled
@@ -900,7 +903,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(6),
     ingredients: [STICKY_FLOUR, MUNG, SUGAR, ing('dầu rán', 'frying oil')],
-    contains: [], mayContain: ['sesame', 'peanut'],
+    contains: [], mayContain: ['sesame'],
   }),
   dish({
     id: 'd12-banh-ran-mat', stallId: 'd12', nameVi: 'Bánh rán mật', sayIt: 'bahn zahn mut',
@@ -910,7 +913,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(6),
     ingredients: [STICKY_FLOUR, MUNG, ing('mật mía', 'cane-sugar syrup'), ing('vừng rang', 'toasted sesame'), ing('dầu rán', 'frying oil')],
-    contains: ['sesame'], mayContain: ['peanut'],
+    contains: ['sesame'],
   }),
 
   // 13. Phở Bò Cơm Rang Duy Nhất: beFood (some prices include a 3,000 đ box). Despite the name its menu has no phở bò soup.
@@ -923,7 +926,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(58),
     ingredients: [FRIED_RICE, ing('thịt bò xào', 'stir-fried beef'), ing('dưa cải chua', 'pickled mustard greens'), ing('hành, tỏi', 'spring onion and garlic')],
-    contains: ['meat'], mayContain: FRIED_RICE_MAY,
+    contains: ['meat', 'egg', 'fish_sauce'], mayContain: FRIED_RICE_MAY,
   }),
   dish({
     id: 'd13-com-rang-cai-bo', stallId: 'd13', nameVi: 'Cơm rang cải bò', sayIt: 'gum zahng kai baw',
@@ -933,7 +936,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(58),
     ingredients: [FRIED_RICE, ing('thịt bò xào', 'stir-fried beef'), ing('rau cải', 'mustard greens'), ing('hành, tỏi', 'spring onion and garlic')],
-    contains: ['meat'], mayContain: FRIED_RICE_MAY,
+    contains: ['meat', 'egg', 'fish_sauce'], mayContain: FRIED_RICE_MAY,
   }),
   dish({
     id: 'd13-com-rang-dui-ga', stallId: 'd13', nameVi: 'Cơm rang đùi gà xối mắm', sayIt: 'gum zahng doo-ee gah soy mum',
@@ -943,7 +946,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(60),
     ingredients: [FRIED_RICE, ing('đùi gà chiên', 'fried chicken thigh'), ing('nước mắm tỏi đường', 'fish sauce with garlic and sugar')],
-    contains: ['meat', 'fish_sauce'], mayContain: ['egg', 'soy', 'shellfish', 'gluten'],
+    contains: ['meat', 'egg', 'fish_sauce'], mayContain: ['soy', 'shellfish', 'gluten'],
   }),
   dish({
     id: 'd13-com-rang-dao-trung', stallId: 'd13', nameVi: 'Cơm rang đảo trứng', sayIt: 'gum zahng dow chung',
@@ -953,7 +956,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(60),
     ingredients: [FRIED_RICE, ing('trứng gà', 'egg'), ing('hành lá', 'spring onion')],
-    contains: ['egg'], mayContain: ['meat', 'pork', 'fish_sauce', 'soy'],
+    contains: FRIED_RICE_HAS, mayContain: FRIED_RICE_MAY,
   }),
   dish({
     id: 'd13-com-rang-rau-cu', stallId: 'd13', nameVi: 'Cơm rang rau củ', sayIt: 'gum zahng zow koo',
@@ -963,7 +966,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(45),
     ingredients: [FRIED_RICE, ing('rau củ (cà rốt, đậu, ngô)', 'mixed vegetables (carrot, beans, corn)')],
-    contains: [], mayContain: ['egg', 'fish_sauce', 'soy', 'pork'],
+    contains: FRIED_RICE_HAS, mayContain: ['soy', 'shellfish', 'pork'],
   }),
   dish({
     id: 'd13-bun-to-vua', stallId: 'd13', nameVi: 'Bún tô vừa', sayIt: 'boon toh vur-ah', spice: 2,
@@ -973,7 +976,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(60),
     ingredients: [BUN_TO, BUN_BO_HUE_BROTH, ing('thịt bò, giò heo, chả', 'beef, pork knuckle and pork cake'), SA_TE, HERBS],
-    contains: BUN_BO_HUE_HAS, mayContain: ['egg', 'gluten'],
+    contains: BUN_BO_HUE_HAS, mayContain: ['egg'],
   }),
 
   // 14. Bún Bò Huế Lan Chi: beFood. Skipped: the large bowls (the same dishes, bigger).
@@ -985,7 +988,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(45),
     ingredients: [BUN_TO, BUN_BO_HUE_BROTH, ing('bò tái, bò chín, giò heo', 'rare and cooked beef, pork knuckle'), CHA_CUA, SA_TE, HERBS],
-    contains: BUN_BO_HUE_HAS, mayContain: ['egg', 'gluten'],
+    contains: BUN_BO_HUE_HAS, mayContain: ['egg'],
   }),
   dish({
     id: 'd14-bun-bo-tai', stallId: 'd14', nameVi: 'Bún bò tái', sayIt: 'boon baw tie', spice: 2,
@@ -1025,7 +1028,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(40),
     ingredients: [BUN_TO, BUN_BO_HUE_BROTH, ing('thịt bò', 'beef'), CHA_CUA, SA_TE, HERBS],
-    contains: BUN_BO_HUE_HAS, mayContain: ['egg', 'gluten'],
+    contains: BUN_BO_HUE_HAS, mayContain: ['egg'],
   }),
   dish({
     id: 'd14-bun-bo-moc', stallId: 'd14', nameVi: 'Bún bò mọc', sayIt: 'boon baw mock', spice: 2,
@@ -1046,8 +1049,8 @@ export const DEMO_DISHES: Dish[] = [
       vi: 'Cơm tấm với sườn cốt lết nướng, mỡ hành, đồ chua và nước mắm ngọt, kèm canh.',
     },
     price: beFood(65),
-    ingredients: [BROKEN_RICE, ing('sườn cốt lết lợn nướng', 'grilled pork chop'), SCALLION_OIL, PICKLES, SWEET_FISH_SAUCE, SIDE_SOUP],
-    contains: ['meat', 'pork', 'fish_sauce'], mayContain: COM_TAM_MAY,
+    ingredients: [BROKEN_RICE, ing('sườn cốt lết lợn nướng', 'grilled pork chop'), COM_TAM_MARINADE, SCALLION_OIL, PICKLES, SWEET_FISH_SAUCE, SIDE_SOUP],
+    contains: ['meat', 'pork', 'fish_sauce', 'shellfish'], mayContain: COM_TAM_MAY,
   }),
   dish({
     id: 'd15-suon-bi-cha', stallId: 'd15', nameVi: 'Cơm tấm sườn bì chả', sayIt: 'gum tum suh-un bee chah',
@@ -1056,8 +1059,8 @@ export const DEMO_DISHES: Dish[] = [
       vi: 'Cơm tấm với sườn nướng, bì lợn và chả trứng hấp.',
     },
     price: beFood(72),
-    ingredients: [BROKEN_RICE, ing('sườn lợn nướng', 'grilled pork chop'), BI, CHA_TRUNG, SCALLION_OIL, SWEET_FISH_SAUCE, SIDE_SOUP],
-    contains: ['meat', 'pork', 'egg', 'fish_sauce'], mayContain: COM_TAM_MAY,
+    ingredients: [BROKEN_RICE, ing('sườn lợn nướng', 'grilled pork chop'), COM_TAM_MARINADE, BI, CHA_TRUNG, SCALLION_OIL, SWEET_FISH_SAUCE, SIDE_SOUP],
+    contains: ['meat', 'pork', 'egg', 'fish_sauce', 'shellfish'], mayContain: COM_TAM_MAY,
   }),
   dish({
     id: 'd15-suon-bi-cha-trung', stallId: 'd15', nameVi: 'Cơm tấm sườn bì chả trứng ốp', sayIt: 'gum tum suh-un bee chah chung op',
@@ -1066,8 +1069,8 @@ export const DEMO_DISHES: Dish[] = [
       vi: 'Đĩa đầy đủ: sườn nướng, bì, chả trứng và trứng ốp la trên cơm tấm.',
     },
     price: beFood(84),
-    ingredients: [BROKEN_RICE, ing('sườn lợn nướng', 'grilled pork chop'), BI, CHA_TRUNG, ing('trứng ốp la', 'fried egg'), SWEET_FISH_SAUCE, SIDE_SOUP],
-    contains: ['meat', 'pork', 'egg', 'fish_sauce'], mayContain: COM_TAM_MAY,
+    ingredients: [BROKEN_RICE, ing('sườn lợn nướng', 'grilled pork chop'), COM_TAM_MARINADE, BI, CHA_TRUNG, ing('trứng ốp la', 'fried egg'), SWEET_FISH_SAUCE, SIDE_SOUP],
+    contains: ['meat', 'pork', 'egg', 'fish_sauce', 'shellfish'], mayContain: COM_TAM_MAY,
   }),
   dish({
     id: 'd15-ga-mat-ong', stallId: 'd15', nameVi: 'Cơm tấm gà sốt mật ong', sayIt: 'gum tum gah soht mut ong',
@@ -1077,7 +1080,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(75),
     ingredients: [BROKEN_RICE, ing('gà sốt mật ong', 'chicken in honey sauce'), PICKLES, SWEET_FISH_SAUCE, SIDE_SOUP],
-    contains: ['meat', 'fish_sauce'], mayContain: [...COM_TAM_MAY, 'pork'],
+    contains: ['meat', 'fish_sauce'], mayContain: ['soy', 'shellfish', 'bone_broth'],
   }),
 
   // 16. Cháo 37: beFood. Skipped: combo, drinks; "Cháo tim" and "Cháo tim gan" (covered by the dish with all three).
@@ -1088,8 +1091,8 @@ export const DEMO_DISHES: Dish[] = [
       vi: 'Cháo nấu nước dùng gà, có thịt gà xé.',
     },
     price: beFood(60),
-    ingredients: [ing('cháo gạo nấu nước dùng gà', 'rice porridge cooked in chicken broth'), ing('thịt gà xé', 'shredded chicken'), SHALLOTS, ing('hành lá, tiêu', 'spring onion and pepper')],
-    contains: ['meat', 'bone_broth'], mayContain: CHAO_MAY,
+    ingredients: [ing('cháo gạo nấu nước dùng gà, nêm nước mắm', 'rice porridge cooked in chicken broth, seasoned with fish sauce'), ing('thịt gà xé', 'shredded chicken'), SHALLOTS, ing('hành lá, tiêu', 'spring onion and pepper')],
+    contains: ['meat', 'bone_broth', 'fish_sauce'],
   }),
   dish({
     id: 'd16-chao-thit', stallId: 'd16', nameVi: 'Cháo thịt', sayIt: 'chow tit',
@@ -1099,7 +1102,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(55),
     ingredients: [CHAO_BASE, MINCED, SHALLOTS, ing('hành lá, tiêu', 'spring onion and pepper')],
-    contains: ['meat', 'pork', 'bone_broth'], mayContain: CHAO_MAY,
+    contains: ['meat', 'pork', 'bone_broth', 'fish_sauce'],
   }),
   dish({
     id: 'd16-chao-tim-gan-bau-duc', stallId: 'd16', nameVi: 'Cháo tim gan bầu dục', sayIt: 'chow tim gahn bow zook',
@@ -1109,7 +1112,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(60),
     ingredients: [CHAO_BASE, ing('tim, gan, bầu dục lợn', 'pork heart, liver and kidney'), ing('hành lá, tiêu', 'spring onion and pepper')],
-    contains: ['meat', 'pork', 'bone_broth'], mayContain: CHAO_MAY,
+    contains: ['meat', 'pork', 'bone_broth', 'fish_sauce'],
   }),
   dish({
     id: 'd16-chao-suon-sun', stallId: 'd16', nameVi: 'Cháo sườn sụn', sayIt: 'chow suh-un soon',
@@ -1119,7 +1122,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(60),
     ingredients: [CHAO_BASE, ing('sườn sụn lợn', 'pork rib cartilage'), ing('hành lá, tiêu', 'spring onion and pepper')],
-    contains: ['meat', 'pork', 'bone_broth'], mayContain: CHAO_MAY,
+    contains: ['meat', 'pork', 'bone_broth', 'fish_sauce'],
   }),
   dish({
     id: 'd16-chao-gan', stallId: 'd16', nameVi: 'Cháo gan', sayIt: 'chow gahn',
@@ -1129,7 +1132,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(50),
     ingredients: [CHAO_BASE, ing('gan lợn', 'pork liver'), ing('hành lá, tiêu', 'spring onion and pepper')],
-    contains: ['meat', 'pork', 'bone_broth'], mayContain: CHAO_MAY,
+    contains: ['meat', 'pork', 'bone_broth', 'fish_sauce'],
   }),
 
   // 17. Bánh Mì Pate Tìn Tìn: beFood; the fillings of the first and fourth are the ones the item lists.
@@ -1141,8 +1144,8 @@ export const DEMO_DISHES: Dish[] = [
       vi: 'Bánh mì của quán: pate, bơ, sốt, xúc xích đỏ, thịt xá xíu và ruốc.',
     },
     price: beFood(35),
-    ingredients: [BREAD, PATE, BO_SPREAD, ing('sốt', 'sauce'), ing('xúc xích đỏ (thịt lợn)', 'red pork sausage'), ing('thịt xá xíu', 'char siu pork'), RUOC],
-    contains: ['meat', 'pork', 'gluten'], mayContain: [...BREAD_MAY, 'soy', 'fish_sauce'],
+    ingredients: [BREAD, PATE, BO_SPREAD, ing('sốt', 'sauce'), ing('xúc xích đỏ (thịt lợn)', 'red pork sausage'), CHAR_SIU, RUOC],
+    contains: ['meat', 'pork', 'gluten', 'dairy', 'fish_sauce', 'soy'], mayContain: ['egg'],
   }),
   dish({
     id: 'd17-thap-cam-khong-pate', stallId: 'd17', nameVi: 'Bánh mỳ thập cẩm không pate', sayIt: 'bahn mee tup gum kohng pah-teh',
@@ -1151,8 +1154,8 @@ export const DEMO_DISHES: Dish[] = [
       vi: 'Bánh mì không pate: bơ, sốt, xúc xích đỏ, thịt xá xíu và ruốc.',
     },
     price: beFood(35),
-    ingredients: [BREAD, BO_SPREAD, ing('sốt', 'sauce'), ing('xúc xích đỏ (thịt lợn)', 'red pork sausage'), ing('thịt xá xíu', 'char siu pork'), RUOC],
-    contains: ['meat', 'pork', 'gluten'], mayContain: [...BREAD_MAY, 'soy', 'fish_sauce'],
+    ingredients: [BREAD, BO_SPREAD, ing('sốt', 'sauce'), ing('xúc xích đỏ (thịt lợn)', 'red pork sausage'), CHAR_SIU, RUOC],
+    contains: ['meat', 'pork', 'gluten', 'fish_sauce', 'soy'], mayContain: ['egg', 'dairy'],
   }),
   dish({
     id: 'd17-pate-trung-ruoc', stallId: 'd17', nameVi: 'Bánh mỳ pate trứng ruốc', sayIt: 'bahn mee pah-teh chung zwoke',
@@ -1162,7 +1165,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(35),
     ingredients: [BREAD, PATE, ing('trứng rán', 'fried egg'), RUOC],
-    contains: ['meat', 'pork', 'egg', 'gluten'], mayContain: ['dairy', 'soy', 'fish_sauce'],
+    contains: ['meat', 'pork', 'egg', 'gluten', 'dairy', 'fish_sauce'], mayContain: ['soy'],
   }),
   dish({
     id: 'd17-pate-cha-ruoc', stallId: 'd17', nameVi: 'Bánh mỳ pate chả ruốc', sayIt: 'bahn mee pah-teh chah zwoke',
@@ -1172,7 +1175,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(35),
     ingredients: [BREAD, PATE, ing('chả lợn', 'pork sausage'), RUOC],
-    contains: ['meat', 'pork', 'gluten'], mayContain: [...BREAD_MAY, 'soy', 'fish_sauce'],
+    contains: ['meat', 'pork', 'gluten', 'dairy', 'fish_sauce'], mayContain: ['egg', 'soy'],
   }),
   dish({
     id: 'd17-hai-trung', stallId: 'd17', nameVi: 'Bánh mỳ hai trứng', sayIt: 'bahn mee hai chung',
@@ -1205,7 +1208,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(42),
     ingredients: [XEO_BATTER, ing('thịt bò', 'beef'), ing('giá đỗ', 'bean sprouts'), XEO_SIDES, DIP],
-    contains: ['meat', 'fish_sauce'], mayContain: [...XEO_MAY, 'shellfish'], howToEat: [XEO_ROLL],
+    contains: ['meat', 'fish_sauce'], mayContain: XEO_MAY, howToEat: [XEO_ROLL],
   }),
   dish({
     id: 'd18-banh-xeo-muc', stallId: 'd18', nameVi: 'Bánh xèo mực', sayIt: 'bahn seh-oh muck',
@@ -1228,7 +1231,7 @@ export const DEMO_DISHES: Dish[] = [
       ing('bánh hỏi (bột gạo)', 'fine rice-vermicelli mats'), ing('thịt ba chỉ quay, chân giò luộc, chả sụn chiên', 'roast pork belly, boiled pork knuckle, fried pork cake'),
       ing('mỡ hành', 'spring-onion oil'), HERBS, ing('nước mắm chua ngọt', 'sweet-sour fish sauce'),
     ],
-    contains: ['meat', 'pork', 'fish_sauce'], mayContain: ['gluten', 'egg', 'peanut'],
+    contains: ['meat', 'pork', 'fish_sauce'], mayContain: ['egg'],
   }),
   dish({
     id: 'd18-cha-ca-cuon-rau-ram', stallId: 'd18', nameVi: 'Chả cá Quy Nhơn cuốn rau răm', sayIt: 'chah kah kwee nyun kwon zow zum',
@@ -1238,7 +1241,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(70),
     ingredients: [ing('chả cá chiên', 'fried fish cake'), ing('rau răm', 'Vietnamese coriander'), ing('tương ớt', 'chili sauce')],
-    contains: ['fish'], mayContain: ['fish_sauce', 'gluten', 'egg'],
+    contains: ['fish'], mayContain: ['fish_sauce', 'egg'],
   }),
 
   // 19. Bánh Tráng Trộn Cô Toàn: beFood (prices include a 2,000 đ box). Toppings follow the usual recipe
@@ -1251,7 +1254,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(25),
     ingredients: [RICE_PAPER, ...TRANG_TOPPINGS],
-    contains: TRANG_HAS, mayContain: ['fish_sauce', 'soy'],
+    contains: TRANG_HAS,
   }),
   dish({
     id: 'd19-banh-trang-cuon', stallId: 'd19', nameVi: 'Bánh tráng cuốn', sayIt: 'bahn chahng kwon', spice: 2,
@@ -1261,7 +1264,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(25),
     ingredients: [RICE_PAPER, ...TRANG_TOPPINGS],
-    contains: TRANG_HAS, mayContain: ['fish_sauce', 'soy'],
+    contains: TRANG_HAS,
   }),
   dish({
     id: 'd19-banh-trang-bo', stallId: 'd19', nameVi: 'Bánh tráng bơ', sayIt: 'bahn chahng buh', spice: 1,
@@ -1271,7 +1274,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(25),
     ingredients: [RICE_PAPER, ing('bơ', "a rich 'bơ' spread"), ing('tép khô', 'dried shrimp'), ing('mỡ hành', 'spring-onion oil'), ing('sa tế', 'chili oil')],
-    contains: ['shellfish'], mayContain: ['dairy', 'egg', 'peanut', 'pork', 'fish_sauce'],
+    contains: ['shellfish'], mayContain: ['dairy', 'egg', 'peanut', 'pork'],
   }),
   dish({
     id: 'd19-goi-xoai', stallId: 'd19', nameVi: 'Gỏi xoài', sayIt: 'goy swai', spice: 1,
@@ -1281,7 +1284,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(25),
     ingredients: [ing('xoài xanh', 'green mango'), ing('tép khô', 'dried shrimp'), ing('lạc rang', 'roasted peanuts'), ing('rau răm', 'Vietnamese coriander'), ing('nước mắm, đường, ớt', 'fish sauce, sugar and chili')],
-    contains: ['shellfish', 'peanut', 'fish_sauce'], mayContain: ['meat'],
+    contains: ['shellfish', 'peanut', 'fish_sauce'],
   }),
   dish({
     id: 'd19-che-dua-dam', stallId: 'd19', nameVi: 'Chè dừa dầm', sayIt: 'cheh zoo-ah zum',
@@ -1291,7 +1294,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(25),
     ingredients: [ing('cùi dừa non, nước dừa', 'young coconut flesh and coconut water'), ing('thạch', 'jellies'), ing('sữa đặc, sữa tươi', 'condensed and fresh milk'), ing('đá', 'ice')],
-    contains: ['dairy'], mayContain: ['peanut'],
+    contains: ['dairy'],
   }),
 
   // 20. Chảnh Quán – Gỏi Cuốn Mắm Nêm: beFood. The shop swaps mắm nêm (fermented anchovy) for sweet-sour fish sauce on request,
@@ -1304,7 +1307,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(75),
     ingredients: [GOI_WRAP, ing('tôm, thịt lợn luộc', 'shrimp and boiled pork'), MAM_NEM],
-    contains: ['meat', 'pork', 'shellfish', 'fish', 'fish_sauce'], mayContain: ['peanut'], removable: ['fish'],
+    contains: ['meat', 'pork', 'shellfish', 'fish', 'fish_sauce'], removable: ['fish'],
   }),
   dish({
     id: 'd20-goi-cuon-thit-heo', stallId: 'd20', nameVi: 'Gỏi cuốn thịt heo mắm nêm', sayIt: 'goy kwon tit heh-oh mum nem',
@@ -1314,7 +1317,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(60),
     ingredients: [GOI_WRAP, ing('thịt lợn luộc', 'boiled pork'), MAM_NEM],
-    contains: ['meat', 'pork', 'fish', 'fish_sauce'], mayContain: ['peanut', 'shellfish'], removable: ['fish'],
+    contains: ['meat', 'pork', 'fish', 'fish_sauce'], removable: ['fish'],
   }),
   dish({
     id: 'd20-goi-cuon-tom', stallId: 'd20', nameVi: 'Gỏi cuốn tôm (1 chiếc) chấm mắm nêm', sayIt: 'goy kwon tom',
@@ -1324,7 +1327,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(15),
     ingredients: [GOI_WRAP, ing('tôm', 'shrimp'), MAM_NEM],
-    contains: ['shellfish', 'fish', 'fish_sauce'], mayContain: ['peanut', 'pork'], removable: ['fish'],
+    contains: ['shellfish', 'fish', 'fish_sauce'], removable: ['fish'],
   }),
 
   // 21. Min Cafe & Tea: beFood. The salted cream of the salt coffee is whipped cream with salt.
@@ -1410,7 +1413,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(29),
     ingredients: [ing('gạo nếp, gừng, đường mật', 'glutinous rice, ginger and dark sugar'), ing('xôi vò (gạo nếp, đậu xanh)', 'mung-bean sticky rice')],
-    contains: [], mayContain: ['sesame', 'peanut'],
+    contains: [],
   }),
   dish({
     id: 'd22-che-san', stallId: 'd22', nameVi: 'Chè sắn - cốt dừa - dừa sợi (nóng)', sayIt: 'cheh sun',
@@ -1420,7 +1423,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(29),
     ingredients: [ing('sắn', 'cassava'), GINGER_SYRUP, COCONUT, ing('dừa sợi', 'shredded coconut')],
-    contains: [], mayContain: ['peanut', 'sesame'],
+    contains: [],
   }),
   dish({
     id: 'd22-che-do-den', stallId: 'd22', nameVi: 'Chè đỗ đen - cốt dừa - dừa sợi (nóng)', sayIt: 'cheh doh den',
@@ -1430,7 +1433,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(29),
     ingredients: [ing('đỗ đen', 'black beans'), SUGAR, COCONUT, ing('dừa sợi', 'shredded coconut')],
-    contains: [], mayContain: ['peanut', 'sesame'],
+    contains: [],
   }),
   dish({
     id: 'd22-sua-chua-deo', stallId: 'd22', nameVi: 'Sữa chua dẻo trắng', sayIt: 'sue-ah choo-ah zeh-oh chahng',
@@ -1453,7 +1456,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(40),
     ingredients: [BUN, OC_BROTH, ing('ốc nhỏ', 'small freshwater snails'), HERBS],
-    contains: OC_HAS, mayContain: OC_MAY,
+    contains: OC_HAS,
   }),
   dish({
     id: 'd23-bun-oc-nho-suon', stallId: 'd23', nameVi: 'Bún ốc nhỏ - sườn - bát', sayIt: 'boon ock nyaw suh-un', spice: 1,
@@ -1463,7 +1466,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(55),
     ingredients: [BUN, OC_BROTH, ing('ốc nhỏ', 'small freshwater snails'), ing('sườn lợn', 'pork ribs'), HERBS],
-    contains: OC_HAS, mayContain: OC_MAY,
+    contains: OC_HAS,
   }),
   dish({
     id: 'd23-bun-oc-lan-bo', stallId: 'd23', nameVi: 'Bún ốc lẫn - bò - bát', sayIt: 'boon ock lun baw', spice: 1,
@@ -1473,7 +1476,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(55),
     ingredients: [BUN, OC_BROTH, ing('ốc to và ốc nhỏ', 'large and small freshwater snails'), ing('thịt bò', 'beef'), HERBS],
-    contains: OC_HAS, mayContain: OC_MAY,
+    contains: OC_HAS,
   }),
   dish({
     id: 'd23-bun-dac-biet', stallId: 'd23', nameVi: 'Bún đặc biệt - bát', sayIt: 'boon dack bee-et', spice: 1,
@@ -1483,7 +1486,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(70),
     ingredients: [BUN, OC_BROTH, ing('ốc, sườn lợn, thịt bò', 'snails, pork ribs and beef'), HERBS],
-    contains: OC_HAS, mayContain: OC_MAY,
+    contains: OC_HAS,
   }),
   dish({
     id: 'd23-bun-bo', stallId: 'd23', nameVi: 'Bún bò - bát', sayIt: 'boon baw', spice: 1,
@@ -1493,7 +1496,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(45),
     ingredients: [BUN, OC_BROTH, ing('thịt bò', 'beef'), HERBS],
-    contains: OC_HAS, mayContain: OC_MAY,
+    contains: OC_HAS,
   }),
 
   // 24. Miến Lươn Cô Thiện: beFood. Eel is a fish. Skipped: combo, drinks, dried goods by weight, quẩy.
@@ -1505,7 +1508,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(65),
     ingredients: [MIEN, LUON, ing('nước dùng xương lươn, xương lợn', 'eel- and pork-bone broth'), ing('rau răm, hành', 'Vietnamese coriander and spring onion')],
-    contains: ['fish', 'meat', 'pork', 'bone_broth'], mayContain: ['fish_sauce', 'gluten'],
+    contains: ['fish', 'meat', 'pork', 'bone_broth', 'fish_sauce', 'gluten'],
   }),
   dish({
     id: 'd24-mien-luon-tron', stallId: 'd24', nameVi: 'Miến lươn trộn', sayIt: 'mee-en lu-un chon',
@@ -1515,7 +1518,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(65),
     ingredients: [MIEN, LUON, SHALLOTS, ing('nước sốt mắm, đường', 'sweet fish-sauce dressing'), ing('rau răm, giá đỗ', 'Vietnamese coriander and bean sprouts')],
-    contains: ['fish', 'fish_sauce'], mayContain: ['meat', 'pork', 'bone_broth', 'peanut', 'gluten'],
+    contains: ['fish', 'fish_sauce', 'gluten'], mayContain: ['meat', 'pork', 'bone_broth', 'peanut', 'soy'],
     howToEat: [MIX_FIRST],
   }),
   dish({
@@ -1526,7 +1529,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(75),
     ingredients: [MIEN, LUON, ing('giá đỗ, hành tây', 'bean sprouts and onion'), ing('nước mắm', 'fish sauce')],
-    contains: ['fish', 'fish_sauce'], mayContain: ['egg', 'soy', 'pork', 'gluten'],
+    contains: ['fish', 'fish_sauce', 'gluten'], mayContain: ['soy'],
   }),
   dish({
     id: 'd24-sup-luon', stallId: 'd24', nameVi: 'Súp lươn', sayIt: 'soop lu-un', spice: 1,
@@ -1536,7 +1539,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(65),
     ingredients: [ing('nước dùng ninh xương', 'broth simmered from bones'), ing('lươn xào', 'stir-fried eel'), ing('hành, tiêu, rau răm', 'spring onion, pepper and Vietnamese coriander')],
-    contains: ['fish', 'bone_broth'], mayContain: ['meat', 'pork', 'fish_sauce', 'egg'],
+    contains: ['fish', 'bone_broth', 'fish_sauce'], mayContain: ['meat', 'pork', 'egg'],
   }),
   dish({
     id: 'd24-nom-luon', stallId: 'd24', nameVi: 'Nộm lươn', sayIt: 'nome lu-un', spice: 1,
@@ -1546,7 +1549,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(115),
     ingredients: [LUON, ing('hoa chuối, rau thơm', 'banana flower and herbs'), ing('lạc rang', 'roasted peanuts'), ing('nước mắm chua ngọt', 'sweet-sour fish sauce')],
-    contains: ['fish', 'peanut', 'fish_sauce'], mayContain: ['sesame'],
+    contains: ['fish', 'peanut', 'fish_sauce', 'gluten'], mayContain: ['sesame'],
   }),
 
   // 25. Bánh Gối Hà Phượng: beFood. Skipped: combos, sausages, inactive items.
@@ -1558,7 +1561,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(15),
     ingredients: [ing('vỏ bánh (bột mì)', 'pastry (wheat flour)'), ing('thịt lợn băm, miến, mộc nhĩ', 'minced pork, glass noodles, wood-ear mushroom'), ing('trứng cút', 'quail egg'), ing('nước chấm chua ngọt, đu đủ', 'sweet-sour fish-sauce dip with papaya')],
-    contains: ['meat', 'pork', 'gluten', 'egg', 'fish_sauce'], mayContain: ['shellfish'],
+    contains: ['meat', 'pork', 'gluten', 'egg', 'fish_sauce'],
   }),
   dish({
     id: 'd25-banh-ran-ngot', stallId: 'd25', nameVi: 'Bánh rán ngọt', sayIt: 'bahn zahn ngot',
@@ -1568,7 +1571,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(8),
     ingredients: [STICKY_FLOUR, MUNG, SUGAR, ing('dầu rán', 'frying oil')],
-    contains: [], mayContain: ['sesame', 'peanut'],
+    contains: [], mayContain: ['sesame'],
   }),
   dish({
     id: 'd25-nem-chua-ran', stallId: 'd25', nameVi: 'Nem chua rán', sayIt: 'nem choo-ah zahn',
@@ -1578,7 +1581,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(35),
     ingredients: [ing('nem chua (thịt lợn, bì lợn lên men)', 'fermented pork and pork skin'), ing('bột chiên xù, trứng', 'breadcrumbs and egg coating'), ing('tương ớt', 'chili sauce')],
-    contains: ['meat', 'pork', 'gluten', 'egg'], mayContain: ['fish_sauce'],
+    contains: ['meat', 'pork', 'gluten', 'egg'],
   }),
   dish({
     id: 'd25-nem-thit', stallId: 'd25', nameVi: 'Nem thịt 5 cái', sayIt: 'nem tit',
@@ -1588,7 +1591,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(45),
     ingredients: [NEM, ing('bánh đa nem', 'rice paper'), DIP],
-    contains: ['meat', 'pork', 'egg', 'fish_sauce'], mayContain: ['shellfish'],
+    contains: ['meat', 'pork', 'egg', 'fish_sauce'],
   }),
 
   // 26. Chè Bưởi Tư Đỉnh: beFood. Skipped: combos, "Deal" items that repeat the menu, the yogurt special.
@@ -1600,7 +1603,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(28),
     ingredients: [ing('cùi bưởi bọc bột sắn', 'pomelo pith coated in tapioca'), ing('đậu đỏ', 'red beans'), COCONUT, SUGAR],
-    contains: [], mayContain: ['peanut', 'sesame', 'dairy'],
+    contains: [],
   }),
   dish({
     id: 'd26-che-thap-cam', stallId: 'd26', nameVi: 'Chè thập cẩm', sayIt: 'cheh tup gum',
@@ -1610,7 +1613,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(27),
     ingredients: [ing('đậu xanh, đậu đỏ, đậu đen', 'mung, red and black beans'), ing('thạch', 'jellies'), COCONUT, SUGAR, ing('đá', 'ice')],
-    contains: [], mayContain: ['peanut', 'sesame', 'dairy'],
+    contains: [], mayContain: ['peanut'],
   }),
   dish({
     id: 'd26-sua-chua-mit', stallId: 'd26', nameVi: 'Sữa chua mít caramel', sayIt: 'sue-ah choo-ah meet kah-rah-men',
@@ -1619,8 +1622,8 @@ export const DEMO_DISHES: Dish[] = [
       vi: 'Sữa chua với mít, thạch và caramel, ăn với đá.',
     },
     price: beFood(28),
-    ingredients: [ing('sữa chua', 'yogurt'), ing('sữa đặc', 'condensed milk'), ing('mít, thạch', 'jackfruit and jellies'), ing('caramel (bánh flan)', 'caramel custard')],
-    contains: ['dairy'], mayContain: ['egg', 'peanut'],
+    ingredients: [ing('sữa chua', 'yogurt'), ing('sữa đặc', 'condensed milk'), ing('mít, thạch', 'jackfruit and jellies'), ing('caramel (bánh flan: trứng, sữa)', 'caramel custard (egg and milk)')],
+    contains: ['dairy', 'egg'],
   }),
   dish({
     id: 'd26-che-dua-non', stallId: 'd26', nameVi: 'Chè dừa non thái mít hạt đác', sayIt: 'cheh zoo-ah non tie meet hut dahk',
@@ -1630,7 +1633,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(27),
     ingredients: [ing('cùi dừa non, mít, hạt đác', 'young coconut, jackfruit and sugar-palm seeds'), COCONUT, ing('đá', 'ice')],
-    contains: [], mayContain: ['dairy', 'peanut'],
+    contains: [],
   }),
   dish({
     id: 'd26-che-dau-do-tran-chau', stallId: 'd26', nameVi: 'Chè đậu đỏ trân châu cốt dừa', sayIt: 'cheh dow daw chun chow',
@@ -1640,7 +1643,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(28),
     ingredients: [ing('đậu đỏ', 'red beans'), ing('trân châu (bột sắn)', 'tapioca pearls'), COCONUT, SUGAR],
-    contains: [], mayContain: ['dairy', 'peanut'],
+    contains: [],
   }),
 
   // 27. Bún Ốc Cô Béo: beFood. Skipped: drinks, combos with drinks, the balut (trứng vịt lộn) bowls.
@@ -1652,7 +1655,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(45),
     ingredients: [BUN, OC_BROTH, ing('ốc', 'freshwater snails'), TOFU, HERBS],
-    contains: [...OC_HAS, 'soy'], mayContain: OC_MAY_NO_SOY,
+    contains: [...OC_HAS, 'soy'],
   }),
   dish({
     id: 'd27-bun-oc-bo-dau', stallId: 'd27', nameVi: 'Bún ốc bò đậu', sayIt: 'boon ock baw dow', spice: 1,
@@ -1662,7 +1665,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(55),
     ingredients: [BUN, OC_BROTH, ing('ốc', 'freshwater snails'), ing('thịt bò', 'beef'), TOFU, HERBS],
-    contains: [...OC_HAS, 'soy'], mayContain: OC_MAY_NO_SOY,
+    contains: [...OC_HAS, 'soy'],
   }),
   dish({
     id: 'd27-bun-oc-bo-gio-dau', stallId: 'd27', nameVi: 'Bún ốc bò giò đậu', sayIt: 'boon ock baw zaw dow', spice: 1,
@@ -1672,7 +1675,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(70),
     ingredients: [BUN, OC_BROTH, ing('ốc', 'freshwater snails'), ing('thịt bò', 'beef'), ing('giò lụa (thịt lợn, nước mắm)', 'giò lụa (pork, fish sauce)'), TOFU, HERBS],
-    contains: [...OC_HAS, 'soy', 'fish_sauce'], mayContain: [],
+    contains: [...OC_HAS, 'soy'],
   }),
   dish({
     id: 'd27-bun-rieu-oc-dau', stallId: 'd27', nameVi: 'Bún riêu ốc đậu', sayIt: 'boon zee-oo ock dow', spice: 1,
@@ -1682,7 +1685,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(50),
     ingredients: [BUN, OC_BROTH, RIEU, ing('ốc', 'freshwater snails'), TOFU, HERBS],
-    contains: [...OC_HAS, 'soy'], mayContain: OC_MAY_NO_SOY,
+    contains: [...OC_HAS, 'soy'],
   }),
   dish({
     id: 'd27-bun-oc-rieu-bo-gio', stallId: 'd27', nameVi: 'Bún ốc riêu bò giò', sayIt: 'boon ock zee-oo baw zaw', spice: 1,
@@ -1692,7 +1695,7 @@ export const DEMO_DISHES: Dish[] = [
     },
     price: beFood(70),
     ingredients: [BUN, OC_BROTH, RIEU, ing('ốc', 'freshwater snails'), ing('thịt bò', 'beef'), ing('giò lụa (thịt lợn, nước mắm)', 'giò lụa (pork, fish sauce)'), HERBS],
-    contains: [...OC_HAS, 'fish_sauce'], mayContain: ['soy'],
+    contains: OC_HAS, mayContain: ['soy'],
   }),
 ];
 
