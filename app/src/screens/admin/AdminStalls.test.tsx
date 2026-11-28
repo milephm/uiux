@@ -102,11 +102,11 @@ describe('the list of stalls', () => {
 });
 
 describe('the back-office navigation', () => {
-  test('lists the five pages and marks the current one', async () => {
+  test('lists the six pages and marks the current one', async () => {
     await open();
     const nav = screen.getByRole('navigation', { name: 'Hội' });
     expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(
-      ['/admin', '/admin/corrections', '/admin/bookings', '/admin/zalo', '/admin/tools']);
+      ['/admin', '/admin/corrections', '/admin/bookings', '/admin/registrations', '/admin/zalo', '/admin/tools']);
     expect(within(nav).getByRole('link', { name: 'Quán' })).toHaveAttribute('aria-current', 'page');
     expect(within(nav).getByRole('link', { name: 'Công cụ' })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument();

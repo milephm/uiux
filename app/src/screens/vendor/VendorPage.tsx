@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ApiFailure, vendorLogin, vendorLogout, vendorMe, vendorSend } from '../../api/client';
 import { displayStatus, statusLine } from '../../domain/status';
 import type { StatusUpdate } from '../../domain/types';
@@ -138,6 +138,7 @@ export default function VendorPage() {
           {error && <p role="alert" className="font-bold text-primary">{error}</p>}
           <Button type="submit" disabled={busy || stallNumber.trim() === '' || pin === ''}>Vào</Button>
           <p>Chưa có mã? Hỏi Hội.</p>
+          <p>Chưa có quán trên StreetBite? <Link to="/vendor/register" className="font-bold text-primary underline">Đăng ký</Link></p>
         </form>
       </main>
     );

@@ -89,6 +89,12 @@ interface Photo {
 - The app's own photo files are `/photos/{id}-thumb.webp` (about 240px) and `/photos/{id}-large.webp` (at most 800px, at most 80 KB). Thumbnails are kept on the phone with the app; a large photo is fetched when its page is opened and then kept.
 - Where the demo photos come from: `docs/demo-data/README.md`, "Photos".
 
+**Server tables added for staff accounts and registration (migration `0003_registrations.sql`).**
+
+- `admins` gains `last_sign_in` (ISO time of the latest sign-in, null if never). Each account has its own `failed_attempts` and `locked_until`, so a lock-out affects one user name only.
+- `bookings` gains `resolved_by` (the user name that confirmed or declined; null while pending).
+- `registrations(id, stall_name, owner_name, phone, address, food_kind, hours, allow_owner_photos, status, reject_reason, stall_id, created_at, resolved_at, resolved_by)`: `status` is `pending`, `approved` or `rejected`; `food_kind` is one of the five stall kinds; `stall_id` is set when approval created the stall. Phone numbers live only here, never in a stall document. "Đặt lại dữ liệu mẫu" deletes the rows.
+
 Data invariants: every `dish.stallId` exists; `price.min ≤ price.max`; `removable ⊆ contains`; `pork ∈ contains ⇒ meat ∈ contains`; `contains ∩ mayContain = ∅`; option ids are unique within a dish.
 
 ## 2. Substances

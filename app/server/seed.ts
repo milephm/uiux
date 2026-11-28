@@ -5,7 +5,7 @@ import { bumpVersion } from './db';
 import type { Env } from './env';
 
 const ENTRANCE = JSON.stringify({ lat: 21.0318, lng: 105.8523 });
-const EMPTIED = ['rate_limits', 'stalls', 'dishes', 'status_updates', 'messages', 'corrections', 'bookings', 'outbox', 'zalo_senders'];
+const EMPTIED = ['rate_limits', 'stalls', 'dishes', 'status_updates', 'messages', 'corrections', 'bookings', 'registrations', 'outbox', 'zalo_senders'];
 
 /** `SEED = 'demo'` seeds the 27 real demo places; `'fixtures'` the fictional test stalls. */
 export function datasetFor(env: Env): Dataset {

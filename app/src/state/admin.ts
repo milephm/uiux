@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
-import { adminLogin, adminLogout, adminOverview, ApiFailure, setBookingStatus, setCorrectionStatus } from '../api/client';
+import {
+  adminLogin, adminLogout, adminOverview, ApiFailure, approveRegistration, rejectRegistration, setBookingStatus, setCorrectionStatus,
+} from '../api/client';
 import type { BookingRequest } from '../domain/types';
 import type { AdminOverview } from '../shared/api';
 
@@ -24,6 +26,9 @@ interface AdminState {
   /** Throws `ApiFailure` (other than a missing session, which signs out). */
   setCorrection(id: string, status: 'rejected' | 'pending'): Promise<void>;
   setBooking(id: string, status: BookingRequest['status']): Promise<void>;
+  /** Makes an unlisted stall from the request and returns its id. */
+  approveRegistration(id: string): Promise<string | null>;
+  rejectRegistration(id: string, reason: string): Promise<void>;
 }
 
 const isUnauthorized = (e: unknown): boolean => e instanceof ApiFailure && e.status === 401;
@@ -107,6 +112,26 @@ export const useAdmin = create<AdminState>()((set, get) => {
       latestRead++; // a read sent before this answer would undo it on screen
       set((s) => (s.overview
         ? { overview: { ...s.overview, bookings: s.overview.bookings.map((b) => (b.id === id ? updated : b)) } }
+        : {}));
+    }),
+
+    approveRegistration: async (id) => {
+      let stallId: string | null = null;
+      await act(async () => {
+        stallId = (await approveRegistration(id)).stallId;
+      });
+      // The new stall is in the overview only after a read; the editor needs it.
+      if (stallId !== null) await get().refresh();
+      return stallId;
+    },
+
+    rejectRegistration: (id, reason) => act(async () => {
+      const mySession = session;
+      const updated = await rejectRegistration(id, reason);
+      if (mySession !== session) return;
+      latestRead++;
+      set((s) => (s.overview
+        ? { overview: { ...s.overview, registrations: s.overview.registrations.map((r) => (r.id === id ? updated : r)) } }
         : {}));
     }),
   };

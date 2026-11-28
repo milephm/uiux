@@ -130,7 +130,7 @@ test.describe('accessibility in every mode', () => {
     await expectNoViolations(page, 'dark /admin/login');
     await signInAdmin(page);
     for (const [path, heading] of [
-      ['/admin', 'Quán'], ['/admin/corrections', 'Góp ý sửa thông tin'], ['/admin/bookings', 'Yêu cầu đặt tour'],
+      ['/admin', 'Quán'], ['/admin/corrections', 'Góp ý sửa thông tin'], ['/admin/bookings', 'Yêu cầu đặt tour'], ['/admin/registrations', 'Đăng ký quán'],
       ['/admin/stalls/s01', 'Quán 1 – Phở Cô Hồng'], ['/admin/dishes/pho-bo', 'Phở bò – Phở Cô Hồng'],
       ['/admin/zalo', 'Zalo (giả lập)'], ['/admin/tools', 'Công cụ trình diễn'],
     ] as const) {

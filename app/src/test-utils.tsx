@@ -35,6 +35,9 @@ export function fixtureOverview(overrides: Partial<AdminOverview> = {}, data: Da
   return {
     serverNow: now,
     demoNow: null,
+    username: 'hoi',
+    accounts: [{ username: 'hoi', lastSignIn: null, locked: false }],
+    registrations: [],
     stalls: data.stalls.map((s) => ({ ...s, updatedAt, hasPin: false })),
     dishes: data.dishes.map((d) => ({ ...d, updatedAt })),
     latestUpdates: [],

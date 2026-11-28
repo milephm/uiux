@@ -6,6 +6,7 @@ import type { ApiErrorBody } from '../src/shared/api';
 import { adminRoutes } from './routes/admin';
 import { adminEditRoutes } from './routes/adminEdit';
 import { publicRoutes } from './routes/public';
+import { registrationRoutes } from './routes/registrations';
 import { vendorRoutes } from './routes/vendor';
 
 export const app = new Hono<{ Bindings: Env }>().basePath('/api');
@@ -47,3 +48,4 @@ app.route('/', publicRoutes);
 app.route('/', vendorRoutes);
 app.route('/', adminRoutes);
 app.route('/', adminEditRoutes);
+app.route('/', registrationRoutes);
