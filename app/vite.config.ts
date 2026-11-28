@@ -37,6 +37,15 @@ export default defineConfig({
             cacheableResponse: { statuses: [200] },
           },
         }, {
+          // A photo uploaded in the back office (thumb or large). Its address never changes, so once seen it works offline.
+          urlPattern: ({ sameOrigin, url }) => sameOrigin && /^\/api\/photos\/[a-f0-9]{32}$/.test(url.pathname),
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'photos-uploaded',
+            expiration: { maxEntries: 200, maxAgeSeconds: 2592000 },
+            cacheableResponse: { statuses: [200] },
+          },
+        }, {
           // A photo the association pointed to on another site. Map tiles are images too: they have their own, larger cache below.
           urlPattern: ({ sameOrigin, request, url }) => !sameOrigin && request.destination === 'image' && url.hostname !== 'tile.openstreetmap.org',
           handler: 'CacheFirst',

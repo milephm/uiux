@@ -5,6 +5,7 @@ import { ApiError, fail } from './http';
 import type { ApiErrorBody } from '../src/shared/api';
 import { adminRoutes } from './routes/admin';
 import { adminEditRoutes } from './routes/adminEdit';
+import { photoRoutes } from './routes/photos';
 import { publicRoutes } from './routes/public';
 import { sayRoutes } from './routes/say';
 import { vendorRoutes } from './routes/vendor';
@@ -17,7 +18,9 @@ app.use('*', async (c, next) => {
       fail(403, 'forbidden_origin', 'Cross-origin or missing Origin header');
     }
     const type = c.req.header('Content-Type') ?? '';
-    if (!/^application\/json\s*(;|$)/i.test(type)) {
+    // A photo upload is the image itself; its route checks the type.
+    const isUpload = c.req.path === '/api/admin/photos';
+    if (!isUpload && !/^application\/json\s*(;|$)/i.test(type)) {
       fail(400, 'invalid', 'Content-Type must be application/json');
     }
   }
@@ -49,3 +52,4 @@ app.route('/', sayRoutes);
 app.route('/', vendorRoutes);
 app.route('/', adminRoutes);
 app.route('/', adminEditRoutes);
+app.route('/', photoRoutes);

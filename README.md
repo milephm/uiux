@@ -114,7 +114,7 @@ npm run photos:fetch      # downloads them, writes app/public/photos/ and app/sr
 npm run photos:fixtures   # redraws the flat test images of the 8 fictional test stalls
 ```
 
-All three are run by hand; nothing is fetched during a build or a test. In the back office a stall or a dish gets a photo by typing the address of a picture (`https://…` or `/photos/…`) and its source in the editor's "Ảnh" group. The deployed database only gains the demo photos when the demo data is applied again (**Công cụ → Đặt lại dữ liệu mẫu**), which also clears statuses, reports and tour requests.
+All three are run by hand; nothing is fetched during a build or a test. In the back office a stall or a dish gets a photo in the editor's "Ảnh" group: **Tải ảnh lên** picks (or takes, on a phone) a picture, the browser shrinks it to the same two sizes (240 px and 800 px, WebP, else JPEG) and sends both to `POST /api/admin/photos`; the server keeps them in the D1 table `uploads` (R2 is not enabled; `app/server/photoStore.ts` is the one place to change) and they are served from `GET /api/photos/<id>` with immutable cache headers, which the service worker keeps for offline use. The editor fills in the addresses and the source "Hội tải lên"; **Lưu** saves them. Typing an address (`https://…` or `/photos/…`) still works. Uploads are not demo data: **Đặt lại dữ liệu mẫu** keeps them. The deployed database only gains the demo photos when the demo data is applied again (**Công cụ → Đặt lại dữ liệu mẫu**), which also clears statuses, reports and tour requests.
 
 ## The demo clock
 
