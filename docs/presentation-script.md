@@ -8,7 +8,7 @@ The visitor app is in English (switch to Tiếng Việt in Settings if the audie
 
 Say this early, and point at the line on a stall page:
 
-> The 12 places are real places in Hanoi's Old Quarter. Their names, addresses, hours, dishes and prices come from the shops' own pages, beFood and the press. The ingredients follow the usual recipe of each dish; no stall has confirmed them, and every demo stall and dish page says "Demo data". That is also why no dish shows as "Fits": the best a dish can get without the stall's confirmation is "Ask first".
+> The 27 places are real places in Hà Nội: 12 in the Old Quarter, 10 around Bách Khoa and 5 in other districts. Their names, addresses, hours, dishes and prices come from the shops' own pages, beFood and the press. The ingredients follow the usual recipe of each dish; no stall has confirmed them yet, and every stall and dish page says "Ingredients follow the usual recipe · not yet confirmed by this stall". That is also why no dish shows as "Fits": the best a dish can get without the stall's confirmation is "Ask first".
 
 ## Before the talk
 
@@ -19,8 +19,8 @@ Do this at least 30 minutes before, on the room's network if you can.
 3. **Set the demo clock.** On the same page, **Đồng hồ trình diễn (giờ Việt Nam)**: 23 Nov 2026, 08:00 (or today's date at 08:00), then **Đặt giờ**. The line under it reads "Đang đặt: 08:00 …". Every device follows this clock, so the stalls read "Usually open now" whatever the real hour is.
 4. **Make PINs for two stalls.** Open stall **#1 Bún Chả Ta** (row "Sửa") → **Mã PIN cho chủ quán** → **Tạo mã PIN mới**, and write the PIN down on paper. Do the same for **#6 Bánh Mì Bami Bread** as a spare. A PIN is shown only once. Five wrong PINs lock that stall's vendor sign-in for 15 minutes; if that happens, make a new PIN for the stall, which lifts the lock.
 5. **Sign the vendor phone in.** Open `/vendor?stall=1` on the vendor phone, type the PIN, **Vào**. The vendor session lasts 30 days and survives the reset, but making a new PIN for the stall signs its vendor out, so sign in after step 4.
-6. **Prepare the visitor phone.** Open the app, wait until Home shows "Saved offline · 12 stalls ready without data". Then **Settings → Clear this phone's data** so the talk starts on the welcome screen (the app loads the stalls again at once).
-7. **Warm the map and one route on each phone.** On the visitor phone (and the vendor phone if it will be shown), open **Explore → Map**, zoom around the pins, open stall #1 and tap **Show walking route**. The tiles and the route are now cached on the phone, so they still show if the network or the public map servers fail during the talk.
+6. **Prepare the visitor phone.** Open the app, wait until Home shows "27 stalls · saved offline" (Settings shows "Saved offline · 27 stalls ready without data"). Then **Settings → Clear this phone's data** so the talk starts on the welcome screen (the app loads the stalls again at once).
+7. **Warm the map and one route on each phone.** On the visitor phone (and the vendor phone if it will be shown), open **Explore → Map**, zoom around the pins, open stall #1 and tap **Show walking route** (allow location). The tiles and the route are now cached on the phone; offline, the saved route is shown only if the phone is within 150 m of where it started, otherwise a straight line, so they still show if the network or the public map servers fail during the talk.
 8. **Check the clock reached the phones.** Open stall #1 on the visitor phone: it reads "Usually open now · not confirmed today".
 
 ## Live sequence
@@ -30,8 +30,8 @@ About 10 minutes. Each step says what to do and what to point at.
 ### 1. A visitor sets a diet and finds a dish (visitor phone)
 
 1. On the welcome screen tap **Vegetarian**, then **Save my profile**.
-2. On Home tap **Fits my diet** and **Open now**.
-3. Open **Bún nem chay Ta** (Explore → search "nem chay" if it is not on screen). Point at "Ask first" and the "Demo data" line: the stall has not confirmed the recipe, so the app does not promise.
+2. On Home tap **Filters**, tick **Open now** and **Fits my diet**, then **Show … stalls**. Point at the two chips under the search field: a tap on a chip's cross removes it.
+3. Open **Bún nem chay Ta** (Explore → search "nem chay" if it is not on screen). Point at "Ask first" and the line "Ingredients follow the usual recipe · not yet confirmed by this stall": the stall has not confirmed the recipe, so the app does not promise.
 4. Tap **Add to order**, **View order**, **Show to vendor**. The card reads "Anh/chị ơi, cho em:" and "Em không ăn: …" in large Vietnamese. Turn the phone to the audience.
 
 ### 2. A vendor sends "2" (vendor phone, then visitor phone)
@@ -58,7 +58,7 @@ About 10 minutes. Each step says what to do and what to point at.
 ### 5. Walking route (visitor phone)
 
 1. Open stall #1 and tap **Show walking route**. Allow location if the phone asks.
-2. The route is drawn on the map with the distance and minutes on foot. If location is refused or the phone is more than 3 km away, which is likely in the lecture room, the route starts from Hoàn Kiếm Lake and the line under it says so.
+2. The route is drawn from where the phone is to the stall, with the distance and minutes on foot; from the lecture room it can be long. If location is refused, no route is drawn and the page says "Turn on location to see the walking route from where you are." Allow location and tap again.
 3. Point at the line under the button: the location is only asked for now, and only sent to the routing service to draw the route.
 
 ### 6. Airplane mode (visitor phone)

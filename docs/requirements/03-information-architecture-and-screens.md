@@ -34,14 +34,14 @@ StreetBite
     └── A7  Demo tools                      /admin/tools
 ```
 
-In the MVP (`mvp` branch) the prototype's vendor message simulator, `/sim/vendor` (SIM1), is gone: vendors use VD1, and A6 plays a vendor's Zalo message. Every A page except A0 sends a signed-out user to A0.
+In the MVP the prototype's vendor message simulator, `/sim/vendor` (SIM1), is gone: vendors use VD1, and A6 plays a vendor's Zalo message. Every A page except A0 sends a signed-out user to A0.
 
 ## 2. Navigation
 
 - **Bottom bar**: Home · Explore · Order · Tour · Saved, five equal tabs; Order carries the number of items as a badge. It is on every visitor screen except V4, V6, V7 and the first-launch V0 (see below): V1, V2, V3, V5, V8, V9, V10, V12, V0 when opened in edit mode, and the Not-found page. Current tab: V1, V2, V5, V8 and V10 mark their own tab; V3 marks the list tab it was opened from (Explore by default); V9 marks Tour; V12, V0 in edit mode and Not found mark none.
 - **Order bar**: while the order has at least one item, a red bar "View order · {n} · {total}" floats above the bottom bar on V1, V2, V3 and V10 and opens V5. It is not on the vendor page or the back office (VD1, A0–A7).
 - V4 is a detail page with no bottom bar: its own bar, pinned to the bottom of the screen, holds the quantity and "Add to order". V5 pins its total and "Show to vendor" above the bottom bar. Every screen keeps its last content clear of whatever is pinned at the bottom.
-- **Header** on V1: the place ("Old Quarter, Hà Nội"), the offline line, the Safety Profile chip (opens V0 in edit mode) and the settings icon (V12), laid over the hero photo when there is one.
+- **Header** on V1: the place ("Hà Nội, Vietnam"), the offline line, the Safety Profile chip (opens V0 in edit mode) and the settings icon (V12), laid over the hero photo when there is one.
 - **Sheets** (V11, V13) open over the current screen and leave it as it was: Close, Escape or a tap outside puts them away, and focus returns to what opened them. V11 can be opened from V1 and V6; its open state is kept in one place and App draws it once, so it is the same sheet wherever it is opened, and it follows the app's normal mode even over the always-light V6. The old address `/guide` stays valid: it opens V1 with V11 open, and closing it leaves the visitor on `/`. Before the Safety Profile is done, `/guide` leads to V0 with no sheet.
 - **Back arrow** on V3 and V4 (a round button on the photo), V6, V7, V9, V12 and the two editors A4 and A5.
 - V6 and V7 are full-screen with no bottom bar: the vendor must see only the card. V0 on first launch has none either, because the visitor has to finish or skip it first.

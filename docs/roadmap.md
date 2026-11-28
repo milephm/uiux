@@ -1,6 +1,6 @@
 # StreetBite — Roadmap: prototype to MVP
 
-Version 0.3 · 2026-11-24. Version 0.2 (22 Nov 2026) planned phases 3–5 after the usability test; the course presentation brought the MVP forward. This version records what the MVP does and what is still left. The MVP was merged into `main` and moved to `https://streetbite.pages.dev` on 24 Nov 2026.
+Version 0.4 · 2026-11-28. Version 0.2 (22 Nov 2026) planned phases 3–5 after the usability test; the course presentation brought the MVP forward. Version 0.3 (24 Nov 2026) recorded what the MVP does and what is still left; this version brings it in line with the code as of 24 Nov 2026 (27 places, filters, routes from the visitor's location) and treats the stalls' opt-in and photo permissions as given, since this is a course project. The MVP was merged into `main` and moved to `https://streetbite.pages.dev` on 24 Nov 2026.
 
 | Phase | Outcome | Plan |
 |---|---|---|
@@ -22,7 +22,7 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 - Back-office sign-in for one shared account, `hoi` (FR-44). Five wrong passwords lock it for 15 minutes; a session lasts 12 hours.
 - Stall and dish editors with every field, the confirmation dates, "listed" and the map picker (FR-43). Approving a report means editing the data ("Sửa và duyệt").
 - A shared demo clock and "reset the demo data" in the back office, so the presentation can run at any hour.
-- 12 real Old Quarter places as demo data, with menus and prices from the shops' own pages, beFood and the press, and a "Demo data" line on each page.
+- 27 real places in Hà Nội as demo data (12 in the Old Quarter, 10 around Bách Khoa, 5 in other districts), with menus and prices from the shops' own pages, beFood and the press, and the line "Ingredients follow the usual recipe · not yet confirmed by this stall" on each stall and dish page.
 
 **Left**
 
@@ -49,7 +49,8 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 
 **Done**
 
-- A real map (Leaflet on OpenStreetMap tiles) on Explore and the stall page, with keyboard-usable pins, and a walking route on request from a public routing server.
+- A real map (Leaflet on OpenStreetMap tiles) on Explore and the stall page, with keyboard-usable pins, and a walking route from a public routing server. The route always starts where the visitor is; it is drawn by itself when the browser already allows location, otherwise on request. With location off there is no route.
+- Opt-in (FR-35) and permission for the photos: for the course project the 27 places are treated as having opted in and allowed their photos from beFood and their own websites (`docs/demo-data/README.md`, "Photos").
 
 **Partly done**
 
@@ -57,14 +58,19 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 
 **Left**
 
-- Vendor-confirmed data for all 30 stalls. The demo places have not opted in (FR-35) and none of their dishes is confirmed by the stall, so the app never shows them as "Fits", only "Ask first". Collecting and confirming the data with each vendor, and recording opt-in and photo consent, comes before any public launch.
+- Vendor-confirmed data for all 30 stalls. None of the demo dishes is confirmed by the stall (no `vendorConfirmedOn`), so the app never shows them as "Fits", only "Ask first". Confirming the ingredients with each vendor comes before any public launch.
 - Pronunciation audio (FR-25).
-- **Permission for the photos.** The redesign (24 Nov 2026) shows photos taken from each shop's beFood page or own website (`docs/demo-data/README.md`, "Photos"). They belong to beFood or to the shops. Each shop's permission for its photos, or photos the shop supplies itself, comes before any public launch, together with opt-in.
 - Uploading a photo from the back office. Today an editor types the address of a picture that is already online or among the app's own files.
 
 ## The redesign (24 Nov 2026)
 
-The interface was rebuilt on Tailwind CSS and shadcn/ui as a photo-first food-ordering app, with dark mode, stalls grouped by whether they are open, short status lines and a back office that is a table with a sidebar on a wide screen and cards on a phone. It adds no feature. Design: `superpowers/specs/2026-11-24-streetbite-redesign-design.md`; plan: `superpowers/plans/2026-11-24-streetbite-redesign.md`; the look and the components: `requirements/05-design-system.md`.
+The interface was rebuilt on Tailwind CSS and shadcn/ui as a photo-first food-ordering app, with dark mode, stalls grouped by whether they are open, short status lines and a back office that is a table with a sidebar on a wide screen and cards on a phone. It added no feature by itself. Design: `superpowers/specs/2026-11-24-streetbite-redesign-design.md`; plan: `superpowers/plans/2026-11-24-streetbite-redesign.md`; the look and the components: `requirements/05-design-system.md`.
+
+## After the redesign (24 Nov 2026)
+
+- Filters moved into one sheet (open now, fits my diet, price, kind of food, distance, order of the list); the filter bar keeps only the Filters button and a chip per filter that is on. Each stall has a kind of food (`foodKind`), set in the back office.
+- 15 more places with photos: 10 around Bách Khoa and 5 in other districts.
+- Walking routes start from the visitor's location only; the Hoàn Kiếm Lake starting point is gone.
 
 ## Known limits
 
@@ -73,8 +79,7 @@ The interface was rebuilt on Tailwind CSS and shadcn/ui as a photo-first food-or
 
 ## Client decisions still needed
 
-Listed in `requirements/01-product-requirements.md` §10: data ownership and budget, acceptable visitor numbers, fair order, ward rules, exact-pin sharing, visitors' mobile data, the bánh mì cart's real hours. Also: when the MVP replaces the prototype at `https://streetbite.pages.dev`.
-
+Listed in `requirements/01-product-requirements.md` §10: data ownership and budget, acceptable visitor numbers, fair order, ward rules, exact-pin sharing, visitors' mobile data, the bánh mì cart's real hours. 
 ## Candidate ideas, not committed
 
 - Spoken payment alert for vendors (Anh Phúc, T45) — needs a payment integration that is out of scope.

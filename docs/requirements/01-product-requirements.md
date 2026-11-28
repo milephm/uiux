@@ -84,7 +84,7 @@ Where sources disagree, this document decides:
 
 ## 6. Functional requirements
 
-Phase: **P** = prototype, **M** = MVP only. For the M rows, the phase column also says what the MVP of 24 Nov 2026 (`mvp` branch, `docs/roadmap.md` v0.3) does: **done**, **partly** or **mocked**. "Traces" links to Assignment #1 user requirements (UR), usability scenarios (S) and problems (P/X).
+Phase: **P** = prototype, **M** = MVP only. For the M rows, the phase column also says what the MVP of 24 Nov 2026 (merged into `main`, `docs/roadmap.md` v0.4) does: **done**, **partly** or **mocked**. "Traces" links to Assignment #1 user requirements (UR), usability scenarios (S) and problems (P/X).
 
 ### Visitor app
 
@@ -93,7 +93,7 @@ Phase: **P** = prototype, **M** = MVP only. For the M rows, the phase column als
 | FR-01 | Set a Safety Profile once: diet preset (vegetarian, vegan, no pork), individual things to avoid, and allergies. Skippable; editable later. | P | UR5, S1, P4 |
 | FR-02 | "Vegetarian" preset avoids meat, fish, shellfish, bone broth and fish sauce. Fish sauce is a separate, visible toggle that is on by default. | P | UR5, P4 |
 | FR-03 | Search dishes by Vietnamese or English name, or by stall name, without needing diacritics. | P | UR1, S1 |
-| FR-04 | Filter by "Open now", "Fits my diet" and a price ceiling. Any filter is removed in one tap. | P | UR1, S1, S7 |
+| FR-04 | Filter by "Open now", "Fits my diet" and a price ceiling (the MVP adds kind of food and distance). Any filter is removed in one tap. | P | UR1, S1, S7 |
 | FR-05 | Every stall shows a status line that is never a promise: a status confirmed today with its time, or the usual pattern marked "not confirmed today" (rules in doc 04 §3). | P | UR2, S1, P1, X1 |
 | FR-06 | Stall list follows a fair rotating order that changes daily; the visitor may switch to "nearest first". | P | UR12, X2 |
 | FR-07 | Dish card: photo, Vietnamese name, how to say it, English description, ingredients without quantities, broth base, fish sauce, allergens, spice level, price range with confirmation date. | P | UR3, UR4, S2, P3, P7 |
@@ -125,7 +125,7 @@ Phase: **P** = prototype, **M** = MVP only. For the M rows, the phase column als
 | FR-32 | A wrong status is corrected by sending another message; the latest wins. | P | S7 |
 | FR-33 | Nothing is required of the vendor during the rush. If no message arrives, the app falls back to the usual pattern and says so. | P | P2, X1 |
 | FR-34 | Only messages from a stall's registered number change its status. | M — done with a per-stall PIN on `/vendor` standing in for the number; mock sender ids in the Zalo stand-in | UR9 |
-| FR-35 | Vendors opt in to being listed and may forbid photos of their face. | P (data flags), M (workflow) — MVP: "listed" and photo consent editable in the stall editor; no opt-in workflow | UR11 |
+| FR-35 | Vendors opt in to being listed and may forbid photos of their face. | P (data flags), M (workflow) — MVP: "listed" and photo consent editable in the stall editor; no opt-in workflow. For the course project the 27 demo places are treated as opted in | UR11 |
 
 ### Association back office
 

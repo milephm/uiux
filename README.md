@@ -2,14 +2,14 @@
 
 StreetBite is a mobile web app that helps foreign visitors find and order Vietnamese street food. A visitor sets a Safety Profile (diet and allergies); the app flags dishes that fit, writes the order on a large Vietnamese card to show the vendor, shows the stalls on a map with a walking route, and keeps working offline with the last data it loaded.
 
-This branch (`mvp`) is the **MVP** built for the course project presentation. Unlike the prototype, which kept everything on one phone, the MVP has a server, so several devices see the same data:
+The `main` branch is the **MVP** built for the course project presentation. Unlike the prototype, which kept everything on one phone, the MVP has a server, so several devices see the same data:
 
 - **Visitors** use the app at `/`. Stalls, dishes and statuses come from the server; the phone keeps the last copy for offline use. Reports of wrong information and tour requests are sent to the server.
 - **Vendors** sign in at `/vendor` with their stall number and a 6-digit PIN and send `1` (open), `2` (sold out) or `3` (closed today). Visitors' phones show the change within about 10 seconds, without a reload.
 - **The district food association** signs in to the back office at `/admin` (Vietnamese only). Staff edit stalls and dishes, approve or reject reports, confirm tour requests, hand out vendor PINs, set a shared demo clock and reset the demo data.
 - **Zalo is simulated.** `/admin/zalo` plays a vendor's Zalo message and shows the messages the service would send to the association's Zalo account, such as a new tour request. There is no real Zalo connection.
 
-The demo data is 27 real places in Hà Nội: 12 in the Old Quarter, 10 around Bách Khoa (Hanoi University of Science and Technology) and 5 in other districts. Their names, addresses, hours, dishes and prices come from the shops' own pages, beFood and the press (`docs/demo-data/`); ingredients follow the usual recipe of each dish, and every demo stall and dish page says so. The tests use 8 fictional stalls instead.
+The demo data is 27 real places in Hà Nội: 12 in the Old Quarter, 10 around Bách Khoa (Hanoi University of Science and Technology) and 5 in other districts. Their names, addresses, hours, dishes and prices come from the shops' own pages, beFood and the press (`docs/demo-data/`); ingredients follow the usual recipe of each dish, and every stall and dish page whose data the stall has not confirmed says "Ingredients follow the usual recipe · not yet confirmed by this stall". For the course project the 27 places are treated as having opted in and given permission for their photos. The tests use 8 fictional stalls instead.
 
 The MVP runs at `https://streetbite.pages.dev` (since 24 Nov 2026). The prototype it replaced is still reachable at `https://cabdfc66.streetbite.pages.dev` and as git tag `prototype-v1`; the usability-test kit in `docs/usability-test/` is written against that prototype.
 
@@ -101,11 +101,11 @@ Until 24 Nov 2026 `https://streetbite.pages.dev` served the prototype and the MV
 - The prototype is still at `https://cabdfc66.streetbite.pages.dev` (its original deployment) and in git as the tag `prototype-v1`.
 - The usability-test kit (`docs/usability-test/`) describes the prototype: its visitor demo clock and `/sim/vendor`, which the MVP replaces with the back office's **Công cụ** and `/admin/zalo`. Run the test against the prototype's address above, or update the kit before running it against the MVP.
 
-Before a public launch, beyond the presentation, the stalls must opt in (FR-35) and their data must be confirmed by each vendor; see `docs/roadmap.md`.
+For the course project the stalls are treated as having opted in (FR-35). What is still left before a public launch is each vendor confirming the ingredients of their dishes (recorded per dish in the back office); see `docs/roadmap.md`.
 
 ## Photos
 
-The demo places' photos come from each shop's public beFood page or its own website; `docs/demo-data/README.md` ("Photos") says exactly which, and which stalls and dishes have none. They belong to beFood or to the shops and are here for the course demonstration only.
+The demo places' photos come from each shop's public beFood page or its own website; `docs/demo-data/README.md` ("Photos") says exactly which, and which stalls and dishes have none. For the course project the shops are treated as having given permission for their use.
 
 ```bash
 npm run photos:manifest   # finds the photos again and rewrites docs/demo-data/photos.json
@@ -126,5 +126,5 @@ Opening status, the **Open now** filter and the meal named on Home depend on the
 - `app/src/ui/`: StreetBite's components (photo, rows, tiles, the hero, the map…); `app/src/components/ui/`: the shadcn/ui base components. Colours and type come only from `app/src/styles/theme.css`.
 - `app/src/state/`: the catalog snapshot and its sync, the phone's own data (profile, order, saved stalls), routes and the back office's state.
 - `app/server/`: the API (routes, sign-in, sessions, lock-outs, rate limits, the Zalo stand-in, the seed).
-- `app/src/fixtures/` (8 fictional test stalls) and `app/src/demo/` (the 12 real places).
+- `app/src/fixtures/` (8 fictional test stalls) and `app/src/demo/` (the 27 real places).
 - `app/e2e/`: Playwright scenarios and their setup.
