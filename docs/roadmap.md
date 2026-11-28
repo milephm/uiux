@@ -6,7 +6,7 @@ Version 0.4 · 2026-11-28. Version 0.2 (22 Nov 2026) planned phases 3–5 after 
 |---|---|---|
 | **0. Requirements** | The five documents in `requirements/` | Done |
 | **1. Working prototype** | Installable web app, 8 seeded stalls, every prototype-phase requirement, vendor channel and back office simulated on the device | Done: `superpowers/plans/2026-11-22-streetbite-prototype.md`, tag `prototype-v1`, still served at `https://cabdfc66.streetbite.pages.dev` |
-| **2. Usability test** | Test protocol for S1–S10 against the targets in the Usability Requirements Document; 5 visitors, 2 vendors, 1 association member; findings and a fix list | Kit ready in `usability-test/`, written against the prototype; not yet run. Run it at the prototype's address, or update the kit for the MVP |
+| **2. Usability test** | Test protocol for S1–S10 against the targets in the Usability Requirements Document; 5 visitors, 2 vendors, 1 association member; findings and a fix list | Kit written for the MVP in `usability-test/` (rewritten 28 Nov 2026; plans 6 visitors, 3 vendors and 1–2 association participants); not yet dry-run or run |
 | **3. MVP backend** | Shared database and API; association sign-in; data editing (FR-43, FR-44) | Done in the MVP (see below) |
 | **4. Real vendor channel** | Vendors report from their own phone (FR-34); tour requests reach the association's Zalo (FR-45) | Partly done, partly mocked (see below) |
 | **5. District rollout** | All 30 stalls with vendor-confirmed data and opt-in (FR-35); offline map and routes (FR-24); pronunciation audio (FR-25) | Mostly left (see below) |

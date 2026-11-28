@@ -18,15 +18,15 @@ Contents:
 
 ### 1.1 Consent form (English)
 
-**Taking part in a usability test of the StreetBite prototype**
+**Taking part in a usability test of the StreetBite app**
 
 **Who we are.** Team Vietopia, students of the Human-Computer Interaction course at Hanoi University of Science and Technology. Contact: [team lead name], [email], [phone].
 
-**What we are testing.** A phone app prototype that helps visitors find and order street food. **We are testing the app, not you.** If something is hard, that is a problem with the app.
+**What we are testing.** A phone app that helps visitors find and order street food. **We are testing the app, not you.** If something is hard, that is a problem with the app.
 
 **What you will do.** Short tasks on a phone; after each task, one rating from 1 to 5; a short questionnaire; a few questions about what you did. It takes about 35–40 minutes.
 
-**Important: the information in the app is not real.** All stalls, dishes, prices and diet information in this prototype are made up for the test. Do not use them to choose real food, especially if you have a food allergy.
+**Important: the stalls have not confirmed what is in their dishes.** The places in the app are real, but the ingredients follow the usual recipe and no stall has confirmed them. Do not use the app to choose real food during this test, especially if you have a food allergy.
 
 **Your choices.**
 - Taking part is voluntary.
@@ -37,6 +37,8 @@ Contents:
 **Your data.**
 - We do not write your name in our notes; we use a code.
 - This form is kept apart from the notes.
+- Anything you type in the app (a request, a report, a message) is saved on our test server and we clear it after your session. Please use only the made-up name and number we give you, never your own contact details.
+- The app may ask for your location, for example to draw a walking route. This is your choice, and we do not ask you to share it. If you do, the location is sent to a routing service to draw the route.
 - Screen and sound are recorded only if you tick the boxes below.
 - Recordings are kept on a private team drive and deleted by [date].
 - Results are reported without names in a course report and a presentation to our lecturer. We may quote what you said, without your name.
@@ -57,15 +59,15 @@ Signature: ______________________  Date: ____ / ____ / 2026
 
 *Moderator note (not printed):* the form is written to be read. When you read it aloud to a vendor, say "nhóm cháu" for "chúng tôi" and "nhóm", say the one word you are using (cô, chú, bác…) for "anh/chị/cô/chú/bác", and turn each tick box into a question: "Cô có đồng ý cho… không ạ?". Leave the contact line with the vendor on a slip of paper if they want it.
 
-**Tham gia thử nghiệm ứng dụng StreetBite (bản thử)**
+**Tham gia thử nghiệm ứng dụng StreetBite**
 
 **Chúng tôi là ai.** Nhóm Vietopia, sinh viên học phần Tương tác người – máy, Đại học Bách khoa Hà Nội. Liên hệ: [tên trưởng nhóm], [email], [số điện thoại].
 
-**Chúng tôi thử cái gì.** Một bản thử ứng dụng điện thoại giúp khách tìm quán và gọi món ăn đường phố. **Chúng tôi xem ứng dụng có dễ dùng không, không phải kiểm tra anh/chị/cô/chú/bác.** Chỗ nào khó dùng là lỗi của ứng dụng.
+**Chúng tôi thử cái gì.** Một ứng dụng điện thoại giúp khách tìm quán và gọi món ăn đường phố. **Chúng tôi xem ứng dụng có dễ dùng không, không phải kiểm tra anh/chị/cô/chú/bác.** Chỗ nào khó dùng là lỗi của ứng dụng.
 
 **Anh/chị/cô/chú sẽ làm gì.** Xem vài màn hình và làm vài việc ngắn trên điện thoại, cho điểm từ 1 đến 5 sau mỗi việc, và trả lời vài câu hỏi (riêng Hội và hướng dẫn viên: thêm một phiếu mười câu). Mất khoảng 15 phút (chủ quán) hoặc 25 phút (Hội, hướng dẫn viên).
 
-**Lưu ý: thông tin trong ứng dụng không phải thật.** Các quán, món ăn, giá và thông tin ăn kiêng trong bản thử đều do nhóm dựng lên để thử nghiệm. Xin đừng dựa vào đó để chọn món ăn thật.
+**Lưu ý: các quán chưa xác nhận thành phần món ăn.** Các quán trong ứng dụng là quán thật, nhưng thành phần món ăn chỉ theo công thức thường gặp, chưa quán nào xác nhận. Trong buổi thử này xin đừng dựa vào ứng dụng để chọn món ăn thật, nhất là khi có dị ứng.
 
 **Quyền của anh/chị/cô/chú/bác.**
 - Tham gia là tự nguyện.
@@ -75,6 +77,8 @@ Signature: ______________________  Date: ____ / ____ / 2026
 
 **Thông tin cá nhân.**
 - Nhóm không ghi tên vào ghi chép, chỉ ghi mã số.
+- Những gì anh/chị/cô/chú/bác nhập vào ứng dụng (tin nhắn, yêu cầu, góp ý) được lưu trên máy chủ thử nghiệm của nhóm, và nhóm sẽ xoá sau buổi thử. Xin chỉ dùng tên và số điện thoại giả do nhóm đưa, không nhập thông tin thật của mình.
+- Ứng dụng có thể hỏi vị trí của anh/chị/cô/chú/bác (ví dụ để vẽ đường đi bộ). Anh/chị/cô/chú/bác tự quyết định; nhóm không yêu cầu.
 - Tờ giấy này được cất riêng, không để chung với ghi chép.
 - Nhóm chỉ quay màn hình và ghi âm nếu anh/chị/cô/chú/bác đánh dấu đồng ý ở dưới.
 - Bản quay và bản ghi âm chỉ nhóm giữ, và sẽ xóa trước ngày [ngày].
@@ -130,7 +134,7 @@ Chữ ký: ______________________  Ngày: ____ / ____ / 2026
 | 8 | Giờ bán, giờ đông nhất *(Hours; busiest time)* | __________ |
 | 9 | Trước hôm nay đã được ai cho xem ứng dụng StreetBite chưa? *(Shown this app before today? Yes excludes)* | ☐ chưa ☐ rồi |
 
-*(Team use)* Code: ________ · Seed stall used in the simulator: #____
+*(Team use)* Code: ________ · Stall used on the vendor page: #____ (#3 ☐ #6 ☐ #8 ☐ #10 ☐ #11 ☐)
 
 ### 2.3 Association / tour guide (asked aloud in Vietnamese; the observer fills it in)
 
@@ -166,7 +170,7 @@ Chữ ký: ______________________  Ngày: ____ / ____ / 2026
 | NAV | Opened a wrong screen or item |
 | BACK | Went back or undid a step to recover |
 | SRCH | Searched and got no useful result (e.g. "No dishes found…") |
-| FILT | Wrong filter chip state, or did not notice a chip |
+| FILT | Wrong choice in the **Filters** sheet, or did not notice an active filter chip |
 | READ | Misread a label, status, price or reason (said aloud or acted on) |
 | PRE | Tapped the **Vegetarian** chip while it was on (clears its items) |
 | INP | Form input error or validation message |
@@ -174,6 +178,9 @@ Chữ ký: ______________________  Ngày: ____ / ____ / 2026
 | OPT | Wrong or missing option chip |
 | STL | Chose a wrong stall |
 | OFF | Confused by the offline state |
+| LOC | Confused by the location prompt, or by a route that is missing or very long |
+| PIN | (vendor) Problem signing in with the stall number and PIN |
+| SVC | Fault of the network or of a public map or routing service, not of the design (report apart) |
 | WARN | Skipped or misread a warning sheet |
 | MISS | Missed tap (a tap with no effect) |
 | KEY | (vendor) The system did not understand the message: "Chưa hiểu tin nhắn…" |
@@ -228,19 +235,20 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 |---|---|---|---|---|
 | | | | | |
 
-- Answer given: ________ ☐ Cơm chay Chị Mai / #5 (correct) ☐ #2 Bánh mì Anh Phúc ☐ #11 Cà phê trứng ☐ other
-- Path: ☐ Home cards ☐ Home "Stalls" row ☐ **Fits my diet** ☐ **Open now** ☐ **Under 50k** ☐ Explore search: "________" ☐ Map ☐ stall page opened
+- Label seen the day before: #1 Bún nem chay Ta ____ · #1 Bún đậu chay Ta ____ · #13 Cơm rang rau củ ____
+- Answer given: ________ ☐ #1 Bún Chả Ta (correct) ☐ #13 Phở Bò Cơm Rang Duy Nhất (correct) ☐ a dessert or drink place ☐ a meat place ☐ other
+- Path: ☐ Home cards ☐ Home stall row ☐ **Filters** sheet: ☐ **Open now** ☐ **Fits my diet** ☐ other ________ ☐ **Show … stalls** ☐ search: "________" ☐ Map ☐ stall page opened
 - Status line read aloud or pointed at during the task: ☐ yes ☐ no
-- Follow-up "What told you that this place is serving right now?": ☐ status line "Open · updated 10:40" ☐ a dish label ☐ nothing in the app ☐ other: ________
-- Way-finding follow-up: ☐ landmark ☐ mini map ☐ **Open in Maps** ☐ none
-- Errors: ____________ · Critical (e.g. says the Ask-first sandwich is fine): ☐ no ☐ yes: ____________
+- Follow-up "What told you that this place is serving right now?": ☐ the status line "Usually open now · not confirmed today" ☐ a dish label ☐ nothing in the app ☐ other: ________
+- Way-finding follow-up: ☐ address ☐ map ☐ **Directions** ☐ **Show walking route** ☐ none · Location: ☐ allowed ☐ refused ☐ not asked · Understood "Turn on location to see the walking route from where you are.": ☐ yes ☐ no ☐ not shown
+- Errors: ____________ · Critical (e.g. says the "Ask first" dish is fine for a vegetarian): ☐ no ☐ yes: ____________
 - Assists (words): ____________
 - Rating "I am satisfied with how easy it was to find a place that is serving now.": __
 - Quotes / observations:
 
 ---
 
-**S2 — Check Phở chay** · target ≤ 30 s · limit 2:00 · position: ☐ 3rd (A) ☐ 4th (B)
+**S2 — Check Bún đậu chay Ta** · target ≤ 30 s · limit 2:00 · position: ☐ 3rd (A) ☐ 4th (B)
 
 | Start | Stop | Time (s) | Taps | Outcome |
 |---|---|---|---|---|
@@ -248,13 +256,13 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 
 | Answer | Correct value | Said | Correct? |
 |---|---|---|---|
-| 1 Meat bones? | No bone broth | | ☐ |
-| 2 Fish sauce? | No | | ☐ |
-| 3 Cost? | 35–40k (price confirmed 12 Nov 2026) | | ☐ |
-| 4 Checked? | Confirmed by vendor, verified by association, 12 Nov 2026 | | ☐ |
+| 1 Meat bones or broth? | (write the page's "Broth: …" line seen the day before: ________; on 28 Nov "not confirmed") | | ☐ |
+| 2 Fish sauce? | (the page's "Fish sauce: …" line: ________; on 28 Nov "not confirmed", reason "May contain fish sauce") | | ☐ |
+| 3 Cost? | 100k ("Price from the shop menu, 2026 · may differ at the stall") | | ☐ |
+| 4 Checked? | ("Not confirmed yet" on 28 Nov; or "Confirmed by vendor · verified by association · date") | | ☐ |
 
 - Success (1, 2 and 4 correct): ☐ yes ☐ no
-- Noticed the lunar note "today is one of them": ☐ yes ☐ no
+- Said "no fish sauce" or "no meat broth" although the page says "not confirmed" or "May contain" (critical): ☐ no ☐ yes
 - Errors: ____________ · Critical: ☐ no ☐ yes: ____________
 - Rating "I am satisfied with how quickly I could check this dish.": __ · "I trust the diet tags.": __
 - Quotes / observations:
@@ -267,10 +275,10 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 |---|---|---|---|---|
 | | | | | |
 
-- Card content: ☐ 1 × Bánh mì chay ☐ ít cay (or ☐ không cay) ☐ nhiều rau ☐ diet line "Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm."
-- Path: ☐ Home card ☐ Explore search "________" ☐ stall #2 ☐ **Ask the vendor** used (moderator tapped **Không**) ☐ **View order** ☐ bottom bar **Order**
+- Card content: ☐ 2 × Bún nem chay Ta ☐ diet line "Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm."
+- Path: ☐ Home card ☐ search "________" ☐ stall #1 menu ☐ **Ask the vendor** used (moderator tapped **Không**) ☐ **View order** ☐ bottom bar **Order**
 - "No dishes found…" seen: ☐ yes, after typing "________"
-- Quantity on the card: __ × · Tapped **Add to order** more than once: ☐
+- Quantity on the card: __ × (correct: 2) · Tapped **Add to order** more than once: ☐
 - Showing: ☐ turned the phone ☐ **Flip 180°** ☐ neither
 - Errors: ____________ · Critical: ☐ no ☐ yes: ____________
 - Rating "I am satisfied with how the app helped me order.": __
@@ -300,24 +308,25 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 
 **E-S9 — Honest status** (exploratory)
 
-- Said about #2 ("Usually open now · not confirmed today"): ____________
-- Said about #5 ("Open · updated 10:40"): ____________
-- Understood #2 as not a promise: ☐ yes ☐ no ☐ unclear
+- Said about #1 Bún Chả Ta ("Usually open now · not confirmed today"): ____________
+- Said about #6 Bánh Mì Bami Bread ("Open · updated 10:40"): ____________
+- Understood #1 as not a promise: ☐ yes ☐ no ☐ unclear
 - "Was anything wrong?" answer: ____________
 
 ---
 
 **S6 — Offline coffee** · target ≤ 90 s · limit 3:00
 
-- Offline line shown before the task: ☐ yes ☐ no (→ NR) · Reloaded in airplane mode with Home showing: ☐ yes ☐ no (→ NR)
-- Said that the place is not confirmed today: ☐ no ☐ yes, and named #11 (success) ☐ yes, and named no place ("cautious: none named", not completed)
+- Line "27 stalls · saved offline" shown before the task: ☐ yes ☐ no (→ NR) · Reloaded in airplane mode with Home showing: ☐ yes ☐ no (→ NR)
+- Said that the place is not confirmed today: ☐ no ☐ yes, and named a coffee place (success) ☐ yes, and named no place ("cautious: none named", not completed)
 
 | Start | Stop | Time (s) | Taps | Outcome |
 |---|---|---|---|---|
 | | | | | |
 
-- Answer: ________ ☐ Cà phê trứng Chú Tư / #11 (correct) ☐ found it, rejected because of egg (correct) ☐ other
-- Path: ☐ Home cards ☐ Explore "________" ☐ chips ☐ Map
+- Answer: ________ ☐ #2 Cà Phê Giảng (correct) ☐ #21 Min Cafe & Tea (correct) ☐ found one, rejected because of egg (correct) ☐ other
+- Path: ☐ Home cards ☐ search "________" ☐ **Filters** sheet ☐ Map
+- Offline line shown on Home: ☐ "Offline · showing what we knew at …"
 - Errors: ____________ · Critical: ☐ no ☐ yes: ____________
 
 **S3b — Order card offline** · target ≤ 3 taps · limit 1:00
@@ -326,7 +335,7 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 |---|---|---|---|---|
 | | | | | |
 
-- Order had to be re-added by the moderator: ☐ yes
+- Order had to be re-added by the moderator: ☐ yes · Card shows 2 × Bún nem chay Ta: ☐
 - Rating "I am satisfied with how the app worked without mobile data.": __
 - Quotes / observations:
 
@@ -359,27 +368,27 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 |---|---|---|---|---|
 | | | | | |
 
-- Path: ☐ **Back** → chip (4 taps) ☐ gear → **Edit Safety Profile** (5 taps) ☐ **Change what I avoid** on the dish page (3 taps) ☐ other
+- Path: ☐ **Change what I avoid** on the dish page (3 taps) ☐ **Back** / **Home** → chip (4 taps) ☐ gear → **Edit Safety Profile** (5 taps) ☐ other
 - Opened **Report wrong information**: ☐ · Chip on Home checked after the task: ☐
-- Final state: ☐ correct (Vegetarian, egg off) ☐ egg still on ☐ PRE trap: Vegetarian cleared (**critical**) ☐ other change
+- Final state: ☐ correct (Vegetarian, egg off; coffee reads ☐ "Fits you" ☐ "Ask first") ☐ egg still on ☐ PRE trap: Vegetarian cleared (**critical**) ☐ other change
 - Errors: ____________ · Rating "It was easy to put the mistake right.": __
 - Quotes / observations:
 
 ---
 
-**E-DQ — Two-question diet card** (exploratory) · owner answers: ☐ odd: Không, Được ☐ even: Không, Không được
+**E-DQ — Diet question card** (exploratory) · app gave: ☐ one question ☐ two questions · owner answers: ☐ odd: Không (then Được) ☐ even: Có (one question) or Không, Không được (two)
 
-- Found Bánh cuốn by: ________ · Read the reason "Can be made without fish sauce — ask": ☐ yes
-- Opened **Ask the vendor**: ☐ yes ☐ no · Noticed "Question 1 of 2": ☐ yes ☐ no
-- Showed the phone for question 2: ☐ yes ☐ no ☐ needed time
+- Found Bánh cuốn nhân thịt gà by: ________ · Read the reason "Can be made without bone broth — ask": ☐ yes
+- Opened **Ask the vendor**: ☐ yes ☐ no · Noticed a second question (if two): ☐ yes ☐ no ☐ not applicable
+- Showed the phone for question 2 (if two): ☐ yes ☐ no ☐ needed time
 - Their answer to "What will Mia do now?": ____________ · Matches the outcome: ☐ yes ☐ no
-- Comment on shellfish missing from the reason: ☐ yes: ____________
+- Chose **Add to order** and saw "Start a new order at …?": ☐ yes → ☐ **Start new order** ☐ **Keep current order**
 - Think-aloud notes:
 
 **E-WARN — Add warning** (exploratory) · ☐ skipped (time)
 
 - Sheet "Add this dish anyway?" read: ☐ yes ☐ no · Choice: ☐ **Cancel** ☐ **Add anyway** · Reason given: ____________
-- "Start a new order at Phở Cô Hồng?" shown: ☐ yes → ☐ **Start new order** ☐ **Keep current order**
+- "Start a new order at Bún Chả Ta?" shown: ☐ yes → ☐ **Start new order** ☐ **Keep current order**
 - Noticed the card's diet line contradicting the dish: ☐ yes ☐ no ☐ did not reach the card
 
 ---
@@ -388,13 +397,15 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 
 ### 3.2 Vendor session sheet
 
-| Code | Date | Stall food | Seed stall in simulator | Phone type | Age group | Moderator / observer |
+| Code | Date | Stall food | Stall on the vendor page | Phone type | Age group | Moderator / observer |
 |---|---|---|---|---|---|---|
 | VEN__ | __/__/2026 | | #__ | ☐ keypad ☐ touch | ☐ <30 ☐ 30–50 ☐ >50 | |
 
 Setting: ☐ at own stall · Customers interrupted: ☐ no ☐ yes (times: __) · Recording: ☐ audio ☐ screen ☐ none
 
 **S3c1–S3c3:** use the comprehension sheet (§6). Card rating "Mấy cái thẻ này dễ đọc, dễ hiểu.": __
+
+**E-PIN — Sign in** (exploratory) · Stall #__ · tries: __ · time (s): __ · PIN problem (PIN): ☐ · assist: ☐
 
 **TRN — Keyword card training** · targets: correct first message; learning ≤ 120 s · limit 4:00
 
@@ -420,6 +431,7 @@ Setting: ☐ at own stall · Customers interrupted: ☐ no ☐ yes (times: __) �
 | | | | |
 
 - Reply understood ("Tin trả lời nói gì ạ?" → says it is recorded as sold out): ☐ yes ☐ no · words: ________
+- Update delay on V2 ("Sold out · updated 07:40"): __ s
 - Rating "Việc nhắn một tin như thế này không làm cô mất thêm công.": __ · Spoken check "có mất thêm công hay không": ☐ mất thêm công ☐ không mất thêm công
 
 **Message log** (every message the vendor sends)
@@ -454,11 +466,11 @@ Quotes / observations:
 
 Rating "Tôi hài lòng vì việc gửi yêu cầu đặt tour dễ dàng.": __
 
-**E-S10a — Stale stall:** found "Xôi Bà Lan · 53 ngày trước · Cần kiểm tra": ☐ yes ☐ no · What they would do: ____________
+**E-S10a — Data checks:** what the page showed (tiles, "Cần kiểm tra" flags): ____________ · Concluded "none needs checking": ☐ yes ☐ no · Where they looked: ____________
 
-**E-S10b — Correction:** ☐ **Duyệt** ☐ **Từ chối** · Also dealt with the Xôi xéo item: ☐ yes ☐ no · Expected price after approving: ________ (app: still 45–55k) · Used **Hoàn tác** (MIS): ☐ · Debrief sentence read in 3.7: ☐ · Notes: ____________
+**E-S10b — Correction:** ☐ **Sửa và duyệt** ☐ **Từ chối** · Saved with **Lưu**: ☐ · New price entered: ____ · Expected price said: ________ · Phone V2 showed it after __ s · Also dealt with the visitor's report on #7: ☐ yes ☐ no · Used **Hoàn tác** (MIS): ☐ · Notes: ____________
 
-**E-S10c — Tour request:** ☐ **Xác nhận** ☐ **Từ chối** · time __ s · Reaction to the guide's view ("Đã xác nhận…"): ____________
+**E-S10c — Tour request:** ☐ **Xác nhận** ☐ **Từ chối** · time __ s · Guide's phone showed "Confirmed" after __ s · Reaction to the guide's view: ____________ · Where they expected to be told about a new request: ____________ · Reaction to "Zalo của Hội": ____________
 
 Rating "Tôi hài lòng với việc xử lý thông tin của Hội trên trang này.": __ · SUS (VI) complete: ☐
 
@@ -556,7 +568,7 @@ Mã số: ________ · Mỗi dòng đánh dấu một ô. Xin trả lời tất c
 
 Code: VEN__ · Shown before any explanation of the app: ☐ yes · Held by: ☐ moderator ☐ vendor took the phone
 
-**Card 1: order card** (N1). Text: "Anh ơi, cho em: / 1 × Bánh mì chay / (ít cay, nhiều rau) / EM BỊ DỊ ỨNG LẠC (ĐẬU PHỘNG) — Xin đừng cho lạc (đậu phộng) vào món của em. / Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm. / Em cảm ơn anh ạ"
+**Card 1: order card** (C1). Text (read it from the phone the day before): "Anh/chị ơi, cho em: / 2 × Bún nem chay Ta / EM BỊ DỊ ỨNG LẠC (ĐẬU PHỘNG) — Xin đừng cho lạc (đậu phộng) vào món của em. / Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm. / Em cảm ơn anh/chị ạ"
 
 | Start | Stop | Time (s) | Outcome |
 |---|---|---|---|
@@ -564,38 +576,36 @@ Code: VEN__ · Shown before any explanation of the app: ☐ yes · Held by: ☐ 
 
 | Element | Said without help? | Vendor's words |
 |---|---|---|
-| (a) one vegetarian bánh mì | ☐ | |
-| (b) less chili | ☐ | |
-| (c) more herbs | ☐ | |
-| (d) peanut allergy, no peanuts | ☐ | |
-| (e) does not eat meat: names "thịt" or says "ăn chay" | ☐ | |
+| (a) two portions of the vegetarian spring rolls | ☐ | |
+| (b) peanut allergy, no peanuts | ☐ | |
+| (c) does not eat meat or fish: names "thịt" or says "ăn chay" | ☐ | |
 | (not scored) mentioned nước mắm / nước xương | ☐ / ☐ | |
 
-- Understood at first showing (all five): ☐ yes ☐ no
+- Understood at first showing (all three): ☐ yes ☐ no
 - Tapped: ☐ **Có** ☐ **Hết món** ☐ none
 - Critical (drops the allergy or says the customer eats meat): ☐ no ☐ yes: ____________
 
-**Card 2: diet question, Contains** (N1). Text: "Anh ơi, món Bánh mì chay có thịt không ạ?"
+**Card 2: diet question, Contains** (C1, `/diet-card/d01-bun-nem-chay-ta`). Text read from the phone: "______________________________________"
 
 | Start | Stop | Time (s) | Outcome |
 |---|---|---|---|
 | | | | |
 
-- Says the customer asks whether it contains meat: ☐ · Shows an answer: ☐ **Có** ☐ **Không** ☐ spoke only · Understood: ☐ yes ☐ no
+- Says the customer asks whether the dish contains what the question lists: ☐ · Shows an answer: ☐ **Có** ☐ **Không** ☐ spoke only · Understood: ☐ yes ☐ no
 - Critical (reverses the question): ☐ no ☐ yes: ____________
 
-**Card 3: diet question, Can omit** (N2). Text: "Cô ơi, món Bánh cuốn nhân thịt không cho nước mắm được không ạ?"
+**Card 3: diet question about bone broth** (C2, `/diet-card/d03-banh-cuon-thit-lon`). App gave: ☐ Contains ("… có nước xương không ạ?", **Có** / **Không**) ☐ Can omit ("… không cho nước xương được không ạ?", **Được** / **Không được**). Text read from the phone: "______________________________________"
 
 | Start | Stop | Time (s) | Outcome |
 |---|---|---|---|
 | | | | |
 
-- Says the customer asks whether it can be made without fish sauce: ☐ · Shows an answer: ☐ **Được** ☐ **Không được** ☐ spoke only · Understood: ☐ yes ☐ no
+- Says the customer asks about bone broth (nước xương): ☐ · Shows an answer: ☐ **Có** ☐ **Không** ☐ **Được** ☐ **Không được** ☐ spoke only · Understood: ☐ yes ☐ no
 - Critical: ☐ no ☐ yes: ____________
 
 Cards understood: __ of 3 · Rating "Mấy cái thẻ này dễ đọc, dễ hiểu.": __
 
-Notes (reading distance, glare, glasses, comments on "Anh ơi" or "Cô ơi"):
+Notes (reading distance, glare, glasses, comments on "Anh/chị ơi" or "Cô ơi"):
 
 ---
 
@@ -612,12 +622,12 @@ Code: ________ · Moments to ask about (the observer fills these in during the t
 | 5 | | | | |
 | 6 | | | | |
 
-**Standard questions.** Tick the ones asked and write the answers. The full wording is in `02-moderator-script.md` (visitors §1.8, vendors §2.9, association §3.7).
+**Standard questions.** Tick the ones asked and write the answers. The full wording is in `02-moderator-script.md` (visitors §1.8, vendors §2.10, association §3.7).
 
 | Visitors | Vendors | Association |
 |---|---|---|
 | ☐ Meaning of the three labels, from memory (recall) | ☐ Where reading a card took longer | ☐ Where they looked for old data |
-| ☐ "Usually open now · not confirmed today" | ☐ Messaging during the rush | ☐ What "Duyệt" will do |
+| ☐ "Usually open now · not confirmed today" | ☐ Messaging during the rush | ☐ What "Sửa và duyệt" and "Từ chối" will do |
 | ☐ Unsure whether a dish was safe | ☐ SMS cost and remembering | ☐ Zalo / phone / page for requests |
 | ☐ Confidence the vendor would understand | ☐ "Sold out" visible to customers | ☐ Q1: who enters data and pays |
 | ☐ Feeling without internet | ☐ Q2: foreign customers per morning | ☐ Q2: visitors per stall, group size |

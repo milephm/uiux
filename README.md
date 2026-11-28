@@ -11,7 +11,7 @@ The `main` branch is the **MVP** built for the course project presentation. Unli
 
 The demo data is 27 real places in Hà Nội: 12 in the Old Quarter, 10 around Bách Khoa (Hanoi University of Science and Technology) and 5 in other districts. Their names, addresses, hours, dishes and prices come from the shops' own pages, beFood and the press (`docs/demo-data/`); ingredients follow the usual recipe of each dish, and every stall and dish page whose data the stall has not confirmed says "Ingredients follow the usual recipe · not yet confirmed by this stall". For the course project the 27 places are treated as having opted in and given permission for their photos. The tests use 8 fictional stalls instead.
 
-The MVP runs at `https://streetbite.pages.dev` (since 24 Nov 2026). The prototype it replaced is still reachable at `https://cabdfc66.streetbite.pages.dev` and as git tag `prototype-v1`; the usability-test kit in `docs/usability-test/` is written against that prototype.
+The MVP runs at `https://streetbite.pages.dev` (since 24 Nov 2026). The prototype it replaced is still reachable at `https://cabdfc66.streetbite.pages.dev` and as git tag `prototype-v1`; the usability-test kit in `docs/usability-test/` now targets the MVP and has not been run yet.
 
 Requirements are in `docs/requirements/`, the MVP design in `docs/superpowers/specs/2026-11-24-streetbite-mvp-design.md`, the redesign of the interface in `docs/superpowers/specs/2026-11-24-streetbite-redesign-design.md`, the roadmap in `docs/roadmap.md` and the talk in `docs/presentation-script.md`.
 
@@ -99,7 +99,7 @@ How the pieces fit:
 Until 24 Nov 2026 `https://streetbite.pages.dev` served the prototype and the MVP ran as a preview at `https://mvp.streetbite.pages.dev`. On that day `mvp` was merged into `main` and deployed to production.
 
 - The prototype is still at `https://cabdfc66.streetbite.pages.dev` (its original deployment) and in git as the tag `prototype-v1`.
-- The usability-test kit (`docs/usability-test/`) describes the prototype: its visitor demo clock and `/sim/vendor`, which the MVP replaces with the back office's **Công cụ** and `/admin/zalo`. Run the test against the prototype's address above, or update the kit before running it against the MVP.
+- The usability-test kit (`docs/usability-test/`) was first written against the prototype and has been rewritten for the MVP: it uses the shared demo clock and the reset in the back office's **Công cụ**, the vendor page `/vendor` with a PIN, and `/admin/zalo`. It has not been dry-run or run with participants yet; `docs/usability-test/README.md` lists what changed.
 
 For the course project the stalls are treated as having opted in (FR-35). What is still left before a public launch is each vendor confirming the ingredients of their dishes (recorded per dish in the back office); see `docs/roadmap.md`.
 
