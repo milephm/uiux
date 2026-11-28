@@ -12,10 +12,12 @@ const badge = 'min-w-5 rounded-full bg-primary px-1.5 text-center text-xs leadin
 function NavLinks({ wide }: { wide: boolean }) {
   const corrections = useAdmin((s) => s.overview?.corrections.filter((c) => c.status === 'pending').length ?? 0);
   const bookings = useAdmin((s) => s.overview?.bookings.filter((b) => b.status === 'pending').length ?? 0);
+  const registrations = useAdmin((s) => s.overview?.registrations.filter((r) => r.status === 'pending').length ?? 0);
   const items: { to: string; label: string; end: boolean; waiting?: number }[] = [
     { to: '/admin', label: 'Quán', end: true },
     { to: '/admin/corrections', label: 'Góp ý sửa', end: false, waiting: corrections },
     { to: '/admin/bookings', label: 'Đặt tour', end: false, waiting: bookings },
+    { to: '/admin/registrations', label: 'Đăng ký quán', end: false, waiting: registrations },
     { to: '/admin/zalo', label: 'Zalo (giả lập)', end: false },
     { to: '/admin/tools', label: 'Công cụ', end: false },
   ];
@@ -34,6 +36,13 @@ function NavLinks({ wide }: { wide: boolean }) {
       ))}
     </nav>
   );
+}
+
+/** Who is signed in, so a decision is never made under someone else's name by mistake. */
+function WhoIsIn() {
+  const username = useAdmin((s) => s.overview?.username);
+  if (!username) return null;
+  return <p className="px-3 text-sm text-muted-foreground">Đang đăng nhập: <strong className="text-foreground">{username}</strong></p>;
 }
 
 function SignOut({ wide }: { wide: boolean }) {
@@ -98,7 +107,7 @@ export function AdminShell({ title, actions, back, children }: {
             <span className="block text-xs text-muted-foreground">Hội ẩm thực phường</span>
           </Link>
           <NavLinks wide />
-          <div className="mt-auto flex flex-col gap-1"><SignOut wide /></div>
+          <div className="mt-auto flex flex-col gap-1"><WhoIsIn /><SignOut wide /></div>
         </aside>
         <main className="min-w-0 flex-1 px-6 py-5">
           <div className="mx-auto flex max-w-[68.75rem] flex-col gap-4">
@@ -115,6 +124,9 @@ export function AdminShell({ title, actions, back, children }: {
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs font-semibold text-muted-foreground">StreetBite · Hội ẩm thực phường</p>
           <SignOut wide={false} />
+        </div>
+        <div className="-mt-1 [&>p]:px-0">
+          <WhoIsIn />
         </div>
         <NavLinks wide={false} />
       </header>

@@ -5,8 +5,8 @@ StreetBite is a mobile web app that helps foreign visitors find and order Vietna
 The `main` branch is the **MVP** built for the course project presentation. Unlike the prototype, which kept everything on one phone, the MVP has a server, so several devices see the same data:
 
 - **Visitors** use the app at `/`. Stalls, dishes and statuses come from the server; the phone keeps the last copy for offline use. Reports of wrong information and tour requests are sent to the server.
-- **Vendors** sign in at `/vendor` with their stall number and a 6-digit PIN and send `1` (open), `2` (sold out) or `3` (closed today). Visitors' phones show the change within about 10 seconds, without a reload.
-- **The district food association** signs in to the back office at `/admin` (Vietnamese only). Staff edit stalls and dishes, approve or reject reports, confirm tour requests, hand out vendor PINs, set a shared demo clock and reset the demo data.
+- **Vendors** sign in at `/vendor` with their stall number and a 6-digit PIN and send `1` (open), `2` (sold out) or `3` (closed today). A vendor who is not on StreetBite yet asks to be listed at `/vendor/register`; the association approves or rejects the request in the back office (**Đăng ký quán**), and an approved request becomes an unlisted stall for the association to complete. Visitors' phones show the change within about 10 seconds, without a reload.
+- **The district food association** signs in to the back office at `/admin` (Vietnamese only) with a personal account. Staff edit stalls and dishes, approve or reject reports, confirm tour requests, hand out vendor PINs, set a shared demo clock and reset the demo data.
 - **Zalo is simulated.** `/admin/zalo` plays a vendor's Zalo message and shows the messages the service would send to the association's Zalo account, such as a new tour request. There is no real Zalo connection.
 
 The demo data is 27 real places in Hà Nội: 12 in the Old Quarter, 10 around Bách Khoa (Hanoi University of Science and Technology) and 5 in other districts. Their names, addresses, hours, dishes and prices come from the shops' own pages, beFood and the press (`docs/demo-data/`); ingredients follow the usual recipe of each dish, and every stall and dish page whose data the stall has not confirmed says "Ingredients follow the usual recipe · not yet confirmed by this stall". For the course project the 27 places are treated as having opted in and given permission for their photos. The tests use 8 fictional stalls instead.
@@ -37,12 +37,13 @@ SB_ADMIN_PASSWORD='choose-one-of-10+-characters' npm run admin:password -- local
 npx wrangler pages dev dist                                    # http://localhost:8788
 ```
 
-In PowerShell, set the password with `$env:SB_ADMIN_PASSWORD='…'; npm run admin:password -- local`. The script hashes the password on your computer and stores only the hash in the database; it never prints the password. Choose your own password and keep it out of git. The file `.env` in the repository root is ignored by git; it is where this project keeps the deployed site's password and the vendor PINs.
+To set another account, add its user name: `SB_ADMIN_PASSWORD='…' npm run admin:password -- local lan` (the account is created when it is missing). The accounts are `hoi`, `lan`, `minh` and `thu`, all with the same rights; each locks on its own after five wrong passwords, and the back office shows who is signed in. In PowerShell, set the password with `$env:SB_ADMIN_PASSWORD='…'; npm run admin:password -- local`. The script hashes the password on your computer and stores only the hash in the database; it never prints the password. Choose your own password and keep it out of git. The file `.env` in the repository root is ignored by git; it is where this project keeps the deployed site's passwords (`SB_ADMIN_PASSWORD`, `SB_ADMIN_PASSWORD_LAN`, `_MINH`, `_THU`) and the vendor PINs.
 
 Then open:
 
 - `http://localhost:8788` for the visitor app,
-- `http://localhost:8788/admin` for the back office (user name `hoi`, your password),
+- `http://localhost:8788/admin` for the back office (user name `hoi`, or `lan`, `minh`, `thu` once you have set their passwords),
+- `http://localhost:8788/vendor/register` for a vendor to ask to be listed,
 - `http://localhost:8788/vendor?stall=1` for a vendor. A stall has no PIN until the association makes one: in the back office open the stall, then **Tạo mã PIN mới**. The PIN is shown once.
 
 The local database lives in `app/.wrangler/` (not committed). It is filled with the 27 demo places on the first request (`SEED = "demo"` in `wrangler.toml`). To start over, use **Công cụ → Đặt lại dữ liệu mẫu** in the back office; it keeps the admin account and the PINs.
@@ -82,7 +83,7 @@ Repeat step 2 after every change. When a new file is added to `app/migrations/`,
 
 **The database.** One D1 database serves the site. It is named `streetbite-preview` because it was created for the preview; the name was kept when the MVP moved to production, so the admin account and the vendor PINs carried over. Its id is in `wrangler.toml` (not a secret).
 
-**The admin password.** Change it with `SB_ADMIN_PASSWORD='…' npm run admin:password -- remote`, then update `.env` in the repository root. Sessions that are already signed in stay signed in.
+**The admin passwords.** Change one with `SB_ADMIN_PASSWORD='…' npm run admin:password -- remote [user name]` (`hoi` when no name is given), then update `.env` in the repository root; for example `SB_ADMIN_PASSWORD="$SB_ADMIN_PASSWORD_LAN" npm run admin:password -- remote lan`. Setting a password also lifts that account's lock. Apply the new migration first (`npx wrangler d1 migrations apply streetbite-preview --remote`). Sessions that are already signed in stay signed in.
 
 **Trying a change before it goes live.** Deploy any other branch name, for example `--branch mvp`: Pages serves it at `https://mvp.streetbite.pages.dev` without touching production. A preview uses the same database as production, so anything changed there (a status, a price, a reset) changes the live site too.
 
