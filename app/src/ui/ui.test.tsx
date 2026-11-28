@@ -70,14 +70,23 @@ test('busy chart lists non-contiguous blocks', () => {
 
 test('confirmation badge', () => {
   wrap(<><ConfirmBadge dish={dishById('pho-bo')!} /><ConfirmBadge dish={dishById('xoi-xeo')!} /></>);
-  expect(screen.getByText(/Confirmed by vendor · verified by association · 12 Nov 2026/)).toBeInTheDocument();
+  expect(screen.getByText('Confirmed by vendor · verified by association')).toBeInTheDocument();
+  expect(screen.queryByText(/12 Nov 2026/)).toBeNull();
   expect(screen.getByText('Not confirmed yet')).toBeInTheDocument();
 });
 
-test('confirmation badge in Vietnamese uses dd/mm/yyyy', () => {
+test('a confirmation older than 180 days shows its date and asks to check', () => {
+  seedCatalog({ demoNow: '2027-05-11T01:00:00Z' }); // 180 days after 12 Nov 2026: still fresh
+  const fresh = wrap(<ConfirmBadge dish={dishById('pho-bo')!} />);
+  expect(screen.getByText('Confirmed by vendor · verified by association')).toBeInTheDocument();
+  fresh.unmount();
+  seedCatalog({ demoNow: '2027-05-12T01:00:00Z' }); // 181 days
+  const old = wrap(<ConfirmBadge dish={dishById('pho-bo')!} />);
+  expect(screen.getByText('Last confirmed 12 Nov 2026 · may have changed, ask the vendor')).toBeInTheDocument();
+  old.unmount();
   useSettings.getState().setLang('vi');
   wrap(<ConfirmBadge dish={dishById('pho-bo')!} />);
-  expect(screen.getByText(/12\/11\/2026/)).toBeInTheDocument();
+  expect(screen.getByText('Xác nhận lần cuối 12/11/2026 · có thể đã thay đổi, hãy hỏi chủ quán')).toBeInTheDocument();
 });
 
 test('dish card is one link with name, description, price and stall', () => {

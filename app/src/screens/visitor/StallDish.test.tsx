@@ -350,7 +350,7 @@ describe('demo places', () => {
     stall.unmount();
     const confirmed = renderApp('/dish/d01-bun-cha-ta');
     expect(screen.queryByText(DEMO_LINE)).toBeNull();
-    expect(screen.getByText('Confirmed by vendor · verified by association · 28 Nov 2026')).toBeInTheDocument();
+    expect(screen.getByText('Confirmed by vendor · verified by association')).toBeInTheDocument();
     confirmed.unmount();
 
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO_UNCONFIRMED });
@@ -396,17 +396,17 @@ describe('demo places', () => {
     expect(screen.getByText('Giá theo thực đơn của quán, tháng 7/2026 · tại quán có thể khác')).toBeInTheDocument();
   });
 
-  test('a demo stall says its details were confirmed on 28 Nov 2026', () => {
+  test('a stall shows when its details were confirmed only once that is more than 180 days ago', () => {
     const fixture = renderApp('/stall/s01');
-    expect(screen.getByText('Stall details confirmed 12 Nov 2026')).toBeInTheDocument();
+    expect(screen.queryByText(/Stall details last confirmed/)).toBeNull();
     fixture.unmount();
-    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    seedCatalog({ demoNow: '2027-06-01T01:00:00Z', data: DEMO });
     const demo = renderApp('/stall/d01');
-    expect(screen.getByText('Stall details confirmed 28 Nov 2026')).toBeInTheDocument();
+    expect(screen.getByText('Stall details last confirmed 28 Nov 2026 · may have changed')).toBeInTheDocument();
     demo.unmount();
     useSettings.getState().setLang('vi');
     renderApp('/stall/d01');
-    expect(screen.getByText('Thông tin quán được xác nhận ngày 28/11/2026')).toBeInTheDocument();
+    expect(screen.getByText('Thông tin quán xác nhận lần cuối 28/11/2026 · có thể đã thay đổi')).toBeInTheDocument();
   });
 
   test('a stall with no busy hours hides the chart heading', () => {
@@ -488,13 +488,14 @@ describe('stall page (redesign)', () => {
     expect(within(menu).getByRole('button', { name: 'Add Phở bò to order' })).toBeInTheDocument();
   });
 
-  test('"Good to know" holds the usual hours, the charges, the photo rule and the confirmation date', () => {
+  test('"Good to know" holds the usual hours, the charges and the photo rule, and no date while the data is recent', () => {
     renderApp('/stall/s01');
     const know = screen.getByRole('region', { name: 'Good to know' });
     for (const text of ['Opens about 05:00, until sold out, usually before 11:30', 'Cash only', 'Wet tissue 2k',
-      'No photos of the owner, please', 'Stall details confirmed 12 Nov 2026']) {
+      'No photos of the owner, please']) {
       expect(within(know).getByText(text)).toBeInTheDocument();
     }
+    expect(within(know).queryByText(/confirmed/)).toBeNull();
     expect(within(know).getByText(/^Usually busy 06:00–08:00/)).toBeInTheDocument();
   });
 

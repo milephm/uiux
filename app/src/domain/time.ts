@@ -37,6 +37,14 @@ export function vnEpochDay(d: Date): number {
   return Math.round(Date.UTC(y, m - 1, day) / 86_400_000);
 }
 
+/** After this many days a confirmation counts as old, and the app shows its date with a warning. */
+export const CONFIRMATION_FRESH_DAYS = 180;
+
+/** Whether a confirmation date ('YYYY-MM-DD', Vietnam time) is more than CONFIRMATION_FRESH_DAYS before `now`. */
+export function isConfirmationOld(date: string, now: Date): boolean {
+  return vnEpochDay(now) - vnEpochDay(new Date(`${date}T00:00:00+07:00`)) > CONFIRMATION_FRESH_DAYS;
+}
+
 /** 'HH:mm' to minutes since midnight. */
 export function hmToMinutes(hm: string): number {
   const [h, m] = hm.split(':').map(Number);

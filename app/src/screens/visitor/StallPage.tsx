@@ -7,12 +7,13 @@ import { distanceM } from '../../domain/geo';
 import type { LatLng } from '../../domain/geo';
 import type { Stall } from '../../domain/types';
 import { patternSentence } from '../../domain/status';
-import { vnTime } from '../../domain/time';
+import { isConfirmationOld, vnTime } from '../../domain/time';
 import { useT } from '../../i18n';
 import { useDishesOfStall, useStall } from '../../state/catalog';
 import { fetchWalkRoute, useRoutes } from '../../state/routes';
 import type { WalkRoute } from '../../state/routes';
 import { useSaved, useSettings } from '../../state/stores';
+import { useNow } from '../../state/useNow';
 import { useOnline } from '../../state/useOnline';
 import { BusyChart } from '../../ui/BusyChart';
 import { Button } from '../../ui/Button';
@@ -70,6 +71,7 @@ function locate(): Promise<LatLng | null> {
 
 function StallDetail({ stall }: { stall: Stall }) {
   const tr = useT();
+  const now = useNow();
   const lang = useSettings((s) => s.lang);
   const online = useOnline();
   const saved = useSaved((s) => s.ids.includes(stall.id));
@@ -202,7 +204,7 @@ function StallDetail({ stall }: { stall: Stall }) {
                 <span>{tr(stall.allowOwnerPhotos ? 'stall.photos.ask' : 'stall.photos.no')}</span>
               </li>
             </ul>
-            <p className={HINT}>{tr('stall.confirmedOn', { date: formatDate(lang, stall.dataConfirmedOn) })}</p>
+            {isConfirmationOld(stall.dataConfirmedOn, now) && <p className={HINT}>{tr('stall.confirmedOld', { date: formatDate(lang, stall.dataConfirmedOn) })}</p>}
             {stall.demo && dishes.some((d) => !isConfirmed(d)) && <DemoLine />}
           </div>
         </section>
