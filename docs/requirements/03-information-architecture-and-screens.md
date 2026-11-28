@@ -105,7 +105,7 @@ Top to bottom:
 
 ### V4 Dish — FR-07 to FR-11, FR-14
 - Photo across the screen with its credit and a Back button; the drawing when there is no photo.
-- Vietnamese name, "Say it: …", the stall (a link), the English description.
+- Vietnamese name, "Say it: …", the stall (a link), a **Listen** button that plays the name in Vietnamese (FR-25; a second tap stops it; offline it says "Needs a connection" unless the sound was played before or the phone has a Vietnamese voice), the English description.
 - Price range, with "confirmed 12 Nov 2026" or the price's source and date.
 - **Fit panel**, tinted by the label: the label with its reason ("Contains bone broth", "Not confirmed by the vendor yet", "Can be made without pâté — ask"), the confirmation badge, or "Not confirmed yet" when the reason does not already say so, and **Ask the vendor** (→ V7) when the label is *Ask first*, or "Change what I avoid" (→ V0) when it is *Not for you*.
 - **Four facts**: fish sauce (yes / no / in the dipping sauce / not confirmed), broth, spice level, contains. "May contain: …" follows as one line when there is something to say.
@@ -118,6 +118,7 @@ Top to bottom:
 - One stall per order. Stall name and status at the top.
 - Lines: the dish with its photo, quantity stepper (1–9), its fit label, option chips offered by that stall.
 - Adding a dish from another stall asks: "Start a new order at {stall}? Your current order will be cleared."
+- **Listen to your order** (FR-25): plays the greeting and the dishes in Vietnamese, to practise before going to the stall; absent when the sentence is longer than 100 characters.
 - Estimated total as a range. Note: "You pay the vendor in cash."
 - Actions: **Show to vendor** (primary, pinned above the bottom bar with the total; absent when the order is empty), Clear order (a text button).
 - Empty state: "Your order is empty" plus a button to Explore.

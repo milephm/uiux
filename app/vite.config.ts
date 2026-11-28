@@ -28,6 +28,15 @@ export default defineConfig({
             cacheableResponse: { statuses: [200] },
           },
         }, {
+          // A dish name or phrase the visitor has played, so it can be played again offline.
+          urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname === '/api/say',
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'say',
+            expiration: { maxEntries: 60, maxAgeSeconds: 2592000 },
+            cacheableResponse: { statuses: [200] },
+          },
+        }, {
           // A photo the association pointed to on another site. Map tiles are images too: they have their own, larger cache below.
           urlPattern: ({ sameOrigin, request, url }) => !sameOrigin && request.destination === 'image' && url.hostname !== 'tile.openstreetmap.org',
           handler: 'CacheFirst',

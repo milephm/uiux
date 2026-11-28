@@ -9,7 +9,7 @@ Version 0.4 · 2026-11-28. Version 0.2 (22 Nov 2026) planned phases 3–5 after 
 | **2. Usability test** | Test protocol for S1–S10 against the targets in the Usability Requirements Document; 5 visitors, 2 vendors, 1 association member; findings and a fix list | Kit ready in `usability-test/`, written against the prototype; not yet run. Run it at the prototype's address, or update the kit for the MVP |
 | **3. MVP backend** | Shared database and API; association sign-in; data editing (FR-43, FR-44) | Done in the MVP (see below) |
 | **4. Real vendor channel** | Vendors report from their own phone (FR-34); tour requests reach the association's Zalo (FR-45) | Partly done, partly mocked (see below) |
-| **5. District rollout** | All 30 stalls with vendor-confirmed data and opt-in (FR-35); offline map and routes (FR-24); pronunciation audio (FR-25) | Mostly left (see below) |
+| **5. District rollout** | All 30 stalls with vendor-confirmed data and opt-in (FR-35); offline map and routes (FR-24); pronunciation audio (FR-25, done) | Mostly left (see below) |
 
 The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It runs on Cloudflare Pages with a D1 database at `https://streetbite.pages.dev`.
 
@@ -54,12 +54,12 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 
 **Partly done**
 
+- Pronunciation audio (FR-25): done. A "Listen" button on the dish page and the order page plays the Vietnamese name with Google Translate's text-to-speech, through our own `/api/say` proxy (cached, rate limited); offline it uses the sounds already played, then the phone's own Vietnamese voice.
 - Offline map (FR-24): the phone keeps the tiles it has shown and the last route to each stall. Tiles are never fetched in advance, because OpenStreetMap's tile policy forbids it, so a fully offline map needs our own tile server or a bundled map of the district.
 
 **Left**
 
 - Vendor-confirmed data for all 30 stalls. None of the demo dishes is confirmed by the stall (no `vendorConfirmedOn`), so the app never shows them as "Fits", only "Ask first". Confirming the ingredients with each vendor comes before any public launch.
-- Pronunciation audio (FR-25).
 - Uploading a photo from the back office. Today an editor types the address of a picture that is already online or among the app's own files.
 
 ## The redesign (24 Nov 2026)

@@ -6,6 +6,7 @@ import type { ApiErrorBody } from '../src/shared/api';
 import { adminRoutes } from './routes/admin';
 import { adminEditRoutes } from './routes/adminEdit';
 import { publicRoutes } from './routes/public';
+import { sayRoutes } from './routes/say';
 import { vendorRoutes } from './routes/vendor';
 
 export const app = new Hono<{ Bindings: Env }>().basePath('/api');
@@ -21,7 +22,7 @@ app.use('*', async (c, next) => {
     }
   }
   await next();
-  c.header('Cache-Control', 'no-store');
+  if (!c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-store');
 });
 
 app.onError((err, c) => {
@@ -44,6 +45,7 @@ app.notFound((c) =>
 
 app.get('/health', (c) => c.json({ ok: true }));
 app.route('/', publicRoutes);
+app.route('/', sayRoutes);
 app.route('/', vendorRoutes);
 app.route('/', adminRoutes);
 app.route('/', adminEditRoutes);

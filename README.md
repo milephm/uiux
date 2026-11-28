@@ -23,6 +23,7 @@ Requirements are in `docs/requirements/`, the MVP design in `docs/superpowers/sp
 - The interface is styled with Tailwind CSS. The base components are shadcn/ui (on Radix), kept in the repository in `app/src/components/ui/`; StreetBite's own components are in `app/src/ui/`. Every colour, for light, dark and sun mode, is a variable in `app/src/styles/theme.css`. See `docs/requirements/05-design-system.md`.
 - Photos of dishes and stalls are files in `app/public/photos/`, two sizes each. The small ones travel with the app for offline use; a large one is fetched when its page is opened.
 - The map uses Leaflet with OpenStreetMap tiles; walking routes come from the public OSRM server at `routing.openstreetmap.de`. Both are outside services, used only when a map or a route is shown.
+- The "Listen" button plays a Vietnamese name with Google Translate's text-to-speech. The phone never talks to Google: it asks our `/api/say` (`app/server/routes/say.ts`), which checks and rate-limits the text, fetches the sound once, and keeps it in the Cloudflare cache; the service worker keeps the sounds a visitor has played. Only the phrase is sent. Offline, the phone's own Vietnamese voice is the fallback.
 
 ## Run it on your computer
 
