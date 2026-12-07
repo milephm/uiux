@@ -1,4 +1,4 @@
-import type { Bilingual, Dish, Ingredient, OrderOption, Photo, Stall, Substance } from './types';
+import type { Bilingual, BusyLevel, Dish, DishFacts, Ingredient, OrderOption, Photo, Stall, Substance } from './types';
 import { SUBSTANCES } from './substances';
 
 export type Errors = Record<string, string>;
@@ -6,7 +6,8 @@ export type Validated<T> = { ok: true; value: T } | { ok: false; errors: Errors 
 
 const OWNER_TERMS = ['cô', 'chú', 'bác', 'bà', 'anh', 'chị', 'anh/chị'] as const;
 const ARTS = ['bowl', 'baguette', 'glass', 'plate'] as const;
-const FOOD_KINDS = ['noodles', 'banh_mi', 'rice', 'snacks', 'drinks_sweets'] as const;
+const FOOD_KINDS = ['noodles', 'banh_mi', 'rice', 'snacks', 'drinks_sweets', 'rolls', 'porridge'] as const;
+const AREAS = ['old_quarter', 'bach_khoa', 'other'] as const;
 const AVAILABILITY = ['daily', 'lunar_1_15', 'on_request'] as const;
 const DATE_PRECISION = ['month', 'year'] as const;
 const SUBSTANCE_KEYS = Object.keys(SUBSTANCES) as Substance[];
@@ -135,6 +136,31 @@ function photoOf(c: Checker, input: unknown): { photo?: Photo } {
   return { photo };
 }
 
+/** The optional `busyProfile` of a stall: hour (0–23) to level (1–3); errors under `busyProfile.<hour>`. */
+function busyProfileOf(c: Checker, input: unknown): { busyProfile?: Partial<Record<number, BusyLevel>> } {
+  if (input === undefined) return {};
+  if (!isRec(input)) { c.errors.busyProfile = 'Cần là danh sách giờ và mức đông.'; return {}; }
+  const profile: Partial<Record<number, BusyLevel>> = {};
+  for (const [key, level] of Object.entries(input)) {
+    const hour = Number(key);
+    if (!Number.isInteger(hour) || hour < 0 || hour > 23 || String(hour) !== key) { c.errors[`busyProfile.${key}`] = 'Giờ phải từ 0 đến 23.'; continue; }
+    if (!isInt(level, 1, 3)) { c.errors[`busyProfile.${key}`] = 'Mức đông phải từ 1 đến 3.'; continue; }
+    profile[hour] = level as BusyLevel;
+  }
+  return { busyProfile: profile };
+}
+
+/** The optional `facts` of a dish: each part a Bilingual; `{}` when nothing is given. */
+function factsOf(c: Checker, input: unknown): { facts?: DishFacts } {
+  if (input === undefined) return {};
+  const o = c.obj(input, 'facts');
+  const facts: DishFacts = {};
+  for (const key of ['fishSauce', 'broth', 'spiceNote'] as const) {
+    if (o[key] !== undefined) facts[key] = c.bilingual(o[key], `facts.${key}`);
+  }
+  return Object.keys(facts).length > 0 ? { facts } : {};
+}
+
 const done = <T>(c: Checker, value: T): Validated<T> =>
   Object.keys(c.errors).length > 0 ? { ok: false, errors: c.errors } : { ok: true, value };
 
@@ -161,6 +187,10 @@ export function validateStall(input: unknown): Validated<Stall> {
       untilSoldOut: c.bool(pattern.untilSoldOut, 'pattern.untilSoldOut'),
     },
     busyHours: busy.map((h, i) => c.int(h, `busyHours.${i}`, 0, 23)),
+    ...busyProfileOf(c, input.busyProfile),
+    ...(input.area !== undefined ? { area: c.oneOf(input.area, 'area', AREAS) } : {}),
+    ...(input.foundedYear !== undefined ? { foundedYear: c.int(input.foundedYear, 'foundedYear', 1800, 2100) } : {}),
+    ...(input.ownerName !== undefined ? { ownerName: c.text(input.ownerName, 'ownerName', { max: MAX_NAME }) } : {}),
     cashOnly: c.bool(input.cashOnly, 'cashOnly'),
     extras: extras.map((e, i) => c.bilingual(e, `extras.${i}`)),
     allowOwnerPhotos: c.bool(input.allowOwnerPhotos, 'allowOwnerPhotos'),
@@ -220,6 +250,7 @@ export function validateDish(input: unknown): Validated<Dish> {
     ...optionalDate('vendorConfirmedOn'),
     ...optionalDate('associationVerifiedOn'),
     howToEat: howToEat.map((x, i) => c.bilingual(x, `howToEat.${i}`)),
+    ...factsOf(c, input.facts),
     listed: c.bool(input.listed, 'listed'),
     ...photoOf(c, input.photo),
   };

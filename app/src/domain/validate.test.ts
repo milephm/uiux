@@ -137,3 +137,52 @@ test('a stall may carry a kind of food; an unknown kind is refused', () => {
   expect(bad.ok).toBe(false);
   if (!bad.ok) expect(Object.keys(bad.errors)).toEqual(['foodKind']);
 });
+
+describe('the optional fields added for the new design', () => {
+  const stall = FIXTURES.stalls[0];
+  const dish = FIXTURES.dishes[0];
+
+  test('validateStall keeps area, foundedYear, ownerName and busyProfile', () => {
+    const extra = { area: 'old_quarter', foundedYear: 1965, ownerName: ' Kim ', busyProfile: { 11: 2, 12: 3 } };
+    const r = validateStall({ ...stall, ...extra });
+    expect(r.ok && r.value.area).toBe('old_quarter');
+    expect(r.ok && r.value.foundedYear).toBe(1965);
+    expect(r.ok && r.value.ownerName).toBe('Kim');
+    expect(r.ok && r.value.busyProfile).toEqual({ 11: 2, 12: 3 });
+  });
+  test('validateStall rejects busyProfile hour 24 and level 4 with errors under busyProfile.24 / busyProfile.5', () => {
+    const r = validateStall({ ...stall, busyProfile: { 24: 2, 5: 4 } });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(['busyProfile.24', 'busyProfile.5']);
+  });
+  test('validateStall rejects foundedYear 1700 and 3000', () => {
+    for (const foundedYear of [1700, 3000]) {
+      const r = validateStall({ ...stall, foundedYear });
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(Object.keys(r.errors)).toEqual(['foundedYear']);
+    }
+  });
+  test('validateStall rejects an unknown area', () => {
+    const r = validateStall({ ...stall, area: 'mars' });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(Object.keys(r.errors)).toEqual(['area']);
+  });
+  test('validateStall accepts a stall saved before these fields', () => {
+    const r = validateStall(stall);
+    expect(r.ok).toBe(true);
+    if (r.ok) for (const key of ['area', 'foundedYear', 'ownerName', 'busyProfile']) expect(key in r.value).toBe(false);
+  });
+  test('validateDish keeps facts with all three Bilingual parts and drops an empty facts object', () => {
+    const facts = { fishSauce: { en: 'None', vi: 'Không' }, broth: { en: 'Vegetable', vi: 'Rau củ' }, spiceNote: { en: 'Chili on the side', vi: 'Ớt để riêng' } };
+    const kept = validateDish({ ...dish, facts });
+    expect(kept.ok && kept.value.facts).toEqual(facts);
+    const empty = validateDish({ ...dish, facts: {} });
+    expect(empty.ok && 'facts' in empty.value).toBe(false);
+  });
+  test('validateStall accepts the rolls and porridge kinds of food', () => {
+    for (const foodKind of ['rolls', 'porridge']) {
+      const r = validateStall({ ...stall, foodKind });
+      expect(r.ok && r.value.foodKind).toBe(foodKind);
+    }
+  });
+});

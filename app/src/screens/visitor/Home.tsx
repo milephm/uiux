@@ -47,6 +47,7 @@ function profileSummary(profile: Profile, lang: Lang, tr: ReturnType<typeof useT
 /** Short names for the round kind buttons; the filter sheet keeps the long ones. */
 const KIND_SHORT: Record<FoodKind, TKey> = {
   noodles: 'home.kind.noodles', banh_mi: 'home.kind.banh_mi', rice: 'home.kind.rice', snacks: 'home.kind.snacks', drinks_sweets: 'home.kind.drinks_sweets',
+  rolls: 'home.kind.rolls', porridge: 'home.kind.porridge',
 };
 
 /** One round photo per kind of food: a tap turns that kind filter on or off. */

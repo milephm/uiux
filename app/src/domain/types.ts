@@ -10,7 +10,11 @@ export type StallStatus = 'open' | 'sold_out' | 'closed';
 
 export type StallArt = 'bowl' | 'baguette' | 'glass' | 'plate';
 /** What a stall mostly sells, for the "Kind of food" filter. Not the same thing as its drawing (`art`). */
-export type FoodKind = 'noodles' | 'banh_mi' | 'rice' | 'snacks' | 'drinks_sweets';
+export type FoodKind = 'noodles' | 'banh_mi' | 'rice' | 'snacks' | 'drinks_sweets' | 'rolls' | 'porridge';
+/** The part of Hà Nội a stall is in, for the line under the Home greeting. */
+export type Area = 'old_quarter' | 'bach_khoa' | 'other';
+/** How busy a stall usually is in one hour: 1 quiet, 2 getting busy, 3 busiest. */
+export type BusyLevel = 1 | 2 | 3;
 
 /** A photo of a dish or of a shop, with where it came from. */
 export interface Photo {
@@ -43,6 +47,13 @@ export interface Stall {
   geo: { lat: number; lng: number };
   pattern: { opens: string; usuallyEndsBy: string; untilSoldOut: boolean };
   busyHours: number[];
+  /** Usual busy level per hour of the day; when absent the chart is drawn from `busyHours`. */
+  busyProfile?: Partial<Record<number, BusyLevel>>;
+  area?: Area;
+  /** Only where a source states it. */
+  foundedYear?: number;
+  /** The owner's first name, set in the back office; never part of the demo data. */
+  ownerName?: string;
   cashOnly: boolean;
   extras: Bilingual[];
   allowOwnerPhotos: boolean;
@@ -55,6 +66,9 @@ export interface Stall {
 
 export interface Ingredient { vi: string; en: string }
 export interface OrderOption { id: string; vi: string; en: string }
+
+/** What the Dish page tells about a dish beyond the lists; each part falls back on the dish's other fields. */
+export interface DishFacts { fishSauce?: Bilingual; broth?: Bilingual; spiceNote?: Bilingual }
 
 export interface Dish {
   id: string;
@@ -74,6 +88,7 @@ export interface Dish {
   vendorConfirmedOn?: string;
   associationVerifiedOn?: string;
   howToEat: Bilingual[];
+  facts?: DishFacts;
   listed: boolean;
   /** A photo of this dish at this shop. */
   photo?: Photo;
@@ -97,7 +112,8 @@ export interface Correction {
   source: 'regular' | 'visitor'; status: 'pending' | 'approved' | 'rejected'; createdAt: string;
 }
 export interface BookingRequest {
-  id: string; date: string; slot: '08:30' | '09:30'; groupSize: number;
+  /** `slot` is '08:30' or '09:30' on a request made with the old form, the tour's start time on a newer one. */
+  id: string; date: string; slot: string; groupSize: number;
   contactName: string; contact: string; dietNote: string;
   status: 'pending' | 'confirmed' | 'declined'; createdAt: string;
 }

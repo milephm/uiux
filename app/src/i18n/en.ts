@@ -117,6 +117,8 @@ export const en = {
   'home.kind.rice': 'Rice',
   'home.kind.snacks': 'Rolls',
   'home.kind.drinks_sweets': 'Sweets',
+  'home.kind.rolls': 'Fresh rolls',
+  'home.kind.porridge': 'Porridge',
   'home.more': 'More to try',
   'home.moreLinks': 'More',
   'home.profile.empty': 'Set my diet',

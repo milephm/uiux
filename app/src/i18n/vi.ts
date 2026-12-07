@@ -119,6 +119,8 @@ export const vi: Record<keyof typeof en, string> = {
   'home.kind.rice': 'Cơm xôi',
   'home.kind.snacks': 'Cuốn, nem',
   'home.kind.drinks_sweets': 'Chè, đồ uống',
+  'home.kind.rolls': 'Gỏi cuốn',
+  'home.kind.porridge': 'Cháo',
   'home.more': 'Món khác nên thử',
   'home.moreLinks': 'Xem thêm',
   'home.profile.empty': 'Chọn chế độ ăn',
