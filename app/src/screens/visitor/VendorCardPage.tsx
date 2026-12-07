@@ -51,7 +51,7 @@ export default function VendorCardPage() {
         {card.warnings.map((w) => <VendorWarning key={w.title} title={w.title} body={w.body} />)}
         {card.dietLine && <p className="text-2xl leading-[1.875rem] font-medium">{card.dietLine}</p>}
         <p className="text-2xl leading-[1.875rem] font-medium">{card.thanks}</p>
-        <div className="grid grid-cols-2 gap-3 [&>button]:min-h-22 [&>button]:text-[2.25rem] [&>button]:leading-[2.625rem] [&>button]:[overflow-wrap:anywhere] [&>button:disabled]:cursor-not-allowed [&>button:disabled]:border-2 [&>button:disabled]:border-dashed [&>button:disabled]:border-muted-foreground [&>button:disabled]:bg-band [&>button:disabled]:text-muted-foreground [&>button:disabled]:opacity-100">
+        <div className="grid grid-cols-2 gap-3 [&>button]:min-h-22 [&>button]:rounded-[1.5rem] [&>button]:text-[2.25rem] [&>button]:leading-[2.625rem] [&>button]:[overflow-wrap:anywhere] [&>button:disabled]:cursor-not-allowed [&>button:disabled]:border-2 [&>button:disabled]:border-dashed [&>button:disabled]:border-muted-foreground [&>button:disabled]:bg-band [&>button:disabled]:text-muted-foreground [&>button:disabled]:opacity-100">
           <Button variant="ok" onClick={() => setAnswer('yes')}>Có</Button>
           <Button variant="danger-outline" onClick={() => setAnswer('soldOut')}>Hết món</Button>
         </div>
@@ -71,14 +71,14 @@ export default function VendorCardPage() {
         )}
         {answer === 'soldOut' && <ButtonLink to="/explore" variant="secondary">{tr('card.findAnother')}</ButtonLink>}
       </div>
-      <section className="outline-sun flex flex-col gap-2 rounded-2xl bg-band p-4">
+      <section className="outline-sun flex flex-col gap-2 rounded-[1.5rem] bg-band p-4">
         <p className="text-xs font-bold text-muted-foreground uppercase">{tr('card.forYou')}</p>
         <p>{card.english}</p>
       </section>
       <Button variant="secondary" onClick={() => setFlipped((f) => !f)}>
         <RotateCw size={20} aria-hidden="true" />{tr('card.flip')}
       </Button>
-      <p className="outline-sun rounded-xl bg-band p-3 text-sm">{tr('welcome.disclaimer')}</p>
+      <p className="outline-sun rounded-[1.25rem] bg-band p-3.5 text-sm">{tr('welcome.disclaimer')}</p>
     </main>
   );
 }

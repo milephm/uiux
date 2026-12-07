@@ -87,7 +87,7 @@ export default function AdminTools() {
         <h2 id="tools-accounts">Tài khoản</h2>
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {accounts.map((a) => (
-            <li key={a.username} className="outline-sun flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-card p-3">
+            <li key={a.username} className="outline-sun flex flex-wrap items-center justify-between gap-2 rounded-[1.5rem] bg-card p-3">
               <span className="font-bold">{a.username}</span>
               <span className="text-sm text-muted-foreground">
                 {a.lastSignIn === null ? 'Chưa đăng nhập lần nào' : `Đăng nhập lần cuối: ${isoToLine(a.lastSignIn)}`}

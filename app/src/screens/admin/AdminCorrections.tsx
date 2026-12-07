@@ -65,7 +65,7 @@ export default function AdminCorrections() {
       {!hasPending && <p className="text-muted-foreground">Không có mục nào đang chờ.</p>}
       <ul className="m-0 grid list-none gap-3 p-0 min-[900px]:grid-cols-2">
         {items.map((c) => (
-          <li key={c.id} className="outline-sun flex flex-col gap-2 rounded-2xl bg-card p-4">
+          <li key={c.id} className="outline-sun flex flex-col gap-2 rounded-[1.5rem] bg-card p-4">
             <p className="font-bold">
               {stallName(c.stallId)}
               {c.dishId && ` · ${dishName(c.dishId)}`}

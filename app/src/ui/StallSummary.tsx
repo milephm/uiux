@@ -15,7 +15,7 @@ const hh = (h: number) => `${String(h).padStart(2, '0')}:00`;
 function Fact({ value, label }: { value: ReactNode; label: ReactNode }) {
   return (
     <div className="flex-1 border-r border-border px-1 text-center last:border-r-0 sun:border-r-2">
-      <dt className="text-[0.8125rem] leading-5 font-bold">{value}</dt>
+      <dt className="text-[0.9375rem] leading-5 font-black">{value}</dt>
       <dd className="text-[0.6875rem] leading-4 text-muted-foreground">{label}</dd>
     </div>
   );
@@ -35,8 +35,8 @@ export function StallSummary({ stall, walk }: { stall: Stall; walk?: { distanceM
   const hasFacts = range !== null || walk !== undefined || busy !== null;
   return (
     <div data-testid="stall-summary"
-      className="outline-sun relative z-10 mx-3 -mt-9 rounded-2xl bg-card p-4 text-card-foreground shadow-float">
-      <h1 className="text-xl leading-tight font-extrabold tracking-tight" lang="vi">{stall.name}</h1>
+      className="outline-sun relative z-10 mx-4 -mt-12 rounded-[1.75rem] bg-card p-5 text-card-foreground shadow-float">
+      <h1 className="text-[1.75rem] leading-[1.05] font-black tracking-tight" lang="vi">{stall.name}</h1>
       <p className="mt-0.5 text-[0.8125rem] leading-5 text-muted-foreground">{tr('stall.line', { n: stall.number, kind: stall.kind[lang] })}</p>
       <StatusLine stall={stall} className="mt-1.5" />
       {hasFacts && (

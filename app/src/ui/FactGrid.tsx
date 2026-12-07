@@ -28,9 +28,9 @@ function split(sentence: string): { label: string; value: string } {
 
 function Tile({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
-    <div data-testid={`fact-${id}`} className="outline-sun rounded-xl bg-band px-3 py-2.5">
-      <dt className="text-[0.6875rem] leading-4 text-muted-foreground">{label}</dt>
-      <dd className="text-[0.8125rem] leading-5 font-bold">{children}</dd>
+    <div data-testid={`fact-${id}`} className="outline-sun rounded-[1.25rem] bg-band px-3.5 py-3">
+      <dt className="text-[0.6875rem] leading-4 font-bold tracking-wide text-muted-foreground uppercase">{label}</dt>
+      <dd className="mt-0.5 text-[0.9375rem] leading-5 font-extrabold">{children}</dd>
     </div>
   );
 }

@@ -21,7 +21,7 @@ export function ScreenHeader({ title, back = false, titleLang, backLabel, overPh
   const first = useLocation().key === 'default';
   const backButton = back && (
     <button type="button" aria-label={backLabel ?? tr('ui.back')} onClick={() => (first ? navigate('/') : navigate(-1))}
-      className={overPhoto ? ON_PHOTO_BTN : '-ml-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-band'}>
+      className={overPhoto ? ON_PHOTO_BTN : 'grid size-12 shrink-0 place-items-center rounded-full bg-band hover:bg-border'}>
       <ChevronLeft size={24} aria-hidden="true" />
     </button>
   );
@@ -36,7 +36,7 @@ export function ScreenHeader({ title, back = false, titleLang, backLabel, overPh
   return (
     <header className="screen-header flex min-h-14 items-center gap-1">
       {backButton}
-      <h1 className="flex-1 text-2xl leading-tight font-extrabold tracking-tight" lang={titleLang}>{title}</h1>
+      <h1 className="flex-1 text-[1.75rem] leading-tight font-black tracking-tight" lang={titleLang}>{title}</h1>
       {children}
     </header>
   );

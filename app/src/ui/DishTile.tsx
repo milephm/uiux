@@ -14,11 +14,11 @@ export function DishTile({ dish }: { dish: Dish }) {
     <Link to={`/dish/${dish.id}`} className="flex w-32 shrink-0 flex-col text-foreground no-underline">
       <span className="relative block">
         <Photo photo={dish.photo} alt={dish.nameVi} size="thumb" fallback={<DishArt dish={dish} />}
-          className="outline-sun size-32 rounded-xl" />
-        <span className="absolute bottom-1.5 left-1.5"><FitBadge dish={dish} onPhoto /></span>
+          className="outline-sun plate size-32 border-4" />
+        <span className="absolute -bottom-1 left-1/2 -translate-x-1/2"><FitBadge dish={dish} onPhoto /></span>
       </span>
-      <span className="mt-1.5 text-sm leading-5 font-bold" lang="vi">{dish.nameVi}</span>
-      <span className="text-xs leading-4 text-muted-foreground">
+      <span className="mt-2.5 text-center text-sm leading-5 font-extrabold" lang="vi">{dish.nameVi}</span>
+      <span className="text-center text-xs leading-4 text-muted-foreground">
         {stall ? <><span lang="vi">{stall.name}</span>{` · ${price}`}</> : price}
       </span>
     </Link>

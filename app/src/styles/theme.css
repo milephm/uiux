@@ -8,6 +8,8 @@
 @import '@fontsource/be-vietnam-pro/latin-700.css';
 @import '@fontsource/be-vietnam-pro/vietnamese-800.css';
 @import '@fontsource/be-vietnam-pro/latin-800.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-900.css';
+@import '@fontsource/be-vietnam-pro/latin-900.css';
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
@@ -62,6 +64,12 @@
   --color-overlay-foreground: var(--overlay-foreground);
   --color-paper: var(--paper);
   --color-paper-ink: var(--paper-ink);
+  /* Ghế nhựa pop: the turmeric yellow of plastic stools, with ink on it. */
+  --color-pop: var(--pop);
+  --color-pop-foreground: var(--pop-foreground);
+  --color-pop-tint: var(--pop-tint);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
 
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
@@ -70,46 +78,47 @@
   --radius-2xl: calc(var(--radius) * 1.75);
 
   --shadow-float: var(--shadow-float);
+  --shadow-plate: var(--shadow-plate);
 }
 
 @utility size-19 { width: 4.75rem; height: 4.75rem; }
 @utility size-21 { width: 5.25rem; height: 5.25rem; }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 1.25rem;
 
   --background: #FFFFFF;
-  --foreground: #1C1C1A;
+  --foreground: #1B1B1B;
   --card: #FFFFFF;
-  --card-foreground: #1C1C1A;
+  --card-foreground: #1B1B1B;
   --popover: #FFFFFF;
-  --popover-foreground: #1C1C1A;
-  --band: #F4F3EF;
-  --art: #F9E3C4;
-  --muted: #F4F3EF;
-  --muted-foreground: #6B6A64;
-  --secondary: #F4F3EF;
-  --secondary-foreground: #1C1C1A;
-  --accent: #F4F3EF;
-  --accent-foreground: #1C1C1A;
-  --border: #ECEBE6;
+  --popover-foreground: #1B1B1B;
+  --band: #F5F3EE;
+  --art: #FFE9A8;
+  --muted: #F5F3EE;
+  --muted-foreground: #55524C;
+  --secondary: #F5F3EE;
+  --secondary-foreground: #1B1B1B;
+  --accent: #F5F3EE;
+  --accent-foreground: #1B1B1B;
+  --border: #ECE9E2;
   --input: #C9C8C1;
-  --ring: #1C1C1A;
+  --ring: #1B1B1B;
 
-  --primary: #CE221B;
-  --primary-press: #B01C15;
+  --primary: #D21F14;
+  --primary-press: #B3170D;
   --primary-foreground: #FFFFFF;
-  --destructive: #CE221B;
+  --destructive: #D21F14;
   --danger-tint: #FBE9E7;
 
   /* `ok` is text and icons; `ok-solid` is a fill that carries white text. */
-  --ok: #1F5F27;
-  --ok-solid: #2A7A33;
+  --ok: #17622F;
+  --ok-solid: #17622F;
   --ok-solid-foreground: #FFFFFF;
-  --ok-tint: #E3F0E4;
-  --warn: #F0A800;
-  --warn-foreground: #1C1C1A;
-  --warn-tint: #FBEFD0;
+  --ok-tint: #E4F2E6;
+  --warn: #FFC529;
+  --warn-foreground: #1B1B1B;
+  --warn-tint: #FFF1C7;
 
   /* Behind text that sits on a photo. */
   --overlay: #000000;
@@ -119,15 +128,22 @@
   --paper-ink: #000000;
 
   --sidebar: #FFFFFF;
-  --sidebar-foreground: #1C1C1A;
-  --sidebar-primary: #CE221B;
+  --sidebar-foreground: #1B1B1B;
+  --sidebar-primary: #D21F14;
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: #FBE9E7;
-  --sidebar-accent-foreground: #B01C15;
-  --sidebar-border: #ECEBE6;
-  --sidebar-ring: #1C1C1A;
+  --sidebar-accent-foreground: #B3170D;
+  --sidebar-border: #ECE9E2;
+  --sidebar-ring: #1B1B1B;
 
-  --shadow-float: 0 4px 16px rgb(0 0 0 / 0.14);
+  --shadow-float: 0 10px 24px rgb(27 27 27 / 0.16);
+  --shadow-plate: 0 16px 32px rgb(120 60 0 / 0.28);
+
+  --pop: #FFC529;
+  --pop-foreground: #1B1B1B;
+  --pop-tint: #FFF1C7;
+  --ink: #1B1B1B;
+  --ink-foreground: #FFFFFF;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   /* Height of whatever is pinned to the bottom of the screen; App sets it. */
   --bottom-space: 0px;
@@ -164,6 +180,12 @@
   --warn: #F0A800;
   --warn-tint: #4A3C12;
   --art: #4A3D2B;
+  --pop: #FFC529;
+  --pop-foreground: #1B1B1B;
+  --pop-tint: #4A3C12;
+  --ink: #F5F4F0;
+  --ink-foreground: #1B1B1B;
+  --shadow-plate: 0 16px 32px rgb(0 0 0 / 0.5);
 
   --sidebar: #252527;
   --sidebar-foreground: #F5F4F0;
@@ -213,6 +235,11 @@
   --sidebar-border: #000000;
 
   --shadow-float: 0 0 0 2px #000000;
+  --shadow-plate: 0 0 0 2px #000000;
+  --pop: #FFFFFF;
+  --pop-foreground: #000000;
+  --pop-tint: #FFFFFF;
+  --ink: #000000;
 }
 
 /* The pages shown to a vendor (V6, V7) are light as a whole in every mode, dark included:
@@ -285,4 +312,44 @@
 @utility pb-bottom {
   /* Keeps a screen's last content clear of the bottom bar and whatever floats above it. */
   padding-bottom: calc(var(--bottom-space) + 1rem);
+}
+
+/* A dish served on a round plate: white rim and a warm shadow. */
+@utility plate {
+  border-radius: 9999px;
+  border: 6px solid #FFFFFF;
+  box-shadow: var(--shadow-plate);
+}
+
+/* The yellow ground of a hero, with a hand-drawn white line across it. */
+@utility pop-swoosh {
+  background-color: var(--pop);
+  color: var(--pop-foreground);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 300' preserveAspectRatio='none'%3E%3Cpath d='M-20 230 C 80 120, 160 300, 260 170 S 380 90, 420 140' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+/* The Hội back office's sidebar: ink, with the turmeric marking the page you are on. */
+.ink-panel {
+  --background: #1B1B1B;
+  --foreground: #FFFFFF;
+  --card: #2A2A2D;
+  --band: #2A2A2D;
+  --muted-foreground: #C9C5BC;
+  --primary: #FF7A6E;
+  --primary-foreground: #1A0503;
+  --border: #3A3A3D;
+  --ring: #FFC529;
+  background: #1B1B1B;
+  color: #FFFFFF;
+}
+[data-sun="true"] .ink-panel {
+  --background: #FFFFFF;
+  --foreground: #000000;
+  --muted-foreground: #333333;
+  --primary: #B01C15;
+  --primary-foreground: #FFFFFF;
+  background: #FFFFFF;
+  color: #000000;
 }
