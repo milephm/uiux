@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { rotateStalls, searchDishes } from '../../domain/catalog';
 import { useT } from '../../i18n';
@@ -82,15 +82,21 @@ export default function Explore() {
       <div className="flex flex-col gap-3">
         <StaleLine />
         <div className="relative">
-          <Search size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search size={18} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input ref={inputRef} type="search" value={query}
             aria-label={tr('home.search')} placeholder={tr('home.search')}
-            className="outline-sun block min-h-12 w-full rounded-xl bg-band pr-4 pl-10 text-base text-foreground placeholder:text-muted-foreground"
+            className="outline-sun block min-h-13 w-full rounded-full bg-band pr-13 pl-11 text-base text-foreground placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
             onChange={(e) => setQuery(e.target.value)} />
+          {query !== '' && (
+            <button type="button" aria-label={tr('explore.clearSearch')} onClick={() => { setQuery(''); inputRef.current?.focus(); }}
+              className="absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-border">
+              <X size={18} aria-hidden="true" />
+            </button>
+          )}
         </div>
         <FilterBar />
         <div role="tablist" aria-label={tr('explore.view')} onKeyDown={onTabKey}
-          className="outline-sun grid grid-cols-2 gap-1 rounded-xl bg-band p-1">
+          className="outline-sun grid grid-cols-2 gap-1 rounded-full bg-band p-1">
           {VIEWS.map((v) => (
             <button key={v} id={`explore-tab-${v}`} type="button" role="tab"
               aria-selected={view === v} aria-controls="explore-panel" tabIndex={view === v ? 0 : -1}

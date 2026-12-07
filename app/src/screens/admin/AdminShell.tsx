@@ -28,7 +28,7 @@ function NavLinks({ wide }: { wide: boolean }) {
           {...(i.waiting === undefined ? {} : { 'aria-label': `${i.label} (${String(i.waiting)})` })}
           className={cn('flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold whitespace-nowrap text-muted-foreground no-underline',
             wide
-              ? 'justify-between rounded-xl px-3 aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-bold aria-[current=page]:text-sidebar-accent-foreground sun:aria-[current=page]:border-2 sun:aria-[current=page]:border-foreground'
+              ? 'justify-between rounded-full px-4 hover:bg-band aria-[current=page]:bg-pop aria-[current=page]:font-extrabold aria-[current=page]:text-pop-foreground sun:aria-[current=page]:border-2 sun:aria-[current=page]:border-foreground'
               : 'aria-[current=page]:font-bold aria-[current=page]:text-primary aria-[current=page]:shadow-[inset_0_-3px_0_var(--primary)]')}>
           {i.label}
           {i.waiting !== undefined && i.waiting > 0 && <span className={badge} aria-hidden="true">{i.waiting}</span>}
@@ -91,7 +91,7 @@ export function AdminShell({ title, actions, back, children }: {
             <ChevronLeft size={24} aria-hidden="true" />
           </button>
         )}
-        <h1 className="text-2xl leading-tight font-extrabold tracking-tight">{title}</h1>
+        <h1 className="text-[1.75rem] leading-tight font-black tracking-tight">{title}</h1>
       </div>
       {actions}
     </div>
@@ -101,15 +101,18 @@ export function AdminShell({ title, actions, back, children }: {
     return (
       <div lang="vi" className="flex min-h-dvh bg-band">
         <aside data-testid="admin-sidebar"
-          className="sticky top-0 flex h-dvh w-56 shrink-0 flex-col gap-4 border-r border-sidebar-border bg-sidebar p-3 text-sidebar-foreground sun:border-r-2">
-          <Link to="/admin" className="px-3 pt-2 text-foreground no-underline">
-            <span className="block text-lg font-extrabold tracking-tight">StreetBite</span>
-            <span className="block text-xs text-muted-foreground">Hội ẩm thực phường</span>
+          className="ink-panel sticky top-0 flex h-dvh w-60 shrink-0 flex-col gap-4 p-4 sun:border-r-2">
+          <Link to="/admin" className="flex items-center gap-2.5 px-2 pt-2 pb-3 text-foreground no-underline">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-pop text-lg font-black text-pop-foreground" aria-hidden="true">S</span>
+            <span>
+              <span className="block text-lg leading-6 font-black tracking-tight">StreetBite</span>
+              <span className="block text-xs text-muted-foreground">Hội ẩm thực phường</span>
+            </span>
           </Link>
           <NavLinks wide />
           <div className="mt-auto flex flex-col gap-1"><WhoIsIn /><SignOut wide /></div>
         </aside>
-        <main className="min-w-0 flex-1 px-6 py-5">
+        <main className="min-w-0 flex-1 px-8 py-7">
           <div className="mx-auto flex max-w-[68.75rem] flex-col gap-4">
             {heading}
             {children}

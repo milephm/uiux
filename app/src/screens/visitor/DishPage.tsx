@@ -50,12 +50,12 @@ function PriceLine({ price }: { price: Dish['price'] }) {
   const lang = useSettings((s) => s.lang);
   const date = formatPriceDate(lang, price.confirmedOn, price.datePrecision);
   if (price.source === undefined) {
-    return <p className="text-lg font-extrabold">{tr('dish.price', { price: formatPrice(price), date })}</p>;
+    return <p className="text-2xl font-black tracking-tight">{tr('dish.price', { price: formatPrice(price), date })}</p>;
   }
   const key = SOURCE_KEYS.get(price.source);
   return (
     <div>
-      <p className="text-lg font-extrabold">{formatPrice(price)}</p>
+      <p className="text-2xl font-black tracking-tight">{formatPrice(price)}</p>
       <p className={HINT}>{tr('price.from', { source: key ? tr(key) : price.source, date })}</p>
     </div>
   );
@@ -88,26 +88,34 @@ function DishDetail({ dish }: { dish: Dish }) {
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <div className="relative" data-testid="dish-photo">
-        <Photo photo={dish.photo} alt={dish.nameVi} size="large" credit fallback={<DishArt dish={dish} />} className="h-60 w-full" />
+      <div className="relative h-[19rem] overflow-hidden" data-testid="dish-photo">
+        <span aria-hidden="true" className="pop-swoosh absolute -top-32 left-1/2 h-[25rem] w-[150%] -translate-x-1/2 rounded-[50%]" />
+        <Photo photo={dish.photo} alt={dish.nameVi} size="large" credit fallback={<DishArt dish={dish} />}
+          className="plate absolute top-16 left-1/2 size-56 -translate-x-1/2 border-8" creditClassName="right-1/2 bottom-3 translate-x-1/2" />
         <ScreenHeader back overPhoto />
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 px-4 pt-3 pb-6">
-        <div>
-          <h1 className="text-[1.375rem] leading-tight font-extrabold tracking-tight" lang="vi">{dish.nameVi}</h1>
-          <p className={`mt-0.5 ${HINT}`}>
+      <div className="flex flex-1 flex-col gap-3.5 px-4 pt-1 pb-6">
+        <div className="flex flex-col items-center text-center">
+          <h1 className="text-[2.125rem] leading-none font-black tracking-tight" lang="vi">{dish.nameVi}</h1>
+          <p className={`mt-1.5 ${HINT}`}>
             <span className="font-semibold text-foreground">{tr('dish.say', { sayIt: dish.sayIt })}</span>
             {stall && <>{' · '}<Link to={`/stall/${stall.id}`} lang="vi" className="font-semibold text-foreground underline underline-offset-4">{stall.name}</Link></>}
           </p>
           <SayButton text={dish.nameVi} name={dish.nameVi} className="mt-2" />
         </div>
-        <p>{dish.desc[lang]}</p>
+        <p className="text-center">{dish.desc[lang]}</p>
         <PriceLine price={dish.price} />
 
         <section data-fit={fit} aria-label={tr('dish.fitPanel')}
-          className={`outline-sun flex flex-col items-start gap-2 rounded-2xl p-3 ${TINT[fit]}`}>
+          className={`outline-sun flex flex-col items-start gap-2 rounded-[1.5rem] p-4 ${TINT[fit]}`}>
           <FitBadge dish={dish} showReason />
+          {fit === 'none' && (
+            <p className="text-sm">
+              {tr('dish.noProfile')}{' '}
+              <Link to="/welcome" className="font-bold text-foreground underline underline-offset-4">{tr('diet.setProfile')}</Link>
+            </p>
+          )}
           {(confirmed || verdict?.reason !== 'unconfirmed') && <ConfirmBadge dish={dish} />}
           {dish.availability === 'on_request' && <p className="text-sm">{tr('dish.onRequest')}</p>}
           {fit === 'ask_first' && <ButtonLink to={`/diet-card/${dish.id}`} variant="secondary" size="sm">{tr('dish.askVendor')}</ButtonLink>}
@@ -160,7 +168,7 @@ function DishDetail({ dish }: { dish: Dish }) {
 
       {/* Pinned at the bottom of the screen: the page has no bottom bar. */}
       <div data-pinned-bottom
-        className="sticky bottom-0 z-30 flex flex-col gap-2 border-t border-border bg-card px-3 pt-2 pb-[calc(0.5rem+var(--safe-bottom))] sun:border-t-2 sun:border-foreground">
+        className="sticky bottom-0 z-30 flex flex-col gap-2 rounded-t-[1.75rem] bg-card px-4 pt-3 shadow-[0_-8px_24px_rgb(0_0_0/0.08)] pb-[calc(0.5rem+var(--safe-bottom))] sun:border-t-2 sun:border-foreground">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm empty:hidden">
           <p role="status" className="font-semibold text-ok empty:hidden">{added ? tr('dish.added') : kept ? tr('dish.kept') : ''}</p>
           {inOrderQty > 0 && <p>{tr('dish.inOrder', { n: inOrderQty })}</p>}
@@ -176,7 +184,7 @@ function DishDetail({ dish }: { dish: Dish }) {
         ) : (
           <div className="flex items-center gap-3">
             <Stepper value={qty} min={1} max={MAX_QTY} onChange={setQty} label={tr('dish.quantity')} />
-            <Button className="flex-1" onClick={onAdd}>
+            <Button size="lg" className="flex-1" onClick={onAdd}>
               {tr('dish.add')} · {formatPrice({ min: dish.price.min * qty, max: dish.price.max * qty })}
             </Button>
           </div>

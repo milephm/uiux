@@ -46,7 +46,7 @@ export default function AdminLogin() {
   const message = error ?? notice;
   return (
     <main lang="vi" className="grid min-h-dvh place-items-center bg-band p-4">
-      <div className="outline-sun flex w-full max-w-[26rem] flex-col gap-4 rounded-2xl bg-card p-5 shadow-float">
+      <div className="outline-sun flex w-full max-w-[26rem] flex-col gap-4 rounded-[1.5rem] bg-card p-5 shadow-float">
       <p className="text-xs font-semibold text-muted-foreground">StreetBite · Hội ẩm thực phường</p>
       <ScreenHeader title="Hội – Đăng nhập" />
       <form className="flex w-full max-w-[26rem] flex-col gap-4" onSubmit={(e) => { void submit(e); }}>

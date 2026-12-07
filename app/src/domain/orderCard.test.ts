@@ -129,3 +129,11 @@ test('a stall with the neutral owner term is addressed as "Anh/chị ơi" and th
   expect(buildOrderCard(stall, [{ dishId: FIXTURES.dishes[0].id, qty: 1, optionIds: [] }], FIXTURES.dishes, { avoid: [], allergies: [] }).greeting)
     .toBe('Anh/chị ơi, cho em:');
 });
+
+test('items typed in under "Other" reach the vendor card as written', () => {
+  const card = buildOrderCard(stallById('s07')!, [{ dishId: 'bun-cha', qty: 1, optionIds: [] }], DISHES,
+    { avoid: [], allergies: ['peanut'], otherAllergies: ['kiwi'], otherAvoid: ['mì chính'] });
+  expect(card.warnings.map((w) => w.title)).toEqual(['CHÁU BỊ DỊ ỨNG LẠC (ĐẬU PHỘNG)', 'CHÁU BỊ DỊ ỨNG KIWI']);
+  expect(card.dietLine).toBe('Cháu không ăn: mì chính.');
+  expect(card.english).toContain("I'm allergic to peanuts, kiwi.");
+});

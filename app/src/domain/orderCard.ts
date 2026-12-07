@@ -1,6 +1,6 @@
 import type { Dish, OrderLine, OwnerTerm, Profile, Stall, Substance } from './types';
 import { SUBSTANCES, inOrder } from './substances';
-import { avoided, dietFit, isConfirmed } from './diet';
+import { avoided, dietFit, isConfirmed, others } from './diet';
 
 const upper = (s: string) => s.toLocaleUpperCase('vi');
 const capitalise = (s: string) => upper(s.charAt(0)) + s.slice(1);
@@ -17,17 +17,19 @@ function joinWith(items: string[], conj: string): string {
 }
 
 /** The loud allergy lines the vendor reads, one per allergen (doc 04 §6). */
-export function allergyWarnings(self: 'cháu' | 'em', allergies: Substance[]): { title: string; body: string }[] {
-  return inOrder(allergies).map((s) => ({
-    title: `${upper(self)} BỊ DỊ ỨNG ${upper(SUBSTANCES[s].vi)}`,
-    body: `Xin đừng cho ${SUBSTANCES[s].vi} vào món của ${self}.`,
+export function allergyWarnings(self: 'cháu' | 'em', allergies: Substance[], typed: string[] = []): { title: string; body: string }[] {
+  // What the visitor typed in is shown as they wrote it.
+  const names = [...inOrder(allergies).map((s) => SUBSTANCES[s].vi), ...typed.map((t) => t.trim()).filter(Boolean)];
+  return names.map((name) => ({
+    title: `${upper(self)} BỊ DỊ ỨNG ${upper(name)}`,
+    body: `Xin đừng cho ${name} vào món của ${self}.`,
   }));
 }
 
 /** "Cháu không ăn: thịt, thịt lợn." (doc 04 §6); undefined when there is nothing to avoid. */
-export function dietLine(self: 'cháu' | 'em', avoid: Substance[]): string | undefined {
-  const items = inOrder(avoid);
-  return items.length > 0 ? `${capitalise(self)} không ăn: ${items.map((s) => SUBSTANCES[s].vi).join(', ')}.` : undefined;
+export function dietLine(self: 'cháu' | 'em', avoid: Substance[], typed: string[] = []): string | undefined {
+  const items = [...inOrder(avoid).map((s) => SUBSTANCES[s].vi), ...typed.map((t) => t.trim()).filter(Boolean)];
+  return items.length > 0 ? `${capitalise(self)} không ăn: ${items.join(', ')}.` : undefined;
 }
 
 export interface OrderCard {
@@ -55,10 +57,14 @@ export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[],
   }));
 
   const allergies = inOrder(profile.allergies);
-  const warnings = allergyWarnings(self, allergies);
+  const otherAllergies = profile.otherAllergies ?? [];
+  const warnings = allergyWarnings(self, allergies, otherAllergies);
 
   const avoid = inOrder(profile.avoid);
-  const diet = dietLine(self, avoid);
+  const otherAvoid = profile.otherAvoid ?? [];
+  const diet = dietLine(self, avoid, otherAvoid);
+  const allergiesEn = [...allergies.map((s) => SUBSTANCES[s].en), ...otherAllergies];
+  const avoidEn = [...avoid.map((s) => SUBSTANCES[s].en), ...otherAvoid];
 
   const orderEn = resolved
     .map(({ qty, dish, options }) =>
@@ -66,8 +72,8 @@ export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[],
     .join(', ');
   const english = [
     `Excuse me, I'd like ${orderEn}.`,
-    allergies.length > 0 ? `I'm allergic to ${allergies.map((s) => SUBSTANCES[s].en).join(', ')}.` : '',
-    avoid.length > 0 ? `I don't eat ${avoid.map((s) => SUBSTANCES[s].en).join(', ')}.` : '',
+    allergiesEn.length > 0 ? `I'm allergic to ${allergiesEn.join(', ')}.` : '',
+    avoidEn.length > 0 ? `I don't eat ${avoidEn.join(', ')}.` : '',
     'Thank you.',
   ].filter(Boolean).join(' ');
 
@@ -100,12 +106,14 @@ export function buildDietQuestions(stall: Stall, dish: Dish, profile: Profile): 
   const term = capitalise(stall.ownerTerm);
   const contains = isConfirmed(dish) ? mine.filter((s) => dish.mayContain.includes(s)) : mine;
   const canOmit = mine.filter((s) => dish.removable.includes(s) && !contains.includes(s));
+  // What the visitor typed in is always asked about, as they wrote it.
+  const typed = others(profile);
   const out: DietQuestion[] = [];
-  if (contains.length > 0) {
+  if (contains.length > 0 || typed.length > 0) {
     out.push({
       kind: 'contains', substances: contains,
-      question: `${term} ơi, món ${dish.nameVi} có ${joinWith(contains.map((s) => SUBSTANCES[s].vi), 'hoặc')} không ạ?`,
-      english: `Does ${dish.nameVi} contain ${joinWith(contains.map((s) => SUBSTANCES[s].en), 'or')}?`,
+      question: `${term} ơi, món ${dish.nameVi} có ${joinWith([...contains.map((s) => SUBSTANCES[s].vi), ...typed], 'hoặc')} không ạ?`,
+      english: `Does ${dish.nameVi} contain ${joinWith([...contains.map((s) => SUBSTANCES[s].en), ...typed], 'or')}?`,
     });
   }
   if (canOmit.length > 0) {

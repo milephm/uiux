@@ -35,8 +35,8 @@ export function FitBadge({ dish, showReason = false, onPhoto = false }: { dish: 
   const lang = useSettings((s) => s.lang);
   const profile = useProfile((s) => s.profile);
   if (isProfileEmpty(profile)) return null;
-  const { fit, reason, substances } = dietFit(dish, profile);
-  const items = substances.map((s) => SUBSTANCES[s][lang]).join(', ');
+  const { fit, reason, substances, others = [] } = dietFit(dish, profile);
+  const items = (reason === 'custom' ? others : substances.map((s) => SUBSTANCES[s][lang])).join(', ');
   return (
     <span className="inline-flex flex-col items-start gap-1">
       <FitPill fit={fit} onPhoto={onPhoto} />

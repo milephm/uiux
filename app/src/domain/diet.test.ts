@@ -51,3 +51,11 @@ test('the lunar day follows the Vietnam day, not the UTC day', () => {
   expect(isChayDay(justBeforeMidnight)).toBe(false);
   expect(isSoldToday(dish('pho-chay'), justAfterMidnight)).toBe(true);
 });
+
+test('something typed in under "Other" makes every dish "ask first", but never hides a "not for you"', () => {
+  const kiwi = { avoid: [], allergies: [], otherAllergies: ['kiwi'] };
+  expect(isProfileEmpty(kiwi)).toBe(false);
+  expect(dietFit(dish('com-chay'), kiwi)).toEqual({ fit: 'ask_first', reason: 'custom', substances: [], others: ['kiwi'] });
+  expect(dietFit(dish('pho-bo'), { ...veg, otherAvoid: ['MSG'] }).fit).toBe('not_for_you');
+  expect(dietFit(dish('com-chay'), { avoid: [], allergies: [], otherAvoid: ['  '] }).fit).toBe('fits');
+});

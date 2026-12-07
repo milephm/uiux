@@ -37,7 +37,7 @@ export default function AdminBookings() {
       {!hasPending && <p className="text-muted-foreground">Không có mục nào đang chờ.</p>}
       <ul className="m-0 grid list-none gap-3 p-0 min-[900px]:grid-cols-2">
         {items.map((b) => (
-          <li key={b.id} className="outline-sun flex flex-col gap-2 rounded-2xl bg-card p-4">
+          <li key={b.id} className="outline-sun flex flex-col gap-2 rounded-[1.5rem] bg-card p-4">
             <p className="font-bold">{formatDate('vi', b.date)} · {b.slot} · {b.groupSize} người</p>
             <p>{b.contactName} · {b.contact}</p>
             {b.dietNote !== '' && <p className="text-sm text-muted-foreground">Ghi chú về ăn uống: {b.dietNote}</p>}

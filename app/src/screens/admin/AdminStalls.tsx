@@ -18,7 +18,7 @@ const FLAG = 'inline-block rounded-full bg-danger-tint px-2 text-xs leading-5 fo
 
 function Tile({ value, label, alert = false }: { value: number; label: string; alert?: boolean }) {
   return (
-    <div data-tile className="outline-sun rounded-xl bg-card p-3">
+    <div data-tile className="outline-sun rounded-[1.5rem] bg-card p-3">
       <p className={`text-2xl leading-7 font-extrabold ${alert && value > 0 ? 'text-primary' : ''}`}>{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
     </div>
@@ -74,7 +74,7 @@ export default function AdminStalls() {
       </div>
 
       {wide ? (
-        <div className="outline-sun overflow-hidden rounded-xl bg-card">
+        <div className="outline-sun overflow-hidden rounded-[1.5rem] bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -112,7 +112,7 @@ export default function AdminStalls() {
         <ul aria-label="Danh sách các quán" className="m-0 flex list-none flex-col gap-2 p-0">
           {rows.map((r) => (
             <li key={r.stall.id}>
-              <Link to={r.editor} className="outline-sun flex gap-3 rounded-2xl bg-card p-3 text-foreground no-underline">
+              <Link to={r.editor} className="outline-sun flex gap-3 rounded-[1.5rem] bg-card p-3 text-foreground no-underline">
                 {thumb(r, 'size-12')}
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-[0.8125rem] leading-5">
                   <span className="flex flex-wrap items-center justify-between gap-x-2 text-[0.9375rem] font-bold">

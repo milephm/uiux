@@ -163,7 +163,7 @@ function StallExtras({ stall }: { stall: AdminStall }) {
         <h2 id="adm-dishes-title" className="text-lg font-extrabold">Các món của quán</h2>
         <ul className="m-0 grid list-none gap-3 p-0 min-[900px]:grid-cols-2">
           {dishes.map((d) => (
-            <li key={d.id} className="outline-sun flex flex-row items-center justify-between gap-2 rounded-2xl bg-card p-4">
+            <li key={d.id} className="outline-sun flex flex-row items-center justify-between gap-2 rounded-[1.5rem] bg-card p-4">
               <span>{d.nameVi} · {formatPrice(d.price)}{!d.listed && ' · Đang ẩn'}</span>
               <ButtonLink variant="secondary" to={`/admin/dishes/${encodeURIComponent(d.id)}`} aria-label={`Sửa ${d.nameVi}`}>Sửa</ButtonLink>
             </li>

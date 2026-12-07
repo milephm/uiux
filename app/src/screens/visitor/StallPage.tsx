@@ -34,7 +34,7 @@ import { useShare } from './share';
 const noop = () => undefined;
 const LOCATION_TIMEOUT_MS = 8000;
 const HINT = 'text-sm text-muted-foreground';
-const H2 = 'mb-1 pt-5 text-lg leading-6 font-extrabold tracking-tight';
+const H2 = 'mb-1 pt-6 text-xl leading-6 font-black tracking-tight';
 /** A section the links at the top jump to; it stops clear of those links, which stay at the top of the screen. */
 const SECTION = 'scroll-mt-14';
 
@@ -139,9 +139,9 @@ function StallDetail({ stall }: { stall: Stall }) {
 
   return (
     <main className="pb-bottom">
-      <div className="relative" data-testid="stall-cover">
+      <div className="pop-swoosh relative h-64 overflow-hidden rounded-b-[2.5rem]" data-testid="stall-cover">
         <Photo photo={photo} alt={stall.name} size="large" credit fallback={<DishArt art={stall.art} />}
-          className="h-44 w-full" creditClassName="bottom-11" />
+          className="plate absolute top-4 -right-10 size-60" creditClassName="right-auto bottom-16 left-10" />
         <ScreenHeader back overPhoto>
           <button type="button" className={ON_PHOTO_BTN} aria-pressed={saved}
             aria-label={tr(saved ? 'stall.saved' : 'stall.save')} onClick={() => toggle(stall.id)}>
@@ -169,7 +169,7 @@ function StallDetail({ stall }: { stall: Stall }) {
           <p className="min-w-0 flex-1 text-sm">{stall.landmark[lang]}</p>
           {online && (
             <a href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-primary px-3.5 text-sm font-bold text-primary no-underline">
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-extrabold text-ink-foreground no-underline">
               <Navigation size={16} aria-hidden="true" />{tr('stall.directions')}
             </a>
           )}
@@ -179,7 +179,7 @@ function StallDetail({ stall }: { stall: Stall }) {
       <nav aria-label={tr('stall.sections')}
         className="sticky top-0 z-20 mt-3 flex gap-5 border-b border-border bg-background px-4 sun:border-b-2">
         {([['stall-menu', 'stall.menu'], ['stall-know', 'stall.goodToKnow'], ['stall-map', 'explore.map']] as const).map(([id, key]) => (
-          <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center text-sm font-bold text-foreground no-underline">{tr(key)}</a>
+          <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center text-sm font-extrabold text-foreground no-underline">{tr(key)}</a>
         ))}
       </nav>
 

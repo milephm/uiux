@@ -1,3 +1,4 @@
+import { Heart } from 'lucide-react';
 import type { Stall } from '../../domain/types';
 import { useT } from '../../i18n';
 import { useStalls } from '../../state/catalog';
@@ -18,8 +19,10 @@ export default function SavedPage() {
     <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
       <ScreenHeader title={tr('saved.title')} />
       {stalls.length === 0 ? (
-        <div className="flex flex-col items-start gap-3">
-          <p className="text-lg font-bold">{tr('saved.empty')}</p>
+        <div className="flex flex-col items-center gap-3 rounded-[1.75rem] bg-band px-6 py-10 text-center">
+          <span className="grid size-20 place-items-center rounded-full bg-pop text-pop-foreground shadow-float" aria-hidden="true"><Heart size={34} /></span>
+          <p className="text-lg font-black">{tr('saved.empty')}</p>
+          <p className="max-w-72 text-sm text-muted-foreground">{tr('saved.hint')}</p>
           <ButtonLink to="/explore">{tr('saved.browse')}</ButtonLink>
         </div>
       ) : (

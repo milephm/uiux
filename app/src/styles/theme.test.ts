@@ -46,7 +46,7 @@ const PAIRS = [
   ['--ok', '--background'], ['--ok', '--ok-tint'],
   ['--foreground', '--ok-tint'], ['--foreground', '--warn-tint'], ['--foreground', '--danger-tint'],
   ['--warn-foreground', '--warn'], ['--ok-solid-foreground', '--ok-solid'],
-  ['--primary', '--danger-tint'], ['--overlay-foreground', '--overlay'],
+  ['--primary', '--danger-tint'], ['--pop-foreground', '--pop'], ['--ink-foreground', '--ink'], ['--overlay-foreground', '--overlay'],
 ] as const;
 
 describe.each(Object.keys(MODES))('%s mode', (mode) => {

@@ -22,11 +22,11 @@ export function StallRow({ stall, distanceM, dimmed = false }: { stall: Stall; d
   const kind = stall.kind[lang];
   const where = stall.landmark[lang];
   return (
-    <Link to={`/stall/${stall.id}`} className="flex gap-3 border-b border-border py-3 text-foreground no-underline sun:border-b-2">
+    <Link to={`/stall/${stall.id}`} className="flex items-center gap-3.5 border-b border-border py-3 text-foreground no-underline sun:border-b-2">
       <Photo photo={stallPhoto(stall, dishes)} alt={stall.name} size="thumb" fallback={<DishArt art={stall.art} />}
-        className={cn('outline-sun size-19 shrink-0 rounded-xl', dimmed && 'opacity-60 sun:opacity-100')} />
+        className={cn('outline-sun size-19 shrink-0 rounded-full shadow-[0_6px_14px_rgb(0_0_0/0.12)]', dimmed && 'opacity-60 sun:opacity-100')} />
       <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-        <span className="text-[0.9375rem] leading-5 font-bold" lang="vi">{stall.name}</span>
+        <span className="text-base leading-5 font-extrabold" lang="vi">{stall.name}</span>
         <span className="text-[0.8125rem] leading-5 text-muted-foreground">
           {range ? tr('stall.kindPrice', { kind, price: formatPrice(range) }) : kind}
         </span>

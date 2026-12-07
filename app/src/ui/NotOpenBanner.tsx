@@ -17,7 +17,7 @@ const ICON: Record<Banner['title'], LucideIcon> = {
 };
 
 /** A calm amber banner for a stall that is not open: an icon and words, nothing when it is open or usually open. */
-export function NotOpenBanner({ stall }: { stall: Stall }) {
+export function NotOpenBanner({ stall, className = 'mx-3 mt-3' }: { stall: Stall; className?: string }) {
   const tr = useT();
   const latest = useLatestUpdate(stall.id);
   const now = useNow();
@@ -26,7 +26,7 @@ export function NotOpenBanner({ stall }: { stall: Stall }) {
   const Icon = ICON[banner.title];
   return (
     <div role="status" aria-labelledby="not-open-title" data-testid="not-open-banner"
-      className="outline-sun mx-3 mt-3 flex items-start gap-3 rounded-2xl bg-warn-tint p-3.5 text-foreground">
+      className={`outline-sun ${className} flex items-start gap-3 rounded-[1.5rem] bg-warn-tint p-4 text-foreground`}>
       <Icon size={24} className="mt-0.5 shrink-0" aria-hidden="true" />
       <div className="min-w-0">
         <p id="not-open-title" className="text-base leading-6 font-extrabold">{tr(banner.title)}</p>
