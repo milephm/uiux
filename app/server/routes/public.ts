@@ -1,7 +1,9 @@
 import { Hono, type Context } from 'hono';
 import { validateBooking, type BookingInput } from '../../src/domain/booking';
+import { vnDate } from '../../src/domain/time';
 import { validateTourBooking } from '../../src/domain/tour';
 import type { BookingRequest } from '../../src/domain/types';
+import { countCardView } from '../cardViews';
 import { serviceNow } from '../clock';
 import { rowToBooking, type BookingRow } from '../db';
 import type { Env } from '../env';
@@ -116,6 +118,18 @@ publicRoutes.post('/bookings', async (c) => {
     notifyAssociation(db, announcement, now),
   ]);
   return c.json(booking, 201);
+});
+
+publicRoutes.post('/card-views', async (c) => {
+  const { stallId } = await readBody(c, BAD_BODY);
+  if (!isStr(stallId)) fail(400, 'invalid', 'The card view is not in the expected form.');
+  const db = c.env.DB;
+  await ensureSeeded(c.env);
+  const stall = await db.prepare('SELECT doc FROM stalls WHERE id = ?').bind(stallId).first<{ doc: string }>();
+  if (!stall || (JSON.parse(stall.doc) as { listed?: unknown }).listed !== true) fail(400, 'invalid', 'That stall is not listed.');
+  await countPublicWrite(c);
+  await countCardView(db, stallId, vnDate(await serviceNow(db))).run();
+  return c.body(null, 204);
 });
 
 publicRoutes.get('/bookings/:id', async (c) => {

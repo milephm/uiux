@@ -93,6 +93,11 @@ export interface CorrectionInput { stallId: string; dishId?: string; text: strin
 export const sendCorrection = async (input: CorrectionInput): Promise<void> => {
   await api<{ id: string }>('POST', '/api/corrections', input);
 };
+/** Tells the server the order card for this stall was opened (a count, nothing about the visitor). */
+export const sendCardView = async (stallId: string): Promise<void> => {
+  const res = await send('POST', '/api/card-views', {}, { stallId });
+  if (!res.ok) throw await failure(res);
+};
 export const sendBooking = (input: BookingInput): Promise<BookingRequest> => api<BookingRequest>('POST', '/api/bookings', input);
 /** The request with this id, or null when the server does not know it. Other failures throw `ApiFailure`. */
 export async function fetchBooking(id: string): Promise<BookingRequest | null> {
