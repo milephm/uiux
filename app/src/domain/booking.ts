@@ -7,7 +7,7 @@ export type BookingField = 'date' | 'slot' | 'groupSize' | 'contactName' | 'cont
 const DAY_MS = 86_400_000;
 
 /** Whole days since 1970-01-01 for a real `YYYY-MM-DD` date, otherwise undefined. */
-function calendarDay(value: string): number | undefined {
+export function calendarDay(value: string): number | undefined {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!m) return undefined;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
@@ -25,7 +25,7 @@ function validDate(date: string | undefined, now: Date): boolean {
   return ahead >= 1 && ahead <= 60;
 }
 
-function validContact(contact: string | undefined): boolean {
+export function validContact(contact: string | undefined): boolean {
   const c = (contact ?? '').trim();
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return true;
   if (!/^\+?[\d\s.-]+$/.test(c)) return false;
