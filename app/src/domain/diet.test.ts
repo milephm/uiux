@@ -52,10 +52,15 @@ test('the lunar day follows the Vietnam day, not the UTC day', () => {
   expect(isSoldToday(dish('pho-chay'), justAfterMidnight)).toBe(true);
 });
 
-test('something typed in under "Other" makes every dish "ask first", but never hides a "not for you"', () => {
+test('something typed in under "Other" never changes the label; it comes back as something to ask about', () => {
   const kiwi = { avoid: [], allergies: [], otherAllergies: ['kiwi'] };
   expect(isProfileEmpty(kiwi)).toBe(false);
-  expect(dietFit(dish('com-chay'), kiwi)).toEqual({ fit: 'ask_first', reason: 'custom', substances: [], others: ['kiwi'] });
+  expect(dietFit(dish('com-chay'), kiwi)).toEqual({ fit: 'fits', substances: [], others: ['kiwi'] });
+  // A vegetarian who adds cilantro still sees "Fits you" on a confirmed vegetarian dish.
+  expect(dietFit(dish('com-chay'), { ...veg, otherAvoid: ['cilantro'] }))
+    .toEqual({ fit: 'fits', substances: [], others: ['cilantro'] });
+  expect(dietFit(dish('banh-mi-chay'), { ...veg, otherAvoid: ['cilantro'] }))
+    .toEqual({ fit: 'ask_first', reason: 'may_contain', substances: ['meat'], others: ['cilantro'] });
   expect(dietFit(dish('pho-bo'), { ...veg, otherAvoid: ['MSG'] }).fit).toBe('not_for_you');
-  expect(dietFit(dish('com-chay'), { avoid: [], allergies: [], otherAvoid: ['  '] }).fit).toBe('fits');
+  expect(dietFit(dish('com-chay'), { avoid: [], allergies: [], otherAvoid: ['  '] })).toEqual({ fit: 'fits', substances: [] });
 });

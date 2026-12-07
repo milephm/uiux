@@ -21,7 +21,7 @@ export const en = {
   'fit.reason.contains': 'Contains {items}',
   'fit.reason.removable': 'Can be made without {items} — ask',
   'fit.reason.may_contain': 'May contain {items}',
-  'fit.reason.custom': 'We cannot check for {items} — ask the vendor',
+  'fit.others': 'Ask about {items}: we cannot check for it',
   'fit.reason.unconfirmed': 'Not confirmed by the vendor yet',
   'confirm.yes': 'Confirmed by vendor · verified by association',
   'confirm.old': 'Last confirmed {date} · may have changed, ask the vendor',

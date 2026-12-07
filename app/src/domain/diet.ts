@@ -3,7 +3,7 @@ import { inOrder } from './substances';
 import { isChayDay } from './lunar';
 
 export type Fit = 'fits' | 'ask_first' | 'not_for_you';
-export type FitReason = 'contains' | 'removable' | 'may_contain' | 'custom' | 'unconfirmed';
+export type FitReason = 'contains' | 'removable' | 'may_contain' | 'unconfirmed';
 
 /** Sorted by Substance declaration order, without duplicates. */
 export function avoided(profile: Profile): Substance[] {
@@ -30,8 +30,8 @@ export function isConfirmed(dish: Dish): boolean {
   return Boolean(dish.vendorConfirmedOn && dish.associationVerifiedOn);
 }
 
-/** Doc 04 §5; first matching rule wins. */
-export function dietFit(dish: Dish, profile: Profile): { fit: Fit; reason?: FitReason; substances: Substance[]; others?: string[] } {
+/** Doc 04 §5 for the listed substances; first matching rule wins. */
+function listedFit(dish: Dish, profile: Profile): { fit: Fit; reason?: FitReason; substances: Substance[] } {
   const mine = avoided(profile);
   const hits = inOrder(dish.contains.filter((s) => mine.includes(s)));
   if (hits.some((s) => !dish.removable.includes(s))) {
@@ -44,15 +44,20 @@ export function dietFit(dish: Dish, profile: Profile): { fit: Fit; reason?: FitR
   if (maybe.length > 0) {
     return { fit: 'ask_first', reason: 'may_contain', substances: maybe };
   }
-  // Something the visitor typed in: no dish data can rule it out, so the vendor has to be asked.
-  const typed = others(profile);
-  if (typed.length > 0) {
-    return { fit: 'ask_first', reason: 'custom', substances: [], others: typed };
-  }
   if (!isConfirmed(dish)) {
     return { fit: 'ask_first', reason: 'unconfirmed', substances: [] };
   }
   return { fit: 'fits', substances: [] };
+}
+
+/**
+ * The fit label comes from the listed substances only. What the visitor typed in under "Other" cannot be checked
+ * against any dish, so it never changes the label; it comes back as `others`, things to ask the vendor about.
+ */
+export function dietFit(dish: Dish, profile: Profile): { fit: Fit; reason?: FitReason; substances: Substance[]; others?: string[] } {
+  const verdict = listedFit(dish, profile);
+  const typed = others(profile);
+  return typed.length > 0 ? { ...verdict, others: typed } : verdict;
 }
 
 /** False only for a `lunar_1_15` dish on a day that is not lunar day 1 or 15. */

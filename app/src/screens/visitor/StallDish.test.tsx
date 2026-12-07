@@ -49,6 +49,14 @@ test('"Ask the vendor" is absent when the dish fits', () => {
   expect(screen.queryByRole('link', { name: 'Ask the vendor' })).toBeNull();
 });
 
+test('a dish that fits keeps "Fits you" with something typed under Other, and offers to ask about it', () => {
+  useProfile.getState().setProfile({ preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [], otherAvoid: ['cilantro'] });
+  renderApp('/dish/com-chay');
+  expect(screen.getByText('Fits you')).toBeInTheDocument();
+  expect(screen.getByText('Ask about cilantro: we cannot check for it')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Ask the vendor' })).toHaveAttribute('href', '/diet-card/com-chay');
+});
+
 test('stall page: pattern, extras, photo rule and save', async () => {
   renderApp('/stall/s01');
   expect(screen.getByText('Opens about 05:00, until sold out, usually before 11:30')).toBeInTheDocument();

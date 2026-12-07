@@ -23,7 +23,7 @@ export const vi: Record<keyof typeof en, string> = {
   'fit.reason.contains': 'Có {items}',
   'fit.reason.removable': 'Có thể bỏ {items} — hãy hỏi',
   'fit.reason.may_contain': 'Có thể có {items}',
-  'fit.reason.custom': 'Ứng dụng không kiểm tra được {items} — hãy hỏi chủ quán',
+  'fit.others': 'Hãy hỏi về {items}: ứng dụng không kiểm tra được',
   'fit.reason.unconfirmed': 'Chủ quán chưa xác nhận',
   'confirm.yes': 'Chủ quán đã xác nhận · Hội đã kiểm tra',
   'confirm.old': 'Xác nhận lần cuối {date} · có thể đã thay đổi, hãy hỏi chủ quán',

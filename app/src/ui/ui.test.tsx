@@ -51,6 +51,13 @@ test('fit badge words the label and the reason', () => {
   expect(screen.getByText('Not confirmed by the vendor yet')).toBeInTheDocument();
 });
 
+test('something typed in under "Other" keeps "Fits you" and adds what to ask about', () => {
+  useProfile.getState().setProfile({ avoid: PRESETS.vegetarian, allergies: [], otherAvoid: ['cilantro'] });
+  wrap(<FitBadge dish={dishById('com-chay')!} showReason />);
+  expect(screen.getByText('Fits you')).toBeInTheDocument();
+  expect(screen.getByText('Ask about cilantro: we cannot check for it')).toBeInTheDocument();
+});
+
 test('status line follows the catalog and the demo clock', async () => {
   wrap(<StatusLine stall={stallById('s01')!} />);
   expect(screen.getByText('Usually open · until sold out')).toBeInTheDocument();

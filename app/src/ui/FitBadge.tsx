@@ -36,11 +36,13 @@ export function FitBadge({ dish, showReason = false, onPhoto = false }: { dish: 
   const profile = useProfile((s) => s.profile);
   if (isProfileEmpty(profile)) return null;
   const { fit, reason, substances, others = [] } = dietFit(dish, profile);
-  const items = (reason === 'custom' ? others : substances.map((s) => SUBSTANCES[s][lang])).join(', ');
+  const items = substances.map((s) => SUBSTANCES[s][lang]).join(', ');
   return (
     <span className="inline-flex flex-col items-start gap-1">
       <FitPill fit={fit} onPhoto={onPhoto} />
       {showReason && reason && <span className="text-sm text-muted-foreground">{tr(`fit.reason.${reason}`, { items })}</span>}
+      {/* Typed under "Other": never part of the label, only something to ask about. */}
+      {showReason && others.length > 0 && <span className="text-sm text-muted-foreground">{tr('fit.others', { items: others.join(', ') })}</span>}
     </span>
   );
 }
