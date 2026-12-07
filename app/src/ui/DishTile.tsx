@@ -11,10 +11,10 @@ export function DishTile({ dish }: { dish: Dish }) {
   const stall = useStall(dish.stallId);
   const price = formatPrice(dish.price);
   return (
-    <Link to={`/dish/${dish.id}`} className="flex w-32 shrink-0 flex-col text-foreground no-underline">
+    <Link to={`/dish/${dish.id}`} className="flex w-28 shrink-0 flex-col items-center text-foreground no-underline">
       <span className="relative block">
         <Photo photo={dish.photo} alt={dish.nameVi} size="thumb" fallback={<DishArt dish={dish} />}
-          className="outline-sun plate size-32 border-4" />
+          className="outline-sun plate size-24 border-4" />
         <span className="absolute -bottom-1 left-1/2 -translate-x-1/2"><FitBadge dish={dish} onPhoto /></span>
       </span>
       <span className="mt-2.5 text-center text-sm leading-5 font-extrabold" lang="vi">{dish.nameVi}</span>

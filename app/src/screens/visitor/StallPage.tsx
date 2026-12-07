@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Banknote, Camera, Flag, HandCoins, Heart, MapPin, Navigation, Share2 } from 'lucide-react';
-import { stallPhoto } from '../../domain/catalog';
+import { platePhoto } from '../../domain/catalog';
 import { isConfirmed } from '../../domain/diet';
 import { distanceM } from '../../domain/geo';
 import type { LatLng } from '../../domain/geo';
@@ -79,7 +79,7 @@ function StallDetail({ stall }: { stall: Stall }) {
   const [reporting, setReporting] = useState(false);
   const { feedback, share } = useShare(stall.name);
   const dishes = useDishesOfStall(stall.id);
-  const photo = stallPhoto(stall, dishes);
+  const photo = platePhoto(stall, dishes);
 
   const savedRoute = useRoutes((s) => s.byStall[stall.id]);
   const saveRoute = useRoutes((s) => s.save);
@@ -139,9 +139,12 @@ function StallDetail({ stall }: { stall: Stall }) {
 
   return (
     <main className="pb-bottom">
-      <div className="pop-swoosh relative h-64 overflow-hidden rounded-b-[2.5rem]" data-testid="stall-cover">
+      <div className="pop-swoosh relative h-72 overflow-hidden rounded-b-[2.5rem]" data-testid="stall-cover">
         <Photo photo={photo} alt={stall.name} size="large" credit fallback={<DishArt art={stall.art} />}
-          className="plate absolute top-4 -right-10 size-60" creditClassName="right-auto bottom-16 left-10" />
+          className="plate absolute top-16 -right-12 size-68 border-8" creditClassName="right-1/2 bottom-4 translate-x-1/2 whitespace-nowrap" />
+        <div className="absolute top-20 left-5 flex flex-col items-start gap-2">
+          <span className="rounded-full bg-ink px-3 py-1.5 text-xs font-extrabold text-ink-foreground">{tr('stall.number', { n: stall.number })}</span>
+        </div>
         <ScreenHeader back overPhoto>
           <button type="button" className={ON_PHOTO_BTN} aria-pressed={saved}
             aria-label={tr(saved ? 'stall.saved' : 'stall.save')} onClick={() => toggle(stall.id)}>

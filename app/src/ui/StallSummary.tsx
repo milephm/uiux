@@ -35,12 +35,12 @@ export function StallSummary({ stall, walk }: { stall: Stall; walk?: { distanceM
   const hasFacts = range !== null || walk !== undefined || busy !== null;
   return (
     <div data-testid="stall-summary"
-      className="outline-sun relative z-10 mx-4 -mt-12 rounded-[1.75rem] bg-card p-5 text-card-foreground shadow-float">
-      <h1 className="text-[1.75rem] leading-[1.05] font-black tracking-tight" lang="vi">{stall.name}</h1>
+      className="relative z-10 mx-5 mt-5 text-foreground">
+      <h1 className="text-[1.875rem] leading-[1.05] font-black tracking-tight" lang="vi">{stall.name}</h1>
       <p className="mt-0.5 text-[0.8125rem] leading-5 text-muted-foreground">{tr('stall.line', { n: stall.number, kind: stall.kind[lang] })}</p>
-      <StatusLine stall={stall} className="mt-1.5" />
+      <div className="outline-sun mt-3 rounded-[1.25rem] bg-band px-4 py-3"><StatusLine stall={stall} className="text-sm" /></div>
       {hasFacts && (
-        <dl className="mt-3 flex border-t border-border pt-3 sun:border-t-2">
+        <dl className="mt-3 flex rounded-[1.25rem] border-2 border-border py-3">
           {range && <Fact value={formatPrice(range)} label={tr('stall.fact.price')} />}
           {walk && <Fact value={formatDistanceIn(lang, walk.distanceM)} label={tr('stall.fact.walk', { m: walk.minutes })} />}
           {busy?.now === 'busy' && (

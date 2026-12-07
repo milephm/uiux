@@ -1700,6 +1700,19 @@ export const DEMO_DISHES: Dish[] = [
 ];
 
 /** Attaches the photo fetched for a stall or dish (docs/demo-data/photos.json), when there is one. */
-const withPhoto = <T extends { id: string }>(x: T): T => (DEMO_PHOTOS[x.id] ? { ...x, photo: DEMO_PHOTOS[x.id] } : x);
+/**
+ * Dishes with no photo of their own that share a recipe with a dish photographed at another stall.
+ * The credit says so. Vegetarian dishes never borrow a photo of the meat version.
+ */
+const SIMILAR: Record<string, string> = {
+  'd01-bun-cha-ta': 'd04-bun-cha',
+  'd01-bun-nem-ta': 'd04-bun-nem',
+};
+const photoOf = (id: string) => {
+  if (DEMO_PHOTOS[id]) return DEMO_PHOTOS[id];
+  const like = SIMILAR[id] ? DEMO_PHOTOS[SIMILAR[id]] : undefined;
+  return like ? { ...like, source: 'similar dish' } : undefined;
+};
+const withPhoto = <T extends { id: string }>(x: T): T => { const photo = photoOf(x.id); return photo ? { ...x, photo } : x; };
 
 export const DEMO: Dataset = { stalls: DEMO_STALLS.map(withPhoto), dishes: DEMO_DISHES.map(withPhoto) };

@@ -20,7 +20,7 @@ const toggled = (items: Substance[], s: Substance) =>
 
 /** A white panel that groups one question of the profile. */
 function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`outline-sun rounded-[1.5rem] border-2 border-border bg-card p-4 ${className}`}>{children}</div>;
+  return <div className={`px-1 py-1 ${className}`}>{children}</div>;
 }
 
 function PanelTitle({ icon: Icon, children, count }: { icon: LucideIcon; children: ReactNode; count?: number }) {
@@ -147,6 +147,8 @@ function Legend() {
 }
 
 const PRESET_ICON: Record<Preset, LucideIcon> = { vegetarian: Leaf, vegan: Sprout, no_pork: Ban };
+/** A dish that shows what each preset means; the icon stays for when photos are off. */
+const PRESET_PHOTO: Record<Preset, string> = { vegetarian: '/photos/d13-com-rang-rau-cu-large.webp', vegan: '/photos/d22-che-do-den-large.webp', no_pork: '/photos/d16-chao-ga-large.webp' };
 const HERO = '/photos/d04-bun-cha-large.webp';
 
 export default function Welcome() {
@@ -193,22 +195,22 @@ export default function Welcome() {
   return (
     <main className="flex min-h-dvh flex-col pb-[var(--bottom-space)]">
       {/* The first thing a visitor sees: a dish, the promise, and what this screen is for. */}
-      <header className="pop-swoosh relative flex min-h-[21rem] flex-col overflow-hidden px-5 pt-5">
-        <span className="relative z-10 inline-flex items-center gap-2 text-lg font-black tracking-tight">
+      <header className="pop-swoosh relative flex min-h-[20rem] flex-col items-center overflow-hidden px-5 pt-5">
+        <span className="relative z-10 inline-flex items-center gap-2 self-start text-lg font-black tracking-tight">
           <span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground" aria-hidden="true"><UtensilsCrossed size={18} /></span>
           StreetBite
         </span>
-        <img src={HERO} alt="" aria-hidden="true" className="plate absolute top-16 -right-20 size-56 object-cover sun:hidden"
+        <img src={HERO} alt="" aria-hidden="true" className="plate relative z-10 mt-4 size-60 border-8 object-cover sun:hidden"
           onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-        <span aria-hidden="true" className="absolute top-20 left-5 rotate-[-6deg] rounded-full bg-ink px-3.5 py-1.5 text-sm font-extrabold text-ink-foreground sun:hidden" lang="vi">Bún chả</span>
-        <div className="relative z-10 mt-auto flex w-[60%] flex-col gap-1.5 pb-12">
-          <p className="text-[0.8125rem] leading-5 font-bold">{tr('welcome.hero')}</p>
-          <h1 className="text-[1.875rem] leading-[1.05] font-black tracking-tight">{tr('welcome.title')}</h1>
-        </div>
+        <span aria-hidden="true" className="absolute top-24 right-6 z-20 rotate-[8deg] rounded-full bg-ink px-3.5 py-1.5 text-sm font-extrabold text-ink-foreground sun:hidden" lang="vi">Bún chả</span>
       </header>
 
-      <div className="relative -mt-8 flex flex-1 flex-col gap-4 rounded-t-[2rem] bg-background px-4 pt-6 pb-6">
-        <p className="text-[0.9375rem] leading-6 text-muted-foreground">{tr('welcome.intro')}</p>
+      <div className="relative -mt-10 flex flex-1 flex-col gap-4 rounded-t-[2rem] bg-background px-4 pt-7 pb-6">
+        <div className="flex flex-col gap-1.5 px-1 text-center">
+          <p className="text-[0.8125rem] leading-5 font-bold text-primary">{tr('welcome.hero')}</p>
+          <h1 className="text-[1.875rem] leading-[1.08] font-black tracking-tight">{tr('welcome.title')}</h1>
+        </div>
+        <p className="text-center text-[0.9375rem] leading-6 text-muted-foreground">{tr('welcome.intro')}</p>
         <LanguageSwitch legend={tr('welcome.language')} />
         <Panel>
           <section aria-labelledby="presets-title">
@@ -220,8 +222,12 @@ export default function Welcome() {
                 const on = preset === p;
                 return (
                   <button key={p} type="button" aria-pressed={on} onClick={() => pickPreset(p)}
-                    className="outline-sun relative flex min-h-22 flex-col items-center justify-center gap-1.5 rounded-[1.25rem] border-2 border-border bg-band px-2 py-3 text-center text-sm leading-tight font-extrabold text-foreground transition-colors aria-pressed:border-ink aria-pressed:bg-pop aria-pressed:text-pop-foreground">
-                    <Icon size={24} aria-hidden="true" />
+                    className="outline-sun relative flex min-h-22 flex-col items-center justify-center gap-2 rounded-[1.25rem] border-2 border-border bg-card px-2 py-3 text-center text-sm leading-tight font-extrabold text-foreground transition-colors aria-pressed:border-ink aria-pressed:bg-pop aria-pressed:text-pop-foreground">
+                    <span className="relative grid size-16 place-items-center" aria-hidden="true">
+                      <Icon size={24} />
+                      <img src={PRESET_PHOTO[p]} alt="" className="plate absolute inset-0 size-16 border-[3px] object-cover sun:hidden"
+                        onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                    </span>
                     {tr(`welcome.preset.${p}`)}
                   </button>
                 );

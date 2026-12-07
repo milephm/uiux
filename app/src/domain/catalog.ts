@@ -225,6 +225,12 @@ export function stallPhoto(stall: Stall, dishes: Dish[]): Photo | undefined {
   return stall.photo ?? dishes.find((d) => d.stallId === stall.id && d.listed && d.photo)?.photo;
 }
 
+/** The photo to show on a round plate: food first, so a stall whose own photo is its logo still shows a dish. */
+export function platePhoto(stall: Stall, dishes: Dish[]): Photo | undefined {
+  const food = dishes.find((d) => d.stallId === stall.id && d.listed && d.photo && d.photo.kind !== 'logo')?.photo;
+  return stall.photo && stall.photo.kind !== 'logo' ? stall.photo : food ?? stall.photo;
+}
+
 /** Narrowest photo the Home hero will show across the screen. */
 const HERO_MIN_WIDTH = 640;
 

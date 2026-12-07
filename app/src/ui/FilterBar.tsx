@@ -149,7 +149,7 @@ function FilterSheetFooter({ onDone }: { onDone: () => void }) {
  * filters are on, then one chip per filter that is on (a tap turns it off). Nothing else sits in the bar:
  * every filter is chosen in the sheet.
  */
-export function FilterBar() {
+export function FilterBar({ leading }: { leading?: ReactNode } = {}) {
   const tr = useT();
   const [open, setOpen] = useState(false);
   const remove = useFilters((s) => s.remove);
@@ -160,7 +160,7 @@ export function FilterBar() {
     return (
       <button key={f.key === 'kind' ? `kind-${f.kind}` : f.key} type="button" aria-label={tr('filter.remove', { label })}
         onClick={() => remove(f)}
-        className="outline-sun inline-flex min-h-11 items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-left text-sm leading-5 font-semibold text-background">
+        className="outline-sun inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-left text-sm leading-5 font-bold text-ink-foreground">
         <span lang={f.key === 'kind' && f.kind === 'banh_mi' ? 'vi' : undefined}>{label}</span>
         <X size={16} className="shrink-0" aria-hidden="true" />
       </button>
@@ -168,15 +168,23 @@ export function FilterBar() {
   };
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2" data-testid="filter-bar">
+      <div className="flex flex-col gap-2" data-testid="filter-bar">
+      <div className="flex items-center gap-2.5">
+        {leading && <div className="min-w-0 flex-1">{leading}</div>}
         <button type="button" aria-haspopup="dialog" aria-expanded={open}
           aria-label={n === 0 ? tr('filter.button.none') : tr('filter.button.label', { n })}
           onClick={() => setOpen(true)}
-          className="outline-sun inline-flex min-h-11 items-center gap-1.5 rounded-full border border-input bg-card px-3.5 text-sm font-bold text-foreground sun:border-2 sun:border-foreground">
-          <SlidersHorizontal size={16} className="shrink-0" aria-hidden="true" />
-          {n === 0 ? tr('filter.button') : tr('filter.button.count', { n })}
+          className={leading
+            ? 'outline-sun relative grid size-13 shrink-0 place-items-center rounded-full bg-ink text-ink-foreground'
+            : 'outline-sun relative inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-bold text-ink-foreground'}>
+          <SlidersHorizontal size={leading ? 20 : 16} className="shrink-0" aria-hidden="true" />
+          <span className={leading ? 'sr-only' : undefined}>{n === 0 ? tr('filter.button') : tr('filter.button.count', { n })}</span>
+          {leading && n > 0 && (
+            <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 grid size-5 place-items-center rounded-full bg-pop text-[0.6875rem] font-extrabold text-pop-foreground">{n}</span>
+          )}
         </button>
-        {active.map(removable)}
+      </div>
+      {active.length > 0 && <div className="flex flex-wrap gap-2">{active.map(removable)}</div>}
       </div>
       {!open && <><LocationNote need="distance" /><LocationNote need="order" /></>}
       <Sheet open={open} onClose={() => setOpen(false)} title={tr('filter.title')}

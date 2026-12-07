@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { SayButton } from '../../ui/SayButton';
 import { Link, useParams } from 'react-router-dom';
-import { Flag } from 'lucide-react';
+import { ArrowRight, Flag } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { dietFit, isConfirmed, isProfileEmpty, isSoldToday } from '../../domain/diet';
 import { SUBSTANCES, inOrder } from '../../domain/substances';
@@ -104,8 +104,6 @@ function DishDetail({ dish }: { dish: Dish }) {
           </p>
           <SayButton text={dish.nameVi} name={dish.nameVi} className="mt-2" />
         </div>
-        <p className="text-center">{dish.desc[lang]}</p>
-        <PriceLine price={dish.price} />
 
         <section data-fit={fit} aria-label={tr('dish.fitPanel')}
           className={`outline-sun flex flex-col items-start gap-2 rounded-[1.5rem] p-4 ${TINT[fit]}`}>
@@ -123,6 +121,8 @@ function DishDetail({ dish }: { dish: Dish }) {
         </section>
 
         <FactGrid dish={dish} />
+        <p>{dish.desc[lang]}</p>
+        <PriceLine price={dish.price} />
         {dish.mayContain.length > 0 && (
           <p className="text-sm">{tr('dish.mayContain', { list: mayContain })}{confirmed ? '' : ` ${tr('dish.notConfirmed')}`}</p>
         )}
@@ -184,8 +184,9 @@ function DishDetail({ dish }: { dish: Dish }) {
         ) : (
           <div className="flex items-center gap-3">
             <Stepper value={qty} min={1} max={MAX_QTY} onChange={setQty} label={tr('dish.quantity')} />
-            <Button size="lg" className="flex-1" onClick={onAdd}>
+            <Button size="lg" className="min-w-0 flex-1 justify-between pl-5 text-base" onClick={onAdd}>
               {tr('dish.add')} · {formatPrice({ min: dish.price.min * qty, max: dish.price.max * qty })}
+              <span className="-mr-3 ml-auto grid size-10 place-items-center rounded-full bg-pop text-pop-foreground" aria-hidden="true"><ArrowRight size={20} strokeWidth={2.8} /></span>
             </Button>
           </div>
         )}

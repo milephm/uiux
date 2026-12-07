@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Banknote, CalendarX, ChevronRight, Plus } from 'lucide-react';
-import { stallPhoto } from '../../domain/catalog';
+import { ArrowRight, Banknote, CalendarX, ChevronRight, Plus } from 'lucide-react';
+import { platePhoto } from '../../domain/catalog';
 import { isSoldToday } from '../../domain/diet';
 import { buildOrderCard, orderTotal } from '../../domain/orderCard';
 import { useT } from '../../i18n';
@@ -66,11 +66,19 @@ export default function OrderPage() {
     <main className="flex min-h-dvh flex-col pb-[var(--bottom-space)]">
       <div className="flex flex-1 flex-col gap-4 px-4 pt-2 pb-4">
         <ScreenHeader title={tr('order.title')} />
+        <div className="-mt-2 flex gap-2">
+          {(['order.step.pick', 'order.step.show', 'order.step.pay'] as const).map((k, i) => (
+            <span key={k} {...(i === 0 ? { 'aria-current': 'step' as const } : {})}
+              className={`flex flex-1 items-center gap-1.5 rounded-full px-2 py-1.5 text-xs font-extrabold ${i === 0 ? 'bg-ink text-ink-foreground' : 'bg-band text-muted-foreground'}`}>
+              <span aria-hidden="true" className={`grid size-5 shrink-0 place-items-center rounded-full text-[0.6875rem] ${i === 0 ? 'bg-pop text-pop-foreground' : 'bg-card text-foreground'}`}>{i + 1}</span>{tr(k)}
+            </span>
+          ))}
+        </div>
         {stall && (
           <section className="flex flex-col gap-3">
             <Link to={`/stall/${stall.id}`}
               className="outline-sun pop-swoosh flex items-center gap-3 rounded-[1.75rem] p-3.5 no-underline">
-              <Photo photo={stallPhoto(stall, stallDishes)} alt="" size="thumb" fallback={<DishArt art={stall.art} />}
+              <Photo photo={platePhoto(stall, stallDishes)} alt="" size="thumb" fallback={<DishArt art={stall.art} />}
                 className="plate size-16 shrink-0 border-4" />
               <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
                 <span className="text-xs font-extrabold text-[#6B4200] uppercase sun:text-foreground">{tr('order.stallLabel')}</span>
@@ -155,7 +163,10 @@ export default function OrderPage() {
           <span className="text-sm font-semibold text-muted-foreground">{tr('order.total')}:</span>
           <span className="text-2xl font-black tracking-tight">{formatPrice(orderTotal(lines, dishes))}</span>
         </p>
-        <ButtonLink to="/order/card" size="lg">{tr('order.show')}</ButtonLink>
+        <ButtonLink to="/order/card" size="lg" className="justify-between pl-6">
+          {tr('order.show')}
+          <span className="-mr-3 ml-auto grid size-10 place-items-center rounded-full bg-pop text-pop-foreground" aria-hidden="true"><ArrowRight size={20} strokeWidth={2.8} /></span>
+        </ButtonLink>
       </div>
 
       <Sheet open={confirmClear} onClose={() => setConfirmClear(false)} title={tr('order.clear.title')}>

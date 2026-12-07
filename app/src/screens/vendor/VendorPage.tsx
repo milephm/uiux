@@ -13,10 +13,10 @@ import { Button } from '../../ui/Button';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 
 /** The three keys. Each has its own colour, icon and word, so a glance is enough, and no state relies on colour alone. */
-const QUICK: { key: string; caption: string; icon: LucideIcon; look: string }[] = [
-  { key: '1', caption: 'Mở hàng', icon: Utensils, look: 'bg-ok-solid text-ok-solid-foreground' },
-  { key: '2', caption: 'Hết hàng', icon: UtensilsCrossed, look: 'bg-primary text-primary-foreground' },
-  { key: '3', caption: 'Nghỉ', icon: Moon, look: 'bg-ink text-ink-foreground' },
+const QUICK: { key: string; caption: string; hint: string; icon: LucideIcon; look: string }[] = [
+  { key: '1', caption: 'Mở hàng', hint: 'Quán đang bán bình thường', icon: Utensils, look: 'bg-ok-solid text-ok-solid-foreground' },
+  { key: '2', caption: 'Hết hàng', hint: 'Đóng sớm hôm nay', icon: UtensilsCrossed, look: 'bg-primary text-primary-foreground' },
+  { key: '3', caption: 'Nghỉ', hint: 'Không mở cả ngày', icon: Moon, look: 'bg-ink text-ink-foreground' },
 ];
 
 const FIELD = 'outline-sun min-h-14 w-full rounded-[1.25rem] border-2 border-border bg-band px-4 text-2xl font-bold tracking-wide text-foreground aria-invalid:border-primary';
@@ -182,7 +182,10 @@ export default function VendorPage() {
               onClick={() => { void send(q.key, false); }}
               className={`outline-sun flex min-h-24 items-center gap-4 rounded-[1.75rem] px-5 text-left ${q.look} shadow-float transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40`}>
               <span className="grid size-16 shrink-0 place-items-center rounded-full bg-white/20 text-5xl leading-none font-black" aria-hidden="true">{q.key}</span>
-              <span id={`vendor-key-${q.key}`} className="flex-1 text-[1.75rem] leading-tight font-black">{q.caption}</span>
+              <span className="flex flex-1 flex-col">
+                <span id={`vendor-key-${q.key}`} className="text-[1.75rem] leading-tight font-black">{q.caption}</span>
+                <span className="text-sm font-semibold opacity-85">{q.hint}</span>
+              </span>
               <Icon size={30} aria-hidden="true" />
             </button>
           );

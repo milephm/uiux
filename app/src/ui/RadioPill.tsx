@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Check } from 'lucide-react';
 
-const PILL = 'outline-sun relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-band px-4 py-1.5 text-sm leading-5 font-bold text-foreground transition-colors has-checked:bg-ink has-checked:text-ink-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring';
+const PILL = 'outline-sun relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 border-border bg-card px-4 py-1 has-checked:border-ink text-sm leading-5 font-bold text-foreground transition-colors has-checked:bg-ink has-checked:text-ink-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring';
 
 /** A pill-shaped radio. The real input lies invisibly over the whole pill, so a tap anywhere on it selects.
  * The checked one carries a check mark, so selection never relies on colour alone. */

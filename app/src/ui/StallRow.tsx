@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { stallPhoto, stallPriceRange } from '../domain/catalog';
+import { platePhoto, stallPriceRange } from '../domain/catalog';
 import type { Stall } from '../domain/types';
 import { useT } from '../i18n';
 import { useDishesOfStall } from '../state/catalog';
@@ -23,7 +23,7 @@ export function StallRow({ stall, distanceM, dimmed = false }: { stall: Stall; d
   const where = stall.landmark[lang];
   return (
     <Link to={`/stall/${stall.id}`} className="flex items-center gap-3.5 border-b border-border py-3 text-foreground no-underline sun:border-b-2">
-      <Photo photo={stallPhoto(stall, dishes)} alt={stall.name} size="thumb" fallback={<DishArt art={stall.art} />}
+      <Photo photo={platePhoto(stall, dishes)} alt={stall.name} size="thumb" fallback={<DishArt art={stall.art} />}
         className={cn('outline-sun size-19 shrink-0 rounded-full shadow-[0_6px_14px_rgb(0_0_0/0.12)]', dimmed && 'opacity-60 sun:opacity-100')} />
       <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
         <span className="text-base leading-5 font-extrabold" lang="vi">{stall.name}</span>

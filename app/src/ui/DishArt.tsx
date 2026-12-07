@@ -7,7 +7,7 @@ const LINE = 'fill-none stroke-foreground stroke-2 [stroke-linecap:round]';
 /** The flat placeholder drawing, used wherever a photo is absent or does not load. Decorative. */
 function Art({ shape }: { shape: StallArt }) {
   return (
-    <span className="grid size-full place-items-center bg-art" data-art={shape} aria-hidden="true">
+    <span className="grid size-full place-items-center bg-[radial-gradient(circle_at_50%_45%,var(--pop-tint)_0,var(--pop-tint)_52%,var(--art)_53%)]" data-art={shape} aria-hidden="true">
       <svg viewBox="0 0 64 48" className="max-h-[80%] w-[64%]" focusable="false">
         {shape === 'bowl' && (
           <>
