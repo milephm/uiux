@@ -1,5 +1,6 @@
 import { Hono, type Context } from 'hono';
 import { validateBooking, type BookingInput } from '../../src/domain/booking';
+import { validateTourBooking } from '../../src/domain/tour';
 import type { BookingRequest } from '../../src/domain/types';
 import { serviceNow } from '../clock';
 import { rowToBooking, type BookingRow } from '../db';
@@ -7,6 +8,7 @@ import type { Env } from '../env';
 import { fail, readBody } from '../http';
 import { clientKey, hitLimit } from '../rateLimit';
 import { ensureSeeded } from '../seed';
+import { readTour } from '../settings';
 import { buildSnapshot } from '../snapshot';
 import { notifyAssociation } from '../zalo';
 
@@ -99,8 +101,9 @@ publicRoutes.post('/bookings', async (c) => {
   await ensureSeeded(c.env);
   const now = await serviceNow(db);
   const input = { date, slot, groupSize, contactName: contactName.trim(), contact: contact.trim(), dietNote: dietNote.trim() } as BookingInput;
-  const first = Object.values(validateBooking(input, now))[0];
-  if (first !== undefined) fail(400, 'invalid', first);
+  // Either the old form's rules or the configured tour's rules; the message is the old form's first error.
+  const legacy = Object.values(validateBooking(input, now));
+  if (legacy.length > 0 && Object.keys(validateTourBooking(input, now, await readTour(db))).length > 0) fail(400, 'invalid', legacy[0]!);
 
   await countPublicWrite(c);
   await refuseWhenFull(db, 'bookings');
