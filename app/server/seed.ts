@@ -1,4 +1,6 @@
 import { DEMO } from '../src/demo/places';
+import { DEFAULT_USD_RATE } from '../src/domain/stallFacts';
+import { DEFAULT_TOUR } from '../src/domain/tour';
 import { FIXTURES } from '../src/fixtures';
 import type { Dataset } from '../src/domain/types';
 import { bumpVersion } from './db';
@@ -28,6 +30,8 @@ export async function seedDatabase(db: D1Database, data: Dataset): Promise<void>
     ),
     setting.bind('demo_now', ''),
     setting.bind('entrance', ENTRANCE),
+    setting.bind('tour', JSON.stringify(data.tour ?? DEFAULT_TOUR)),
+    setting.bind('usd_rate', String(DEFAULT_USD_RATE)),
     db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('data_version', '0')"),
     bumpVersion(db),
   ]);

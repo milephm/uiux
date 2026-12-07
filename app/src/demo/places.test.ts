@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { dietFit } from '../domain/diet';
 import type { Dish, Substance } from '../domain/types';
+import { isTourConfig } from '../domain/tour';
 import { validateDish, validateStall } from '../domain/validate';
 import { DEMO } from './places';
 import { DEMO_PHOTOS } from './photos';
@@ -360,7 +361,7 @@ test('every demo place has a kind of food that matches what it sells, whatever i
   const kind = (id: string) => DEMO.stalls.find((s) => s.id === id)!.foodKind;
   for (const s of DEMO.stalls) expect(s.foodKind, s.name).toBeDefined();
   expect(kind('d09')).toBe('rice');           // Bà Thìn – Xôi Chè (drawn as a bowl)
-  expect(kind('d10')).toBe('rice');           // Cháo Sườn Cô Là
+  expect(kind('d10')).toBe('porridge');       // Cháo Sườn Cô Là
   expect(kind('d11')).toBe('noodles');        // Bún Đậu Gốc Đa (drawn as a plate)
   expect(kind('d12')).toBe('snacks');         // Bánh Rán Cổ Truyền
   expect(kind('d03')).toBe('snacks');         // Bánh Cuốn Thanh Vân
@@ -368,8 +369,60 @@ test('every demo place has a kind of food that matches what it sells, whatever i
   expect(kind('d02')).toBe('drinks_sweets');  // Cà Phê Giảng
   expect(kind('d07')).toBe('drinks_sweets');  // Chè Hương Hải
   for (const id of ['d01', 'd04', 'd05', 'd08', 'd14', 'd23', 'd24', 'd27']) expect(kind(id), id).toBe('noodles');
-  for (const id of ['d13', 'd15', 'd16']) expect(kind(id), id).toBe('rice');           // fried rice, broken rice, porridge
-  for (const id of ['d18', 'd19', 'd20', 'd25']) expect(kind(id), id).toBe('snacks');
+  for (const id of ['d13', 'd15']) expect(kind(id), id).toBe('rice');                  // fried rice, broken rice
+  expect(kind('d16')).toBe('porridge');       // Cháo 37
+  expect(kind('d20')).toBe('rolls');          // Chảnh Quán – Gỏi Cuốn
+  for (const id of ['d18', 'd19', 'd25']) expect(kind(id), id).toBe('snacks');
   for (const id of ['d21', 'd22', 'd26']) expect(kind(id), id).toBe('drinks_sweets');
   expect(kind('d17')).toBe('banh_mi');
+});
+
+test('every place has the area its number range says (1-12, 13-22, 23-27)', () => {
+  for (const s of DEMO.stalls) {
+    const expected = s.number <= 12 ? 'old_quarter' : s.number <= 22 ? 'bach_khoa' : 'other';
+    expect(s.area, s.id).toBe(expected);
+  }
+});
+
+test('every place has a busyProfile within hours 6 to 22 and levels 1 to 3, with at least one level-3 hour', () => {
+  for (const s of DEMO.stalls) {
+    const entries = Object.entries(s.busyProfile ?? {});
+    expect(entries.length, s.id).toBeGreaterThan(0);
+    for (const [hour, level] of entries) {
+      expect(Number(hour), s.id).toBeGreaterThanOrEqual(6);
+      expect(Number(hour), s.id).toBeLessThanOrEqual(22);
+      expect([1, 2, 3], s.id).toContain(level);
+    }
+    expect(entries.some(([, level]) => level === 3), s.id).toBe(true);
+  }
+});
+
+test('places whose kind mentions cháo are porridge, and places whose kind mentions gỏi cuốn or nem cuốn are rolls', () => {
+  for (const s of DEMO.stalls) {
+    if (/cháo/i.test(s.kind.vi)) expect(s.foodKind, s.id).toBe('porridge');
+    if (/gỏi cuốn|nem cuốn/i.test(s.kind.vi)) expect(s.foodKind, s.id).toBe('rolls');
+  }
+  expect(DEMO.stalls.filter((s) => s.foodKind === 'porridge').length).toBeGreaterThanOrEqual(2);
+  expect(DEMO.stalls.filter((s) => s.foodKind === 'rolls').length).toBeGreaterThanOrEqual(1);
+});
+
+test('no demo stall has an ownerName or a foundedYear', () => {
+  for (const s of DEMO.stalls) {
+    expect('ownerName' in s, s.id).toBe(false);
+    expect('foundedYear' in s, s.id).toBe(false);
+  }
+});
+
+test('the demo tour has 4 stops, each an Old Quarter demo stall with both notes, and is a valid tour', () => {
+  expect(isTourConfig(DEMO.tour)).toBe(true);
+  const stops = DEMO.tour?.stops ?? [];
+  expect(stops).toHaveLength(4);
+  for (const stop of stops) {
+    const stall = DEMO.stalls.find((s) => s.id === stop.stallId);
+    expect(stall, stop.stallId).toBeDefined();
+    expect(stall!.area, stop.stallId).toBe('old_quarter');
+    expect(stop.note.en.length).toBeGreaterThan(0);
+    expect(stop.note.vi.length).toBeGreaterThan(0);
+  }
+  expect(new Set(stops.map((s) => s.stallId)).size).toBe(4);
 });

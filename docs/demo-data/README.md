@@ -80,3 +80,7 @@ Rules:
 - **Not found** (see `notFound` in `photos.json`): Bánh Cuốn Thanh Vân has no beFood page in our data and no website of its own, so the stall and its three dishes keep the drawing. Bún Chả Ta's site has a logo, but its dish photos sit in an uncaptioned gallery, so its four dishes keep the drawing.
 - **To refresh**, from `app/`: `npm run photos:manifest`, then `npm run photos:fetch`. Both are run by hand; nothing is fetched during a build, a test or at run time.
 - **Whose they are.** The photos belong to beFood or to the shops. For the course project the shops are treated as having given permission for their use.
+
+## Busy hours and the tour are estimates
+
+The busy profile of each place (`busyProfile` in `app/src/demo/places.ts`) is **not read from the shops' pages**: a shop's rush cannot be found there. It is an estimate by kind of food (a lunch peak for noodles, a morning one for bánh mì and congee, an afternoon one for sweets), cut down to the hours the place is open. The demo tour (`DEMO_TOUR`) lists four Old Quarter places that are open when the tour reaches them; its notes are plain descriptions of the food. Neither is a statement by the shops, and no owner's name or founding year is part of the demo data.

@@ -134,3 +134,21 @@ test('the snapshot carries a stored tour and rate', async () => {
   expect(snap.tour).toEqual(tour);
   expect(snap.usdRate).toBe(25500);
 });
+
+test('seeding the demo data writes the tour and the dollar rate, and a reset puts them back', async () => {
+  const demo = await makeTestEnv({ seed: 'demo' });
+  try {
+    await ensureSeeded(demo.env);
+    const first: Snapshot = await (await call(demo.env, 'GET', '/api/snapshot')).json();
+    expect(first.tour).toEqual(DEMO.tour);
+    expect(first.tour?.stops).toHaveLength(4);
+    const row = (key: string) => demo.env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first<{ value: string }>();
+    expect((await row('usd_rate'))?.value).toBe('26000');
+    await demo.env.DB.batch([demo.env.DB.prepare("UPDATE settings SET value = '1' WHERE key = 'usd_rate'")]);
+    await seedDatabase(demo.env.DB, DEMO);
+    expect((await row('usd_rate'))?.value).toBe('26000');
+    expect(JSON.parse((await row('tour'))?.value ?? 'null')).toEqual(DEMO.tour);
+  } finally {
+    await demo.dispose();
+  }
+});

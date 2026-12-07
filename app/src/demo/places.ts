@@ -1,4 +1,5 @@
-import type { Bilingual, Dataset, Dish, FoodKind, Ingredient, OwnerTerm, Stall, StallArt, Substance } from '../domain/types';
+import { DEFAULT_TOUR, type TourConfig } from '../domain/tour';
+import type { Bilingual, BusyLevel, Dataset, Dish, FoodKind, Ingredient, OwnerTerm, Stall, StallArt, Substance } from '../domain/types';
 import { DEMO_PHOTOS } from './photos.ts';
 
 // The 27 demo places: real places in Hanoi, 12 in the Old Quarter, 10 around Bách Khoa and 5 in other districts (docs/demo-data/README.md).
@@ -23,12 +24,35 @@ interface PlaceInput {
   opens: string; endsBy: string;
 }
 
+/**
+ * Usual busy hours by kind of food. A shop's real rush cannot be read from its page, so these are estimates
+ * (docs/demo-data/README.md); each place keeps only the hours it is open.
+ */
+const BUSY_BY_KIND: Record<FoodKind, Partial<Record<number, BusyLevel>>> = {
+  noodles: { 11: 2, 12: 3, 13: 3, 14: 2, 18: 2, 19: 3, 20: 2 },
+  banh_mi: { 6: 2, 7: 3, 8: 3, 9: 2, 17: 2, 18: 3, 19: 2 },
+  rice: { 11: 2, 12: 3, 13: 3, 14: 2, 18: 2, 19: 2 },
+  snacks: { 11: 2, 12: 3, 13: 2, 16: 2, 17: 3, 18: 3, 19: 2 },
+  drinks_sweets: { 14: 2, 15: 3, 16: 3, 17: 2, 20: 2, 21: 3 },
+  rolls: { 11: 2, 12: 3, 13: 3, 17: 2, 18: 3 },
+  porridge: { 6: 2, 7: 3, 8: 3, 9: 2, 18: 2, 19: 2 },
+};
+
+/** The kind's busy hours that fall between the place's opening hour and its closing hour. */
+function busyProfileFor(kind: FoodKind, opens: string, endsBy: string): Partial<Record<number, BusyLevel>> {
+  const from = Number(opens.slice(0, 2));
+  const to = Number(endsBy.slice(0, 2)) + (endsBy.slice(3) === '00' ? 0 : 1);
+  return Object.fromEntries(Object.entries(BUSY_BY_KIND[kind]).filter(([hour]) => Number(hour) >= from && Number(hour) < to));
+}
+
 const place = (p: PlaceInput): Stall => ({
   id: p.id, number: p.number, name: p.name, ownerTerm: p.ownerTerm, kind: p.kind, art: p.art, foodKind: p.foodKind,
   landmark: { vi: p.address, en: p.addressEn },
   geo: p.geo,
   pattern: { opens: p.opens, usuallyEndsBy: p.endsBy, untilSoldOut: false },
-  busyHours: [], cashOnly: false, extras: [], allowOwnerPhotos: false, listed: true,
+  busyHours: [], busyProfile: busyProfileFor(p.foodKind, p.opens, p.endsBy),
+  area: p.number <= 12 ? 'old_quarter' : p.number <= 22 ? 'bach_khoa' : 'other',
+  cashOnly: false, extras: [], allowOwnerPhotos: false, listed: true,
   dataConfirmedOn: CONFIRMED, demo: true,
 });
 
@@ -206,7 +230,7 @@ export const DEMO_STALLS: Stall[] = [
   }),
   // 10. docs/demo-data/befood/chao-suon-co-la-ly-quoc-su-1484.json
   place({
-    id: 'd10', number: 10, name: 'Cháo Sườn Cô Là', ownerTerm: 'cô', art: 'bowl', foodKind: 'rice',
+    id: 'd10', number: 10, name: 'Cháo Sườn Cô Là', ownerTerm: 'cô', art: 'bowl', foodKind: 'porridge',
     kind: { en: 'Pork rib rice porridge', vi: 'Cháo sườn' },
     address: '2A Lý Quốc Sư', addressEn: '2A Lý Quốc Sư street',
     geo: { lat: 21.03079, lng: 105.84848 }, opens: '07:00', endsBy: '20:00',
@@ -250,7 +274,7 @@ export const DEMO_STALLS: Stall[] = [
   }),
   // 16. docs/demo-data/befood/chao-37-bach-mai-11208.json
   place({
-    id: 'd16', number: 16, name: 'Cháo 37', ownerTerm: 'anh/chị', art: 'bowl', foodKind: 'rice',
+    id: 'd16', number: 16, name: 'Cháo 37', ownerTerm: 'anh/chị', art: 'bowl', foodKind: 'porridge',
     kind: { en: 'Rice porridge', vi: 'Cháo' },
     address: '272 Bạch Mai', addressEn: '272 Bạch Mai street',
     geo: { lat: 21.00253, lng: 105.85075 }, opens: '07:00', endsBy: '23:00',
@@ -278,7 +302,7 @@ export const DEMO_STALLS: Stall[] = [
   }),
   // 20. docs/demo-data/befood/chanh-quan-goi-cuon-mam-nem-pho-vong-17056.json (the latest closing it lists is 23:51)
   place({
-    id: 'd20', number: 20, name: 'Chảnh Quán – Gỏi Cuốn Mắm Nêm', ownerTerm: 'anh/chị', art: 'plate', foodKind: 'snacks',
+    id: 'd20', number: 20, name: 'Chảnh Quán – Gỏi Cuốn Mắm Nêm', ownerTerm: 'anh/chị', art: 'plate', foodKind: 'rolls',
     kind: { en: 'Fresh spring rolls', vi: 'Gỏi cuốn' },
     address: '181 Phố Vọng', addressEn: '181 Phố Vọng street',
     geo: { lat: 20.99693, lng: 105.84287 }, opens: '10:00', endsBy: '23:51',
@@ -1715,4 +1739,15 @@ const photoOf = (id: string) => {
 };
 const withPhoto = <T extends { id: string }>(x: T): T => { const photo = photoOf(x.id); return photo ? { ...x, photo } : x; };
 
-export const DEMO: Dataset = { stalls: DEMO_STALLS.map(withPhoto), dishes: DEMO_DISHES.map(withPhoto) };
+/** The Old Quarter tour: four places open by the time it reaches them (it starts at 06:30). */
+const DEMO_TOUR: TourConfig = {
+  ...DEFAULT_TOUR,
+  stops: [
+    { stallId: 'd06', note: { en: 'Baguette sandwiches to start', vi: 'Bánh mì để khởi đầu' } },
+    { stallId: 'd03', note: { en: 'Steamed rice rolls', vi: 'Bánh cuốn nóng' } },
+    { stallId: 'd08', note: { en: 'Crab noodle soup', vi: 'Bún riêu cua' } },
+    { stallId: 'd07', note: { en: 'Sweet soup to finish', vi: 'Chè để kết thúc' } },
+  ],
+};
+
+export const DEMO: Dataset = { stalls: DEMO_STALLS.map(withPhoto), dishes: DEMO_DISHES.map(withPhoto), tour: DEMO_TOUR };

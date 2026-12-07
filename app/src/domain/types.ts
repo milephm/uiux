@@ -1,3 +1,4 @@
+import type { TourConfig } from './tour';
 export type Lang = 'en' | 'vi';
 export type Bilingual = { en: string; vi: string };
 
@@ -94,7 +95,7 @@ export interface Dish {
   photo?: Photo;
 }
 
-export interface Dataset { stalls: Stall[]; dishes: Dish[] }
+export interface Dataset { stalls: Stall[]; dishes: Dish[]; /** The walking tour; the default tour when absent. */ tour?: TourConfig }
 
 export interface Profile {
   preset?: 'vegetarian' | 'vegan' | 'no_pork';
