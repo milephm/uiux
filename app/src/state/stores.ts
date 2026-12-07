@@ -65,7 +65,9 @@ export const useSettings = create<SettingsData & SettingsActions>()((set) => ({
 export const defaultProfile: Profile = { avoid: [], allergies: [] };
 const isProfile = (v: unknown): v is Profile =>
   isRec(v) && isStrArray(v.avoid) && isStrArray(v.allergies)
-  && (v.preset === undefined || oneOf(v.preset, ['vegetarian', 'vegan', 'no_pork']));
+  && (v.preset === undefined || oneOf(v.preset, ['vegetarian', 'vegan', 'no_pork']))
+  && (v.otherAvoid === undefined || isStrArray(v.otherAvoid))
+  && (v.otherAllergies === undefined || isStrArray(v.otherAllergies));
 
 export const useProfile = create<{ profile: Profile; setProfile(p: Profile): void }>()((set) => ({
   profile: readJson(KEY.profile, defaultProfile, isProfile),

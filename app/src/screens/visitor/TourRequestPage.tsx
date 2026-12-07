@@ -43,6 +43,7 @@ export default function TourRequestPage() {
     return (
       <main className="px-4 pt-2 pb-bottom flex flex-col gap-4" aria-busy="true">
         <ScreenHeader title={tr('tour.request.title')} back />
+        <p role="status" className="rounded-[1.5rem] bg-band p-4 text-sm text-muted-foreground">{tr('tour.request.loading')}</p>
       </main>
     );
   }
@@ -54,7 +55,7 @@ export default function TourRequestPage() {
   return (
     <main className="px-4 pt-2 pb-bottom flex flex-col gap-4">
       <ScreenHeader title={tr('tour.request.title')} back />
-      <section aria-labelledby="req-summary" className="outline-sun flex flex-col gap-3 rounded-2xl bg-band p-4">
+      <section aria-labelledby="req-summary" className="outline-sun flex flex-col gap-3 rounded-[1.75rem] bg-band p-5">
         <h2 id="req-summary" className="mb-2 text-lg leading-6 font-extrabold tracking-tight">{tr('tour.request.summary')}</h2>
         <StatusChip status={booking.status} />
         <p>{next}</p>

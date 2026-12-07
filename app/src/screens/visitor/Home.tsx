@@ -1,7 +1,7 @@
 import { ChevronRight, Info, MapPin, Search, Settings, WifiOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { heroDish, rotateStalls } from '../../domain/catalog';
-import { avoided, isProfileEmpty } from '../../domain/diet';
+import { avoided, isProfileEmpty, others } from '../../domain/diet';
 import { PRESETS, SUBSTANCES } from '../../domain/substances';
 import { vnMinutes } from '../../domain/time';
 import type { Lang, Profile } from '../../domain/types';
@@ -36,6 +36,7 @@ function profileSummary(profile: Profile, lang: Lang, tr: ReturnType<typeof useT
   for (const s of avoided(profile)) {
     if (!covered.includes(s)) parts.push(tr('home.profile.no', { item: SUBSTANCES[s][lang] }));
   }
+  for (const t of others(profile)) parts.push(tr('home.profile.no', { item: t }));
   return parts.join(' · ');
 }
 

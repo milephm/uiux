@@ -3,15 +3,26 @@ import { inOrder } from './substances';
 import { isChayDay } from './lunar';
 
 export type Fit = 'fits' | 'ask_first' | 'not_for_you';
-export type FitReason = 'contains' | 'removable' | 'may_contain' | 'unconfirmed';
+export type FitReason = 'contains' | 'removable' | 'may_contain' | 'custom' | 'unconfirmed';
 
 /** Sorted by Substance declaration order, without duplicates. */
 export function avoided(profile: Profile): Substance[] {
   return inOrder([...profile.avoid, ...profile.allergies]);
 }
 
+/** What the visitor typed in themselves: allergies first, without duplicates. */
+export function others(profile: Profile): string[] {
+  const seen = new Set<string>();
+  return [...(profile.otherAllergies ?? []), ...(profile.otherAvoid ?? [])].filter((x) => {
+    const k = x.trim().toLocaleLowerCase();
+    if (k === '' || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
 export function isProfileEmpty(profile: Profile): boolean {
-  return avoided(profile).length === 0;
+  return avoided(profile).length === 0 && others(profile).length === 0;
 }
 
 /** Both the vendor and the association have confirmed the dish's contents. */
@@ -20,7 +31,7 @@ export function isConfirmed(dish: Dish): boolean {
 }
 
 /** Doc 04 §5; first matching rule wins. */
-export function dietFit(dish: Dish, profile: Profile): { fit: Fit; reason?: FitReason; substances: Substance[] } {
+export function dietFit(dish: Dish, profile: Profile): { fit: Fit; reason?: FitReason; substances: Substance[]; others?: string[] } {
   const mine = avoided(profile);
   const hits = inOrder(dish.contains.filter((s) => mine.includes(s)));
   if (hits.some((s) => !dish.removable.includes(s))) {
@@ -32,6 +43,11 @@ export function dietFit(dish: Dish, profile: Profile): { fit: Fit; reason?: FitR
   const maybe = inOrder(dish.mayContain.filter((s) => mine.includes(s)));
   if (maybe.length > 0) {
     return { fit: 'ask_first', reason: 'may_contain', substances: maybe };
+  }
+  // Something the visitor typed in: no dish data can rule it out, so the vendor has to be asked.
+  const typed = others(profile);
+  if (typed.length > 0) {
+    return { fit: 'ask_first', reason: 'custom', substances: [], others: typed };
   }
   if (!isConfirmed(dish)) {
     return { fit: 'ask_first', reason: 'unconfirmed', substances: [] };

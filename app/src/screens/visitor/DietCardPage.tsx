@@ -44,6 +44,7 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
   if (isProfileEmpty(profile)) {
     return (
       <main className="paper flex min-h-dvh flex-col gap-4 px-4 pt-2 pb-6">
+        <CardTopBar stallName={stall.name} fallback={`/dish/${dish.id}`} />
         <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight">{tr('diet.needProfile')}</h1>
         <p className="text-sm text-muted-foreground">{tr('diet.needProfileBody')}</p>
         <ButtonLink to="/welcome">{tr('diet.setProfile')}</ButtonLink>

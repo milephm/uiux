@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Banknote, CalendarX, ChevronRight } from 'lucide-react';
+import { Banknote, CalendarX, ChevronRight, Plus } from 'lucide-react';
 import { stallPhoto } from '../../domain/catalog';
 import { isSoldToday } from '../../domain/diet';
 import { buildOrderCard, orderTotal } from '../../domain/orderCard';
@@ -120,6 +120,12 @@ export default function OrderPage() {
             );
           })}
         </ul>
+        {stall && (
+          <Link to={`/stall/${stall.id}#stall-menu`}
+            className="outline-sun inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-dashed border-input font-extrabold text-foreground no-underline hover:bg-band">
+            <Plus size={18} aria-hidden="true" />{tr('order.addMore')}
+          </Link>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           {spoken && <SayButton text={spoken} name={tr('say.orderName')} label={tr('say.order')} />}
           <Button variant="link" onClick={() => setConfirmClear(true)}>{tr('order.clear')}</Button>

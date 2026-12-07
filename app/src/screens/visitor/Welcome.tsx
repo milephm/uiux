@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Ban, Leaf, Lock, ShieldAlert, Sprout, TriangleAlert, UtensilsCrossed } from 'lucide-react';
+import { Ban, Check, Leaf, Lock, Plus, ShieldAlert, Sprout, TriangleAlert, UtensilsCrossed, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { allergyWarnings, dietLine } from '../../domain/orderCard';
@@ -36,11 +36,55 @@ function PanelTitle({ icon: Icon, children, count }: { icon: LucideIcon; childre
   );
 }
 
-function Checklist({ legend, icon, options, checked, onToggle }: {
+/** "+ Other": the visitor types something the list does not have. It is kept as written. */
+function OtherInput({ legend, typed, onChange }: { legend: string; typed: string[]; onChange: (items: string[]) => void }) {
+  const tr = useT();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const id = useId();
+  const add = () => {
+    const item = text.trim().slice(0, 40);
+    if (item !== '' && !typed.some((t) => t.toLocaleLowerCase() === item.toLocaleLowerCase())) onChange([...typed, item]);
+    setText('');
+    setOpen(false);
+  };
+  return (
+    <>
+      {typed.map((t) => (
+        <span key={t} className="outline-sun inline-flex min-h-11 items-center gap-1 rounded-full bg-ink py-1.5 pr-1 pl-4 text-sm leading-5 font-bold text-ink-foreground">
+          <Check size={16} aria-hidden="true" />{t}
+          <button type="button" aria-label={tr('welcome.other.remove', { item: t })} onClick={() => onChange(typed.filter((x) => x !== t))}
+            className="grid size-9 place-items-center rounded-full hover:bg-white/15"><X size={16} aria-hidden="true" /></button>
+        </span>
+      ))}
+      {open ? (
+        <div className="flex w-full flex-col gap-2">
+          <label htmlFor={id} className="text-sm font-bold">{tr('welcome.other.label', { list: legend })}</label>
+          <div className="flex gap-2">
+            <input id={id} autoFocus value={text} maxLength={40} placeholder={tr('welcome.other.placeholder')}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } if (e.key === 'Escape') { setText(''); setOpen(false); } }}
+              className="outline-sun min-h-11 min-w-0 flex-1 rounded-full border-2 border-border bg-band px-4 text-base text-foreground" />
+            <Button size="sm" onClick={add} disabled={text.trim() === ''}>{tr('welcome.other.save')}</Button>
+          </div>
+          <p className="text-xs leading-4 text-muted-foreground">{tr('welcome.other.hint')}</p>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setOpen(true)}
+          className="outline-sun inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-dashed border-input px-4 text-sm font-bold text-foreground hover:bg-band">
+          <Plus size={16} aria-hidden="true" />{tr('welcome.other')}
+        </button>
+      )}
+    </>
+  );
+}
+
+function Checklist({ legend, icon, options, checked, onToggle, typed, onTyped }: {
   legend: string; icon: LucideIcon; options: Substance[]; checked: Substance[]; onToggle: (s: Substance) => void;
+  typed: string[]; onTyped: (items: string[]) => void;
 }) {
   const lang = useSettings((s) => s.lang);
-  const count = options.filter((s) => checked.includes(s)).length;
+  const count = options.filter((s) => checked.includes(s)).length + typed.length;
   return (
     <Panel>
       <fieldset className="m-0 min-w-0 border-0 p-0">
@@ -50,6 +94,7 @@ function Checklist({ legend, icon, options, checked, onToggle }: {
           {options.map((s) => (
             <CheckPill key={s} checked={checked.includes(s)} onChange={() => onToggle(s)}>{SUBSTANCES[s][lang]}</CheckPill>
           ))}
+          <OtherInput legend={legend} typed={typed} onChange={onTyped} />
         </div>
       </fieldset>
     </Panel>
@@ -57,10 +102,12 @@ function Checklist({ legend, icon, options, checked, onToggle }: {
 }
 
 /** What the order card will say, drawn like the card itself: black on white, framed, in Vietnamese. */
-function Preview({ avoid, allergies }: { avoid: Substance[]; allergies: Substance[] }) {
+function Preview({ avoid, allergies, otherAvoid, otherAllergies }: {
+  avoid: Substance[]; allergies: Substance[]; otherAvoid: string[]; otherAllergies: string[];
+}) {
   const tr = useT();
-  const warnings = allergyWarnings('cháu', allergies);
-  const diet = dietLine('cháu', avoid.filter((s) => !allergies.includes(s)));
+  const warnings = allergyWarnings('cháu', allergies, otherAllergies);
+  const diet = dietLine('cháu', avoid.filter((s) => !allergies.includes(s)), otherAvoid);
   const empty = warnings.length === 0 && diet === undefined;
   return (
     <section aria-labelledby="preview-title" className="flex flex-col gap-2">
@@ -113,6 +160,8 @@ export default function Welcome() {
   const [preset, setPreset] = useState<Preset | undefined>(saved.preset);
   const [avoid, setAvoid] = useState<Substance[]>(saved.avoid);
   const [allergies, setAllergies] = useState<Substance[]>(saved.allergies);
+  const [otherAvoid, setOtherAvoid] = useState<string[]>(saved.otherAvoid ?? []);
+  const [otherAllergies, setOtherAllergies] = useState<string[]>(saved.otherAllergies ?? []);
 
   const pickPreset = (p: Preset) => {
     if (preset === p) {
@@ -134,6 +183,8 @@ export default function Welcome() {
       ...(preset !== undefined ? { preset } : {}),
       avoid: inOrder(avoid.filter((s) => !allergies.includes(s))),
       allergies: inOrder(allergies),
+      ...(otherAvoid.length > 0 ? { otherAvoid } : {}),
+      ...(otherAllergies.length > 0 ? { otherAllergies } : {}),
     });
     if (onboarded) leave();
     else finishOnboarding();
@@ -179,10 +230,10 @@ export default function Welcome() {
           </section>
         </Panel>
         <Checklist legend={tr('welcome.avoid')} icon={Ban} options={AVOID_OPTIONS} checked={avoid}
-          onToggle={(s) => setAvoid((a) => toggled(a, s))} />
+          onToggle={(s) => setAvoid((a) => toggled(a, s))} typed={otherAvoid} onTyped={setOtherAvoid} />
         <Checklist legend={tr('welcome.allergies')} icon={TriangleAlert} options={ALLERGY_OPTIONS} checked={allergies}
-          onToggle={(s) => setAllergies((a) => toggled(a, s))} />
-        <Preview avoid={avoid} allergies={allergies} />
+          onToggle={(s) => setAllergies((a) => toggled(a, s))} typed={otherAllergies} onTyped={setOtherAllergies} />
+        <Preview avoid={avoid} allergies={allergies} otherAvoid={otherAvoid} otherAllergies={otherAllergies} />
         <Legend />
         <p className="outline-sun flex gap-2.5 rounded-[1.25rem] bg-pop-tint p-3.5 text-sm">
           <ShieldAlert size={20} className="mt-0.5 shrink-0" aria-hidden="true" />

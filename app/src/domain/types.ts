@@ -85,6 +85,9 @@ export interface Profile {
   preset?: 'vegetarian' | 'vegan' | 'no_pork';
   avoid: Substance[];
   allergies: Substance[];
+  /** Things the visitor typed in themselves ("+ Other"). The app cannot check dishes for them, so they always mean "ask first". */
+  otherAvoid?: string[];
+  otherAllergies?: string[];
 }
 
 export interface StatusUpdate { stallId: string; status: StallStatus; at: string; source: 'vendor' | 'association' }
