@@ -1,9 +1,14 @@
+import type { TourConfig } from '../domain/tour';
 import type { BookingRequest, Correction, Dish, FoodKind, Stall, StatusUpdate } from '../domain/types';
 
 export interface Snapshot {
   version: number; serverNow: string; demoNow: string | null;
   stalls: Stall[]; dishes: Dish[]; latestUpdates: StatusUpdate[];
   entrance: { lat: number; lng: number };
+  /** Absent from a snapshot cached before the new design; readers fall back on the defaults. */
+  tour?: TourConfig;
+  /** Dong per dollar. Absent from an old cached snapshot. */
+  usdRate?: number;
 }
 export interface ThreadMessage { id: string; stallId: string; channel: 'web' | 'zalo_sim'; text: string; reply: string; at: string }
 export interface VendorMe { stall: Stall; thread: ThreadMessage[]; latest: StatusUpdate | null; serverNow: string; demoNow: string | null }

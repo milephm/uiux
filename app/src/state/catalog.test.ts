@@ -1,11 +1,12 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { displayStatus } from '../domain/status';
+import { DEFAULT_TOUR } from '../domain/tour';
 import { FIXTURES } from '../fixtures';
 import type { Snapshot } from '../shared/api';
 import { fixtureSnapshot, seedCatalog, seedCatalogRaw } from '../test-utils';
 import {
-  getDishes, getStalls, isStale, readCatalogFromStorage, useCatalog, useDishesOfStall, useStall,
+  getDishes, getStalls, isSnapshot, isStale, readCatalogFromStorage, useCatalog, useDishesOfStall, useStall, useTour, useUsdRate,
 } from './catalog';
 import { resetAllStores } from './reset';
 import { useOrder, useSaved } from './stores';
@@ -126,4 +127,20 @@ test.each(missingFields)('a snapshot with a %s is refused by applySnapshot and f
 test('the fixture snapshot passes the stricter guard', () => {
   localStorage.setItem('streetbite.v2.catalog', JSON.stringify({ snapshot: snap, etag: '"v1"', lastSyncAt: 1, clockOffsetMs: 0 }));
   expect(readCatalogFromStorage().snapshot).not.toBeNull();
+});
+
+test('isSnapshot accepts a snapshot without tour and usdRate, and one with them', () => {
+  expect(isSnapshot(snap)).toBe(true);
+  expect(isSnapshot({ ...snap, tour: { ...DEFAULT_TOUR, price: 750 }, usdRate: 25500 })).toBe(true);
+});
+test('useTour and useUsdRate give the defaults for a cached snapshot that lacks them, and the stored values otherwise', () => {
+  seedCatalogRaw({});
+  expect(renderHook(() => useTour()).result.current).toEqual(DEFAULT_TOUR);
+  expect(renderHook(() => useUsdRate()).result.current).toBe(26000);
+  seedCatalogRaw({ tour: { ...DEFAULT_TOUR, price: 750 }, usdRate: 25500 });
+  expect(renderHook(() => useTour()).result.current.price).toBe(750);
+  expect(renderHook(() => useUsdRate()).result.current).toBe(25500);
+  seedCatalogRaw({ tour: { title: 'x' } as never, usdRate: 0 });
+  expect(renderHook(() => useTour()).result.current).toEqual(DEFAULT_TOUR);
+  expect(renderHook(() => useUsdRate()).result.current).toBe(26000);
 });

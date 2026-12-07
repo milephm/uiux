@@ -31,6 +31,9 @@ export function typicalPrice(dishes: Pick<Dish, 'price'>[]): number | null {
   return Math.round(median / 5) * 5;
 }
 
+/** Vietnamese dong per US dollar when no rate is stored. */
+export const DEFAULT_USD_RATE = 26000;
+
 /** Thousands of dong to dollars, rounded to cents. */
 export function toUsd(k: number, vndPerUsd: number): number {
   return Math.round((k * 1000 / vndPerUsd) * 100) / 100;

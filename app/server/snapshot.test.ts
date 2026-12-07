@@ -8,6 +8,7 @@ import { ensureSeeded, seedDatabase } from './seed';
 import { call, makeTestEnv } from './testing';
 import type { Snapshot } from '../src/shared/api';
 import { DEMO } from '../src/demo/places';
+import { DEFAULT_TOUR } from '../src/domain/tour';
 import { FIXTURES } from '../src/fixtures';
 
 let env: Env;
@@ -113,4 +114,23 @@ test('with SEED = demo the first snapshot has the 27 demo places, all marked dem
   } finally {
     await demo.dispose();
   }
+});
+
+test('the snapshot carries tour and usdRate, with defaults on a database that never had them', async () => {
+  await ensureSeeded(env);
+  await env.DB.batch([env.DB.prepare("DELETE FROM settings WHERE key IN ('tour', 'usd_rate')")]);
+  const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
+  expect(snap.tour).toEqual(DEFAULT_TOUR);
+  expect(snap.usdRate).toBe(26000);
+});
+test('the snapshot carries a stored tour and rate', async () => {
+  await ensureSeeded(env);
+  const tour = { ...DEFAULT_TOUR, price: 750 };
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO settings (key, value) VALUES ('tour', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(tour)),
+    env.DB.prepare("INSERT INTO settings (key, value) VALUES ('usd_rate', '25500') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+  ]);
+  const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
+  expect(snap.tour).toEqual(tour);
+  expect(snap.usdRate).toBe(25500);
 });
