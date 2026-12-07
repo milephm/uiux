@@ -45,6 +45,11 @@ export function fixtureOverview(overrides: Partial<AdminOverview> = {}, data: Da
     bookings: [],
     outbox: [],
     threads: [],
+    dashboard: {
+      confirmedOpen: 0, unconfirmed: data.stalls.filter((s) => s.listed).length, closed: 0,
+      cardViews: { total: 0, byDay: [] },
+      freshness: data.stalls.filter((s) => s.listed).map((s) => ({ stallId: s.id, status: 'unconfirmed' as const, at: null })),
+    },
     ...overrides,
   };
 }

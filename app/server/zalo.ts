@@ -43,10 +43,10 @@ export async function stallForSender(db: D1Database, senderId: string): Promise<
 }
 
 /** A reply to a vendor, queued in the outbox addressed to their Zalo sender id. */
-export function sendZaloReply(db: D1Database, recipient: string, text: string, at: Date): D1PreparedStatement {
+export function sendZaloReply(db: D1Database, recipient: string, text: string, at: Date, id: string = crypto.randomUUID()): D1PreparedStatement {
   return db
     .prepare("INSERT INTO outbox (id, channel, recipient, text, created_at) VALUES (?, 'zalo', ?, ?, ?)")
-    .bind(crypto.randomUUID(), recipient, text, at.toISOString());
+    .bind(id, recipient, text, at.toISOString());
 }
 
 /** Handles a vendor's Zalo message like the vendor page does, and logs the reply to the outbox. */

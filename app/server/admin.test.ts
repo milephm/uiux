@@ -338,3 +338,52 @@ test('a stall that has a PIN row with no PIN is not counted as having one', asyn
   const o = await overview(await signInAdmin(env));
   expect(o.stalls.find((s) => s.id === 's03')?.hasPin).toBe(false);
 });
+
+describe('dashboard and asking a vendor', () => {
+  beforeEach(async () => {
+    await env.DB.batch([setDemoNowStmt(env.DB, DEMO_NOW)]);
+  });
+
+  test('the overview carries a dashboard with seven days of card views after posts', async () => {
+    expect((await call(env, 'POST', '/api/card-views', { body: { stallId: 's01' } })).status).toBe(204);
+    expect((await call(env, 'POST', '/api/card-views', { body: { stallId: 's02' } })).status).toBe(204);
+    await env.DB.prepare("INSERT INTO card_views (day, stall_id, count) VALUES ('2026-11-17', 's01', 5), ('2026-11-16', 's01', 9)").run();
+    const o = await overview(await signInAdmin(env));
+    expect(o.dashboard.cardViews).toEqual({ total: 7, byDay: [{ day: '2026-11-17', count: 5 }, { day: '2026-11-23', count: 2 }] });
+    expect(o.dashboard.freshness).toHaveLength(o.stalls.filter((s) => s.listed).length);
+    expect(o.dashboard.unconfirmed).toBe(o.dashboard.freshness.length);
+  });
+  test('a vendor update moves a stall from unconfirmed to confirmed open', async () => {
+    const vendor = await signInVendor(env, 's05');
+    expect((await call(env, 'POST', '/api/vendor/messages', { cookie: vendor, body: { text: '1' } })).status).toBe(200);
+    const o = await overview(await signInAdmin(env));
+    expect(o.dashboard.confirmedOpen).toBe(1);
+    expect(o.dashboard.freshness.find((f) => f.stallId === 's05')?.status).toBe('open');
+  });
+  test('ask queues an outbox message with the default text and returns 201', async () => {
+    const admin = await signInAdmin(env);
+    const res = await call(env, 'POST', '/api/admin/stalls/s05/ask', { cookie: admin, body: {} });
+    expect(res.status).toBe(201);
+    const { id }: { id: string } = await res.json();
+    expect(await env.DB.prepare('SELECT * FROM outbox WHERE id = ?').bind(id).first()).toMatchObject({
+      channel: 'zalo', recipient: 'zalo-sim-s05', created_at: DEMO_NOW,
+      text: 'Hội ẩm thực hỏi: hôm nay quán có mở không ạ? Trả lời 1 (mở), 2 (hết hàng) hoặc 3 (nghỉ).',
+    });
+  });
+  test('ask uses the text it is given, and refuses a text that is not a string', async () => {
+    const admin = await signInAdmin(env);
+    expect((await call(env, 'POST', '/api/admin/stalls/s05/ask', { cookie: admin, body: { text: ' Cô ơi, hôm nay mở không ạ? ' } })).status).toBe(201);
+    expect((await env.DB.prepare('SELECT text FROM outbox ORDER BY rowid DESC LIMIT 1').first<{ text: string }>())?.text).toBe('Cô ơi, hôm nay mở không ạ?');
+    expect((await call(env, 'POST', '/api/admin/stalls/s05/ask', { cookie: admin, body: { text: 5 } })).status).toBe(400);
+  });
+  test('ask for an unknown stall is 404', async () => {
+    const admin = await signInAdmin(env);
+    expect((await call(env, 'POST', '/api/admin/stalls/nope/ask', { cookie: admin, body: {} })).status).toBe(404);
+  });
+  test('ask without an admin session, or with a vendor one, is 401', async () => {
+    expect((await call(env, 'POST', '/api/admin/stalls/s05/ask', { body: {} })).status).toBe(401);
+    const vendor = await signInVendor(env, 's05');
+    expect((await call(env, 'POST', '/api/admin/stalls/s05/ask', { cookie: vendor, body: {} })).status).toBe(401);
+    expect(await count('SELECT COUNT(*) AS n FROM outbox')).toBe(0);
+  });
+});

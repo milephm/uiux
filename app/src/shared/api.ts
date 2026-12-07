@@ -1,3 +1,4 @@
+import type { Dashboard } from '../domain/dashboard';
 import type { TourConfig } from '../domain/tour';
 import type { BookingRequest, Correction, Dish, FoodKind, Stall, StatusUpdate } from '../domain/types';
 
@@ -36,6 +37,8 @@ export interface AdminOverview {
   serverNow: string; demoNow: string | null; stalls: AdminStall[]; dishes: AdminDish[];
   latestUpdates: StatusUpdate[]; corrections: AdminCorrection[]; bookings: BookingRequest[];
   outbox: OutboxMessage[]; threads: ThreadMessage[];
+  dashboard: Dashboard;
 }
+export type { Dashboard, DashboardStall } from '../domain/dashboard';
 /** `fields` comes only with a validation failure (`invalid`): a message per field path. */
 export interface ApiErrorBody { error: { code: string; message: string; fields?: Record<string, string> } }

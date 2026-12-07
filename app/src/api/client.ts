@@ -117,6 +117,9 @@ export const adminLogin = (username: string, password: string): Promise<{ userna
   api<{ username: string }>('POST', '/api/admin/login', { username, password });
 export const adminLogout = (): Promise<unknown> => api<unknown>('POST', '/api/admin/logout', {});
 export const adminOverview = (): Promise<AdminOverview> => api<AdminOverview>('GET', '/api/admin/overview');
+/** Queues a message asking a stall whether it is open today (the Zalo stand-in's outbox). */
+export const askVendor = (stallId: string, text?: string): Promise<{ id: string }> =>
+  api<{ id: string }>('POST', `/api/admin/stalls/${encodeURIComponent(stallId)}/ask`, text === undefined ? {} : { text });
 export const setCorrectionStatus = (id: string, status: 'rejected' | 'pending'): Promise<AdminCorrection> =>
   api<AdminCorrection>('POST', `/api/admin/corrections/${encodeURIComponent(id)}`, { status });
 export const setBookingStatus = (id: string, status: BookingRequest['status']): Promise<BookingRequest> =>
