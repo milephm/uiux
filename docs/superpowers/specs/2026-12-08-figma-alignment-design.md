@@ -61,13 +61,13 @@ Everything marked *derived* needs no stored field.
 - "Cash · ~45k": `cashOnly` exists; the typical price is *derived* (median of the stall's dish prices).
 - "4 min walk": *derived* from `geo` and the visitor's location.
 - "Owner confirmed at 07:40 today" and the "Wrong?" link: *derived* from `latestUpdates`; "Wrong?" posts to the existing `/api/corrections`.
-- "Busy hours today" chart: new optional `Stall.busyProfile: Partial<Record<number, 1 | 2 | 3>>` (hour of day to level: quiet, getting busy, busiest). When absent, levels are *derived* from `busyHours` (busy hour = 3, otherwise 1). `busyHours` stays, so `domain/busy.ts` and the "quieter after" hint keep working; a new function returns the quietest hour for "Quietest 10:00".
+- "Busy hours today" chart: new optional `Stall.busyProfile: Partial<Record<number, 1 | 2 | 3>>` (hour of day to level: quiet, getting busy, busiest). When absent, levels are *derived* from `busyHours` (busy hour = 3, otherwise 1). `busyHours` stays (and stays empty in the demo data, so the "quieter after" hint is dormant until stage 2 derives it from `busyProfile`); a new function returns the quietest hour for "Quietest 10:00".
 - Per-dish "Fits you / Not for you / Ask first": *derived* (`domain/diet.ts`, unchanged).
-- "Ask before filming": `allowOwnerPhotos` and a new optional `Stall.ownerName` (also used by the Vendor greeting, §4.7).
+- "Ask before filming": `allowOwnerPhotos` and a new optional `Stall.ownerName` (also used by the Vendor greeting, §4.7; never seeded, because an existing test keeps owners' names out of the demo data).
 
 ### 4.4 Dish
 
-- Phonetic line (“boon chah chai”): new optional `Dish.phonetic`.
+- Phonetic line (“boon chah chai”): the existing `Dish.sayIt` already is that spelling; no new field.
 - Tiles FISH SAUCE, BROTH, SPICE, CONTAINS: new optional `Dish.facts: { fishSauce?: Bilingual; broth?: Bilingual; spiceNote?: Bilingual }`. Fallbacks: fish sauce from `contains` / `removable`, broth from `contains` (`bone_broth`), spice level from `spice`, CONTAINS from `contains`.
 - "About $1.70": *derived* from a rate kept in the `settings` table (key `usd_rate`, default 26000 VND per USD), delivered in the snapshot.
 - "Hear the name": the `sayIt` field and `/api/say` exist; no data change.
@@ -75,7 +75,7 @@ Everything marked *derived* needs no stored field.
 
 ### 4.5 Order and order card (local state only, no server)
 
-- Order store (`src/state/stores.ts`) gains `notes` (a set of `'less_spicy' | 'no_herbs' | 'take_away'`), `tip` (integer VND, default 0), and the three-step progress is a screen concern. Notes and tip are persisted with the order and cleared with it.
+- Order store (`src/state/stores.ts`) gains `notes` (a set of `'less_spicy' | 'no_herbs' | 'take_away'`), `tip` (thousands of đồng like prices, one of 0, 5, 10, 20; default 0), and the three-step progress is a screen concern. Notes and tip are persisted with the order and cleared with it.
 - `domain/orderCard.ts` renders the notes in Vietnamese on the card ("Ít cay ạ", "Không rau thơm", "Mang đi").
 - Card answer: the card screen keeps the vendor's answer (`'yes' | 'sold_out'`) in memory only. It is shown to the visitor in English. Nothing is sent.
 
@@ -83,12 +83,12 @@ Everything marked *derived* needs no stored field.
 
 Figma shows one named tour, not a free booking form. Stored in `settings` under key `tour` as JSON:
 
-`{ title: Bilingual, guide: { name, term }, startTime: '06:30', hours: 3, minGroup: 2, maxGroup: 8, price: 900000, stops: [{ stallId, note: Bilingual }], weekdays: [0, 2, 4, 6], horizonDays: 21 }`
+`{ title: Bilingual, guide: { name, term }, startTime: '06:30', hours: 3, minGroup: 2, maxGroup: 8, price: 900, stops: [{ stallId, note: Bilingual }], weekdays: [0, 2, 4, 6], horizonDays: 21 }`
 
 - Date chips (Sat 13, Sun 14, Tue 16, Thu 18) are *derived*: the next four dates whose weekday is in `weekdays`, at least two days ahead.
 - `BookingRequest.slot` widens from `'08:30' | '09:30'` to any `HH:MM` string equal to `startTime`; `groupSize` validation changes from 1–12 to `minGroup`–`maxGroup`. The `bookings` table needs no migration (`slot` and `group_size` are plain columns).
 - `docs/requirements/` FR-19 and the "Tour request validation" section are updated to match.
-- The seed writes the Figma tour: "Eat the Old Quarter at dawn", Ms. Hoa, stops Bún Bò Lan Chi, Bánh Mì Hai Trứng, Gỏi cuốn Hàng Bè, Chè Bà Thìn (stall ids resolved from the seed).
+- The seed writes the Figma tour: "Eat the Old Quarter at dawn", Ms. Hoa, stops at four Old Quarter places open by the time the tour reaches them (d06, d03, d08, d07).
 - Contact details: see open point 2 in §7.
 
 ### 4.7 Vendor
@@ -152,3 +152,14 @@ Each of these is my call, not something the product owner agreed to. Overrule an
 ## 9. What is left to the builder
 
 Exact SQL types, endpoint paths beyond those named, the shape of `Snapshot` additions, how the seed is split into files, test fixtures, and the wording of Vietnamese notes on the card.
+
+## 10. Corrections made while building
+
+Reading the code changed these points of the design above (they are also in the plan's Global Constraints):
+
+- No `Dish.phonetic`: `sayIt` is the phonetic spelling.
+- Money is in thousands of đồng, as prices are: tip choices 0, 5, 10, 20; tour price 900.
+- `Stall.ownerName` is never seeded; `Dish.facts` is not seeded either, because the fallbacks cover the demo dishes.
+- "Sửa giá, món" on the vendor screen needs no data work: a vendor message already files a `regular` correction (`server/vendorMessage.ts`).
+- `Snapshot.tour` and `Snapshot.usdRate` are optional in the type, because a snapshot cached before this work lacks them; readers default them.
+- The card-view endpoint answers 204; the order card's note line and the notes themselves live in `domain/orderCard.ts`.

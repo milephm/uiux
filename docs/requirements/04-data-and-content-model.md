@@ -22,12 +22,16 @@ interface Stall {
   ownerTerm: OwnerTerm;       // how a customer addresses the owner
   kind: Bilingual;            // 'Beef noodle soup' / 'Phở bò'
   art: 'bowl' | 'baguette' | 'glass' | 'plate'; // which flat illustration its dishes get
-  foodKind?: 'noodles' | 'banh_mi' | 'rice' | 'snacks' | 'drinks_sweets'; // what it mostly sells, for the "Kind of food" filter; a stall saved without one is given the nearest kind to its drawing
+  foodKind?: 'noodles' | 'banh_mi' | 'rice' | 'snacks' | 'drinks_sweets' | 'rolls' | 'porridge'; // what it mostly sells, for the "Kind of food" filter; a stall saved without one is given the nearest kind to its drawing
   landmark: Bilingual;
   pos: { x: number; y: number };      // 0–100, position on the district map
   geo: { lat: number; lng: number };
   pattern: { opens: string; usuallyEndsBy: string; untilSoldOut: boolean }; // 'HH:mm'
   busyHours: number[];        // hours of the day, e.g. [6, 7] means 06:00–08:00
+  busyProfile?: Partial<Record<number, 1 | 2 | 3>>; // usual busy level per hour (1 quiet, 2 getting busy, 3 busiest); the chart is drawn from `busyHours` when absent
+  area?: 'old_quarter' | 'bach_khoa' | 'other'; // for the line under the Home greeting
+  foundedYear?: number;       // only where a source states it
+  ownerName?: string;         // set in the back office only; never part of the demo data
   cashOnly: boolean;
   extras: Bilingual[];        // known extra charges
   allowOwnerPhotos: boolean;
@@ -55,6 +59,7 @@ interface Dish {
   vendorConfirmedOn?: string;
   associationVerifiedOn?: string;
   howToEat: Bilingual[];
+  facts?: { fishSauce?: Bilingual; broth?: Bilingual; spiceNote?: Bilingual }; // the Dish page tiles; each falls back on the fields above
 }
 
 interface Profile {
@@ -234,7 +239,7 @@ Diet questions (V7) — up to two, asked one after the other on the same screen.
 
 A dish whose fit is `not_for_you` (rule 1 of §5) is never asked about: V7 says "This dish contains {list}, which you avoid." / "Món này có thứ bạn kiêng: {list}." and offers "Find another dish". A confirmed dish with no hit in `mayContain` or `removable` has nothing to ask. Answer feedback (English): `The vendor says: yes, it does` / `…no, it does not` (contains) and `…yes, it can be left out` / `…no, it cannot be left out` (can omit). The "safe" outcome offers "Add to order"; the "not safe" outcome offers "Find another dish". Once there is an outcome the vendor answer buttons are disabled until "Ask again". Between the two questions the previous answer is cleared and the screen shows only "Question 2 of 2".
 
-Tour request validation:
+Tour request validation. A request is valid when it passes **either** the original rules below **or** the rules of the configured tour (`tour` setting): the date is an allowed weekday from 2 days ahead up to `horizonDays` ahead (Vietnam date), the slot equals the tour's start time, and the group is `minGroup`–`maxGroup` people; name and contact follow the same rules. The original rules go when the original form is removed.
 
 | Field | Rule | Error (en) |
 |---|---|---|
