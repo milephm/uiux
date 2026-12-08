@@ -1,5 +1,5 @@
 import { Hono, type Context } from 'hono';
-import { validateBooking, type BookingInput } from '../../src/domain/booking';
+import { DIET_NOTE_MAX, validateBooking, type BookingInput } from '../../src/domain/booking';
 import { vnDate } from '../../src/domain/time';
 import { validateTourBooking } from '../../src/domain/tour';
 import type { BookingRequest } from '../../src/domain/types';
@@ -25,7 +25,6 @@ const CARD_VIEWS_PER_HOUR = 300;
 const MAX_REPORT = 280;
 const MAX_NAME = 200;
 const MAX_CONTACT = 200;
-const MAX_DIET = 1000;
 const CATEGORIES: readonly string[] = ['price', 'hours', 'ingredients', 'other'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -106,7 +105,7 @@ publicRoutes.post('/bookings', async (c) => {
   const body = await readBody(c, BAD_BODY);
   const { date, slot, groupSize, contactName, contact, dietNote } = body;
   if (!isStr(date) || !isStr(slot) || typeof groupSize !== 'number' || !isStr(contactName) || !isStr(contact) || !isStr(dietNote)
-    || contactName.length > MAX_NAME || contact.length > MAX_CONTACT || dietNote.length > MAX_DIET) {
+    || contactName.length > MAX_NAME || contact.length > MAX_CONTACT || dietNote.length > DIET_NOTE_MAX) {
     fail(400, 'invalid', 'The tour request is not in the expected form.');
   }
   const db = c.env.DB;

@@ -238,3 +238,20 @@ test('the allergy leads the diet note, so a long list of foods to avoid never pu
   await user.click(screen.getByRole('button', { name: /^Send request/ }));
   expect((lastBody('POST /api/bookings') as { dietNote: string }).dietNote.startsWith('Allergic to: peanuts.')).toBe(true);
 });
+
+describe('the tour request form guards', () => {
+  test('a saved date that is no longer offered falls back to the first day, which is shown as chosen', () => {
+    useTourDraft.getState().patch({ date: '2020-01-01' });
+    renderApp('/tour');
+    const chips = within(screen.getByRole('radiogroup', { name: 'Request a date' })).getAllByRole('radio');
+    expect(chips.filter((c) => c.getAttribute('aria-checked') === 'true')).toHaveLength(1);
+    expect(chips[0]).toHaveAttribute('aria-checked', 'true');
+  });
+  test('the food note stops where the server would refuse it, counting the profile note that goes with it', () => {
+    useProfile.getState().setProfile({ preset: 'vegetarian', avoid: ['meat'], allergies: ['peanut'] });
+    renderApp('/tour');
+    const max = Number(screen.getByLabelText(/^Anything about food/).getAttribute('maxlength'));
+    expect(max).toBeGreaterThan(900);
+    expect(max).toBeLessThan(1000 - 'Allergic to: peanuts. Vegetarian. Avoids: meat.'.length + 1);
+  });
+});

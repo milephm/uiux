@@ -127,3 +127,12 @@ describe('review fixes on the stall page', () => {
     expect(document.querySelector('ol[data-level-list]')?.getAttribute('aria-hidden')).toBe('true');
   });
 });
+
+describe('who confirmed the status', () => {
+  test('a status the association set says so, not "Owner confirmed"', () => {
+    seedCatalog({ demoNow: AT_8, data: DEMO_DATA, updates: [{ ...statusUpdate('d01', 'open', '2026-11-23T00:55:00Z'), source: 'association' }] });
+    renderApp('/stall/d01');
+    expect(screen.getByText('Association confirmed at 07:55 today')).toBeInTheDocument();
+    expect(screen.queryByText(/^Owner confirmed/)).toBeNull();
+  });
+});

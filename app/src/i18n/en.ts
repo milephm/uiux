@@ -263,6 +263,7 @@ export const en = {
   'stall.status.open': 'Open now · until {t}',
   'stall.status.openSoldOut': 'Open now · until sold out',
   'stall.status.confirmed': 'Owner confirmed at {t} today',
+  'stall.status.confirmedByAssociation': 'Association confirmed at {t} today',
   'stall.wrong': 'Wrong?',
   'busy.title': 'Busy hours today',
   'busy.quietest': 'Quietest {t}',

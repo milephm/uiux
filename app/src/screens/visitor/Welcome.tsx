@@ -2,7 +2,8 @@ import { ArrowRight, UtensilsCrossed } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useT } from '../../i18n';
 import type { Lang } from '../../i18n';
-import { useDish, useStalls } from '../../state/catalog';
+import { useDish } from '../../state/catalog';
+import { useListedStalls } from '../../state/useFilters';
 import { useSettings } from '../../state/stores';
 
 const HERO = '/photos/d04-bun-cha-large.webp';
@@ -17,7 +18,7 @@ export default function Welcome() {
   const lang = useSettings((s) => s.lang);
   const setLang = useSettings((s) => s.setLang);
   const setOnboarded = useSettings((s) => s.setOnboarded);
-  const stalls = useStalls();
+  const stalls = useListedStalls();
   const dish = useDish(HERO_DISH);
 
   const skip = () => {

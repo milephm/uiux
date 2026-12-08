@@ -161,7 +161,8 @@ export default function VendorPage() {
   }
 
   const now = new Date(me.demoNow ?? me.serverNow);
-  const line = statusLine('vi', displayStatus(me.stall, latest ?? undefined, now));
+  const shown = displayStatus(me.stall, latest ?? undefined, now);
+  const line = statusLine('vi', shown);
   const cannotSend = !online || busy;
   return (
     <main className={SHELL} lang="vi">
@@ -175,7 +176,7 @@ export default function VendorPage() {
           </div>
           <Button variant="secondary" size="sm" disabled={busy} onClick={() => { void signOut(); }}>Thoát</Button>
         </div>
-        <p className="rounded-full bg-card px-4 py-2.5 text-base leading-tight font-extrabold text-ok">
+        <p className={`rounded-full bg-card px-4 py-2.5 text-base leading-tight font-extrabold ${shown.state === 'open' ? 'text-ok' : 'text-foreground'}`}>
           <span aria-hidden="true">● </span><span className="text-foreground">Khách đang thấy:</span> {line}
         </p>
       </header>

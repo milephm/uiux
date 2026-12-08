@@ -6,7 +6,7 @@ import { platePhoto } from '../../domain/catalog';
 import { SUBSTANCES, inOrder } from '../../domain/substances';
 import { tourDates, validateTourBooking } from '../../domain/tour';
 import type { TourConfig } from '../../domain/tour';
-import type { BookingField } from '../../domain/booking';
+import { DIET_NOTE_MAX, type BookingField } from '../../domain/booking';
 import type { Lang, Profile, Stall } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
@@ -73,7 +73,9 @@ export default function TourPage() {
   const dates = tourDates(tour, now);
   const { date, groupSize, contactName, contact, dietNote } = useTourDraft((s) => s.draft);
   const patch = useTourDraft((s) => s.patch);
-  const chosen = date !== '' ? date : (dates[0] ?? '');
+  // A saved date that is no longer offered falls back to the first day, so a chip is always chosen.
+  const chosen = dates.includes(date) ? date : (dates[0] ?? '');
+  const profileText = profileNote(profile);
   const people = Math.min(tour.maxGroup, Math.max(tour.minGroup, groupSize));
   const [errors, setErrors] = useState<Partial<Record<BookingField, string>>>({});
 
@@ -91,7 +93,7 @@ export default function TourPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const diet = [profileNote(profile), dietNote.trim()].filter(Boolean).join(' ');
+    const diet = [profileText, dietNote.trim()].filter(Boolean).join(' ');
     const found = validateTourBooking({ date: chosen, slot: tour.startTime, groupSize: people, contactName, contact, dietNote: diet }, now, tour);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
@@ -224,7 +226,7 @@ export default function TourPage() {
           </div>
           <div className="flex flex-col gap-1.5 text-sm font-semibold">
             <label htmlFor="tour-diet">{tr('tour.diet')}</label>
-            <textarea id="tour-diet" className="outline-sun w-full rounded-[1rem] border-2 border-border bg-band p-3 text-base font-normal text-foreground" rows={2} value={dietNote}
+            <textarea id="tour-diet" className="outline-sun w-full rounded-[1rem] border-2 border-border bg-band p-3 text-base font-normal text-foreground" rows={2} maxLength={Math.max(0, DIET_NOTE_MAX - profileText.length - 1)} value={dietNote}
               onChange={(e) => patch({ dietNote: e.target.value })} />
           </div>
 

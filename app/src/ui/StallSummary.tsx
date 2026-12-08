@@ -30,7 +30,7 @@ export function StallSummary({ stall, walk, onWrong }: { stall: Stall; walk?: { 
         <div className="min-w-0 flex-1">
           <p className="text-base leading-5 font-extrabold">{title}</p>
           {d.confirmed && d.updatedAt !== undefined && open && (
-            <p className="text-[0.8125rem] leading-5 font-semibold">{tr('stall.status.confirmed', { t: d.updatedAt })}</p>
+            <p className="text-[0.8125rem] leading-5 font-semibold">{tr(latest?.source === 'association' ? 'stall.status.confirmedByAssociation' : 'stall.status.confirmed', { t: d.updatedAt })}</p>
           )}
         </div>
         <button type="button" onClick={onWrong}

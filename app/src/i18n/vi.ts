@@ -264,6 +264,7 @@ export const vi: Record<keyof typeof en, string> = {
   'stall.status.open': 'Đang mở · đến {t}',
   'stall.status.openSoldOut': 'Đang mở · đến khi hết hàng',
   'stall.status.confirmed': 'Chủ quán xác nhận lúc {t} hôm nay',
+  'stall.status.confirmedByAssociation': 'Hội phường xác nhận lúc {t} hôm nay',
   'stall.wrong': 'Sai?',
   'busy.title': 'Giờ đông hôm nay',
   'busy.quietest': 'Vắng nhất {t}',

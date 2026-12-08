@@ -199,3 +199,19 @@ describe('the vendor page (Figma: Vendor)', () => {
     expect(screen.queryByLabelText('So\u1ea1n tin nh\u1eafn')).toBeNull();
   });
 });
+
+describe('the status pill', () => {
+  const pill = () => screen.getByText('Khách đang thấy:').parentElement as HTMLElement;
+  test('is green only while the stall is open', async () => {
+    mockApi('GET /api/vendor/me', 200, { ...me(), latest: { stallId: 's05', status: 'open', at: NOW, source: 'vendor' } });
+    renderApp('/vendor');
+    await screen.findByText('Khách đang thấy:');
+    expect(pill().className).toContain('text-ok');
+  });
+  test('is not green when the stall is sold out or closed', async () => {
+    mockApi('GET /api/vendor/me', 200, { ...me(), latest: { stallId: 's05', status: 'sold_out', at: NOW, source: 'vendor' } });
+    renderApp('/vendor');
+    await screen.findByText('Khách đang thấy:');
+    expect(pill().className).not.toContain('text-ok');
+  });
+});

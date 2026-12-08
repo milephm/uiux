@@ -274,3 +274,13 @@ describe('the profile step (Figma: Profile)', () => {
     expect(screen.getByRole('heading', { name: 'Eat street food like you live here.' })).toBeInTheDocument();
   });
 });
+
+describe('the intro count', () => {
+  test('leaves out a stall that is not listed', () => {
+    seedCatalog({ data: DEMO });
+    // A snapshot that still carries an unlisted stall (a cached one, say).
+    useCatalog.setState((c) => ({ snapshot: c.snapshot && { ...c.snapshot, stalls: c.snapshot.stalls.map((s, i) => (i === 0 ? { ...s, listed: false } : s)) } }));
+    renderApp('/welcome');
+    expect(screen.getByText('Hà Nội · 26 family stalls')).toBeInTheDocument();
+  });
+});

@@ -4,6 +4,9 @@ import { vnDate } from './time';
 export type BookingInput = Pick<BookingRequest, 'date' | 'slot' | 'groupSize' | 'contactName' | 'contact' | 'dietNote'>;
 export type BookingField = 'date' | 'slot' | 'groupSize' | 'contactName' | 'contact';
 
+/** The longest food note a request may carry, as the server checks it. */
+export const DIET_NOTE_MAX = 1000;
+
 const DAY_MS = 86_400_000;
 
 /** Whole days since 1970-01-01 for a real `YYYY-MM-DD` date, otherwise undefined. */
