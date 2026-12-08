@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import Welcome from './screens/visitor/Welcome';
+import ProfileStep from './screens/visitor/ProfileStep';
 import Home from './screens/visitor/Home';
 import Explore from './screens/visitor/Explore';
 import SettingsPage from './screens/visitor/SettingsPage';
@@ -16,6 +17,7 @@ import VendorPage from './screens/vendor/VendorPage';
 import { AdminGuard } from './screens/admin/AdminGuard';
 import AdminLogin from './screens/admin/AdminLogin';
 import AdminStalls from './screens/admin/AdminStalls';
+import AdminOverview from './screens/admin/AdminOverview';
 import AdminCorrections from './screens/admin/AdminCorrections';
 import AdminBookings from './screens/admin/AdminBookings';
 import AdminStallEdit from './screens/admin/AdminStallEdit';
@@ -34,6 +36,7 @@ export interface AppRoute {
 // Every path of doc 03 §1 (V13 is a sheet, not a route).
 const screens: Record<string, ReactElement> = {
   '/welcome': <Welcome />,
+  '/welcome/profile': <ProfileStep />,
   '/': <Home />,
   '/explore': <Explore />,
   '/settings': <SettingsPage />,
@@ -50,7 +53,8 @@ const screens: Record<string, ReactElement> = {
   '/vendor/register': <VendorRegister />,
   '/admin/login': <AdminLogin />,
   // Every other back-office page needs an admin session.
-  '/admin': <AdminGuard><AdminStalls /></AdminGuard>,
+  '/admin': <AdminGuard><AdminOverview /></AdminGuard>,
+  '/admin/stalls': <AdminGuard><AdminStalls /></AdminGuard>,
   '/admin/corrections': <AdminGuard><AdminCorrections /></AdminGuard>,
   '/admin/bookings': <AdminGuard><AdminBookings /></AdminGuard>,
   '/admin/registrations': <AdminGuard><AdminRegistrations /></AdminGuard>,
@@ -82,7 +86,7 @@ export function bottomBarFor(rawPath: string, onboarded: boolean, cameFrom = '/e
   const pathname = normalizePath(rawPath);
   const inArea = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
   if (inArea('/order/card') || inArea('/diet-card') || inArea('/dish') || inArea('/vendor') || inArea('/admin')) return null;
-  if (pathname === '/welcome') return onboarded ? { active: null } : null;
+  if (pathname === '/welcome' || pathname === '/welcome/profile') return onboarded ? { active: null } : null;
   if (TAB_PATHS.includes(pathname)) return { active: pathname };
   if (inArea('/stall')) return { active: cameFrom };
   if (inArea('/tour/requests')) return { active: '/tour' };

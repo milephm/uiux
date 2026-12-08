@@ -21,8 +21,8 @@ test('S3: build an order and show it to the vendor', async () => {
   renderApp('/order');
   await userEvent.click(screen.getByRole('button', { name: 'Increase Bún chả' }));
   await userEvent.click(screen.getByRole('button', { name: 'no spring onion' }));
-  expect(screen.getByText('70–80k')).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('link', { name: 'Show to vendor' }));
+  expect(screen.getAllByText('70–80k')).toHaveLength(2); // the dishes line and the total
+  await userEvent.click(screen.getByRole('link', { name: 'Show card to the vendor' }));
   expect(screen.getByText('Cô ơi, cho cháu:')).toBeInTheDocument();
   expect(screen.getByText('2 × Bún chả')).toBeInTheDocument();
   expect(screen.getByText('(không hành)')).toBeInTheDocument();
@@ -38,14 +38,14 @@ test('flip turns the vendor area only', async () => {
   renderApp('/order/card');
   const area = screen.getByTestId('vendor-area');
   expect(area).not.toHaveClass('flipped');
-  await userEvent.click(screen.getByRole('button', { name: 'Flip 180°' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Flip' }));
   expect(area).toHaveClass('flipped');
 });
 
 test.each(['/order', '/order/card'])('empty order on %s', (path) => {
   renderApp(path);
   expect(screen.getByText('Your order is empty')).toBeInTheDocument();
-  expect(screen.queryByRole('link', { name: 'Show to vendor' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Show card to the vendor' })).toBeNull();
 });
 
 test('diet question card and its two outcomes', async () => {
@@ -96,7 +96,7 @@ test('the nav count is singular for one item and plural for more', async () => {
 test('links styled as buttons use the shared classes and never vis-link', () => {
   useOrder.getState().add(dishById('bun-cha')!);
   const { unmount } = renderApp('/order');
-  const show = screen.getByRole('link', { name: 'Show to vendor' });
+  const show = screen.getByRole('link', { name: 'Show card to the vendor' });
   expect(show).toHaveAttribute('data-variant', 'primary');
   expect(show).not.toHaveClass('vis-link');
   unmount();
@@ -109,7 +109,7 @@ test('links styled as buttons use the shared classes and never vis-link', () => 
 test.each(['/order/card', '/diet-card/che-bon-mua'])('close on %s goes back to the order or dish', async (path) => {
   useOrder.getState().add(dishById('bun-cha')!);
   renderApp(path);
-  await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+  await userEvent.click(screen.getByRole('button', { name: path === '/order/card' ? 'Done' : 'Close' }));
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(path === '/order/card' ? 'Your order' : 'Chè bốn mùa');
 });
 
@@ -231,7 +231,7 @@ test('V6: Có says the vendor has it, in plain words', async () => {
   useOrder.getState().add(dishById('bun-cha')!);
   renderApp('/order/card');
   await userEvent.click(screen.getByRole('button', { name: 'Có' }));
-  expect(screen.getByText('The vendor says: yes, we have it')).toBeInTheDocument();
+  expect(screen.getByText('The vendor says: yes, we can make it')).toBeInTheDocument();
 });
 
 describe('V7 state', () => {
@@ -363,10 +363,10 @@ describe('Order page (redesign)', () => {
     expect(line.querySelector('[data-art]')).not.toBeNull();
   });
 
-  test('"Show to vendor" is pinned in a bar of its own at the bottom, above the navigation', () => {
+  test('"Show card to the vendor" is pinned in a bar of its own at the bottom, above the navigation', () => {
     useOrder.getState().add(dishById('bun-cha')!);
     renderApp('/order');
-    const show = screen.getByRole('link', { name: 'Show to vendor' });
+    const show = screen.getByRole('link', { name: 'Show card to the vendor' });
     expect(show.closest('[data-pinned-bottom]')).not.toBeNull();
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
   });
@@ -374,7 +374,7 @@ describe('Order page (redesign)', () => {
   test('an empty order offers one way on and nothing to show the vendor', () => {
     renderApp('/order');
     expect(screen.getByText('Your order is empty')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Show to vendor' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Show card to the vendor' })).toBeNull();
     expect(within(screen.getByRole('main')).getAllByRole('link').map((a) => a.textContent)).toEqual(['Browse dishes']);
   });
 });
@@ -429,7 +429,7 @@ describe('after the vendor answers the order card', () => {
   test('"Có": the page says what to do next and offers to finish', async () => {
     renderApp('/order/card');
     await userEvent.click(screen.getByRole('button', { name: 'Có' }));
-    expect(screen.getByText('The vendor says: yes, we have it')).toBeInTheDocument();
+    expect(screen.getByText('The vendor says: yes, we can make it')).toBeInTheDocument();
     expect(screen.getByText('Take a seat. You pay the vendor when you have eaten.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Done · clear my order' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'How to eat at a stall' })).toBeInTheDocument();
@@ -440,7 +440,7 @@ describe('after the vendor answers the order card', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Có' }));
     await userEvent.click(screen.getByRole('button', { name: 'Done · clear my order' }));
     expect(useOrder.getState().lines).toEqual([]);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Hà Nội, Vietnam' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hà Nội' })).toBeInTheDocument();
   });
 
   test('"Hết món" still leads to another dish, and offers no "Done"', async () => {

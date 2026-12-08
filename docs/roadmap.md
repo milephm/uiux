@@ -1,6 +1,6 @@
 # StreetBite — Roadmap: prototype to MVP
 
-Version 0.4 · 2026-11-28. Version 0.2 (22 Nov 2026) planned phases 3–5 after the usability test; the course presentation brought the MVP forward. Version 0.3 (24 Nov 2026) recorded what the MVP does and what is still left; this version brings it in line with the code as of 24 Nov 2026 (27 places, filters, routes from the visitor's location) and treats the stalls' opt-in and photo permissions as given, since this is a course project. The MVP was merged into `main` and moved to `https://streetbite.pages.dev` on 24 Nov 2026.
+Version 0.5 · 2026-12-08: the app's ten screens were brought to the Figma design "StreetBite – Thiết kế mới" in two stages (plans `superpowers/plans/2026-12-08-figma-alignment-data.md` and `…-screens.md`): the data first (busy hours, areas, a configured tour, a dollar rate, order notes and tip, an anonymous count of order-card views, an admin dashboard), then the screens. Version 0.4 · 2026-11-28. Version 0.2 (22 Nov 2026) planned phases 3–5 after the usability test; the course presentation brought the MVP forward. Version 0.3 (24 Nov 2026) recorded what the MVP does and what is still left; this version brings it in line with the code as of 24 Nov 2026 (27 places, filters, routes from the visitor's location) and treats the stalls' opt-in and photo permissions as given, since this is a course project. The MVP was merged into `main` and moved to `https://streetbite.pages.dev` on 24 Nov 2026.
 
 | Phase | Outcome | Plan |
 |---|---|---|

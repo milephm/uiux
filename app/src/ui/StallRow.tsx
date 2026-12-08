@@ -13,14 +13,18 @@ import { cn } from '@/lib/utils';
 /**
  * A stall in a list: photo, name, kind and price range, one status line, then its number and where it is.
  * `distanceM` is shown only when the caller knows the visitor's location. `dimmed`: for stalls that are not open now.
+ * `variant="home"` is the Home layout: the kind under the name, no price and no street address (prices are on the stall page and in the price filter).
  */
-export function StallRow({ stall, distanceM, dimmed = false }: { stall: Stall; distanceM?: number; dimmed?: boolean }) {
+export function StallRow({ stall, distanceM, dimmed = false, variant = 'list' }: {
+  stall: Stall; distanceM?: number; dimmed?: boolean; variant?: 'list' | 'home';
+}) {
   const tr = useT();
   const lang = useSettings((s) => s.lang);
   const dishes = useDishesOfStall(stall.id);
   const range = stallPriceRange(dishes);
   const kind = stall.kind[lang];
   const where = stall.landmark[lang];
+  const home = variant === 'home';
   return (
     <Link to={`/stall/${stall.id}`} className="flex items-center gap-3.5 border-b border-border py-3 text-foreground no-underline sun:border-b-2">
       <Photo photo={platePhoto(stall, dishes)} alt={stall.name} size="thumb" fallback={<DishArt art={stall.art} />}
@@ -28,14 +32,18 @@ export function StallRow({ stall, distanceM, dimmed = false }: { stall: Stall; d
       <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
         <span className="text-base leading-5 font-extrabold" lang="vi">{stall.name}</span>
         <span className="text-[0.8125rem] leading-5 text-muted-foreground">
-          {range ? tr('stall.kindPrice', { kind, price: formatPrice(range) }) : kind}
+          {home || !range ? kind : tr('stall.kindPrice', { kind, price: formatPrice(range) })}
         </span>
         <StatusLine stall={stall} />
-        <span className="text-[0.8125rem] leading-5 text-muted-foreground">
-          {distanceM === undefined
-            ? tr('stall.place', { n: stall.number, where })
-            : tr('stall.placeFar', { n: stall.number, where, distance: formatDistanceIn(lang, distanceM) })}
-        </span>
+        {home ? (
+          distanceM !== undefined && <span className="text-[0.8125rem] leading-5 text-muted-foreground">{formatDistanceIn(lang, distanceM)}</span>
+        ) : (
+          <span className="text-[0.8125rem] leading-5 text-muted-foreground">
+            {distanceM === undefined
+              ? tr('stall.place', { n: stall.number, where })
+              : tr('stall.placeFar', { n: stall.number, where, distance: formatDistanceIn(lang, distanceM) })}
+          </span>
+        )}
       </span>
     </Link>
   );

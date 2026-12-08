@@ -7,6 +7,13 @@ export function formatPrice(price: { min: number; max: number }): string {
   return price.min === price.max ? `${price.min}k` : `${price.min}–${price.max}k`;
 }
 
+/** 'YYYY-MM-DD' to "02 Dec" (en) or "02/12" (vi): the day and month only. */
+export function formatDayMonth(lang: Lang, ymd: string): string {
+  const [, m, d] = ymd.split('-').map(Number);
+  const dd = String(d).padStart(2, '0');
+  return lang === 'vi' ? `${dd}/${String(m).padStart(2, '0')}` : `${dd} ${MONTHS[(m ?? 1) - 1]}`;
+}
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** 'YYYY-MM-DD' to "12 Nov 2026" (en) or "12/11/2026" (vi). No time zone involved. */

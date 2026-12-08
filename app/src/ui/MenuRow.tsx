@@ -32,7 +32,7 @@ export function MenuRow({ dish }: { dish: Dish }) {
           <span className="line-clamp-2 text-[0.8125rem] leading-5 text-muted-foreground">{dish.desc[lang]}</span>
           <span className="mt-0.5 flex flex-wrap items-center gap-2">
             <span className="font-extrabold">{formatPrice(dish.price)}</span>
-            <FitBadge dish={dish} />
+            <FitBadge dish={dish} showReason />
           </span>
         </span>
       </Link>

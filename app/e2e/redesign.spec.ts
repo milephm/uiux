@@ -48,7 +48,7 @@ async function visitorSetup(page: Page) {
 
 const VISITOR_PATHS = [
   '/', '/explore', '/stall/s01', '/stall/s03', '/dish/pho-bo', '/dish/banh-mi-chay', '/dish/com-chay', '/order', '/order/card',
-  '/diet-card/banh-mi-chay', '/tour', '/saved', '/settings', '/welcome',
+  '/diet-card/banh-mi-chay', '/tour', '/saved', '/settings', '/welcome', '/welcome/profile',
 ];
 
 /** The guide is a sheet over Home: open it there and check the page with the dialog on top. */
@@ -130,9 +130,9 @@ test.describe('accessibility in every mode', () => {
     await expectNoViolations(page, 'dark /admin/login');
     await signInAdmin(page);
     for (const [path, heading] of [
-      ['/admin', 'Quán'], ['/admin/corrections', 'Góp ý sửa thông tin'], ['/admin/bookings', 'Yêu cầu đặt tour'], ['/admin/registrations', 'Đăng ký quán'],
+      ['/admin', /^(Sáng|Trưa|Chiều|Tối) nay, \d+ quán$/], ['/admin/stalls', 'Quán'], ['/admin/corrections', 'Góp ý sửa thông tin'], ['/admin/bookings', 'Yêu cầu đặt tour'], ['/admin/registrations', 'Đăng ký quán'],
       ['/admin/stalls/s01', 'Quán 1 – Phở Cô Hồng'], ['/admin/dishes/pho-bo', 'Phở bò – Phở Cô Hồng'],
-      ['/admin/zalo', 'Zalo (giả lập)'], ['/admin/tools', 'Công cụ trình diễn'],
+      ['/admin/zalo', 'Zalo (giả lập)'], ['/admin/tools', 'Cài đặt'],
     ] as const) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
@@ -146,9 +146,12 @@ test.describe('the back office at two widths', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await signInAdmin(page);
     await expect(page.getByTestId('admin-sidebar')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Độ mới thông tin' })).toBeVisible();
+    await expectNoViolations(page, 'wide /admin overview');
+    await page.goto('/admin/stalls');
     await expect(page.getByRole('table')).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Khách đang thấy' })).toBeVisible();
-    await expectNoViolations(page, 'wide /admin');
+    await expectNoViolations(page, 'wide /admin/stalls');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
@@ -156,7 +159,7 @@ test.describe('the back office at two widths', () => {
   test('at 390 × 844 no back-office page scrolls sideways', async ({ page }) => {
     await signInAdmin(page);
     await expect(page.getByTestId('admin-sidebar')).toHaveCount(0);
-    for (const path of ['/admin', '/admin/corrections', '/admin/bookings', '/admin/stalls/s01', '/admin/dishes/pho-bo', '/admin/zalo', '/admin/tools']) {
+    for (const path of ['/admin', '/admin/stalls', '/admin/corrections', '/admin/bookings', '/admin/stalls/s01', '/admin/dishes/pho-bo', '/admin/zalo', '/admin/tools']) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -190,6 +193,8 @@ test.describe('the largest text size', () => {
             if (!ownText || el.clientWidth === 0) continue;
             // A horizontally scrolling strip (the dish tiles) is meant to run past the edge.
             if (el.closest('.overflow-x-auto') !== null && el.closest('a') === null) continue;
+            // Text kept for screen readers only (a one-pixel box) is clipped by design.
+            if (el.closest('.sr-only') !== null) continue;
             if (el.scrollWidth > el.clientWidth + 1) clipped.push(`${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 40)}"`);
           }
           return { clipped, overflow: document.documentElement.scrollWidth - window.innerWidth };

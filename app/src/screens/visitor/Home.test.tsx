@@ -1,6 +1,7 @@
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { DEMO as DEMO_DATA } from '../../demo/places';
 import { PRESETS } from '../../domain/substances';
 import { FIXTURES } from '../../fixtures';
 import { fixtureDish as dishById } from '../../fixtures/lookup';
@@ -51,7 +52,7 @@ const rowsOf = (name: string | RegExp) =>
 test('S1: two taps narrow Home to open dishes that fit', async () => {
   controlledPage();
   renderApp('/');
-  expect(screen.getByText('8 stalls · saved offline')).toBeInTheDocument();
+  expect(screen.queryByText('8 stalls · saved offline')).toBeNull();
   act(() => { useFilters.getState().toggle('fitsMe'); });
   act(() => { useFilters.getState().toggle('openNow'); });
   // Of the three that fit and are open (fits first, then ask first), the first with a wide photo is the hero.
@@ -93,8 +94,8 @@ test('with no wide photo there is no hero, and the header still has the place, t
   seedCatalog({ demoNow: DEMO, data });
   renderApp('/');
   expect(screen.queryByTestId('hero-dish')).toBeNull();
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hà Nội, Vietnam');
-  expect(screen.getByRole('link', { name: 'Vegetarian' })).toHaveAttribute('href', '/welcome');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hà Nội');
+  expect(screen.getByRole('link', { name: 'Vegetarian' })).toHaveAttribute('href', '/welcome/profile');
   expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
   expect(goodNow().more).toHaveLength(12);
 });
@@ -131,9 +132,9 @@ test('"Fits my diet" is absent without a profile', () => {
 
 test('header shows the place, not a greeting sentence, with the profile summary and links', () => {
   renderApp('/');
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hà Nội, Vietnam');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hà Nội');
   expect(screen.queryByText(/What would you like to eat/)).toBeNull();
-  expect(screen.getByRole('link', { name: 'Vegetarian' })).toHaveAttribute('href', '/welcome');
+  expect(screen.getByRole('link', { name: 'Vegetarian' })).toHaveAttribute('href', '/welcome/profile');
   expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
   expect(screen.getByRole('button', { name: 'How to eat at a stall' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Walking food tour' })).toHaveAttribute('href', '/tour');
@@ -252,7 +253,7 @@ test('the vendor cards carry no "Works offline" pill, whether or not the page is
 test('F6: Home is worded in the chosen language', () => {
   useSettings.getState().setLang('vi');
   renderApp('/');
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hà Nội, Việt Nam');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hà Nội');
   expect(screen.getByTestId('hero-dish')).toHaveTextContent('Món hợp giờ này · bữa sáng');
   expect(screen.getByRole('region', { name: 'Món khác nên thử' })).toBeInTheDocument();
   expect(screen.getByRole('region', { name: 'Đang mở · 5' })).toBeInTheDocument();
@@ -269,7 +270,7 @@ test('with no snapshot the app shows the loading state, then the retry button wh
   expect(screen.getByText('Could not load the stalls. Check your connection.')).toBeInTheDocument();
   fetchMock.mockImplementation(async () => snapshotResponse());
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-  expect(await screen.findByRole('heading', { level: 1, name: 'Hà Nội, Vietnam' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { level: 1, name: 'Hà Nội' })).toBeInTheDocument();
   expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
@@ -288,4 +289,66 @@ test('Settings credits the map and menu sources', () => {
   renderApp('/settings');
   expect(screen.getByRole('heading', { name: 'About the data' })).toBeInTheDocument();
   expect(screen.getByText("Map and place data © OpenStreetMap contributors. Menus and prices from the stalls' own pages, beFood and the press, collected in November 2026.")).toBeInTheDocument();
+});
+
+test.each([
+  ['2026-11-23T00:00:00Z', 'Breakfast time. What\u2019s cooking?'],
+  ['2026-11-23T05:00:00Z', 'Lunch time. What\u2019s cooking?'],
+  ['2026-11-23T08:30:00Z', 'Snack time. What\u2019s cooking?'],
+  ['2026-11-23T12:00:00Z', 'Dinner time. What\u2019s cooking?'],
+])('the headline at %s is "%s"', (demoNow, headline) => {
+  seedCatalog({ demoNow });
+  renderApp('/');
+  expect(screen.getByText(headline)).toBeInTheDocument();
+});
+
+test('the place line is the area of the nearest stall, and just "Hà Nội" without a position or in a far district', () => {
+  seedCatalog({ demoNow: DEMO, data: DEMO_DATA });
+  renderApp('/');
+  const place = () => screen.getByRole('heading', { level: 1 }).textContent?.trim();
+  expect(place()).toBe('Hà Nội');
+  act(() => { useFilters.setState({ here: { lat: 21.0345, lng: 105.8545 } }); });
+  expect(place()).toBe('Old Quarter, Hà Nội');
+  act(() => { useFilters.setState({ here: { lat: 21.005, lng: 105.8435 } }); });
+  expect(place()).toBe('Bách Khoa, Hà Nội');
+  act(() => { useFilters.setState({ here: { lat: 21.07, lng: 105.78 } }); });
+  expect(place()).toBe('Hà Nội');
+});
+
+test('the search field says what can be searched for', () => {
+  renderApp('/');
+  expect(screen.getByPlaceholderText('Phở, bánh mì, a stall\u2026')).toBeInTheDocument();
+});
+
+test('the round kinds come in the order of the design: noodle soup, bánh mì, rolls, porridge, sweets, then rice and snacks', () => {
+  seedCatalog({ demoNow: DEMO, data: DEMO_DATA });
+  renderApp('/');
+  const kinds = within(screen.getByRole('group', { name: 'Kind of food' })).getAllByRole('button').map((b) => b.textContent);
+  expect(kinds).toEqual(['Noodle soup', 'Bánh mì', 'Rolls', 'Porridge', 'Sweets', 'Rice', 'Snacks']);
+});
+
+test('a stall row has the name, its kind and its status, and no price and no street address', () => {
+  seedCatalog({ demoNow: DEMO, data: DEMO_DATA });
+  renderApp('/');
+  const row = screen.getAllByRole('link').find((a) => a.getAttribute('href') === '/stall/d01')!;
+  expect(within(row).getByText('Bún Chả Ta')).toBeInTheDocument();
+  expect(within(row).getByText('Grilled pork with noodles')).toBeInTheDocument();
+  expect(row).not.toHaveTextContent(/\d+k/); // the price is for the stall page and the price filter
+  expect(row).not.toHaveTextContent('Nguy\u1ec5n H\u1eefu Hu\u00e2n');
+  expect(row).not.toHaveTextContent('#1');
+});
+
+test('the order bar reads "View order · 2 dishes" and "View order · 1 dish"', () => {
+  useOrder.getState().add(dishById('pho-bo')!, 2);
+  renderApp('/');
+  expect(screen.getByRole('link', { name: /^View order, 2 items/ })).toHaveTextContent('View order \u00b7 2 dishes');
+  act(() => { useOrder.getState().setQty('pho-bo', 1); });
+  expect(screen.getByRole('link', { name: /^View order, 1 item/ })).toHaveTextContent('View order \u00b7 1 dish');
+});
+
+test('offline, with the app saved on the phone, Home says how many stalls are saved', () => {
+  controlledPage();
+  setOnline(false);
+  renderApp('/');
+  expect(screen.getByText('8 stalls · saved offline')).toBeInTheDocument();
 });

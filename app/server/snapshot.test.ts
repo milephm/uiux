@@ -8,6 +8,7 @@ import { ensureSeeded, seedDatabase } from './seed';
 import { call, makeTestEnv } from './testing';
 import type { Snapshot } from '../src/shared/api';
 import { DEMO } from '../src/demo/places';
+import { DEFAULT_TOUR } from '../src/domain/tour';
 import { FIXTURES } from '../src/fixtures';
 
 let env: Env;
@@ -110,6 +111,43 @@ test('with SEED = demo the first snapshot has the 27 demo places, all marked dem
     expect(snap.stalls.map((s) => s.id)).toEqual(DEMO.stalls.map((s) => s.id));
     expect(snap.stalls.every((s) => s.demo === true)).toBe(true);
     expect(snap.dishes).toHaveLength(DEMO.dishes.length);
+  } finally {
+    await demo.dispose();
+  }
+});
+
+test('the snapshot carries tour and usdRate, with defaults on a database that never had them', async () => {
+  await ensureSeeded(env);
+  await env.DB.batch([env.DB.prepare("DELETE FROM settings WHERE key IN ('tour', 'usd_rate')")]);
+  const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
+  expect(snap.tour).toEqual(DEFAULT_TOUR);
+  expect(snap.usdRate).toBe(26000);
+});
+test('the snapshot carries a stored tour and rate', async () => {
+  await ensureSeeded(env);
+  const tour = { ...DEFAULT_TOUR, price: 750 };
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO settings (key, value) VALUES ('tour', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(tour)),
+    env.DB.prepare("INSERT INTO settings (key, value) VALUES ('usd_rate', '25500') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+  ]);
+  const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
+  expect(snap.tour).toEqual(tour);
+  expect(snap.usdRate).toBe(25500);
+});
+
+test('seeding the demo data writes the tour and the dollar rate, and a reset puts them back', async () => {
+  const demo = await makeTestEnv({ seed: 'demo' });
+  try {
+    await ensureSeeded(demo.env);
+    const first: Snapshot = await (await call(demo.env, 'GET', '/api/snapshot')).json();
+    expect(first.tour).toEqual(DEMO.tour);
+    expect(first.tour?.stops).toHaveLength(4);
+    const row = (key: string) => demo.env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first<{ value: string }>();
+    expect((await row('usd_rate'))?.value).toBe('26000');
+    await demo.env.DB.batch([demo.env.DB.prepare("UPDATE settings SET value = '1' WHERE key = 'usd_rate'")]);
+    await seedDatabase(demo.env.DB, DEMO);
+    expect((await row('usd_rate'))?.value).toBe('26000');
+    expect(JSON.parse((await row('tour'))?.value ?? 'null')).toEqual(DEMO.tour);
   } finally {
     await demo.dispose();
   }

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
+import { DEFAULT_USD_RATE } from '../domain/stallFacts';
 import { latestUpdate } from '../domain/status';
+import { DEFAULT_TOUR, isTourConfig, type TourConfig } from '../domain/tour';
 import type { Dish, Stall, StatusUpdate } from '../domain/types';
 import type { Snapshot } from '../shared/api';
 import { readJson, writeJson } from './storage';
@@ -121,6 +123,14 @@ export const getDishes = (): Dish[] => useCatalog.getState().snapshot?.dishes ??
 
 export const useStalls = (): Stall[] => useCatalog((s) => s.snapshot?.stalls ?? NO_STALLS);
 export const useDishes = (): Dish[] => useCatalog((s) => s.snapshot?.dishes ?? NO_DISHES);
+/** The walking tour; the default for a snapshot cached before tours were sent. */
+export const useTour = (): TourConfig => useCatalog((s) => (isTourConfig(s.snapshot?.tour) ? s.snapshot.tour : DEFAULT_TOUR));
+/** Dong per dollar for the "About $…" line. */
+export const useUsdRate = (): number => useCatalog((s) => {
+  const rate = s.snapshot?.usdRate;
+  return typeof rate === 'number' && rate > 0 ? rate : DEFAULT_USD_RATE;
+});
+
 export const useLatestUpdates = (): StatusUpdate[] => useCatalog((s) => s.snapshot?.latestUpdates ?? NO_UPDATES);
 
 /** By id (`s05`, any letter case) or by the stall's number (`5`). */

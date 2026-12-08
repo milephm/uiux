@@ -109,3 +109,74 @@ test('falls back to the defaults when appearance is not a known value', () => {
     JSON.stringify({ lang: 'vi', textSize: 'large', sunMode: false, onboarded: true, appearance: 'neon' }));
   expect(readSettingsFromStorage()).toEqual(defaultSettings);
 });
+
+describe('order notes and tip', () => {
+  const dish = dishById('pho-bo')!;
+
+  test('toggleNote adds then removes a note, keeping them in the order of the notes list', () => {
+    const o = useOrder.getState();
+    o.add(dish);
+    o.toggleNote('take_away');
+    o.toggleNote('less_spicy');
+    expect(useOrder.getState().notes).toEqual(['less_spicy', 'take_away']);
+    o.toggleNote('take_away');
+    expect(useOrder.getState().notes).toEqual(['less_spicy']);
+  });
+  test('setTip(10) stores 10 and setTip(7) is ignored', () => {
+    const o = useOrder.getState();
+    o.add(dish);
+    o.setTip(10);
+    expect(useOrder.getState().tip).toBe(10);
+    o.setTip(7);
+    expect(useOrder.getState().tip).toBe(10);
+  });
+  test('clear resets notes and tip', () => {
+    const o = useOrder.getState();
+    o.add(dish);
+    o.toggleNote('no_herbs');
+    o.setTip(5);
+    o.clear();
+    expect(useOrder.getState()).toMatchObject({ stallId: null, lines: [], notes: [], tip: 0 });
+  });
+  test('emptying the order by quantity also clears notes and tip', () => {
+    const o = useOrder.getState();
+    o.add(dish);
+    o.toggleNote('no_herbs');
+    o.setTip(5);
+    o.setQty(dish.id, 0);
+    expect(useOrder.getState()).toMatchObject({ stallId: null, lines: [], notes: [], tip: 0 });
+  });
+  test('replaceWith (switching to another stall) starts the notes and tip afresh', () => {
+    const o = useOrder.getState();
+    o.add(dish);
+    o.toggleNote('take_away');
+    o.setTip(20);
+    o.replaceWith(dishById('bun-cha')!);
+    expect(useOrder.getState()).toMatchObject({ stallId: dishById('bun-cha')!.stallId, notes: [], tip: 0 });
+  });
+  test('notes and tip persist and reload', async () => {
+    const o = useOrder.getState();
+    o.add(dish);
+    o.toggleNote('less_spicy');
+    o.setTip(20);
+    vi.resetModules();
+    const mod = await import('./stores');
+    expect(mod.useOrder.getState()).toMatchObject({ stallId: dish.stallId, notes: ['less_spicy'], tip: 20 });
+  });
+  describe('an order saved by an earlier version or damaged keeps its lines', () => {
+    const load = async (stored: unknown) => {
+      localStorage.setItem('streetbite.v1.order', JSON.stringify(stored));
+      vi.resetModules();
+      const mod = await import('./stores');
+      return mod.useOrder.getState();
+    };
+    const line = { dishId: 'pho-bo', qty: 2, optionIds: [] };
+    test('an order saved before this work (lines only) loads with notes [] and tip 0', async () => {
+      expect(await load({ stallId: 's01', lines: [line] })).toMatchObject({ stallId: 's01', lines: [line], notes: [], tip: 0 });
+    });
+    test('an unknown note is dropped and an unknown tip becomes 0, the lines stay', async () => {
+      const state = await load({ stallId: 's01', lines: [line], notes: ['less_spicy', 'sing'], tip: 7 });
+      expect(state).toMatchObject({ stallId: 's01', lines: [line], notes: ['less_spicy'], tip: 0 });
+    });
+  });
+});

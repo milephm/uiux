@@ -79,8 +79,7 @@ test('tapping it shows distance and minutes and stores the route', async () => {
   expect(useRoutes.getState().byStall['s05']).toMatchObject({
     stallId: 's05', fromKind: 'here', distanceM: 612, minutes: 8,
   });
-  // Now that the visitor's place is known, the summary says how far the stall is.
-  expect(screen.getByTestId('stall-summary')).toHaveTextContent('about 600 m');
+  // Now that the visitor's place is known, the line under the name says how long the walk is.
   expect(screen.getByTestId('stall-summary')).toHaveTextContent('8 min walk');
   // The map names where the line starts.
   expect(screen.getByText('route starts: You are here')).toBeInTheDocument();

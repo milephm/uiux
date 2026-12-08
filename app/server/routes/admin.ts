@@ -1,14 +1,16 @@
 import { Hono, type Context } from 'hono';
 import type { BookingRequest, Correction } from '../../src/domain/types';
+import { buildDashboard } from '../../src/domain/dashboard';
 import { vnDate } from '../../src/domain/time';
 import type { AdminAccount, AdminCorrection, AdminDish, AdminOverview, AdminStall, OutboxMessage, ThreadMessage } from '../../src/shared/api';
 import { checkAdminPassword, createSession, endSession, requireAdmin } from '../auth';
+import { cardViewRowsSince } from '../cardViews';
 import { getDemoNow, serviceNow, setDemoNowStmt } from '../clock';
 import { bumpVersion, latestUpdates, rowToBooking, rowToDish, rowToStall, type BookingRow } from '../db';
 import type { Env } from '../env';
 import { fail, readBody as readBodyOf } from '../http';
 import { datasetFor, ensureSeeded, seedDatabase } from '../seed';
-import { receiveZaloEvent, simulatedEvent } from '../zalo';
+import { receiveZaloEvent, sendZaloReply, simulatedEvent } from '../zalo';
 import { toRegistration } from './registrations';
 
 type C = Context<{ Bindings: Env }>;
@@ -21,6 +23,10 @@ const OUTBOX_LIMIT = 100;
 /** Tour requests are deleted once their date is more than this many days before today (spec §5.4). */
 const KEEP_BOOKING_DAYS = 30;
 const DAY_MS = 86_400_000;
+/** The dashboard shows the card views of today and the six days before. */
+const CARD_VIEW_DAYS = 7;
+const ASK_TEXT = 'Hội ẩm thực hỏi: hôm nay quán có mở không ạ? Trả lời 1 (mở), 2 (hết hàng) hoặc 3 (nghỉ).';
+const MAX_ASK = 500;
 
 const CORRECTION_STATUSES: readonly string[] = ['rejected', 'pending'];
 const BOOKING_STATUSES: readonly string[] = ['confirmed', 'declined', 'pending'];
@@ -72,7 +78,7 @@ adminRoutes.get('/admin/overview', async (c) => {
   const oldestKept = vnDate(new Date(now.getTime() - KEEP_BOOKING_DAYS * DAY_MS));
   await db.prepare('DELETE FROM bookings WHERE date < ?').bind(oldestKept).run();
 
-  const [stalls, dishes, updates, corrections, bookings, outbox, threads, demoNow, admins, registrations] = await Promise.all([
+  const [stalls, dishes, updates, corrections, bookings, outbox, threads, demoNow, admins, registrations, cardViewRows] = await Promise.all([
     db.prepare(
       `SELECT s.doc AS doc, s.updated_at AS updated_at, (v.pin_hash IS NOT NULL) AS has_pin
        FROM stalls s LEFT JOIN vendor_access v ON v.stall_id = s.id ORDER BY s.number`,
@@ -91,6 +97,7 @@ adminRoutes.get('/admin/overview', async (c) => {
     db.prepare('SELECT username, last_sign_in, locked_until FROM admins ORDER BY username')
       .all<{ username: string; last_sign_in: string | null; locked_until: string | null }>(),
     db.prepare('SELECT * FROM registrations ORDER BY created_at, rowid').all<Parameters<typeof toRegistration>[0]>(),
+    cardViewRowsSince(db, vnDate(new Date(now.getTime() - (CARD_VIEW_DAYS - 1) * DAY_MS))),
   ]);
 
   const nowIso = new Date().toISOString();
@@ -98,6 +105,7 @@ adminRoutes.get('/admin/overview', async (c) => {
     username,
     accounts: admins.results.map((a): AdminAccount => ({ username: a.username, lastSignIn: a.last_sign_in, locked: a.locked_until !== null && a.locked_until > nowIso })),
     registrations: registrations.results.map(toRegistration),
+    dashboard: buildDashboard({ now, stalls: stalls.results.map(rowToStall), updates, cardViewRows }),
     serverNow: now.toISOString(),
     demoNow,
     stalls: stalls.results.map((r): AdminStall => ({ ...rowToStall(r), updatedAt: r.updated_at, hasPin: r.has_pin === 1 })),
@@ -114,6 +122,21 @@ adminRoutes.get('/admin/overview', async (c) => {
       .reverse(),
   };
   return c.json(body);
+});
+
+adminRoutes.post('/admin/stalls/:id/ask', async (c) => {
+  await requireAdmin(c);
+  const { text } = await readBody(c);
+  if (text !== undefined && typeof text !== 'string') fail(400, 'invalid', BAD_BODY);
+  const message = (text ?? '').trim() || ASK_TEXT;
+  if (message.length > MAX_ASK) fail(400, 'invalid', `Tin nhắn tối đa ${String(MAX_ASK)} ký tự.`);
+  const db = c.env.DB;
+  await ensureSeeded(c.env);
+  const stallId = c.req.param('id');
+  if (!(await db.prepare('SELECT 1 AS ok FROM stalls WHERE id = ?').bind(stallId).first())) fail(404, 'not_found', 'Không tìm thấy quán này.');
+  const id = crypto.randomUUID();
+  await sendZaloReply(db, 'zalo-sim-' + stallId, message, await serviceNow(db), id).run();
+  return c.json({ id }, 201);
 });
 
 adminRoutes.post('/admin/corrections/:id', async (c) => {

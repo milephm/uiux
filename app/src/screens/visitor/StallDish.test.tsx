@@ -20,7 +20,7 @@ beforeEach(() => {
 test('S2: the dish page answers the diet questions', () => {
   renderApp('/dish/pho-bo');
   expect(screen.getByRole('heading', { name: 'Phở bò' })).toHaveAttribute('lang', 'vi');
-  expect(screen.getByText('Say it: fuh baw')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Phở bò' }).parentElement).toHaveTextContent('“fuh baw”');
   expect(screen.getByText('45–55k · confirmed 12 Nov 2026')).toBeInTheDocument();
   expect(screen.getByText('Not for you')).toBeInTheDocument();
   expect(screen.getByTestId('fact-broth')).toHaveTextContent('BrothBone broth');
@@ -62,7 +62,7 @@ test('stall page: pattern, extras, photo rule and save', async () => {
   expect(screen.getByText('Opens about 05:00, until sold out, usually before 11:30')).toBeInTheDocument();
   expect(screen.getByText('Cash only')).toBeInTheDocument();
   expect(screen.getByText(/Wet tissue 2k/)).toBeInTheDocument();
-  expect(screen.getByText('No photos of the owner, please')).toBeInTheDocument();
+  expect(screen.getByText(/^Ask before filming\./)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Save' }));
   expect(useSaved.getState().ids).toEqual(['s01']);
 });
@@ -380,7 +380,7 @@ describe('demo places', () => {
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     renderApp('/dish/d04-bun-cha');
     expect(screen.getByText('70k')).toBeInTheDocument();
-    expect(screen.getByText('Price from beFood, 24 Nov 2026 · may differ at the stall')).toBeInTheDocument();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').endsWith('Price from beFood, 24 Nov 2026 · may differ at the stall'))).toBeInTheDocument();
     expect(screen.queryByText(/confirmed 24 Nov 2026/)).toBeNull();
   });
 
@@ -388,20 +388,20 @@ describe('demo places', () => {
     useSettings.getState().setLang('vi');
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     renderApp('/dish/d03-banh-cuon-thit-lon');
-    expect(screen.getByText('Giá theo báo chí, 08/06/2026 · tại quán có thể khác')).toBeInTheDocument();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').endsWith('Giá theo báo chí, 08/06/2026 · tại quán có thể khác'))).toBeInTheDocument();
   });
 
   test('a price with month or year precision shows only that', () => {
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     const year = renderApp('/dish/d01-bun-cha-ta');
-    expect(screen.getByText('Price from the shop menu, 2026 · may differ at the stall')).toBeInTheDocument();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').endsWith('Price from the shop menu, 2026 · may differ at the stall'))).toBeInTheDocument();
     year.unmount();
     const month = renderApp('/dish/d02-cafe-trung');
-    expect(screen.getByText('Price from the shop menu, Jul 2026 · may differ at the stall')).toBeInTheDocument();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').endsWith('Price from the shop menu, Jul 2026 · may differ at the stall'))).toBeInTheDocument();
     month.unmount();
     useSettings.getState().setLang('vi');
     renderApp('/dish/d02-cafe-trung');
-    expect(screen.getByText('Giá theo thực đơn của quán, tháng 7/2026 · tại quán có thể khác')).toBeInTheDocument();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').endsWith('Giá theo thực đơn của quán, tháng 7/2026 · tại quán có thể khác'))).toBeInTheDocument();
   });
 
   test('a stall shows when its details were confirmed only once that is more than 180 days ago', () => {
@@ -419,11 +419,11 @@ describe('demo places', () => {
 
   test('a stall with no busy hours hides the chart heading', () => {
     const fixture = renderApp('/stall/s01');
-    expect(screen.getByText(/^Usually busy/)).toBeInTheDocument();
+    expect(screen.getByText('Busy hours today')).toBeInTheDocument();
     fixture.unmount();
-    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: { ...DEMO, stalls: DEMO.stalls.map((st) => ({ ...st, busyProfile: undefined })) } });
     renderApp('/stall/d01');
-    expect(screen.queryByText(/^Usually busy/)).toBeNull();
+    expect(screen.queryByText('Busy hours today')).toBeNull();
     expect(document.querySelector('figure')).toBeNull();
   });
 });
@@ -431,12 +431,11 @@ describe('demo places', () => {
 describe('stall page (redesign)', () => {
   const summary = () => screen.getByTestId('stall-summary');
 
-  test('the summary names the stall, its number and kind, one status line and the price range', () => {
+  test('the summary names the stall, the address and kind and one status line', () => {
     renderApp('/stall/s01');
     expect(within(summary()).getByRole('heading', { level: 1, name: 'Phở Cô Hồng' })).toHaveAttribute('lang', 'vi');
-    expect(summary()).toHaveTextContent('Stall #1 · Beef noodle soup');
+    expect(summary()).toHaveTextContent('Opposite the market gate · Beef noodle soup');
     expect(summary()).toHaveTextContent('Usually open · until sold out');
-    expect(summary()).toHaveTextContent('40–55k');
   });
 
   test('Save and Share are named buttons on the cover, and Save says when it is on', async () => {
@@ -452,28 +451,6 @@ describe('stall page (redesign)', () => {
     renderApp('/stall/s01');
     expect(screen.getAllByRole('link', { name: 'Directions' })).toHaveLength(1);
     expect(screen.queryByText('Open in Maps')).toBeNull();
-  });
-
-  test.each([
-    ['in a busy hour', 's01', '2026-11-22T23:30:00Z', ['Busy now', 'quieter after 08:00']],
-    ['before the busy hours', 's05', '2026-11-23T01:00:00Z', ['Quiet now', 'busy 11–13h']],
-  ])('%s the summary says so', (_when, stall, demoNow, words) => {
-    seedCatalog({ demoNow });
-    renderApp(`/stall/${stall}`);
-    for (const w of words) expect(summary()).toHaveTextContent(w);
-  });
-
-  test('after the last busy hour the summary has no busy fact', () => {
-    seedCatalog({ demoNow: '2026-11-23T02:00:00Z' }); // 09:00; s01 is busy 06:00–08:00
-    renderApp('/stall/s01');
-    expect(summary()).not.toHaveTextContent(/Busy now|Quiet now/);
-  });
-
-  test('a stall with no busy hours recorded shows neither the fact nor the chart', () => {
-    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
-    renderApp('/stall/d04');
-    expect(summary()).not.toHaveTextContent(/Busy now|Quiet now/);
-    expect(document.querySelector('figure')).toBeNull();
   });
 
   test('no distance is shown before the visitor asks for the route', () => {
@@ -500,20 +477,10 @@ describe('stall page (redesign)', () => {
     renderApp('/stall/s01');
     const know = screen.getByRole('region', { name: 'Good to know' });
     for (const text of ['Opens about 05:00, until sold out, usually before 11:30', 'Cash only', 'Wet tissue 2k',
-      'No photos of the owner, please']) {
+      ]) {
       expect(within(know).getByText(text)).toBeInTheDocument();
     }
     expect(within(know).queryByText(/confirmed/)).toBeNull();
-    expect(within(know).getByText(/^Usually busy 06:00–08:00/)).toBeInTheDocument();
-  });
-
-  test('the section links jump to the three sections of the page', () => {
-    renderApp('/stall/s01');
-    const links = within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('link');
-    expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['Menu', '#stall-menu'], ['Good to know', '#stall-know'], ['Map', '#stall-map'],
-    ]);
-    for (const a of links) expect(document.getElementById(a.getAttribute('href')!.slice(1))).not.toBeNull();
   });
 
   test('"Report wrong information" at the end of the page opens the report sheet', async () => {
@@ -581,7 +548,7 @@ describe('dish page (redesign)', () => {
     expect(screen.getByRole('button', { name: 'Add to order' })).toHaveAttribute('data-variant', 'link');
     expect(screen.getByText('This dish contains meat, bone broth, fish sauce, which you avoid.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Find another dish' })).toHaveAttribute('href', '/explore');
-    expect(screen.getByRole('link', { name: 'Change what I avoid' })).toHaveAttribute('href', '/welcome');
+    expect(screen.getByRole('link', { name: 'Change what I avoid' })).toHaveAttribute('href', '/welcome/profile');
   });
 
   test('the four facts: fish sauce, broth, spice and what it contains', () => {

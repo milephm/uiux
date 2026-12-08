@@ -1,13 +1,14 @@
 # StreetBite — Information Architecture and Screens
 
-Version 0.3 · 2026-11-24 (redesign: navigation, V1–V5, V12, the back-office frame, A1, A4, A5). Rules and exact copy referenced here are in `04-data-and-content-model.md`; visual rules in `05-design-system.md`.
+Version 0.4 · 2026-12-08: the screens follow the Figma design "StreetBite – Thiết kế mới" (V0 is two screens, V1 header and rows, V3 status card and busy hours, V4 tiles and dollar estimate, V5 notes and tip, V6 bar and question, V8 one configured tour, VD1 greeting, A1 overview; the sections below say what changed). Version 0.3 · 2026-11-24 (redesign: navigation, V1–V5, V12, the back-office frame, A1, A4, A5). Rules and exact copy referenced here are in `04-data-and-content-model.md`; visual rules in `05-design-system.md`.
 
 ## 1. Sitemap
 
 ```
 StreetBite
 ├── Visitor app
-│   ├── V0  Welcome + Safety Profile        /welcome
+│   ├── V0  Welcome                         /welcome
+│   ├── V0b Safety Profile                  /welcome/profile
 │   ├── V1  Home                            /
 │   ├── V2  Explore                         /explore
 │   │   ├── V3  Stall                       /stall/:stallId
@@ -26,7 +27,8 @@ StreetBite
 │   └── VD2 Register a stall                /vendor/register
 └── Association back office (signed in)
     ├── A0  Sign-in                         /admin/login
-    ├── A1  Stalls overview                 /admin
+    ├── A1  Overview                        /admin
+    ├── A1b Stalls                          /admin/stalls
     ├── A2  Corrections                     /admin/corrections
     ├── A3  Tour requests                   /admin/bookings
     ├── A4  Stall editor                    /admin/stalls/:stallId, /admin/stalls/new
@@ -41,27 +43,30 @@ In the MVP the prototype's vendor message simulator, `/sim/vendor` (SIM1), is go
 ## 2. Navigation
 
 - **Bottom bar**: Home · Explore · Order · Tour · Saved, five equal tabs; Order carries the number of items as a badge. It is on every visitor screen except V4, V6, V7 and the first-launch V0 (see below): V1, V2, V3, V5, V8, V9, V10, V12, V0 when opened in edit mode, and the Not-found page. Current tab: V1, V2, V5, V8 and V10 mark their own tab; V3 marks the list tab it was opened from (Explore by default); V9 marks Tour; V12, V0 in edit mode and Not found mark none.
-- **Order bar**: while the order has at least one item, a red bar "View order · {n} · {total}" floats above the bottom bar on V1, V2, V3 and V10 and opens V5. It is not on the vendor page or the back office (VD1, A0–A7).
-- V4 is a detail page with no bottom bar: its own bar, pinned to the bottom of the screen, holds the quantity and "Add to order". V5 pins its total and "Show to vendor" above the bottom bar. Every screen keeps its last content clear of whatever is pinned at the bottom.
-- **Header** on V1: the place ("Hà Nội, Vietnam"), the offline line, the Safety Profile chip (opens V0 in edit mode) and the settings icon (V12), laid over the hero photo when there is one.
+- **Order bar**: while the order has at least one item, a red bar "View order · {n} dishes" with the total beside it floats above the bottom bar on V1, V2, V3 and V10 and opens V5. It is not on the vendor page or the back office (VD1, A0–A7).
+- V4 is a detail page with no bottom bar: its own bar, pinned to the bottom of the screen, holds the quantity and "Add to order". V5 pins "Show card to the vendor" above the bottom bar; its total is in the summary card. Every screen keeps its last content clear of whatever is pinned at the bottom.
+- **Header** on V1: the place (the area of the nearest stall, such as "Old Quarter, Hà Nội", or just "Hà Nội"), the offline line, the Safety Profile chip (opens V0 in edit mode) and the settings icon (V12), laid over the hero photo when there is one.
 - **Sheets** (V11, V13) open over the current screen and leave it as it was: Close, Escape or a tap outside puts them away, and focus returns to what opened them. V11 can be opened from V1 and V6; its open state is kept in one place and App draws it once, so it is the same sheet wherever it is opened, and it follows the app's normal mode even over the always-light V6. The old address `/guide` stays valid: it opens V1 with V11 open, and closing it leaves the visitor on `/`. Before the Safety Profile is done, `/guide` leads to V0 with no sheet.
 - **Back arrow** on V3 and V4 (a round button on the photo), V6, V7, V9, V12 and the two editors A4 and A5.
 - V6 and V7 are full-screen with no bottom bar: the vendor must see only the card. V0 on first launch has none either, because the visitor has to finish or skip it first.
 - VD1 and the back office are reached from V12 → "Prototype tools" → "For vendors" and "For the association". The back-office pages share one frame: from 900px wide a fixed sidebar ("StreetBite · Hội ẩm thực phường", then Quán (A1), Góp ý sửa (A2), Đặt tour (A3), Zalo (giả lập) (A6), Công cụ (A7), and Đăng xuất at the bottom); below that width the same links as a row of tabs under the page title. Góp ý sửa and Đặt tour show the number of items waiting.
 - The visitor app is a column at most 480px wide, centred on a wide screen; the vendor page too. The back office uses the width.
-- First launch with no saved profile redirects `/` → `/welcome`. "Skip for now" stores an empty profile and does not redirect again.
+- First launch with no saved profile redirects `/` → `/welcome`. "Skip for now" stores an empty profile and does not redirect again; "Let’s eat" goes on to `/welcome/profile`.
 
 ## 3. Screen inventory
 
-### V0 Welcome + Safety Profile — FR-01, FR-02, FR-20
-- Language switch (English / Tiếng Việt).
-- Diet presets as chips: Vegetarian, Vegan, No pork. Picking one ticks its substances below.
-- "I avoid" checklist: meat, pork, fish, shellfish, bone broth, fish sauce, egg, dairy.
-- "Allergies" checklist: peanuts, tree nuts, shellfish, egg, gluten, soy, milk, sesame.
-- Live preview of the warning block that will appear on the order card.
-- Legend of the three fit labels.
-- Disclaimer (exact copy in doc 04 §7).
-- Actions: **Save my profile** (primary), Skip for now.
+### V0 Welcome — FR-01
+- The app's name, an EN / VI switch, a round photo of a dish with two tags (its name and "from {price}k"), and "Hà Nội · {n} family stalls".
+- "Eat street food like you live here." and one sentence on what the app does.
+- Actions: **Let’s eat** (goes to V0b), Skip for now (stores an empty profile and opens V1).
+
+### V0b Safety Profile — FR-01, FR-02, FR-20
+- "One step · 30 seconds", "What do you not eat?" and one line saying every dish is labelled and the order card is written in Vietnamese. A back button (to V0 on first launch, out of the screen when editing).
+- "I eat": Vegetarian, Vegan, Everything (no preset). Picking a preset ticks its substances below; pressing it again, or Everything, unticks them. A profile saved earlier with "No pork" still loads.
+- "I avoid" chips: meat, pork, fish, shellfish, bone broth, fish sauce, egg, milk, and "+ Other".
+- "Allergies" chips: peanuts, tree nuts, shellfish, egg, gluten, soy, milk, sesame, and "+ Other".
+- "Your order card will say": the warning block and the diet line exactly as the card prints them, in Vietnamese.
+- Small print (exact copy in doc 04 §7). Action: **Save and find food**, pinned to the bottom.
 
 ### V1 Home — FR-04, FR-05, FR-06, FR-22
 Top to bottom:
@@ -81,7 +86,7 @@ Top to bottom:
   - A dish passes when it passes every filter that is on; a stall is shown when it passes the stall filters (kind, distance, open) and at least one of its dishes passes. There is no order by popularity, rating or price: only the fair order and nearest.
 - "More to try": the other "Good right now" dishes as square photo tiles with fit label, name, stall and price. (Headed "Good right now" when there is no hero.)
 - "Open now · n", then "Not open now · n": stall rows, each group in the fair rotating order. The second group is hidden while "Open now" is on.
-- A stall row: photo, name, kind and price range, one short status line, then number and place; and how far it is, once the visitor has shared a location (by choosing a distance or "Nearest").
+- A stall row: photo, name, kind, one short status line, and how far it is, once the visitor has shared a location (by choosing a distance or "Nearest"). No price and no street address: prices are on the stall page, and the price filter still works on them. (The rows of Explore and Saved also show the price range, the number and the place.)
 - Links: "How to eat at a stall" (a button that opens V11 over Home); "Walking food tour" → V8.
 - Empty state when filters match nothing: "Nothing matches right now" plus a "Clear filters" button.
 - There is no greeting sentence, and nothing ranks, stars or promotes a stall.

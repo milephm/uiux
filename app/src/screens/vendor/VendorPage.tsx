@@ -7,16 +7,18 @@ import type { StatusUpdate } from '../../domain/types';
 import { vnTime } from '../../domain/time';
 import type { ThreadMessage, VendorMe } from '../../shared/api';
 import { useOnline } from '../../state/useOnline';
-import { Moon, Store, UtensilsCrossed, Utensils } from 'lucide-react';
+import { Moon, Pencil, Store, UtensilsCrossed, Utensils } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '../../ui/Button';
+import { DishArt } from '../../ui/DishArt';
+import { Photo } from '../../ui/Photo';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 
 /** The three keys. Each has its own colour, icon and word, so a glance is enough, and no state relies on colour alone. */
 const QUICK: { key: string; caption: string; hint: string; icon: LucideIcon; look: string }[] = [
-  { key: '1', caption: 'Mở hàng', hint: 'Quán đang bán bình thường', icon: Utensils, look: 'bg-ok-solid text-ok-solid-foreground' },
+  { key: '1', caption: 'Mở bán', hint: 'Quán đang bán bình thường', icon: Utensils, look: 'bg-ok-solid text-ok-solid-foreground' },
   { key: '2', caption: 'Hết hàng', hint: 'Đóng sớm hôm nay', icon: UtensilsCrossed, look: 'bg-primary text-primary-foreground' },
-  { key: '3', caption: 'Nghỉ', hint: 'Không mở cả ngày', icon: Moon, look: 'bg-ink text-ink-foreground' },
+  { key: '3', caption: 'Nghỉ hôm nay', hint: 'Không mở cả ngày', icon: Moon, look: 'bg-ink text-ink-foreground' },
 ];
 
 const FIELD = 'outline-sun min-h-14 w-full rounded-[1.25rem] border-2 border-border bg-band px-4 text-2xl font-bold tracking-wide text-foreground aria-invalid:border-primary';
@@ -39,6 +41,7 @@ export default function VendorPage() {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [messages, setMessages] = useState(false);
 
   const applyMe = useCallback((m: VendorMe) => {
     setMe(m);
@@ -158,18 +161,25 @@ export default function VendorPage() {
   }
 
   const now = new Date(me.demoNow ?? me.serverNow);
-  const line = statusLine('vi', displayStatus(me.stall, latest ?? undefined, now));
+  const shown = displayStatus(me.stall, latest ?? undefined, now);
+  const line = statusLine('vi', shown);
   const cannotSend = !online || busy;
   return (
     <main className={SHELL} lang="vi">
-      <div className="flex items-center justify-between gap-3 [&>.screen-header]:flex-1">
-        <ScreenHeader title={`#${String(me.stall.number)} ${me.stall.name}`} />
-        <Button variant="secondary" disabled={busy} onClick={() => { void signOut(); }}>Thoát</Button>
-      </div>
-      <section className="outline-sun pop-swoosh rounded-[1.75rem] p-5">
-        <h2 className="text-base font-extrabold">Khách đang thấy:</h2>
-        <p className="mt-1 inline-block rounded-full bg-card px-4 py-2 text-xl leading-tight font-black text-foreground">{line}</p>
-      </section>
+      <header className="pop-swoosh outline-sun -mx-4 -mt-4 flex flex-col gap-4 rounded-b-[2rem] px-5 pt-5 pb-6">
+        <div className="flex items-start gap-3">
+          <Photo photo={me.stall.photo} alt="" size="thumb" fallback={<DishArt art={me.stall.art} />} className="plate size-16 shrink-0 border-4" />
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-bold">{`Chào ${me.stall.ownerTerm}${me.stall.ownerName === undefined ? '' : ` ${me.stall.ownerName}`}`}</p>
+            <h1 className="text-[1.75rem] leading-[1.1] font-black tracking-tight">Hôm nay quán thế nào?</h1>
+            <p className="mt-1 text-sm font-semibold">{`#${String(me.stall.number)} ${me.stall.name}`}</p>
+          </div>
+          <Button variant="secondary" size="sm" disabled={busy} onClick={() => { void signOut(); }}>Thoát</Button>
+        </div>
+        <p className={`rounded-full bg-card px-4 py-2.5 text-base leading-tight font-extrabold ${shown.state === 'open' ? 'text-ok' : 'text-foreground'}`}>
+          <span aria-hidden="true">● </span><span className="text-foreground">Khách đang thấy:</span> {line}
+        </p>
+      </header>
       <p className="-mb-2 text-lg font-bold text-muted-foreground">Bấm một nút. Xong.</p>
       {!online && <p className="outline-sun rounded-xl bg-band p-3 font-bold">Không có mạng. Tin nhắn chưa gửi được.</p>}
       {error && <p role="alert" className="font-bold text-primary">{error}</p>}
@@ -184,29 +194,43 @@ export default function VendorPage() {
               <span className="grid size-16 shrink-0 place-items-center rounded-full bg-white/20 text-5xl leading-none font-black" aria-hidden="true">{q.key}</span>
               <span className="flex flex-1 flex-col">
                 <span id={`vendor-key-${q.key}`} className="text-[1.75rem] leading-tight font-black">{q.caption}</span>
-                <span className="text-sm font-semibold opacity-85">{q.hint}</span>
+                <span className="text-sm font-bold">{q.hint}</span>
               </span>
               <Icon size={30} aria-hidden="true" />
             </button>
           );
         })}
       </div>
-      <h2 className="-mb-3 text-base font-bold text-muted-foreground">Hoặc nhắn tin</h2>
-      <div role="log" aria-label="Tin nhắn trao đổi">
-        <ul className="outline-sun m-0 flex max-h-[30vh] min-h-24 list-none flex-col gap-2 overflow-y-auto rounded-[1.5rem] bg-band p-3" ref={threadRef}>
-          {thread.map((m) => (
-            <li key={m.id} className="flex flex-col gap-2">
-              <p className="outline-sun flex max-w-[90%] flex-col rounded-[1.25rem] px-4 py-2 text-lg leading-6 self-end bg-ok-tint"><span>{m.text}</span><span className="text-sm text-muted-foreground">{vnTime(new Date(m.at))}</span></p>
-              <p className="outline-sun flex max-w-[90%] flex-col rounded-[1.25rem] px-4 py-2 text-lg leading-6 self-start bg-card"><span>{m.reply}</span><span className="text-sm text-muted-foreground">{vnTime(new Date(m.at))}</span></p>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(draft, true); }}>
-        <label htmlFor="vendor-msg" className="sr-only">Soạn tin nhắn</label>
-        <input id="vendor-msg" className="outline-sun min-h-12 min-w-0 flex-1 rounded-full border-2 border-border bg-card px-4 text-lg font-normal text-foreground" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" placeholder="Soạn tin nhắn" disabled={!online} />
-        <Button type="submit" disabled={cannotSend}>Gửi</Button>
-      </form>
+      {!messages && sent.length > 0 && (
+        <p role="status" className="outline-sun rounded-[1.25rem] bg-ok-tint p-4 text-lg leading-6 font-bold">{sent[sent.length - 1]?.reply}</p>
+      )}
+      <button type="button" aria-expanded={messages} onClick={() => setMessages((m) => !m)}
+        className="outline-sun flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-[1.5rem] bg-band p-4 text-left text-foreground">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-card" aria-hidden="true"><Pencil size={22} /></span>
+        <span className="flex min-w-0 flex-col">
+          <strong className="text-lg leading-6 font-extrabold">Sửa giá, món</strong>
+          <span className="text-sm text-muted-foreground">{`Hội phường sẽ duyệt giúp ${me.stall.ownerTerm}`}</span>
+        </span>
+      </button>
+      {messages && (
+        <>
+        <div role="log" aria-label="Tin nhắn trao đổi">
+          <ul className="outline-sun m-0 flex max-h-[30vh] min-h-24 list-none flex-col gap-2 overflow-y-auto rounded-[1.5rem] bg-band p-3" ref={threadRef}>
+            {thread.map((m) => (
+              <li key={m.id} className="flex flex-col gap-2">
+                <p className="outline-sun flex max-w-[90%] flex-col rounded-[1.25rem] px-4 py-2 text-lg leading-6 self-end bg-ok-tint"><span>{m.text}</span><span className="text-sm text-muted-foreground">{vnTime(new Date(m.at))}</span></p>
+                <p className="outline-sun flex max-w-[90%] flex-col rounded-[1.25rem] px-4 py-2 text-lg leading-6 self-start bg-card"><span>{m.reply}</span><span className="text-sm text-muted-foreground">{vnTime(new Date(m.at))}</span></p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(draft, true); }}>
+          <label htmlFor="vendor-msg" className="sr-only">Soạn tin nhắn</label>
+          <input id="vendor-msg" className="outline-sun min-h-12 min-w-0 flex-1 rounded-full border-2 border-border bg-card px-4 text-lg font-normal text-foreground" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" placeholder="Soạn tin nhắn" disabled={!online} />
+          <Button type="submit" disabled={cannotSend}>Gửi</Button>
+        </form>
+        </>
+      )}
     </main>
   );
 }

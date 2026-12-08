@@ -2,9 +2,10 @@ import type { Dish, Stall } from '../src/domain/types';
 import type { Snapshot } from '../src/shared/api';
 import { getDemoNow } from './clock';
 import { latestUpdates, rowToDish, rowToStall } from './db';
+import { readTour, readUsdRate } from './settings';
 
 export async function buildSnapshot(db: D1Database): Promise<Snapshot> {
-  const [version, stallRows, dishRows, updates, entrance, demoNow] = await Promise.all([
+  const [version, stallRows, dishRows, updates, entrance, demoNow, tour, usdRate] = await Promise.all([
     db.prepare("SELECT value FROM settings WHERE key = 'data_version'").first<{ value: string }>(),
     db.prepare('SELECT doc FROM stalls ORDER BY number').all<{ doc: string }>(),
     // Seed order, which the app's tie-breaks rely on.
@@ -12,6 +13,8 @@ export async function buildSnapshot(db: D1Database): Promise<Snapshot> {
     latestUpdates(db),
     db.prepare("SELECT value FROM settings WHERE key = 'entrance'").first<{ value: string }>(),
     getDemoNow(db),
+    readTour(db),
+    readUsdRate(db),
   ]);
   const stalls: Stall[] = stallRows.results.map(rowToStall).filter((s) => s.listed);
   const ids = new Set(stalls.map((s) => s.id));
@@ -24,5 +27,7 @@ export async function buildSnapshot(db: D1Database): Promise<Snapshot> {
     dishes,
     latestUpdates: updates.filter((u) => ids.has(u.stallId)),
     entrance: JSON.parse(entrance?.value ?? '{}') as Snapshot['entrance'],
+    tour,
+    usdRate,
   };
 }

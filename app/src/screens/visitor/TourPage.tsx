@@ -1,29 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Clock, MapPin, Users } from 'lucide-react';
-import { validateBooking } from '../../domain/booking';
-import { vnDate } from '../../domain/time';
-import type { BookingField } from '../../domain/booking';
-import type { BookingRequest } from '../../domain/types';
+import { ArrowRight } from 'lucide-react';
+import { platePhoto } from '../../domain/catalog';
+import { SUBSTANCES, inOrder } from '../../domain/substances';
+import { tourDates, validateTourBooking } from '../../domain/tour';
+import type { TourConfig } from '../../domain/tour';
+import { DIET_NOTE_MAX, type BookingField } from '../../domain/booking';
+import type { Lang, Profile, Stall } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
 import { ApiFailure, sendBooking } from '../../api/client';
 import { useBookingCache, useBookingSync } from '../../state/bookingSync';
-import { useMyBookings, useSettings } from '../../state/stores';
+import { useDishes, useStalls, useTour } from '../../state/catalog';
+import { useMyBookings, useProfile, useSettings } from '../../state/stores';
 import { useNow } from '../../state/useNow';
 import { useOnline } from '../../state/useOnline';
 import { useTourDraft } from '../../state/useTourDraft';
-import { Button } from '../../ui/Button';
+import { DishArt } from '../../ui/DishArt';
 import { formatDate, peopleKey } from '../../ui/format';
-import { RadioPill } from '../../ui/RadioPill';
+import { Photo } from '../../ui/Photo';
+import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Stepper } from '../../ui/Stepper';
 import { StatusChip } from './TourRequestPage';
 
-const SLOTS: BookingRequest['slot'][] = ['08:30', '09:30'];
-const DAY_MS = 86_400_000;
-const TOUR_PHOTO = '/photos/d11-bun-dau-day-du-large.webp';
-const TOUR_PHOTO_2 = '/photos/d06-pate-cha-large.webp';
+const FIELD = 'outline-sun min-h-12 w-full rounded-[1rem] border-2 border-border bg-band px-3 text-base font-normal text-foreground aria-invalid:border-primary';
+const PRESET_EN = { vegetarian: 'Vegetarian', vegan: 'Vegan', no_pork: 'No pork' } as const;
+
+/** "Ms. Hoa" / "Mr. Hoa" for English readers, "Cô Hoa" for Vietnamese ones; just the name for a term that fits neither. */
+function guideName(tour: TourConfig, lang: Lang): string {
+  const { name, term } = tour.guide;
+  if (lang === 'vi') return `${term.charAt(0).toLocaleUpperCase('vi')}${term.slice(1)} ${name}`;
+  if (term === 'cô' || term === 'chị' || term === 'bà') return `Ms. ${name}`;
+  if (term === 'chú' || term === 'anh') return `Mr. ${name}`;
+  return name;
+}
+
+/** What the guide should know about the visitor's diet, in English: "Vegetarian. Avoids: meat, fish sauce. Allergic to: peanut." */
+function profileNote(profile: Profile): string {
+  const parts: string[] = [];
+  // The allergy goes first: it is the line that must never be cut off or missed.
+  const allergies = [...inOrder(profile.allergies).map((s) => SUBSTANCES[s].en), ...(profile.otherAllergies ?? [])];
+  if (allergies.length > 0) parts.push(`Allergic to: ${allergies.join(', ')}`);
+  if (profile.preset !== undefined) parts.push(PRESET_EN[profile.preset]);
+  const avoid = [...inOrder(profile.avoid).map((s) => SUBSTANCES[s].en), ...(profile.otherAvoid ?? [])];
+  if (avoid.length > 0) parts.push(`Avoids: ${avoid.join(', ')}`);
+  return parts.map((p) => `${p}.`).join(' ');
+}
+
+/** One round picture of a stall: its own photo, or a dish's, or the drawing. */
+function StopPhoto({ stall, className }: { stall: Stall; className: string }) {
+  const dishes = useDishes().filter((d) => d.stallId === stall.id);
+  return <Photo photo={platePhoto(stall, dishes)} alt="" size="thumb" fallback={<DishArt art={stall.art} />} className={className} />;
+}
 
 export default function TourPage() {
   const tr = useT();
@@ -31,6 +60,9 @@ export default function TourPage() {
   const navigate = useNavigate();
   const now = useNow();
   const online = useOnline();
+  const tour = useTour();
+  const stalls = useStalls();
+  const profile = useProfile((s) => s.profile);
   const ids = useMyBookings((s) => s.ids);
   const cached = useBookingCache((s) => s.byId);
   useBookingSync(ids);
@@ -38,15 +70,20 @@ export default function TourPage() {
   const [failure, setFailure] = useState<TKey | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
-  const { date, slot, groupSize, contactName, contact, dietNote } = useTourDraft((s) => s.draft);
+  const dates = tourDates(tour, now);
+  const { date, groupSize, contactName, contact, dietNote } = useTourDraft((s) => s.draft);
   const patch = useTourDraft((s) => s.patch);
-  const setDate = (v: string) => patch({ date: v });
-  const setSlot = (v: BookingRequest['slot']) => patch({ slot: v });
-  const setGroupSize = (v: number) => patch({ groupSize: v });
-  const setContactName = (v: string) => patch({ contactName: v });
-  const setContact = (v: string) => patch({ contact: v });
-  const setDietNote = (v: string) => patch({ dietNote: v });
+  // A saved date that is no longer offered falls back to the first day, so a chip is always chosen.
+  const chosen = dates.includes(date) ? date : (dates[0] ?? '');
+  const profileText = profileNote(profile);
+  const people = Math.min(tour.maxGroup, Math.max(tour.minGroup, groupSize));
   const [errors, setErrors] = useState<Partial<Record<BookingField, string>>>({});
+
+  const stops = tour.stops.flatMap((s) => {
+    const stall = stalls.find((x) => x.id === s.stallId);
+    return stall ? [{ stall, note: s.note[lang] }] : [];
+  });
+  const who = guideName(tour, lang);
 
   // After a failed submit, move focus to the first invalid field.
   useEffect(() => {
@@ -56,13 +93,14 @@ export default function TourPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const found = validateBooking({ date, slot, groupSize, contactName, contact, dietNote }, now);
+    const diet = [profileText, dietNote.trim()].filter(Boolean).join(' ');
+    const found = validateTourBooking({ date: chosen, slot: tour.startTime, groupSize: people, contactName, contact, dietNote: diet }, now, tour);
     setErrors(found);
-    if (Object.keys(found).length > 0 || slot === undefined) return;
+    if (Object.keys(found).length > 0) return;
     setBusy(true);
     setFailure(null);
     try {
-      const booking = await sendBooking({ date, slot, groupSize, contactName, contact, dietNote });
+      const booking = await sendBooking({ date: chosen, slot: tour.startTime, groupSize: people, contactName, contact, dietNote: diet });
       useBookingCache.getState().put(booking);
       useMyBookings.getState().add(booking.id);
       useTourDraft.getState().clear();
@@ -84,104 +122,124 @@ export default function TourPage() {
   };
 
   const mine = ids.flatMap((id) => cached[id] ?? []).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const weekday = (ymd: string) => new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${ymd}T00:00:00Z`));
+  const stats: { big: string; small: string }[] = [
+    { big: tr('tour.stat.hours', { n: tour.hours }), small: tr('tour.stat.start', { t: tour.startTime }) },
+    ...(stops.length > 0 ? [{ big: tr('tour.stat.stalls', { n: stops.length }), small: tr('tour.stat.family') }] : []),
+    { big: `${String(tour.minGroup)}–${String(tour.maxGroup)}`, small: tr('tour.stat.people') },
+  ];
 
   return (
     <main className="pb-bottom flex flex-col gap-5">
-      {/* The tour as a picture first: what it is, how long, how many people. */}
+      {/* The tour as a picture first: what it is, who leads it, a few of its stops. */}
       <header className="relative flex min-h-[19rem] overflow-hidden rounded-b-[2.5rem] bg-primary text-primary-foreground sun:bg-background sun:text-foreground">
-        <svg aria-hidden="true" viewBox="0 0 390 300" preserveAspectRatio="none" className="absolute inset-0 size-full sun:hidden">
-          <path d="M-20 280 C 70 170, 150 320, 240 210 S 360 150, 420 200" fill="none" stroke="#FFC529" strokeWidth="3" strokeLinecap="round" />
+        <svg aria-hidden="true" viewBox="0 0 390 300" preserveAspectRatio="none" className="absolute inset-0 size-full text-pop sun:hidden">
+          <path d="M-20 280 C 70 170, 150 320, 240 210 S 360 150, 420 200" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
         </svg>
-        <img src={TOUR_PHOTO} alt="" aria-hidden="true" className="plate absolute top-8 -right-10 size-48 object-cover sun:hidden"
-          onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-        <img src={TOUR_PHOTO_2} alt="" aria-hidden="true" className="plate absolute top-44 right-28 size-24 border-4 object-cover sun:hidden"
-          onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+        <ScreenHeader back overPhoto />
+        {stops.slice(0, 3).map(({ stall }, i) => (
+          <StopPhoto key={stall.id} stall={stall}
+            className={['plate absolute top-8 -right-10 size-44 border-4 sun:hidden', 'plate absolute top-40 right-24 size-24 border-4 sun:hidden', 'plate absolute top-32 -right-2 size-20 border-4 sun:hidden'][i] ?? ''} />
+        ))}
         <div className="relative mt-auto flex w-[62%] flex-col gap-2 px-5 pt-16 pb-14">
-          <span className="text-xs font-extrabold tracking-wider text-pop uppercase sun:text-foreground">StreetBite · Hà Nội</span>
-          <h1 className="text-[2rem] leading-[1.05] font-black tracking-tight">{tr('tour.title')}</h1>
+          <span className="text-xs font-extrabold tracking-wider text-pop uppercase sun:text-foreground">{tr('tour.eyebrow')}</span>
+          <h1 className="text-[2rem] leading-[1.05] font-black tracking-tight">{tour.title[lang]}</h1>
+          <p className="text-sm leading-5">{tr('tour.led', { who })}</p>
         </div>
       </header>
+
       <div className="-mt-14 flex flex-col gap-5 px-4">
-        <ul className="outline-sun relative z-10 m-0 grid list-none grid-cols-3 rounded-[1.75rem] bg-card p-0 py-2 shadow-float">
-          {([[Clock, 'tour.fact.time'], [MapPin, 'tour.fact.stalls'], [Users, 'tour.fact.group']] as const).map(([Icon, k]) => (
-            <li key={k} className="flex flex-col items-center gap-1.5 px-2 py-3 text-center text-sm leading-tight font-extrabold">
-              <Icon size={22} className="text-primary sun:text-foreground" aria-hidden="true" />{tr(k)}
+        <ul className="outline-sun relative z-10 m-0 flex list-none justify-around rounded-[1.75rem] bg-card p-0 py-2 shadow-float">
+          {stats.map((s) => (
+            <li key={s.big} className="flex flex-col items-center px-2 py-3 text-center">
+              <span className="text-xl leading-6 font-black">{s.big}</span>
+              <span className="text-xs leading-4 font-semibold text-muted-foreground">{s.small}</span>
             </li>
           ))}
         </ul>
-        <p className="text-[0.9375rem] leading-6">{tr('tour.what')}</p>
-        <p className="outline-sun rounded-[1.5rem] bg-pop-tint p-4 text-sm leading-5">{tr('tour.when')} {tr('tour.limits')}</p>
 
-      {mine.length > 0 && (
-        <section aria-labelledby="tour-mine">
-          <h2 id="tour-mine" className="mb-2 text-lg leading-6 font-extrabold tracking-tight">{tr('tour.mine')}</h2>
-          <ul className="flex flex-col gap-3 m-0 list-none p-0">
-            {mine.map((b) => (
-              <li key={b.id}>
-                <Link className="outline-sun flex min-h-11 flex-col items-start gap-2 rounded-[1.5rem] bg-band p-4 font-medium text-foreground no-underline" to={`/tour/requests/${b.id}`}>
-                  <span>{formatDate(lang, b.date)} · {b.slot} · {tr(peopleKey(b.groupSize), { n: b.groupSize })}</span>
-                  <StatusChip status={b.status} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+        {stops.length > 0 && (
+          <section aria-labelledby="tour-route">
+            <h2 id="tour-route" className="mb-3 text-xl leading-6 font-black tracking-tight">{tr('tour.route')}</h2>
+            <ol className="m-0 flex list-none flex-col gap-3 p-0">
+              {stops.map(({ stall, note }, i) => (
+                <li key={stall.id} className="flex items-center gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-pop text-base font-black text-pop-foreground" aria-hidden="true">{i + 1}</span>
+                  <StopPhoto stall={stall} className="size-14 shrink-0 rounded-full" />
+                  <span className="flex min-w-0 flex-col">
+                    <Link to={`/stall/${stall.id}`} lang="vi" className="text-base leading-5 font-extrabold text-foreground no-underline">{stall.name}</Link>
+                    <span className="text-sm leading-5 text-muted-foreground">{note}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
-      <form ref={formRef} className="outline-sun flex flex-col gap-5 rounded-[1.75rem] border-2 border-border bg-card p-5" noValidate onSubmit={(e) => { void submit(e); }}>
-        <h2 className="text-[1.375rem] leading-7 font-black tracking-tight">{tr('tour.form')}</h2>
-        <div className="flex flex-col gap-1.5 text-sm font-semibold">
-          <label htmlFor="tour-date">{tr('tour.date')}</label>
-          <input id="tour-date" type="date" className="outline-sun min-h-12 w-full rounded-[1rem] border-2 border-border bg-band px-3 text-base font-normal text-foreground aria-invalid:border-2 aria-invalid:border-primary" value={date}
-            min={vnDate(new Date(now.getTime() + DAY_MS))} max={vnDate(new Date(now.getTime() + 60 * DAY_MS))}
-            onChange={(e) => setDate(e.target.value)} {...invalid('date')} />
-          {errorText('date')}
-        </div>
+        {mine.length > 0 && (
+          <section aria-labelledby="tour-mine">
+            <h2 id="tour-mine" className="mb-2 text-lg leading-6 font-extrabold tracking-tight">{tr('tour.mine')}</h2>
+            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+              {mine.map((b) => (
+                <li key={b.id}>
+                  <Link className="outline-sun flex min-h-11 flex-col items-start gap-2 rounded-[1.5rem] bg-band p-4 font-medium text-foreground no-underline" to={`/tour/requests/${b.id}`}>
+                    <span>{formatDate(lang, b.date)} · {b.slot} · {tr(peopleKey(b.groupSize), { n: b.groupSize })}</span>
+                    <StatusChip status={b.status} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-        <fieldset className="m-0 min-w-0 border-0 p-0" role="radiogroup" tabIndex={-1}
-          {...(errors.slot === undefined ? {} : { 'data-invalid': 'true', 'aria-invalid': true, 'aria-describedby': 'tour-err-slot' })}>
-          <legend className="mb-2 p-0 text-lg leading-6 font-extrabold tracking-tight">{tr('tour.slot')}</legend>
-          <div className="flex flex-wrap gap-2">
-            {SLOTS.map((s) => (
-              <RadioPill key={s} name="tour-slot" checked={slot === s} onChange={() => setSlot(s)}>{s}</RadioPill>
-            ))}
+        <form ref={formRef} className="flex flex-col gap-5" noValidate onSubmit={(e) => { void submit(e); }}>
+          <fieldset className="m-0 min-w-0 border-0 p-0" {...(errors.date === undefined ? {} : { 'data-invalid': 'true', 'aria-describedby': 'tour-err-date' })}>
+            <legend className="mb-3 p-0 text-xl leading-6 font-black tracking-tight">{tr('tour.requestDate')}</legend>
+            <div role="radiogroup" aria-label={tr('tour.requestDate')} className="grid grid-cols-4 gap-2">
+              {dates.map((d) => (
+                <button key={d} type="button" role="radio" aria-checked={chosen === d} aria-label={`${weekday(d)} ${String(Number(d.slice(8)))}`}
+                  onClick={() => patch({ date: d })}
+                  className="outline-sun flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-[1.25rem] border-2 border-border bg-card px-1 py-2 aria-checked:border-ink aria-checked:bg-pop aria-checked:text-pop-foreground">
+                  <span className="text-xs leading-4 font-bold" aria-hidden="true">{weekday(d)}</span>
+                  <span className="text-xl leading-6 font-black" aria-hidden="true">{Number(d.slice(8))}</span>
+                </button>
+              ))}
+            </div>
+            {errorText('date')}
+          </fieldset>
+
+          <div className="flex items-center justify-between gap-3 rounded-[1.25rem] bg-band p-2 pl-4">
+            <span className="text-base font-extrabold">{tr('tour.people')}</span>
+            <Stepper value={people} min={tour.minGroup} max={tour.maxGroup} onChange={(v) => patch({ groupSize: v })} label={tr('tour.groupLabel')} />
           </div>
-          {errorText('slot')}
-        </fieldset>
-
-        <div className="flex flex-col gap-1.5 text-sm font-semibold">
-          <span className="mb-2 p-0 text-lg leading-6 font-extrabold tracking-tight">{tr('tour.groupHeading')}</span>
-          <Stepper value={groupSize} min={1} max={12} onChange={setGroupSize} label={tr('tour.groupLabel')} />
           {errorText('groupSize')}
-        </div>
 
-        <h3 className="-mb-2 border-t border-border pt-4 text-lg leading-6 font-extrabold tracking-tight">{tr('tour.contactHeading')}</h3>
-        <div className="flex flex-col gap-1.5 text-sm font-semibold">
-          <label htmlFor="tour-name">{tr('tour.contactName')}</label>
-          <input id="tour-name" type="text" className="outline-sun min-h-12 w-full rounded-[1rem] border-2 border-border bg-band px-3 text-base font-normal text-foreground aria-invalid:border-2 aria-invalid:border-primary" autoComplete="name" value={contactName}
-            onChange={(e) => setContactName(e.target.value)} {...invalid('contactName')} />
-          {errorText('contactName')}
-        </div>
+          <div className="flex flex-col gap-1.5 text-sm font-semibold">
+            <label htmlFor="tour-name">{tr('tour.contactName')}</label>
+            <input id="tour-name" type="text" className={FIELD} value={contactName} onChange={(e) => patch({ contactName: e.target.value })} {...invalid('contactName')} />
+            {errorText('contactName')}
+          </div>
+          <div className="flex flex-col gap-1.5 text-sm font-semibold">
+            <label htmlFor="tour-contact">{tr('tour.contact')}</label>
+            <input id="tour-contact" type="text" autoComplete="off" className={FIELD} value={contact} onChange={(e) => patch({ contact: e.target.value })} {...invalid('contact')} />
+            {errorText('contact')}
+          </div>
+          <div className="flex flex-col gap-1.5 text-sm font-semibold">
+            <label htmlFor="tour-diet">{tr('tour.diet')}</label>
+            <textarea id="tour-diet" className="outline-sun w-full rounded-[1rem] border-2 border-border bg-band p-3 text-base font-normal text-foreground" rows={2} maxLength={Math.max(0, DIET_NOTE_MAX - profileText.length - 1)} value={dietNote}
+              onChange={(e) => patch({ dietNote: e.target.value })} />
+          </div>
 
-        <div className="flex flex-col gap-1.5 text-sm font-semibold">
-          <label htmlFor="tour-contact">{tr('tour.contact')}</label>
-          <input id="tour-contact" type="text" className="outline-sun min-h-12 w-full rounded-[1rem] border-2 border-border bg-band px-3 text-base font-normal text-foreground aria-invalid:border-2 aria-invalid:border-primary" value={contact}
-            onChange={(e) => setContact(e.target.value)} {...invalid('contact')} />
-          {errorText('contact')}
-        </div>
-
-        <div className="flex flex-col gap-1.5 text-sm font-semibold">
-          <label htmlFor="tour-diet">{tr('tour.diet')}</label>
-          <textarea id="tour-diet" className="outline-sun w-full rounded-[1rem] border-2 border-border bg-band p-3 text-base font-normal text-foreground" rows={3} value={dietNote}
-            onChange={(e) => setDietNote(e.target.value)} />
-        </div>
-
-        {!online && <p className="text-sm text-muted-foreground">{tr('net.needed')}</p>}
-        {failure !== null && <p role="alert" className="text-sm font-bold text-primary">{tr(failure)}</p>}
-        <Button type="submit" size="lg" disabled={!online || busy}>{tr('tour.send')}</Button>
-      </form>
+          <p className="text-sm leading-5 text-muted-foreground">{tr('tour.small', { who })}</p>
+          {!online && <p className="text-sm text-muted-foreground">{tr('net.needed')}</p>}
+          {failure !== null && <p role="alert" className="text-sm font-bold text-primary">{tr(failure)}</p>}
+          <button type="submit" disabled={!online || busy}
+            className="outline-sun inline-flex min-h-14 w-full cursor-pointer items-center justify-between rounded-full bg-ink py-1.5 pr-1.5 pl-6 text-lg font-extrabold text-ink-foreground disabled:cursor-not-allowed disabled:opacity-40">
+            {tr('tour.send.price', { price: tour.price })}
+            <span className="grid size-11 place-items-center rounded-full bg-pop text-pop-foreground" aria-hidden="true"><ArrowRight size={22} strokeWidth={2.8} /></span>
+          </button>
+        </form>
       </div>
-
     </main>
   );
 }

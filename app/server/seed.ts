@@ -1,11 +1,13 @@
 import { DEMO } from '../src/demo/places';
+import { DEFAULT_USD_RATE } from '../src/domain/stallFacts';
+import { DEFAULT_TOUR } from '../src/domain/tour';
 import { FIXTURES } from '../src/fixtures';
 import type { Dataset } from '../src/domain/types';
 import { bumpVersion } from './db';
 import type { Env } from './env';
 
 const ENTRANCE = JSON.stringify({ lat: 21.0318, lng: 105.8523 });
-const EMPTIED = ['rate_limits', 'stalls', 'dishes', 'status_updates', 'messages', 'corrections', 'bookings', 'registrations', 'outbox', 'zalo_senders'];
+const EMPTIED = ['rate_limits', 'stalls', 'dishes', 'status_updates', 'messages', 'corrections', 'bookings', 'registrations', 'outbox', 'zalo_senders', 'card_views'];
 
 /** `SEED = 'demo'` seeds the 27 real demo places; `'fixtures'` the fictional test stalls. */
 export function datasetFor(env: Env): Dataset {
@@ -28,6 +30,8 @@ export async function seedDatabase(db: D1Database, data: Dataset): Promise<void>
     ),
     setting.bind('demo_now', ''),
     setting.bind('entrance', ENTRANCE),
+    setting.bind('tour', JSON.stringify(data.tour ?? DEFAULT_TOUR)),
+    setting.bind('usd_rate', String(DEFAULT_USD_RATE)),
     db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('data_version', '0')"),
     bumpVersion(db),
   ]);

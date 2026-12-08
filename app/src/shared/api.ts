@@ -1,9 +1,15 @@
+import type { Dashboard } from '../domain/dashboard';
+import type { TourConfig } from '../domain/tour';
 import type { BookingRequest, Correction, Dish, FoodKind, Stall, StatusUpdate } from '../domain/types';
 
 export interface Snapshot {
   version: number; serverNow: string; demoNow: string | null;
   stalls: Stall[]; dishes: Dish[]; latestUpdates: StatusUpdate[];
   entrance: { lat: number; lng: number };
+  /** Absent from a snapshot cached before the new design; readers fall back on the defaults. */
+  tour?: TourConfig;
+  /** Dong per dollar. Absent from an old cached snapshot. */
+  usdRate?: number;
 }
 export interface ThreadMessage { id: string; stallId: string; channel: 'web' | 'zalo_sim'; text: string; reply: string; at: string }
 export interface VendorMe { stall: Stall; thread: ThreadMessage[]; latest: StatusUpdate | null; serverNow: string; demoNow: string | null }
@@ -31,6 +37,8 @@ export interface AdminOverview {
   serverNow: string; demoNow: string | null; stalls: AdminStall[]; dishes: AdminDish[];
   latestUpdates: StatusUpdate[]; corrections: AdminCorrection[]; bookings: BookingRequest[];
   outbox: OutboxMessage[]; threads: ThreadMessage[];
+  dashboard: Dashboard;
 }
+export type { Dashboard, DashboardStall } from '../domain/dashboard';
 /** `fields` comes only with a validation failure (`invalid`): a message per field path. */
 export interface ApiErrorBody { error: { code: string; message: string; fields?: Record<string, string> } }

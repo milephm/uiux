@@ -99,7 +99,7 @@ test('the sheet has a labelled group for each section, and nothing that ranks st
     .toEqual(['Any', 'Under 30k', 'Under 50k', 'Under 100k']);
   expect(within(section(sheet, 'Price of a dish')).getByRole('radio', { name: 'Any' })).toBeChecked();
   expect(within(section(sheet, 'Kind of food')).getAllByRole('checkbox').map((r) => r.closest('label')!.textContent))
-    .toEqual(['Noodles and soups', 'Bánh mì', 'Rice, sticky rice and porridge', 'Rolls and snacks', 'Drinks and desserts']);
+    .toEqual(['Noodles and soups', 'Bánh mì', 'Fresh rolls', 'Porridge', 'Drinks and desserts', 'Rice, sticky rice and porridge', 'Rolls and snacks']);
   expect(within(section(sheet, 'Distance')).getAllByRole('radio').map((r) => r.closest('label')!.textContent))
     .toEqual(['Any', 'Within 500 m', 'Within 1 km']);
   expect(within(section(sheet, 'Order of the list')).getAllByRole('radio').map((r) => r.closest('label')!.textContent))
@@ -167,7 +167,7 @@ test('without a profile, "My diet" says a Safety Profile is needed and links to 
   const diet = section(sheet, 'My diet');
   expect(within(diet).queryByRole('checkbox')).toBeNull();
   expect(diet).toHaveTextContent('To hide dishes that are not for you, the app needs your Safety Profile.');
-  expect(within(diet).getByRole('link', { name: 'Set up my Safety Profile' })).toHaveAttribute('href', '/welcome');
+  expect(within(diet).getByRole('link', { name: 'Set up my Safety Profile' })).toHaveAttribute('href', '/welcome/profile');
 });
 
 test('a distance asks for the location only when chosen, then keeps the stalls that near and shows how far', async () => {
@@ -188,7 +188,7 @@ test('a distance asks for the location only when chosen, then keeps the stalls t
   const near = FIXTURES.stalls.filter((s) => distanceM(WEST, s.geo) <= 500).map((s) => `/stall/${s.id}`);
   expect(new Set(stallLinks())).toEqual(new Set(near));
   for (const row of screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/stall/'))) {
-    expect(row).toHaveTextContent(/about [\d.]+ k?m$/);
+    expect(row).toHaveTextContent(/about [\d.]+ k?m/);
   }
 });
 
@@ -242,7 +242,7 @@ test('Distance and Nearest share the location; a refusal undoes only the choice 
   // Still nearest first in each group, with the distance on every row.
   expect(rowsOf(/^Open now/)).toEqual(byDistance(['s01', 's02', 's03', 's04', 's11']));
   for (const row of screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/stall/'))) {
-    expect(row).toHaveTextContent(/about [\d.]+ k?m$/);
+    expect(row).toHaveTextContent(/about [\d.]+ k?m/);
   }
 });
 

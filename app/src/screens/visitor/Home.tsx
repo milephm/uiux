@@ -1,6 +1,7 @@
 import { ChevronRight, Info, Leaf, MapPin, Search, Settings, WifiOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FOOD_KINDS, foodKindOf, heroDish, rotateStalls } from '../../domain/catalog';
+import { AREA_LABEL, areaNear } from '../../domain/stallFacts';
 import type { FoodKind } from '../../domain/types';
 import { useDishes } from '../../state/catalog';
 import { Photo } from '../../ui/Photo';
@@ -15,6 +16,7 @@ import { useGuideSheet } from '../../state/guideSheet';
 import { useProfile, useSettings } from '../../state/stores';
 import { useDistances, useFilteredDishes, useFilteredStalls, useFilters, useListedStalls, useSortedForNow } from '../../state/useFilters';
 import { useNow } from '../../state/useNow';
+import { useOnline } from '../../state/useOnline';
 import { useOfflineReady } from '../../state/useOfflineReady';
 import { Button } from '../../ui/Button';
 import { DishTile } from '../../ui/DishTile';
@@ -47,6 +49,7 @@ function profileSummary(profile: Profile, lang: Lang, tr: ReturnType<typeof useT
 /** Short names for the round kind buttons; the filter sheet keeps the long ones. */
 const KIND_SHORT: Record<FoodKind, TKey> = {
   noodles: 'home.kind.noodles', banh_mi: 'home.kind.banh_mi', rice: 'home.kind.rice', snacks: 'home.kind.snacks', drinks_sweets: 'home.kind.drinks_sweets',
+  rolls: 'home.kind.rolls', porridge: 'home.kind.porridge',
 };
 
 /** One round photo per kind of food: a tap turns that kind filter on or off. */
@@ -83,8 +86,10 @@ export default function Home() {
   const lang = useSettings((s) => s.lang);
   const profile = useProfile((s) => s.profile);
   const { filters, clear } = useFilters();
+  const here = useFilters((st) => st.here);
   const now = useNow();
   const offlineReady = useOfflineReady();
+  const online = useOnline();
   const listed = useListedStalls();
   const filtered = useFilteredDishes();
   const dishes = useSortedForNow(filtered);
@@ -94,18 +99,26 @@ export default function Home() {
   const tiles = hero ? dishes.filter((d) => d.id !== hero.id) : dishes;
   const toExplore = () => navigate('/explore', { state: { focus: true } });
   const OfflineIcon = offlineReady ? WifiOff : Info;
+  const area = areaNear(listed, here);
+  const place = area !== null && area !== 'other' ? tr('home.place.area', { area: AREA_LABEL[area][lang] }) : tr('home.place');
 
   return (
     <main className="pb-bottom">
       <header className="flex items-start justify-between gap-3 px-5 pt-5">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-1 text-[0.8125rem] leading-5 font-bold text-muted-foreground">
-            <MapPin size={15} className="shrink-0 text-primary" strokeWidth={2.6} aria-hidden="true" />{tr('home.place')}
-          </h1>
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="flex items-center gap-1 text-[0.8125rem] leading-5 font-bold text-muted-foreground">
+              <MapPin size={15} className="shrink-0 text-primary" strokeWidth={2.6} aria-hidden="true" />{place}
+            </h1>
+            <Link to="/settings" aria-label={tr('settings.title')}
+              className="outline-sun -my-3 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-band">
+              <Settings size={20} aria-hidden="true" />
+            </Link>
+          </div>
           <p className="mt-0.5 text-[1.75rem] leading-[1.1] font-black tracking-tight">{tr(`home.greet.${mealOf(now)}` as TKey)}</p>
         </div>
         <div className="flex shrink-0 items-start gap-1.5">
-          <Link to="/welcome" className="flex max-w-20 flex-col items-center gap-0.5 text-center no-underline">
+          <Link to="/welcome/profile" className="flex max-w-20 flex-col items-center gap-0.5 text-center no-underline">
             <span aria-hidden="true" className="outline-sun grid size-12 place-items-center rounded-full bg-ok-tint text-ok"><Leaf size={22} strokeWidth={2.4} /></span>
             <span className="line-clamp-2 text-[0.6875rem] leading-[0.875rem] font-extrabold text-ok">
               {isProfileEmpty(profile) ? tr('home.profile.empty') : profileSummary(profile, lang, tr)}
@@ -126,22 +139,18 @@ export default function Home() {
             </div>
           )} />
           <StaleLine />
-          <div className="-my-2 flex items-center justify-between gap-2">
+          {(!offlineReady || !online) && (
             <p className="flex items-center gap-1.5 text-xs leading-4 text-muted-foreground">
               <OfflineIcon size={14} className="shrink-0" aria-hidden="true" />
               <span>{tr(offlineReady ? 'home.offline' : 'home.loaded', { n: listed.length })}</span>
             </p>
-            <Link to="/settings" aria-label={tr('settings.title')}
-              className="outline-sun grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-band">
-              <Settings size={20} aria-hidden="true" />
-            </Link>
-          </div>
+          )}
         </div>
         <KindCircles />
         {hero && <div className="mt-6"><HeroDish dish={hero} meal={mealOf(now)} /></div>}
 
         {stalls.length > 0
-          ? <StallGroups stalls={stalls} distances={distances} hideRest={filters.openNow} />
+          ? <StallGroups stalls={stalls} distances={distances} hideRest={filters.openNow} variant="home" />
           : <p className="mt-6 text-lg font-bold">{tr('home.noStalls')}</p>}
 
         {dishes.length === 0 ? (

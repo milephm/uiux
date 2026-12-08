@@ -6,8 +6,8 @@ import { useLatestUpdates } from '../state/catalog';
 import { useNow } from '../state/useNow';
 import { StallRow } from './StallRow';
 
-function Group({ label, note, stalls, distances, dimmed }: {
-  label: string; note?: string; stalls: Stall[]; distances?: Record<string, number>; dimmed: boolean;
+function Group({ label, note, stalls, distances, dimmed, variant }: {
+  label: string; note?: string; stalls: Stall[]; distances?: Record<string, number>; dimmed: boolean; variant: 'list' | 'home';
 }) {
   const id = useId();
   if (stalls.length === 0) return null;
@@ -17,7 +17,7 @@ function Group({ label, note, stalls, distances, dimmed }: {
         <h2 id={id} className="text-xl leading-6 font-black tracking-tight">{label}</h2>
         {note && <span className="text-xs font-semibold text-muted-foreground">{note}</span>}
       </div>
-      {stalls.map((s) => <StallRow key={s.id} stall={s} distanceM={distances?.[s.id]} dimmed={dimmed} />)}
+      {stalls.map((s) => <StallRow key={s.id} stall={s} distanceM={distances?.[s.id]} dimmed={dimmed} variant={variant} />)}
     </section>
   );
 }
@@ -27,8 +27,8 @@ function Group({ label, note, stalls, distances, dimmed }: {
  * the order they were given in, so the caller's fair order is never changed here.
  * `distances`: metres from the visitor, by stall id, when the location is known. `hideRest` drops the second group.
  */
-export function StallGroups({ stalls, distances, hideRest = false }: {
-  stalls: Stall[]; distances?: Record<string, number>; hideRest?: boolean;
+export function StallGroups({ stalls, distances, hideRest = false, variant = 'list' }: {
+  stalls: Stall[]; distances?: Record<string, number>; hideRest?: boolean; variant?: 'list' | 'home';
 }) {
   const tr = useT();
   const updates = useLatestUpdates();
@@ -36,8 +36,8 @@ export function StallGroups({ stalls, distances, hideRest = false }: {
   const { open, rest } = splitByOpen(stalls, updates, now);
   return (
     <>
-      <Group label={tr('groups.open', { n: open.length })} note={tr('groups.fair')} stalls={open} distances={distances} dimmed={false} />
-      {!hideRest && <Group label={tr('groups.rest', { n: rest.length })} stalls={rest} distances={distances} dimmed />}
+      <Group label={tr('groups.open', { n: open.length })} note={tr('groups.fair')} stalls={open} distances={distances} dimmed={false} variant={variant} />
+      {!hideRest && <Group label={tr('groups.rest', { n: rest.length })} stalls={rest} distances={distances} dimmed variant={variant} />}
     </>
   );
 }

@@ -1,12 +1,16 @@
 import { Hono, type Context } from 'hono';
-import { validateBooking, type BookingInput } from '../../src/domain/booking';
+import { DIET_NOTE_MAX, validateBooking, type BookingInput } from '../../src/domain/booking';
+import { vnDate } from '../../src/domain/time';
+import { validateTourBooking } from '../../src/domain/tour';
 import type { BookingRequest } from '../../src/domain/types';
+import { countCardView } from '../cardViews';
 import { serviceNow } from '../clock';
 import { rowToBooking, type BookingRow } from '../db';
 import type { Env } from '../env';
 import { fail, readBody } from '../http';
 import { clientKey, hitLimit } from '../rateLimit';
 import { ensureSeeded } from '../seed';
+import { readTour } from '../settings';
 import { buildSnapshot } from '../snapshot';
 import { notifyAssociation } from '../zalo';
 
@@ -16,10 +20,11 @@ const BAD_BODY = 'The request body must be a JSON object.';
 const MAX_PENDING = 200;
 const WRITES_PER_HOUR = 60;
 const HOUR_SEC = 3600;
+/** Opening an order card is frequent, and many phones can share one address, so card views have a higher allowance of their own. */
+const CARD_VIEWS_PER_HOUR = 300;
 const MAX_REPORT = 280;
 const MAX_NAME = 200;
 const MAX_CONTACT = 200;
-const MAX_DIET = 1000;
 const CATEGORIES: readonly string[] = ['price', 'hours', 'ingredients', 'other'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -47,6 +52,14 @@ publicRoutes.get('/snapshot', async (c) => {
 async function countPublicWrite(c: C): Promise<void> {
   const key = 'pub:' + (await clientKey(c.req.raw));
   if (!(await hitLimit(c.env.DB, key, WRITES_PER_HOUR, HOUR_SEC, Date.now()))) {
+    fail(429, 'rate_limited', 'Too many requests from this address. Try again in an hour.');
+  }
+}
+
+/** One card view from this address, counted apart from the other public writes so it cannot use up their allowance. */
+async function countCardViewWrite(c: C): Promise<void> {
+  const key = 'view:' + (await clientKey(c.req.raw));
+  if (!(await hitLimit(c.env.DB, key, CARD_VIEWS_PER_HOUR, HOUR_SEC, Date.now()))) {
     fail(429, 'rate_limited', 'Too many requests from this address. Try again in an hour.');
   }
 }
@@ -92,15 +105,16 @@ publicRoutes.post('/bookings', async (c) => {
   const body = await readBody(c, BAD_BODY);
   const { date, slot, groupSize, contactName, contact, dietNote } = body;
   if (!isStr(date) || !isStr(slot) || typeof groupSize !== 'number' || !isStr(contactName) || !isStr(contact) || !isStr(dietNote)
-    || contactName.length > MAX_NAME || contact.length > MAX_CONTACT || dietNote.length > MAX_DIET) {
+    || contactName.length > MAX_NAME || contact.length > MAX_CONTACT || dietNote.length > DIET_NOTE_MAX) {
     fail(400, 'invalid', 'The tour request is not in the expected form.');
   }
   const db = c.env.DB;
   await ensureSeeded(c.env);
   const now = await serviceNow(db);
   const input = { date, slot, groupSize, contactName: contactName.trim(), contact: contact.trim(), dietNote: dietNote.trim() } as BookingInput;
-  const first = Object.values(validateBooking(input, now))[0];
-  if (first !== undefined) fail(400, 'invalid', first);
+  // Either the old form's rules or the configured tour's rules; the message is the old form's first error.
+  const legacy = Object.values(validateBooking(input, now));
+  if (legacy.length > 0 && Object.keys(validateTourBooking(input, now, await readTour(db))).length > 0) fail(400, 'invalid', legacy[0]!);
 
   await countPublicWrite(c);
   await refuseWhenFull(db, 'bookings');
@@ -113,6 +127,18 @@ publicRoutes.post('/bookings', async (c) => {
     notifyAssociation(db, announcement, now),
   ]);
   return c.json(booking, 201);
+});
+
+publicRoutes.post('/card-views', async (c) => {
+  const { stallId } = await readBody(c, BAD_BODY);
+  if (!isStr(stallId)) fail(400, 'invalid', 'The card view is not in the expected form.');
+  const db = c.env.DB;
+  await ensureSeeded(c.env);
+  const stall = await db.prepare('SELECT doc FROM stalls WHERE id = ?').bind(stallId).first<{ doc: string }>();
+  if (!stall || (JSON.parse(stall.doc) as { listed?: unknown }).listed !== true) fail(400, 'invalid', 'That stall is not listed.');
+  await countCardViewWrite(c);
+  await countCardView(db, stallId, vnDate(await serviceNow(db))).run();
+  return c.body(null, 204);
 });
 
 publicRoutes.get('/bookings/:id', async (c) => {

@@ -13,16 +13,16 @@ test.beforeEach(async ({ context, request }) => {
   await resetServer(request);
 });
 
-/** Edit the profile through the Welcome screen: tick the named "I avoid" items and allergies, then save. */
+/** Edit the profile through the profile step: tick the named "I avoid" items and allergies, then save. */
 async function setProfile(page: Page, opts: { avoid?: string[]; allergies?: string[] }) {
-  await page.goto('/welcome');
+  await page.goto('/welcome/profile');
   for (const name of opts.avoid ?? []) {
     await page.getByRole('group', { name: 'I avoid' }).getByRole('checkbox', { name }).check();
   }
   for (const name of opts.allergies ?? []) {
     await page.getByRole('group', { name: 'Allergies' }).getByRole('checkbox', { name }).check();
   }
-  await page.getByRole('button', { name: 'Save my profile' }).click();
+  await page.getByRole('button', { name: 'Save and find food' }).click();
   await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
 }
 
@@ -78,7 +78,7 @@ test('S1→S3: vegetarian finds an open dish and shows the card', async ({ page 
   await expect(page.getByText('Ask first').first()).toBeVisible();
   await page.getByRole('button', { name: 'Add to order' }).click();
   await page.getByRole('link', { name: 'View order' }).click();
-  await page.getByRole('link', { name: 'Show to vendor' }).click();
+  await page.getByRole('link', { name: 'Show card to the vendor' }).click();
   await expect(page.getByText('Anh ơi, cho em:')).toBeVisible();
   await expect(page.getByText('Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm.')).toBeVisible();
 });
@@ -137,9 +137,9 @@ test('S7: a dish that is not for the visitor links to the Safety Profile', async
   await setProfile(page, { avoid: ['egg'] });
   await page.goto('/dish/ca-phe-trung');
   await page.getByRole('link', { name: 'Change what I avoid' }).click();
-  await expect(page).toHaveURL(/\/welcome$/);
+  await expect(page).toHaveURL(/\/welcome\/profile$/);
   await page.getByRole('group', { name: 'I avoid' }).getByRole('checkbox', { name: 'egg' }).uncheck();
-  await page.getByRole('button', { name: 'Save my profile' }).click();
+  await page.getByRole('button', { name: 'Save and find food' }).click();
   await expect(page).toHaveURL(/\/dish\/ca-phe-trung$/); // back on the dish, three taps after the link
   await expect(page.getByRole('link', { name: 'Change what I avoid' })).toHaveCount(0);
   await page.goto('/dish/pho-chay');
@@ -190,22 +190,20 @@ test('S8: tour request reaches the back office and comes back confirmed', async 
   await onboard(page);
   await setDemoClock(page, CLOCK);
   await page.getByRole('link', { name: 'Tour', exact: true }).click();
-  await page.getByLabel('Date').fill('2026-11-25');
-  await page.getByText('08:30', { exact: true }).click();
-  await expect(page.getByRole('radio', { name: '08:30' })).toBeChecked();
+  await expect(page.getByRole('radiogroup', { name: 'Request a date' }).getByRole('radio').first()).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('button', { name: 'Increase group size' }).click();
   await page.getByLabel('Contact name').fill('Anna Becker');
   await page.getByLabel('Phone or email').fill('anna@example.com');
-  await page.getByRole('button', { name: 'Send request' }).click();
+  await page.getByRole('button', { name: /^Send request/ }).click();
   await expect(page.getByText('Pending').first()).toBeVisible();
   const requestUrl = page.url();
   expect(requestUrl).toContain('/tour/requests/');
 
   await signInAdmin(page);
   await page.goto('/admin/bookings');
-  await expect(page.getByRole('link', { name: 'Đặt tour (1)' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Tour (1)' })).toBeVisible();
   await page.getByRole('button', { name: 'Xác nhận' }).click();
-  await expect(page.getByRole('link', { name: 'Đặt tour (0)' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Tour (0)' })).toBeVisible();
 
   await page.goto(requestUrl);
   await expect(page.getByText('Confirmed').first()).toBeVisible();
@@ -228,7 +226,7 @@ test('S6: after one visit the app works offline', async ({ page, context }) => {
 });
 
 const AXE_PATHS = [
-  '/', '/explore', '/stall/s01', '/dish/pho-bo', '/order/card', '/tour', '/settings', '/admin',
+  '/', '/explore', '/stall/s01', '/dish/pho-bo', '/order/card', '/tour', '/settings', '/admin', '/admin/stalls',
   '/order', '/saved', '/admin/corrections', '/admin/bookings', '/admin/registrations', '/vendor/register',
 ];
 
@@ -254,7 +252,12 @@ test('no accessibility violations on the guide sheet over Home', async ({ page }
 
 test('no accessibility violations on /welcome', async ({ page }) => {
   await page.goto('/welcome');
-  await expect(page.getByRole('heading', { name: 'Your Safety Profile' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Eat street food like you live here.' })).toBeVisible();
+  await expectNoViolations(page);
+});
+test('no accessibility violations on /welcome/profile', async ({ page }) => {
+  await page.goto('/welcome/profile');
+  await expect(page.getByRole('heading', { name: 'What do you not eat?' })).toBeVisible();
   await expectNoViolations(page);
 });
 
@@ -303,12 +306,9 @@ test('no accessibility violations on a tour request page', async ({ page }) => {
   await onboard(page);
   await setDemoClock(page, CLOCK);
   await page.getByRole('link', { name: 'Tour', exact: true }).click();
-  await page.getByLabel('Date').fill('2026-11-25');
-  await page.getByText('09:30', { exact: true }).click();
-  await expect(page.getByRole('radio', { name: '09:30' })).toBeChecked();
   await page.getByLabel('Contact name').fill('Anna Becker');
   await page.getByLabel('Phone or email').fill('anna@example.com');
-  await page.getByRole('button', { name: 'Send request' }).click();
+  await page.getByRole('button', { name: /^Send request/ }).click();
   await expect(page).toHaveURL(/\/tour\/requests\//);
   await expectNoViolations(page);
 });
@@ -341,7 +341,7 @@ type UiLang = 'en' | 'vi';
 
 /** Words of the controls these layout checks look for, per interface language. */
 const WORDS = {
-  en: { add: 'Add to order', show: 'Show to vendor', nav: 'Main' },
+  en: { add: 'Add to order', show: 'Show card to the vendor', nav: 'Main' },
   vi: { add: 'Thêm vào đơn', show: 'Đưa chủ quán xem', nav: 'Điều hướng chính' },
 } as const;
 
@@ -370,7 +370,7 @@ for (const lang of ['en', 'vi'] as const) {
   const suffix = lang === 'vi' ? ' in Vietnamese' : '';
 
   test.describe(`layout at 390 × 844${suffix}`, () => {
-    for (const path of ['/', '/explore', '/stall/s01', '/dish/pho-bo', '/order', '/order/card', '/tour', '/admin']) {
+    for (const path of ['/', '/explore', '/stall/s01', '/dish/pho-bo', '/order', '/order/card', '/tour', '/admin', '/admin/stalls']) {
       test(`no horizontal overflow on ${path}`, async ({ page }) => {
         await layoutSetup(page, lang);
         if (path.startsWith('/admin')) await signInAdmin(page);
@@ -438,7 +438,7 @@ for (const lang of ['en', 'vi'] as const) {
     }
 
     for (const path of ['/order', '/dish/pho-bo']) {
-      test(`in a short viewport the last control on ${path} is reachable and clear of the bottom bar, without any stretching`, async ({ page }) => {
+      test(`in a short viewport the last thing on ${path} is reachable and clear of the bottom bar, without any stretching`, async ({ page }) => {
         await layoutSetup(page, lang, { larger: true });
         await page.setViewportSize({ width: 390, height: 520 }); // short enough that the real page must scroll
         await page.goto(path);
@@ -454,9 +454,11 @@ for (const lang of ['en', 'vi'] as const) {
           }
         });
         const m = await page.evaluate(() => {
-          const controls = [...document.querySelectorAll('main button, main a, main input, main select')]
+          // The last control or the last line of text: a page may end with a note, not a button.
+          const controls = [...document.querySelectorAll('main button, main a, main input, main select, main p, main li, main span, main h2')]
             .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')
-            .filter((el) => el.closest('[data-pinned-bottom]') === null);
+            .filter((el) => el.closest('[data-pinned-bottom]') === null)
+            .filter((el) => el.matches('button, a, input, select') || [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? '').trim() !== ''));
           const el = controls[controls.length - 1]!;
           const b = el.getBoundingClientRect();
           const hitsDisc = [...document.querySelectorAll('[data-pinned-bottom]')].some((p) => {
@@ -713,17 +715,15 @@ test('screenshots of the main screens', async ({ page }) => {
   await page.screenshot({ path: `${SHOTS}05b-add-warning-sheet.png` });
   await page.getByRole('button', { name: 'Cancel' }).click();
   await shot('/tour', '09-tour');
-  const sendRequest = async (words: { date: string; name: string; contact: string; diet: string; send: string }) => {
-    await page.getByLabel(words.date).fill('2026-11-25');
-    await page.getByText('08:30', { exact: true }).click();
+  const sendRequest = async (words: { name: string; contact: string; diet: string; send: string }) => {
     await page.getByLabel(words.name).fill('Anna Becker');
     await page.getByLabel(words.contact).fill('anna@example.com');
     await page.getByLabel(words.diet).fill('One vegetarian, one allergic to peanuts');
-    await page.getByRole('button', { name: words.send }).click();
+    await page.getByRole('button', { name: new RegExp('^' + words.send) }).click();
     await expect(page).toHaveURL(/\/tour\/requests\//);
     await page.evaluate(() => document.fonts.ready);
   };
-  await sendRequest({ date: 'Date', name: 'Contact name', contact: 'Phone or email', diet: 'Diet notes (optional)', send: 'Send request' });
+  await sendRequest({ name: 'Contact name', contact: 'Phone or email', diet: 'Anything about food we should know? (optional)', send: 'Send request' });
   await page.screenshot({ path: `${SHOTS}09b-tour-request.png`, fullPage: true });
   await shotGuide('How to eat at a stall', '10-guide');
   await shot('/settings', '11-settings');
@@ -753,7 +753,7 @@ test('screenshots of the main screens', async ({ page }) => {
   await page.screenshot({ path: `${SHOTS}vi-08-add-warning-sheet.png` });
   await page.getByRole('button', { name: 'Hủy' }).click();
   await shot('/tour', 'vi-09-tour');
-  await sendRequest({ date: 'Ngày', name: 'Tên người liên hệ', contact: 'Điện thoại hoặc email', diet: 'Ghi chú về ăn uống (không bắt buộc)', send: 'Gửi yêu cầu' });
+  await sendRequest({ name: 'Tên người liên hệ', contact: 'Điện thoại hoặc email', diet: 'Có điều gì về ăn uống cần lưu ý không? (không bắt buộc)', send: 'Gửi yêu cầu' });
   await page.screenshot({ path: `${SHOTS}vi-09b-tour-request.png`, fullPage: true });
   await shotGuide('Cách ăn ở quán vỉa hè', 'vi-10-guide');
   await shot('/settings', 'vi-11-settings');

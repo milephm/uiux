@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { app } from './app';
 import { setDemoNowStmt } from './clock';
 import type { Env } from './env';
@@ -177,4 +177,36 @@ test('a booking is readable by its id and by nothing else', async () => {
   expect((await call(env, 'GET', '/api/bookings/00000000-0000-4000-8000-000000000000')).status).toBe(404);
   expect((await call(env, 'GET', '/api/bookings')).status).toBe(404);
   expect((await call(env, 'GET', '/api/corrections')).status).toBe(404);
+});
+
+describe('bookings for the configured tour', () => {
+  const TOUR_BOOKING = { date: '2026-12-13', slot: '06:30', groupSize: 2, contactName: 'Alex', contact: 'alex@example.com', dietNote: '' };
+  beforeEach(async () => {
+    await env.DB.batch([setDemoNowStmt(env.DB, '2026-12-08T03:00:00.000Z')]); // a Tuesday
+  });
+
+  test('a booking for the tour start time on an allowed date is accepted', async () => {
+    const res = await call(env, 'POST', '/api/bookings', { body: TOUR_BOOKING });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ date: '2026-12-13', slot: '06:30', groupSize: 2, status: 'pending' });
+  });
+  test('the old 08:30 booking still works', async () => {
+    const res = await call(env, 'POST', '/api/bookings', { body: { ...TOUR_BOOKING, slot: '08:30', groupSize: 4, date: '2026-12-09' } });
+    expect(res.status).toBe(201);
+  });
+  test('a booking at 06:30 on a Wednesday is rejected with 400', async () => {
+    const res = await call(env, 'POST', '/api/bookings', { body: { ...TOUR_BOOKING, date: '2026-12-09' } });
+    expect(res.status).toBe(400);
+  });
+  test('a booking at 06:30 for 1 person is rejected with 400', async () => {
+    const res = await call(env, 'POST', '/api/bookings', { body: { ...TOUR_BOOKING, groupSize: 1 } });
+    expect(res.status).toBe(400);
+    expect(await count('bookings')).toBe(0);
+  });
+  test('a stored old booking with slot 09:30 and 12 people still loads', async () => {
+    await env.DB.prepare("INSERT INTO bookings (id, date, slot, group_size, contact_name, contact, diet_note, status, created_at) VALUES ('11111111-1111-4111-8111-111111111111', '2026-12-20', '09:30', 12, 'Old', 'old@example.com', '', 'pending', '2026-12-01T00:00:00.000Z')").run();
+    const res = await call(env, 'GET', '/api/bookings/11111111-1111-4111-8111-111111111111');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ slot: '09:30', groupSize: 12 });
+  });
 });

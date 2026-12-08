@@ -17,7 +17,7 @@ const AVAILABILITY: readonly (readonly [Dish['availability'], string])[] = [
   ['daily', 'Hằng ngày'], ['lunar_1_15', 'Mùng 1 và rằm'], ['on_request', 'Khi khách hỏi'],
 ];
 const SPICE: readonly (readonly [`${0 | 1 | 2 | 3}`, string])[] = [['0', '0'], ['1', '1'], ['2', '2'], ['3', '3']];
-const KNOWN = ['nameVi', 'sayIt', 'desc', 'price', 'spice', 'ingredients', 'contains', 'mayContain', 'removable', 'options', 'availability', 'vendorConfirmedOn', 'associationVerifiedOn', 'howToEat', 'listed', 'photo'];
+const KNOWN = ['nameVi', 'sayIt', 'desc', 'price', 'spice', 'ingredients', 'contains', 'mayContain', 'removable', 'options', 'availability', 'vendorConfirmedOn', 'associationVerifiedOn', 'howToEat', 'facts', 'listed', 'photo'];
 
 /** Everything the form edits; numbers stay text until saving so a half-typed value is not lost. */
 interface DishForm {
@@ -53,8 +53,10 @@ function withOptionIds(options: OrderOption[]): OrderOption[] {
   });
 }
 
-function toDoc(f: DishForm, id: string, stallId: string): unknown {
+/** The document to send: `previous` supplies what the form has no field for (the dish's facts). */
+function toDoc(f: DishForm, id: string, stallId: string, previous: Dish | null): unknown {
   return {
+    ...(previous?.facts !== undefined ? { facts: previous.facts } : {}),
     id, stallId, nameVi: f.nameVi, sayIt: f.sayIt, desc: f.desc,
     price: {
       min: num(f.min), max: num(f.max), confirmedOn: f.priceDate, ...(f.source.trim() === '' ? {} : { source: f.source }),
@@ -104,7 +106,7 @@ function DishForm({ dish, stallId, onReload }: { dish: AdminDish | null; stallId
   const set = <K extends keyof DishForm>(key: K, value: DishForm[K]) => { setForm((f) => ({ ...f, [key]: value })); };
 
   const save = useSave<Dish>({
-    validate: () => validateDish(toDoc(form, dish?.id ?? 'new', stallId)),
+    validate: () => validateDish(toDoc(form, dish?.id ?? 'new', stallId, dish)),
     send: async (doc) => {
       if (!dish) {
         await createDish(doc);

@@ -1,9 +1,10 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Banknote, Camera, Flag, HandCoins, Heart, MapPin, Navigation, Share2 } from 'lucide-react';
+import { Banknote, Camera, Flag, HandCoins, Heart, Navigation, Share2 } from 'lucide-react';
 import { platePhoto } from '../../domain/catalog';
 import { isConfirmed } from '../../domain/diet';
 import { distanceM } from '../../domain/geo';
+import { typicalPrice } from '../../domain/stallFacts';
 import type { LatLng } from '../../domain/geo';
 import type { Stall } from '../../domain/types';
 import { patternSentence } from '../../domain/status';
@@ -19,7 +20,7 @@ import { BusyChart } from '../../ui/BusyChart';
 import { Button } from '../../ui/Button';
 import { DemoLine } from '../../ui/DemoLine';
 import { DishArt } from '../../ui/DishArt';
-import { formatDate, formatDistanceIn } from '../../ui/format';
+import { formatDate, formatDayMonth, formatDistanceIn } from '../../ui/format';
 import { LazyStallMap } from '../../ui/LazyStallMap';
 import { MenuRow } from '../../ui/MenuRow';
 import { Photo } from '../../ui/Photo';
@@ -80,6 +81,8 @@ function StallDetail({ stall }: { stall: Stall }) {
   const { feedback, share } = useShare(stall.name);
   const dishes = useDishesOfStall(stall.id);
   const photo = platePhoto(stall, dishes);
+  const typical = typicalPrice(dishes);
+  const newest = dishes.filter((d) => d.price.datePrecision === undefined).map((d) => d.price.confirmedOn).sort().at(-1);
 
   const savedRoute = useRoutes((s) => s.byStall[stall.id]);
   const saveRoute = useRoutes((s) => s.save);
@@ -143,7 +146,14 @@ function StallDetail({ stall }: { stall: Stall }) {
         <Photo photo={photo} alt={stall.name} size="large" credit fallback={<DishArt art={stall.art} />}
           className="plate absolute top-16 -right-12 size-68 border-8" creditClassName="right-1/2 bottom-4 translate-x-1/2 whitespace-nowrap" />
         <div className="absolute top-20 left-5 flex flex-col items-start gap-2">
-          <span className="rounded-full bg-ink px-3 py-1.5 text-xs font-extrabold text-ink-foreground">{tr('stall.number', { n: stall.number })}</span>
+          {stall.foundedYear !== undefined && (
+            <span className="rounded-full bg-ink px-3 py-1.5 text-xs font-extrabold text-ink-foreground">{tr('stall.since', { y: stall.foundedYear })}</span>
+          )}
+          {typical !== null && (
+            <span className="rounded-full bg-card px-3 py-1.5 text-xs font-extrabold text-foreground">
+              {tr(stall.cashOnly ? 'stall.pill.cash' : 'stall.pill.price', { p: typical })}
+            </span>
+          )}
         </div>
         <ScreenHeader back overPhoto>
           <button type="button" className={ON_PHOTO_BTN} aria-pressed={saved}
@@ -155,7 +165,7 @@ function StallDetail({ stall }: { stall: Stall }) {
           </button>
         </ScreenHeader>
       </div>
-      <StallSummary stall={stall} walk={walk} />
+      <StallSummary stall={stall} walk={walk} onWrong={() => setReporting(true)} />
       <NotOpenBanner stall={stall} />
 
       <div className="px-4">
@@ -167,45 +177,36 @@ function StallDetail({ stall }: { stall: Stall }) {
           </p>
         </div>
 
-        <div className="mt-2 flex items-center gap-3">
-          <MapPin size={20} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-          <p className="min-w-0 flex-1 text-sm">{stall.landmark[lang]}</p>
-          {online && (
-            <a href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-extrabold text-ink-foreground no-underline">
-              <Navigation size={16} aria-hidden="true" />{tr('stall.directions')}
-            </a>
-          )}
-        </div>
       </div>
 
-      <nav aria-label={tr('stall.sections')}
-        className="sticky top-0 z-20 mt-3 flex gap-5 border-b border-border bg-background px-4 sun:border-b-2">
-        {([['stall-menu', 'stall.menu'], ['stall-know', 'stall.goodToKnow'], ['stall-map', 'explore.map']] as const).map(([id, key]) => (
-          <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center text-sm font-extrabold text-foreground no-underline">{tr(key)}</a>
-        ))}
-      </nav>
-
       <div className="px-4">
+        <div className="mt-6"><BusyChart stall={stall} /></div>
+
         <section id="stall-menu" aria-labelledby="stall-menu-title" className={SECTION}>
-          <h2 id="stall-menu-title" className={H2}>{tr('stall.menu')}</h2>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="stall-menu-title" className={H2}>{tr('stall.menu')}</h2>
+            {newest !== undefined && <span className="text-[0.8125rem] font-semibold text-muted-foreground">{tr('stall.menu.checked', { d: formatDayMonth(lang, newest) })}</span>}
+          </div>
           {dishes.map((dish) => <MenuRow key={dish.id} dish={dish} />)}
+          <p className="mt-4 flex items-start gap-3 rounded-[1.25rem] bg-band p-4 text-sm leading-5">
+            <Camera size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>
+              {stall.allowOwnerPhotos
+                ? tr('stall.photos.ask')
+                : tr('stall.filming', { who: stall.ownerName ?? tr('stall.filming.the') })}
+            </span>
+          </p>
         </section>
 
         <section id="stall-know" aria-labelledby="stall-know-title" className={SECTION}>
           <h2 id="stall-know-title" className={H2}>{tr('stall.goodToKnow')}</h2>
           <div className="flex flex-col gap-3">
             <p>{patternSentence(lang, stall)}</p>
-            <BusyChart stall={stall} />
             <ul className="flex flex-col gap-2">
               {stall.cashOnly && <li className="flex items-start gap-2"><Banknote size={20} className="shrink-0" aria-hidden="true" /><span>{tr('stall.cashOnly')}</span></li>}
               {stall.extras.map((x) => (
                 <li key={x.en} className="flex items-start gap-2"><HandCoins size={20} className="shrink-0" aria-hidden="true" /><span>{x[lang]}</span></li>
               ))}
-              <li className="flex items-start gap-2">
-                <Camera size={20} className="shrink-0" aria-hidden="true" />
-                <span>{tr(stall.allowOwnerPhotos ? 'stall.photos.ask' : 'stall.photos.no')}</span>
-              </li>
             </ul>
             {isConfirmationOld(stall.dataConfirmedOn, now) && <p className={HINT}>{tr('stall.confirmedOld', { date: formatDate(lang, stall.dataConfirmedOn) })}</p>}
             {stall.demo && dishes.some((d) => !isConfirmed(d)) && <DemoLine />}
@@ -220,6 +221,12 @@ function StallDetail({ stall }: { stall: Stall }) {
               routeStartLabel={view?.kind === 'route' ? tr('route.start.here') : undefined} />
             {!online && <p className={HINT}>{tr('map.offline')}</p>}
             <Button variant="secondary" disabled={busy} aria-busy={busy} onClick={() => { void showRoute(); }}>{tr('route.show')}</Button>
+            {online && (
+              <a href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`}
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-ink px-4 text-sm font-extrabold text-ink-foreground no-underline">
+                <Navigation size={16} aria-hidden="true" />{tr('stall.directions')}
+              </a>
+            )}
             <p className={HINT}>{tr('route.privacy')}</p>
             <div role="status" className="flex flex-col gap-1 empty:hidden">
               {view?.kind === 'route' && (

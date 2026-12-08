@@ -89,7 +89,7 @@ describe('the guide sheet', () => {
     expect(within(dialog()).getByRole('list', { name: 'At the stall' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByText('The vendor says: yes, we have it')).toBeInTheDocument();
+    expect(screen.getByText('The vendor says: yes, we can make it')).toBeInTheDocument();
     expect(screen.getByText('Cô ơi, cho cháu:')).toBeInTheDocument();
     expect(useOrder.getState().lines).toEqual(before);
     expect(row()).toHaveFocus();
@@ -116,7 +116,7 @@ describe('the guide sheet', () => {
     useSettings.getState().setOnboarded(false);
     renderApp('/guide');
     expect(screen.queryByRole('dialog', { name: 'How to eat at a stall' })).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Your Safety Profile' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Eat street food like you live here.' })).toBeInTheDocument();
   });
 
   test('quoted Vietnamese phrases in English text carry lang="vi"', async () => {

@@ -5,8 +5,10 @@ import { dietFit } from './diet';
 import {
   normalise, searchDishes, rotateStalls, filterDishes, filterStalls, activeFilters, withoutFilter, orderStalls, NO_FILTERS,
   sortForNow, sortByDistance, stallsOfDishes, splitByOpen, stallPriceRange, stallPhoto, heroDish,
-  foodKindOf,
+  foodKindOf, FOOD_KINDS,
 } from './catalog';
+import { DEMO } from '../demo/places';
+import { FOOD_KIND_IDS } from './foodKinds';
 import type { Filters } from './catalog';
 import { distanceM } from './geo';
 
@@ -342,4 +344,9 @@ describe('the kind of food of a stall', () => {
     expect(foodKindOf(STALLS.find((s) => s.id === 's03')!)).toBe('rice');
     expect(STALLS.filter((s) => foodKindOf(s) === 'noodles').map((s) => s.id)).toEqual(['s01', 's07']);
   });
+});
+
+test('the filter offers every kind of food a stall can have, so no stall is hidden from it', () => {
+  expect([...FOOD_KINDS].sort()).toEqual([...FOOD_KIND_IDS].sort());
+  for (const s of DEMO.stalls) expect(FOOD_KINDS, s.id).toContain(foodKindOf(s));
 });

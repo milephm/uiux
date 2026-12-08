@@ -64,7 +64,7 @@ test('a visitor report is approved by editing the price, and the visitor sees th
   await visitor.keyboard.press('Escape');
 
   const office = await newDevice(browser); await signInAdmin(office);
-  await office.getByRole('link', { name: 'Góp ý sửa (1)' }).click();
+  await office.getByRole('link', { name: 'Góp ý (1)' }).click();
   await expect(office.getByText('The board says 55k for every bowl.')).toBeVisible();
   await office.getByRole('link', { name: 'Sửa và duyệt' }).click();
   await expect(office.getByRole('region', { name: 'Góp ý đang xử lý' })).toContainText('The board says 55k for every bowl.');
@@ -73,7 +73,7 @@ test('a visitor report is approved by editing the price, and the visitor sees th
   await office.getByRole('button', { name: 'Lưu' }).click();
   await expect(office).toHaveURL(/\/admin\/corrections$/);
   await expect(office.getByText('Đã duyệt')).toBeVisible();
-  await expect(office.getByRole('link', { name: 'Góp ý sửa (0)' })).toBeVisible();
+  await expect(office.getByRole('link', { name: 'Góp ý (0)' })).toBeVisible();
 
   await expect(visitor.getByText(/^55k/).first()).toBeVisible({ timeout: 15_000 });
 });
@@ -81,26 +81,24 @@ test('a visitor report is approved by editing the price, and the visitor sees th
 test('a tour request reaches "Zalo của Hội", is confirmed, and the visitor sees Confirmed', async ({ browser }) => {
   const visitor = await newDevice(browser); await onboard(visitor);
   await visitor.getByRole('link', { name: 'Tour', exact: true }).click();
-  await visitor.getByLabel('Date').fill('2026-11-25');
-  await visitor.getByText('08:30', { exact: true }).click();
-  await visitor.getByRole('button', { name: 'Increase group size' }).click();
   await visitor.getByLabel('Contact name').fill('Anna Becker');
   await visitor.getByLabel('Phone or email').fill('anna@example.com');
-  await visitor.getByRole('button', { name: 'Send request' }).click();
+  await visitor.getByRole('button', { name: /^Send request/ }).click();
   await expect(visitor).toHaveURL(/\/tour\/requests\//);
   await expect(visitor.getByText('Pending').first()).toBeVisible();
 
   const office = await newDevice(browser); await signInAdmin(office);
+  await office.getByRole('link', { name: 'Cài đặt' }).click();
   await office.getByRole('link', { name: 'Zalo (giả lập)' }).click();
   const zalo = office.getByRole('region', { name: 'Zalo của Hội' });
-  await expect(zalo.getByText('Yêu cầu tour mới: 25/11, 08:30, 3 người — Anna Becker')).toBeVisible();
-  await office.getByRole('link', { name: 'Đặt tour (1)' }).click();
+  await expect(zalo.getByText(/Yêu cầu tour mới: \d\d\/\d\d, 06:30, 2 người — Anna Becker/)).toBeVisible();
+  await office.getByRole('link', { name: 'Tour (1)' }).click();
   await office.getByRole('button', { name: 'Xác nhận' }).click();
   await expect(office.getByText('Đã xác nhận')).toBeVisible();
 
   // The visitor's request page asks the server again every 10 s.
   await expect(visitor.getByText('Confirmed').first()).toBeVisible({ timeout: 15_000 });
-  await expect(visitor.getByText('See you at 08:30 on')).toBeVisible();
+  await expect(visitor.getByText('See you at 06:30 on')).toBeVisible();
 });
 
 test('the demo clock set in the back office changes "Open now" on a visitor phone', async ({ browser }) => {
@@ -108,7 +106,7 @@ test('the demo clock set in the back office changes "Open now" on a visitor phon
   await expect(visitor.getByText('Usually open · until sold out').first()).toBeVisible();
 
   const office = await newDevice(browser); await signInAdmin(office);
-  await office.getByRole('link', { name: 'Công cụ' }).click();
+  await office.getByRole('link', { name: 'Cài đặt' }).click();
   await expect(office.getByText('Đang đặt: 08:00 23/11/2026.')).toBeVisible();
   await office.getByLabel('Đồng hồ trình diễn (giờ Việt Nam)').fill('2026-11-23T23:00');
   await office.getByRole('button', { name: 'Đặt giờ' }).click();
@@ -174,7 +172,7 @@ test('accessibility: /vendor (both states), /admin/login, /admin, a stall editor
     ['/admin/stalls/s01', 'Quán 1 – Phở Cô Hồng'],
     ['/admin/dishes/pho-bo', 'Phở bò – Phở Cô Hồng'],
     ['/admin/zalo', 'Zalo (giả lập)'],
-    ['/admin/tools', 'Công cụ trình diễn'],
+    ['/admin/tools', 'Cài đặt'],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1, name: ready })).toBeVisible();

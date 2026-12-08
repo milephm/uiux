@@ -13,7 +13,7 @@ test('tParts without the placeholder returns the whole text before', () => {
 test('approved wording: one word for the vendor, plain names for the tour and the label', () => {
   expect(t('en', 'welcome.disclaimer')).toBe(
     'Translation helps you communicate but does not guarantee safety. With a severe allergy, always confirm with the vendor.');
-  expect(t('en', 'card.yes')).toBe('The vendor says: yes, we have it');
+  expect(t('en', 'card.yes')).toBe('The vendor says: yes, we can make it');
   expect(t('en', 'home.right')).toBe('Good right now');
   expect(t('en', 'home.tour')).toBe('Walking food tour');
   expect(t('en', 'tour.title')).toBe('Walking food tour');

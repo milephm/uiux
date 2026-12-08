@@ -1,30 +1,32 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { ChevronLeft, LogOut } from 'lucide-react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAdmin } from '../../state/admin';
 import { cn } from '@/lib/utils';
 import { useWide } from './useWide';
 
 const badge = 'min-w-5 rounded-full bg-primary px-1.5 text-center text-xs leading-5 font-bold text-primary-foreground';
 
-/** The back-office pages, with the number of items waiting on the two that have a queue. */
+/** The back-office pages: the number of stalls beside "Quán", and of what waits for a decision beside the two queues. */
 function NavLinks({ wide }: { wide: boolean }) {
+  const here = useLocation().pathname;
+  const stalls = useAdmin((s) => s.overview?.stalls.length ?? 0);
   const corrections = useAdmin((s) => s.overview?.corrections.filter((c) => c.status === 'pending').length ?? 0);
   const bookings = useAdmin((s) => s.overview?.bookings.filter((b) => b.status === 'pending').length ?? 0);
   const registrations = useAdmin((s) => s.overview?.registrations.filter((r) => r.status === 'pending').length ?? 0);
-  const items: { to: string; label: string; end: boolean; waiting?: number }[] = [
-    { to: '/admin', label: 'Quán', end: true },
-    { to: '/admin/corrections', label: 'Góp ý sửa', end: false, waiting: corrections },
-    { to: '/admin/bookings', label: 'Đặt tour', end: false, waiting: bookings },
-    { to: '/admin/registrations', label: 'Đăng ký quán', end: false, waiting: registrations },
-    { to: '/admin/zalo', label: 'Zalo (giả lập)', end: false },
-    { to: '/admin/tools', label: 'Công cụ', end: false },
+  const at = (...bases: string[]) => bases.some((b) => here === b || here.startsWith(`${b}/`));
+  const items: { to: string; label: string; active: boolean; waiting?: number }[] = [
+    { to: '/admin', label: 'Tổng quan', active: here === '/admin' },
+    { to: '/admin/stalls', label: 'Quán', active: at('/admin/stalls', '/admin/dishes'), waiting: stalls },
+    { to: '/admin/corrections', label: 'Góp ý', active: at('/admin/corrections'), waiting: corrections },
+    { to: '/admin/bookings', label: 'Tour', active: at('/admin/bookings'), waiting: bookings },
+    { to: '/admin/tools', label: 'Cài đặt', active: at('/admin/tools', '/admin/registrations', '/admin/zalo'), ...(registrations > 0 ? { waiting: registrations } : {}) },
   ];
   return (
     <nav aria-label="Hội" className={wide ? 'flex flex-col gap-0.5' : '-mx-4 flex gap-5 overflow-x-auto px-4 [scrollbar-width:none]'}>
       {items.map((i) => (
-        <NavLink key={i.to} to={i.to} end={i.end}
+        <Link key={i.to} to={i.to} {...(i.active ? { 'aria-current': 'page' as const } : {})}
           {...(i.waiting === undefined ? {} : { 'aria-label': `${i.label} (${String(i.waiting)})` })}
           className={cn('flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold whitespace-nowrap text-muted-foreground no-underline',
             wide
@@ -32,7 +34,7 @@ function NavLinks({ wide }: { wide: boolean }) {
               : 'aria-[current=page]:font-bold aria-[current=page]:text-primary aria-[current=page]:shadow-[inset_0_-3px_0_var(--primary)]')}>
           {i.label}
           {i.waiting !== undefined && i.waiting > 0 && <span className={badge} aria-hidden="true">{i.waiting}</span>}
-        </NavLink>
+        </Link>
       ))}
     </nav>
   );
@@ -76,8 +78,8 @@ function SignOut({ wide }: { wide: boolean }) {
  * On a wide screen: a fixed sidebar. On a phone: the title, then the pages as a row of tabs.
  * `actions` sit beside the title. `back`: a link back to the page this one was opened from.
  */
-export function AdminShell({ title, actions, back, children }: {
-  title: string; actions?: ReactNode; back?: boolean; children: ReactNode;
+export function AdminShell({ title, eyebrow, actions, back, children }: {
+  title: string; eyebrow?: string; actions?: ReactNode; back?: boolean; children: ReactNode;
 }) {
   const wide = useWide();
   const navigate = useNavigate();
@@ -86,12 +88,15 @@ export function AdminShell({ title, actions, back, children }: {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-1">
         {back && (
-          <button type="button" aria-label="Quay lại" onClick={() => (first ? navigate('/admin') : navigate(-1))}
+          <button type="button" aria-label="Quay lại" onClick={() => (first ? navigate('/admin/stalls') : navigate(-1))}
             className="-ml-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-band">
             <ChevronLeft size={24} aria-hidden="true" />
           </button>
         )}
-        <h1 className="text-[1.75rem] leading-tight font-black tracking-tight">{title}</h1>
+        <div className="min-w-0">
+          {eyebrow && <p className="text-sm font-semibold text-muted-foreground">{eyebrow}</p>}
+          <h1 className="text-[1.75rem] leading-tight font-black tracking-tight">{title}</h1>
+        </div>
       </div>
       {actions}
     </div>

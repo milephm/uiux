@@ -17,7 +17,7 @@ beforeEach(() => {
 test('the page explains the clock and shows that real time is in use', async () => {
   mockApi('GET /api/admin/overview', 200, overview());
   renderApp('/admin/tools');
-  expect(await screen.findByRole('heading', { name: 'Công cụ trình diễn' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Cài đặt' })).toBeInTheDocument();
   expect(screen.getByLabelText('Đồng hồ trình diễn (giờ Việt Nam)')).toHaveAttribute('type', 'datetime-local');
   expect(screen.getByText('Áp dụng cho mọi máy đang mở StreetBite.')).toBeInTheDocument();
   expect(screen.getByText('Đang dùng giờ thật.')).toBeInTheDocument();
