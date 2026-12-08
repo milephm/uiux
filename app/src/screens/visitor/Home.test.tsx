@@ -327,13 +327,13 @@ test('the round kinds come in the order of the design: noodle soup, bánh mì, r
   expect(kinds).toEqual(['Noodle soup', 'Bánh mì', 'Rolls', 'Porridge', 'Sweets', 'Rice', 'Snacks']);
 });
 
-test('a stall row has the name, its kind, its status and its price range on the right, and no street address', () => {
+test('a stall row has the name, its kind and its status, and no price and no street address', () => {
   seedCatalog({ demoNow: DEMO, data: DEMO_DATA });
   renderApp('/');
   const row = screen.getAllByRole('link').find((a) => a.getAttribute('href') === '/stall/d01')!;
   expect(within(row).getByText('Bún Chả Ta')).toBeInTheDocument();
   expect(within(row).getByText('Grilled pork with noodles')).toBeInTheDocument();
-  expect(within(row).getByText('80\u2013100k')).toBeInTheDocument();
+  expect(row).not.toHaveTextContent(/\d+k/); // the price is for the stall page and the price filter
   expect(row).not.toHaveTextContent('Nguy\u1ec5n H\u1eefu Hu\u00e2n');
   expect(row).not.toHaveTextContent('#1');
 });

@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 /**
  * A stall in a list: photo, name, kind and price range, one status line, then its number and where it is.
  * `distanceM` is shown only when the caller knows the visitor's location. `dimmed`: for stalls that are not open now.
- * `variant="home"` is the Home layout: the kind under the name, the price range on the right, no street address.
+ * `variant="home"` is the Home layout: the kind under the name, no price and no street address (prices are on the stall page and in the price filter).
  */
 export function StallRow({ stall, distanceM, dimmed = false, variant = 'list' }: {
   stall: Stall; distanceM?: number; dimmed?: boolean; variant?: 'list' | 'home';
@@ -45,7 +45,6 @@ export function StallRow({ stall, distanceM, dimmed = false, variant = 'list' }:
           </span>
         )}
       </span>
-      {home && range && <span className="shrink-0 self-start pt-1 text-base leading-5 font-extrabold">{formatPrice(range)}</span>}
     </Link>
   );
 }

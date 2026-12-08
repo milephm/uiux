@@ -86,7 +86,7 @@ Top to bottom:
   - A dish passes when it passes every filter that is on; a stall is shown when it passes the stall filters (kind, distance, open) and at least one of its dishes passes. There is no order by popularity, rating or price: only the fair order and nearest.
 - "More to try": the other "Good right now" dishes as square photo tiles with fit label, name, stall and price. (Headed "Good right now" when there is no hero.)
 - "Open now · n", then "Not open now · n": stall rows, each group in the fair rotating order. The second group is hidden while "Open now" is on.
-- A stall row: photo, name, kind and price range, one short status line, then number and place; and how far it is, once the visitor has shared a location (by choosing a distance or "Nearest").
+- A stall row: photo, name, kind, one short status line, and how far it is, once the visitor has shared a location (by choosing a distance or "Nearest"). No price and no street address: prices are on the stall page, and the price filter still works on them. (The rows of Explore and Saved also show the price range, the number and the place.)
 - Links: "How to eat at a stall" (a button that opens V11 over Home); "Walking food tour" → V8.
 - Empty state when filters match nothing: "Nothing matches right now" plus a "Clear filters" button.
 - There is no greeting sentence, and nothing ranks, stars or promotes a stall.
