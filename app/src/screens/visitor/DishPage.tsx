@@ -4,11 +4,12 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, Flag } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { dietFit, isConfirmed, isProfileEmpty, isSoldToday } from '../../domain/diet';
+import { toUsd } from '../../domain/stallFacts';
 import { SUBSTANCES, inOrder } from '../../domain/substances';
 import type { Dish } from '../../domain/types';
 import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
-import { useDish, useStall } from '../../state/catalog';
+import { useDish, useStall, useUsdRate } from '../../state/catalog';
 import { useOrder, useProfile, useSettings } from '../../state/stores';
 import { useNow } from '../../state/useNow';
 import { Button } from '../../ui/Button';
@@ -48,15 +49,22 @@ const SOURCE_KEYS = new Map<string, TKey>([
 function PriceLine({ price }: { price: Dish['price'] }) {
   const tr = useT();
   const lang = useSettings((s) => s.lang);
+  const rate = useUsdRate();
   const date = formatPriceDate(lang, price.confirmedOn, price.datePrecision);
+  const usd = tr('dish.usd', { amount: `$${toUsd(price.max, rate).toFixed(2)}` });
   if (price.source === undefined) {
-    return <p className="text-2xl font-black tracking-tight">{tr('dish.price', { price: formatPrice(price), date })}</p>;
+    return (
+      <div>
+        <p className="text-2xl font-black tracking-tight">{tr('dish.price', { price: formatPrice(price), date })}</p>
+        <p className={HINT}>{usd}</p>
+      </div>
+    );
   }
   const key = SOURCE_KEYS.get(price.source);
   return (
     <div>
       <p className="text-2xl font-black tracking-tight">{formatPrice(price)}</p>
-      <p className={HINT}>{tr('price.from', { source: key ? tr(key) : price.source, date })}</p>
+      <p className={HINT}>{usd} · {tr('price.from', { source: key ? tr(key) : price.source, date })}</p>
     </div>
   );
 }
@@ -84,6 +92,9 @@ function DishDetail({ dish }: { dish: Dish }) {
   const inOrderQty = useOrder((s) => s.lines.find((l) => l.dishId === dish.id)?.qty ?? 0);
   const confirmed = isConfirmed(dish);
   const mayContain = inOrder(dish.mayContain).map((s) => SUBSTANCES[s][lang]).join(', ');
+  // The first clause of the description, in lower case: what the dish is, in a few words.
+  const firstClause = dish.desc[lang].split(/[,.;]/)[0]?.trim() ?? '';
+  const what = firstClause.charAt(0).toLocaleLowerCase(lang) + firstClause.slice(1);
   const avoidedHere = verdict ? verdict.substances.map((s) => SUBSTANCES[s][lang]).join(', ') : '';
 
   return (
@@ -92,17 +103,18 @@ function DishDetail({ dish }: { dish: Dish }) {
         <span aria-hidden="true" className="pop-swoosh absolute -top-32 left-1/2 h-[25rem] w-[150%] -translate-x-1/2 rounded-[50%]" />
         <Photo photo={dish.photo} alt={dish.nameVi} size="large" credit fallback={<DishArt dish={dish} />}
           className="plate absolute top-16 left-1/2 size-56 -translate-x-1/2 border-8" creditClassName="right-1/2 bottom-3 translate-x-1/2" />
-        <ScreenHeader back overPhoto />
+        <ScreenHeader back overPhoto>
+          <SayButton text={dish.nameVi} name={dish.nameVi} label={tr('dish.hear')} className="bg-ink! text-ink-foreground! hover:bg-ink/90!" />
+        </ScreenHeader>
       </div>
 
       <div className="flex flex-1 flex-col gap-3.5 px-4 pt-1 pb-6">
         <div className="flex flex-col items-center text-center">
           <h1 className="text-[2.125rem] leading-none font-black tracking-tight" lang="vi">{dish.nameVi}</h1>
-          <p className={`mt-1.5 ${HINT}`}>
-            <span className="font-semibold text-foreground">{tr('dish.say', { sayIt: dish.sayIt })}</span>
-            {stall && <>{' · '}<Link to={`/stall/${stall.id}`} lang="vi" className="font-semibold text-foreground underline underline-offset-4">{stall.name}</Link></>}
+          <p className={`mt-1.5 text-base leading-6 ${HINT}`}>
+            <span className="font-semibold text-foreground">{`“${dish.sayIt}”`}</span>
+            {' · '}{what}
           </p>
-          <SayButton text={dish.nameVi} name={dish.nameVi} className="mt-2" />
         </div>
 
         <section data-fit={fit} aria-label={tr('dish.fitPanel')}
@@ -122,6 +134,11 @@ function DishDetail({ dish }: { dish: Dish }) {
 
         <FactGrid dish={dish} />
         <p>{dish.desc[lang]}</p>
+        {stall && (
+          <p className={HINT}>
+            <Link to={`/stall/${stall.id}`} lang="vi" className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4">{stall.name}</Link>
+          </p>
+        )}
         <PriceLine price={dish.price} />
         {dish.mayContain.length > 0 && (
           <p className="text-sm">{tr('dish.mayContain', { list: mayContain })}{confirmed ? '' : ` ${tr('dish.notConfirmed')}`}</p>

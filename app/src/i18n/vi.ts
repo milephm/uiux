@@ -193,6 +193,8 @@ export const vi: Record<keyof typeof en, string> = {
   'explore.noDishesWord': 'Không tìm thấy món nào. Hãy thử từ khác.',
   'explore.clearSearch': 'Xóa từ tìm',
   'explore.mapHint': 'Chạm vào số để xem quán.',
+  'dish.hear': 'Nghe tên món',
+  'dish.usd': 'Khoảng {amount}',
   'dish.say': 'Đọc là: {sayIt}',
   'say.listen': 'Nghe',
   'say.stop': 'Dừng',

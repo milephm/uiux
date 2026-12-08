@@ -192,6 +192,8 @@ export const en = {
   'explore.clearSearch': 'Clear search',
   'explore.mapHint': 'Tap a number to see the stall.',
   'dish.say': 'Say it: {sayIt}',
+  'dish.hear': 'Hear the name',
+  'dish.usd': 'About {amount}',
   'say.listen': 'Listen',
   'say.stop': 'Stop',
   'say.label': 'Listen to {name}',

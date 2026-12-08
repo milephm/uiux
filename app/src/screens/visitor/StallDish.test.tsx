@@ -20,7 +20,7 @@ beforeEach(() => {
 test('S2: the dish page answers the diet questions', () => {
   renderApp('/dish/pho-bo');
   expect(screen.getByRole('heading', { name: 'Phở bò' })).toHaveAttribute('lang', 'vi');
-  expect(screen.getByText('Say it: fuh baw')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Phở bò' }).parentElement).toHaveTextContent('“fuh baw”');
   expect(screen.getByText('45–55k · confirmed 12 Nov 2026')).toBeInTheDocument();
   expect(screen.getByText('Not for you')).toBeInTheDocument();
   expect(screen.getByTestId('fact-broth')).toHaveTextContent('BrothBone broth');
@@ -380,7 +380,7 @@ describe('demo places', () => {
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     renderApp('/dish/d04-bun-cha');
     expect(screen.getByText('70k')).toBeInTheDocument();
-    expect(screen.getByText('Price from beFood, 24 Nov 2026 · may differ at the stall')).toBeInTheDocument();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').endsWith('Price from beFood, 24 Nov 2026 · may differ at the stall'))).toBeInTheDocument();
     expect(screen.queryByText(/confirmed 24 Nov 2026/)).toBeNull();
   });
 
@@ -388,20 +388,20 @@ describe('demo places', () => {
     useSettings.getState().setLang('vi');
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     renderApp('/dish/d03-banh-cuon-thit-lon');
-    expect(screen.getByText('Giá theo báo chí, 08/06/2026 · tại quán có thể khác')).toBeInTheDocument();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').endsWith('Giá theo báo chí, 08/06/2026 · tại quán có thể khác'))).toBeInTheDocument();
   });
 
   test('a price with month or year precision shows only that', () => {
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     const year = renderApp('/dish/d01-bun-cha-ta');
-    expect(screen.getByText('Price from the shop menu, 2026 · may differ at the stall')).toBeInTheDocument();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').endsWith('Price from the shop menu, 2026 · may differ at the stall'))).toBeInTheDocument();
     year.unmount();
     const month = renderApp('/dish/d02-cafe-trung');
-    expect(screen.getByText('Price from the shop menu, Jul 2026 · may differ at the stall')).toBeInTheDocument();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').endsWith('Price from the shop menu, Jul 2026 · may differ at the stall'))).toBeInTheDocument();
     month.unmount();
     useSettings.getState().setLang('vi');
     renderApp('/dish/d02-cafe-trung');
-    expect(screen.getByText('Giá theo thực đơn của quán, tháng 7/2026 · tại quán có thể khác')).toBeInTheDocument();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').endsWith('Giá theo thực đơn của quán, tháng 7/2026 · tại quán có thể khác'))).toBeInTheDocument();
   });
 
   test('a stall shows when its details were confirmed only once that is more than 180 days ago', () => {

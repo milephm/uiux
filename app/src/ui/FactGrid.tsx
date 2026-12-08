@@ -45,18 +45,21 @@ export function FactGrid({ dish }: { dish: Dish }) {
   const fishSauce = split(tr(fishSauceKey(dish)));
   const broth = split(tr(brothKey(dish)));
   const confirmed = isConfirmed(dish);
+  // What the stall wrote about the dish is used only once the dish is confirmed: an unconfirmed dish never states an absence.
+  const facts = confirmed ? dish.facts : undefined;
   const names = inOrder(dish.contains).map((s) => SUBSTANCES[s][lang]).join(', ');
   const contains = dish.contains.length > 0
     ? split(tr('dish.contains', { list: names }))
     : split(tr('dish.contains.unknown'));
   return (
     <dl className="grid grid-cols-2 gap-2">
-      <Tile id="fish-sauce" label={fishSauce.label}>{fishSauce.value}</Tile>
-      <Tile id="broth" label={broth.label}>{broth.value}</Tile>
+      <Tile id="fish-sauce" label={fishSauce.label}>{facts?.fishSauce?.[lang] ?? fishSauce.value}</Tile>
+      <Tile id="broth" label={broth.label}>{facts?.broth?.[lang] ?? broth.value}</Tile>
       <Tile id="spice" label={tr('dish.spice')}>
         <span className="inline-flex items-center gap-1">
           {Array.from({ length: dish.spice }, (_, i) => <Flame key={i} size={14} aria-hidden="true" />)}
           {tr(`dish.spice.${dish.spice}` as TKey)}
+          {facts?.spiceNote !== undefined && ` · ${facts.spiceNote[lang]}`}
         </span>
       </Tile>
       <Tile id="contains" label={contains.label}>
