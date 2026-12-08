@@ -99,7 +99,7 @@ test('the sheet has a labelled group for each section, and nothing that ranks st
     .toEqual(['Any', 'Under 30k', 'Under 50k', 'Under 100k']);
   expect(within(section(sheet, 'Price of a dish')).getByRole('radio', { name: 'Any' })).toBeChecked();
   expect(within(section(sheet, 'Kind of food')).getAllByRole('checkbox').map((r) => r.closest('label')!.textContent))
-    .toEqual(['Noodles and soups', 'Bánh mì', 'Rice, sticky rice and porridge', 'Rolls and snacks', 'Drinks and desserts']);
+    .toEqual(['Noodles and soups', 'Bánh mì', 'Rice, sticky rice and porridge', 'Rolls and snacks', 'Drinks and desserts', 'Fresh rolls', 'Porridge']);
   expect(within(section(sheet, 'Distance')).getAllByRole('radio').map((r) => r.closest('label')!.textContent))
     .toEqual(['Any', 'Within 500 m', 'Within 1 km']);
   expect(within(section(sheet, 'Order of the list')).getAllByRole('radio').map((r) => r.closest('label')!.textContent))

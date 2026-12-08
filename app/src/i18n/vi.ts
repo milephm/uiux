@@ -151,6 +151,8 @@ export const vi: Record<keyof typeof en, string> = {
   'filter.kind.rice': 'Cơm, xôi, cháo',
   'filter.kind.snacks': 'Bánh cuốn, bánh rán, món ăn vặt',
   'filter.kind.drinks_sweets': 'Đồ uống, chè',
+  'filter.kind.rolls': 'Gỏi cuốn, nem cuốn',
+  'filter.kind.porridge': 'Cháo',
   'filter.within.500': 'Trong 500 m',
   'filter.within.1000': 'Trong 1 km',
   'filter.distance.hint': 'Khi bạn chọn khoảng cách, ứng dụng sẽ hỏi vị trí của bạn.',

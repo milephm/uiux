@@ -149,6 +149,8 @@ export const en = {
   'filter.kind.rice': 'Rice, sticky rice and porridge',
   'filter.kind.snacks': 'Rolls and snacks',
   'filter.kind.drinks_sweets': 'Drinks and desserts',
+  'filter.kind.rolls': 'Fresh rolls',
+  'filter.kind.porridge': 'Porridge',
   'filter.within.500': 'Within 500 m',
   'filter.within.1000': 'Within 1 km',
   'filter.distance.hint': 'Asks for your location when you choose a distance.',

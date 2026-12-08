@@ -74,7 +74,7 @@ export type PriceCap = (typeof PRICE_CAPS)[number];
 export const DISTANCES = [500, 1000] as const;
 export type Distance = (typeof DISTANCES)[number];
 /** The kinds of food a visitor can filter by, in the order the filter shows them. */
-export const FOOD_KINDS: readonly FoodKind[] = ['noodles', 'banh_mi', 'rice', 'snacks', 'drinks_sweets'];
+export const FOOD_KINDS: readonly FoodKind[] = ['noodles', 'banh_mi', 'rice', 'snacks', 'drinks_sweets', 'rolls', 'porridge'];
 /** For a stall saved before kinds existed: the nearest kind to its drawing. */
 const KIND_OF_ART: Record<StallArt, FoodKind> = { bowl: 'noodles', baguette: 'banh_mi', plate: 'snacks', glass: 'drinks_sweets' };
 /** What a stall mostly sells: its recorded kind, or a guess from its drawing when none is recorded. */
