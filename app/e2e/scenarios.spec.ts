@@ -438,7 +438,7 @@ for (const lang of ['en', 'vi'] as const) {
     }
 
     for (const path of ['/order', '/dish/pho-bo']) {
-      test(`in a short viewport the last control on ${path} is reachable and clear of the bottom bar, without any stretching`, async ({ page }) => {
+      test(`in a short viewport the last thing on ${path} is reachable and clear of the bottom bar, without any stretching`, async ({ page }) => {
         await layoutSetup(page, lang, { larger: true });
         await page.setViewportSize({ width: 390, height: 520 }); // short enough that the real page must scroll
         await page.goto(path);
@@ -454,9 +454,11 @@ for (const lang of ['en', 'vi'] as const) {
           }
         });
         const m = await page.evaluate(() => {
-          const controls = [...document.querySelectorAll('main button, main a, main input, main select')]
+          // The last control or the last line of text: a page may end with a note, not a button.
+          const controls = [...document.querySelectorAll('main button, main a, main input, main select, main p, main li, main span, main h2')]
             .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')
-            .filter((el) => el.closest('[data-pinned-bottom]') === null);
+            .filter((el) => el.closest('[data-pinned-bottom]') === null)
+            .filter((el) => el.matches('button, a, input, select') || [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? '').trim() !== ''));
           const el = controls[controls.length - 1]!;
           const b = el.getBoundingClientRect();
           const hitsDisc = [...document.querySelectorAll('[data-pinned-bottom]')].some((p) => {

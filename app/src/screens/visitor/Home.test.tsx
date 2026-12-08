@@ -345,3 +345,10 @@ test('the order bar reads "View order · 2 dishes" and "View order · 1 dish"', 
   act(() => { useOrder.getState().setQty('pho-bo', 1); });
   expect(screen.getByRole('link', { name: /^View order, 1 item/ })).toHaveTextContent('View order \u00b7 1 dish');
 });
+
+test('offline, with the app saved on the phone, Home says how many stalls are saved', () => {
+  controlledPage();
+  setOnline(false);
+  renderApp('/');
+  expect(screen.getByText('8 stalls · saved offline')).toBeInTheDocument();
+});

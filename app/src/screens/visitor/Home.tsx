@@ -16,6 +16,7 @@ import { useGuideSheet } from '../../state/guideSheet';
 import { useProfile, useSettings } from '../../state/stores';
 import { useDistances, useFilteredDishes, useFilteredStalls, useFilters, useListedStalls, useSortedForNow } from '../../state/useFilters';
 import { useNow } from '../../state/useNow';
+import { useOnline } from '../../state/useOnline';
 import { useOfflineReady } from '../../state/useOfflineReady';
 import { Button } from '../../ui/Button';
 import { DishTile } from '../../ui/DishTile';
@@ -88,6 +89,7 @@ export default function Home() {
   const here = useFilters((st) => st.here);
   const now = useNow();
   const offlineReady = useOfflineReady();
+  const online = useOnline();
   const listed = useListedStalls();
   const filtered = useFilteredDishes();
   const dishes = useSortedForNow(filtered);
@@ -137,10 +139,10 @@ export default function Home() {
             </div>
           )} />
           <StaleLine />
-          {!offlineReady && (
+          {(!offlineReady || !online) && (
             <p className="flex items-center gap-1.5 text-xs leading-4 text-muted-foreground">
               <OfflineIcon size={14} className="shrink-0" aria-hidden="true" />
-              <span>{tr('home.loaded', { n: listed.length })}</span>
+              <span>{tr(offlineReady ? 'home.offline' : 'home.loaded', { n: listed.length })}</span>
             </p>
           )}
         </div>
