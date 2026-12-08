@@ -111,13 +111,13 @@ function DishDetail({ dish }: { dish: Dish }) {
           {fit === 'none' && (
             <p className="text-sm">
               {tr('dish.noProfile')}{' '}
-              <Link to="/welcome" className="font-bold text-foreground underline underline-offset-4">{tr('diet.setProfile')}</Link>
+              <Link to="/welcome/profile" className="font-bold text-foreground underline underline-offset-4">{tr('diet.setProfile')}</Link>
             </p>
           )}
           {(confirmed || verdict?.reason !== 'unconfirmed') && <ConfirmBadge dish={dish} />}
           {dish.availability === 'on_request' && <p className="text-sm">{tr('dish.onRequest')}</p>}
           {(fit === 'ask_first' || (fit === 'fits' && (verdict?.others?.length ?? 0) > 0)) && <ButtonLink to={`/diet-card/${dish.id}`} variant="secondary" size="sm">{tr('dish.askVendor')}</ButtonLink>}
-          {fit === 'not_for_you' && <ButtonLink to="/welcome" variant="secondary" size="sm">{tr('dish.changeProfile')}</ButtonLink>}
+          {fit === 'not_for_you' && <ButtonLink to="/welcome/profile" variant="secondary" size="sm">{tr('dish.changeProfile')}</ButtonLink>}
         </section>
 
         <FactGrid dish={dish} />

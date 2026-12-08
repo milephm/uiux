@@ -77,7 +77,7 @@ function FilterSheetBody() {
         {isProfileEmpty(profile) ? (
           <p className="text-sm leading-5">
             {tr('filter.diet.needProfile')}{' '}
-            <Link to="/welcome" className="inline-flex min-h-11 items-center font-bold text-foreground underline">{tr('filter.diet.setUp')}</Link>
+            <Link to="/welcome/profile" className="inline-flex min-h-11 items-center font-bold text-foreground underline">{tr('filter.diet.setUp')}</Link>
           </p>
         ) : (
           <div className={PILLS}>

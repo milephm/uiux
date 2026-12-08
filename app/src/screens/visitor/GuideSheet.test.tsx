@@ -116,7 +116,7 @@ describe('the guide sheet', () => {
     useSettings.getState().setOnboarded(false);
     renderApp('/guide');
     expect(screen.queryByRole('dialog', { name: 'How to eat at a stall' })).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Your Safety Profile' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Eat street food like you live here.' })).toBeInTheDocument();
   });
 
   test('quoted Vietnamese phrases in English text carry lang="vi"', async () => {

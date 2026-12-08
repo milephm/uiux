@@ -581,7 +581,7 @@ describe('dish page (redesign)', () => {
     expect(screen.getByRole('button', { name: 'Add to order' })).toHaveAttribute('data-variant', 'link');
     expect(screen.getByText('This dish contains meat, bone broth, fish sauce, which you avoid.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Find another dish' })).toHaveAttribute('href', '/explore');
-    expect(screen.getByRole('link', { name: 'Change what I avoid' })).toHaveAttribute('href', '/welcome');
+    expect(screen.getByRole('link', { name: 'Change what I avoid' })).toHaveAttribute('href', '/welcome/profile');
   });
 
   test('the four facts: fish sauce, broth, spice and what it contains', () => {

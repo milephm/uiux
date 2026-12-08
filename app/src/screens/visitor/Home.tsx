@@ -106,7 +106,7 @@ export default function Home() {
           <p className="mt-0.5 text-[1.75rem] leading-[1.1] font-black tracking-tight">{tr(`home.greet.${mealOf(now)}` as TKey)}</p>
         </div>
         <div className="flex shrink-0 items-start gap-1.5">
-          <Link to="/welcome" className="flex max-w-20 flex-col items-center gap-0.5 text-center no-underline">
+          <Link to="/welcome/profile" className="flex max-w-20 flex-col items-center gap-0.5 text-center no-underline">
             <span aria-hidden="true" className="outline-sun grid size-12 place-items-center rounded-full bg-ok-tint text-ok"><Leaf size={22} strokeWidth={2.4} /></span>
             <span className="line-clamp-2 text-[0.6875rem] leading-[0.875rem] font-extrabold text-ok">
               {isProfileEmpty(profile) ? tr('home.profile.empty') : profileSummary(profile, lang, tr)}

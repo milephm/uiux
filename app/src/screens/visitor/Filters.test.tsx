@@ -167,7 +167,7 @@ test('without a profile, "My diet" says a Safety Profile is needed and links to 
   const diet = section(sheet, 'My diet');
   expect(within(diet).queryByRole('checkbox')).toBeNull();
   expect(diet).toHaveTextContent('To hide dishes that are not for you, the app needs your Safety Profile.');
-  expect(within(diet).getByRole('link', { name: 'Set up my Safety Profile' })).toHaveAttribute('href', '/welcome');
+  expect(within(diet).getByRole('link', { name: 'Set up my Safety Profile' })).toHaveAttribute('href', '/welcome/profile');
 });
 
 test('a distance asks for the location only when chosen, then keeps the stalls that near and shows how far', async () => {

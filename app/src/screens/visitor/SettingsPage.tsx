@@ -73,7 +73,7 @@ export default function SettingsPage() {
         </div>
         {sunMode && <p className="mt-2 text-sm text-muted-foreground">{tr('settings.appearance.sun')}</p>}
       </fieldset>
-      <ButtonLink to="/welcome" variant="secondary">{tr('settings.profile')}</ButtonLink>
+      <ButtonLink to="/welcome/profile" variant="secondary">{tr('settings.profile')}</ButtonLink>
 
       <section aria-labelledby="offline-title">
         <h2 id="offline-title" className="mb-2 text-lg leading-6 font-extrabold tracking-tight">{tr('settings.offline')}</h2>

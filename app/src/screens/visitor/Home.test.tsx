@@ -94,7 +94,7 @@ test('with no wide photo there is no hero, and the header still has the place, t
   renderApp('/');
   expect(screen.queryByTestId('hero-dish')).toBeNull();
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hà Nội, Vietnam');
-  expect(screen.getByRole('link', { name: 'Vegetarian' })).toHaveAttribute('href', '/welcome');
+  expect(screen.getByRole('link', { name: 'Vegetarian' })).toHaveAttribute('href', '/welcome/profile');
   expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
   expect(goodNow().more).toHaveLength(12);
 });
@@ -133,7 +133,7 @@ test('header shows the place, not a greeting sentence, with the profile summary 
   renderApp('/');
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hà Nội, Vietnam');
   expect(screen.queryByText(/What would you like to eat/)).toBeNull();
-  expect(screen.getByRole('link', { name: 'Vegetarian' })).toHaveAttribute('href', '/welcome');
+  expect(screen.getByRole('link', { name: 'Vegetarian' })).toHaveAttribute('href', '/welcome/profile');
   expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
   expect(screen.getByRole('button', { name: 'How to eat at a stall' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Walking food tour' })).toHaveAttribute('href', '/tour');

@@ -13,16 +13,16 @@ test.beforeEach(async ({ context, request }) => {
   await resetServer(request);
 });
 
-/** Edit the profile through the Welcome screen: tick the named "I avoid" items and allergies, then save. */
+/** Edit the profile through the profile step: tick the named "I avoid" items and allergies, then save. */
 async function setProfile(page: Page, opts: { avoid?: string[]; allergies?: string[] }) {
-  await page.goto('/welcome');
+  await page.goto('/welcome/profile');
   for (const name of opts.avoid ?? []) {
     await page.getByRole('group', { name: 'I avoid' }).getByRole('checkbox', { name }).check();
   }
   for (const name of opts.allergies ?? []) {
     await page.getByRole('group', { name: 'Allergies' }).getByRole('checkbox', { name }).check();
   }
-  await page.getByRole('button', { name: 'Save my profile' }).click();
+  await page.getByRole('button', { name: 'Save and find food' }).click();
   await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
 }
 
@@ -137,9 +137,9 @@ test('S7: a dish that is not for the visitor links to the Safety Profile', async
   await setProfile(page, { avoid: ['egg'] });
   await page.goto('/dish/ca-phe-trung');
   await page.getByRole('link', { name: 'Change what I avoid' }).click();
-  await expect(page).toHaveURL(/\/welcome$/);
+  await expect(page).toHaveURL(/\/welcome\/profile$/);
   await page.getByRole('group', { name: 'I avoid' }).getByRole('checkbox', { name: 'egg' }).uncheck();
-  await page.getByRole('button', { name: 'Save my profile' }).click();
+  await page.getByRole('button', { name: 'Save and find food' }).click();
   await expect(page).toHaveURL(/\/dish\/ca-phe-trung$/); // back on the dish, three taps after the link
   await expect(page.getByRole('link', { name: 'Change what I avoid' })).toHaveCount(0);
   await page.goto('/dish/pho-chay');
@@ -254,7 +254,12 @@ test('no accessibility violations on the guide sheet over Home', async ({ page }
 
 test('no accessibility violations on /welcome', async ({ page }) => {
   await page.goto('/welcome');
-  await expect(page.getByRole('heading', { name: 'Your Safety Profile' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Eat street food like you live here.' })).toBeVisible();
+  await expectNoViolations(page);
+});
+test('no accessibility violations on /welcome/profile', async ({ page }) => {
+  await page.goto('/welcome/profile');
+  await expect(page.getByRole('heading', { name: 'What do you not eat?' })).toBeVisible();
   await expectNoViolations(page);
 });
 

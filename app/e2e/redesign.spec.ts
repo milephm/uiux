@@ -48,7 +48,7 @@ async function visitorSetup(page: Page) {
 
 const VISITOR_PATHS = [
   '/', '/explore', '/stall/s01', '/stall/s03', '/dish/pho-bo', '/dish/banh-mi-chay', '/dish/com-chay', '/order', '/order/card',
-  '/diet-card/banh-mi-chay', '/tour', '/saved', '/settings', '/welcome',
+  '/diet-card/banh-mi-chay', '/tour', '/saved', '/settings', '/welcome', '/welcome/profile',
 ];
 
 /** The guide is a sheet over Home: open it there and check the page with the dialog on top. */
