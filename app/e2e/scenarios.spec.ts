@@ -190,13 +190,11 @@ test('S8: tour request reaches the back office and comes back confirmed', async 
   await onboard(page);
   await setDemoClock(page, CLOCK);
   await page.getByRole('link', { name: 'Tour', exact: true }).click();
-  await page.getByLabel('Date').fill('2026-11-25');
-  await page.getByText('08:30', { exact: true }).click();
-  await expect(page.getByRole('radio', { name: '08:30' })).toBeChecked();
+  await expect(page.getByRole('radiogroup', { name: 'Request a date' }).getByRole('radio').first()).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('button', { name: 'Increase group size' }).click();
   await page.getByLabel('Contact name').fill('Anna Becker');
   await page.getByLabel('Phone or email').fill('anna@example.com');
-  await page.getByRole('button', { name: 'Send request' }).click();
+  await page.getByRole('button', { name: /^Send request/ }).click();
   await expect(page.getByText('Pending').first()).toBeVisible();
   const requestUrl = page.url();
   expect(requestUrl).toContain('/tour/requests/');
@@ -308,12 +306,9 @@ test('no accessibility violations on a tour request page', async ({ page }) => {
   await onboard(page);
   await setDemoClock(page, CLOCK);
   await page.getByRole('link', { name: 'Tour', exact: true }).click();
-  await page.getByLabel('Date').fill('2026-11-25');
-  await page.getByText('09:30', { exact: true }).click();
-  await expect(page.getByRole('radio', { name: '09:30' })).toBeChecked();
   await page.getByLabel('Contact name').fill('Anna Becker');
   await page.getByLabel('Phone or email').fill('anna@example.com');
-  await page.getByRole('button', { name: 'Send request' }).click();
+  await page.getByRole('button', { name: /^Send request/ }).click();
   await expect(page).toHaveURL(/\/tour\/requests\//);
   await expectNoViolations(page);
 });
@@ -718,17 +713,15 @@ test('screenshots of the main screens', async ({ page }) => {
   await page.screenshot({ path: `${SHOTS}05b-add-warning-sheet.png` });
   await page.getByRole('button', { name: 'Cancel' }).click();
   await shot('/tour', '09-tour');
-  const sendRequest = async (words: { date: string; name: string; contact: string; diet: string; send: string }) => {
-    await page.getByLabel(words.date).fill('2026-11-25');
-    await page.getByText('08:30', { exact: true }).click();
+  const sendRequest = async (words: { name: string; contact: string; diet: string; send: string }) => {
     await page.getByLabel(words.name).fill('Anna Becker');
     await page.getByLabel(words.contact).fill('anna@example.com');
     await page.getByLabel(words.diet).fill('One vegetarian, one allergic to peanuts');
-    await page.getByRole('button', { name: words.send }).click();
+    await page.getByRole('button', { name: new RegExp('^' + words.send) }).click();
     await expect(page).toHaveURL(/\/tour\/requests\//);
     await page.evaluate(() => document.fonts.ready);
   };
-  await sendRequest({ date: 'Date', name: 'Contact name', contact: 'Phone or email', diet: 'Diet notes (optional)', send: 'Send request' });
+  await sendRequest({ name: 'Contact name', contact: 'Phone or email', diet: 'Anything about food we should know? (optional)', send: 'Send request' });
   await page.screenshot({ path: `${SHOTS}09b-tour-request.png`, fullPage: true });
   await shotGuide('How to eat at a stall', '10-guide');
   await shot('/settings', '11-settings');
@@ -758,7 +751,7 @@ test('screenshots of the main screens', async ({ page }) => {
   await page.screenshot({ path: `${SHOTS}vi-08-add-warning-sheet.png` });
   await page.getByRole('button', { name: 'Hủy' }).click();
   await shot('/tour', 'vi-09-tour');
-  await sendRequest({ date: 'Ngày', name: 'Tên người liên hệ', contact: 'Điện thoại hoặc email', diet: 'Ghi chú về ăn uống (không bắt buộc)', send: 'Gửi yêu cầu' });
+  await sendRequest({ name: 'Tên người liên hệ', contact: 'Điện thoại hoặc email', diet: 'Có điều gì về ăn uống cần lưu ý không? (không bắt buộc)', send: 'Gửi yêu cầu' });
   await page.screenshot({ path: `${SHOTS}vi-09b-tour-request.png`, fullPage: true });
   await shotGuide('Cách ăn ở quán vỉa hè', 'vi-10-guide');
   await shot('/settings', 'vi-11-settings');
