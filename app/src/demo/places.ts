@@ -1728,7 +1728,7 @@ export const DEMO_DISHES: Dish[] = [
  * Dishes with no photo of their own that share a recipe with a dish photographed at another stall.
  * The credit says so. Vegetarian dishes never borrow a photo of the meat version.
  */
-const SIMILAR: Record<string, string> = {
+export const SIMILAR: Record<string, string> = {
   'd01-bun-cha-ta': 'd04-bun-cha',
   'd01-bun-nem-ta': 'd04-bun-nem',
 };

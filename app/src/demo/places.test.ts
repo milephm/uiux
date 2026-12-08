@@ -6,7 +6,7 @@ import { dietFit } from '../domain/diet';
 import type { Dish, Substance } from '../domain/types';
 import { isTourConfig } from '../domain/tour';
 import { validateDish, validateStall } from '../domain/validate';
-import { DEMO } from './places';
+import { DEMO, SIMILAR } from './places';
 import { DEMO_PHOTOS } from './photos';
 
 const BEFOOD_DIR = join(process.cwd(), '../docs/demo-data/befood');
@@ -277,22 +277,34 @@ interface Manifest { fetched: string; photos: ManifestEntry[]; notFound: { id: s
 const MANIFEST = JSON.parse(readFileSync(join(process.cwd(), '../docs/demo-data/photos.json'), 'utf8')) as Manifest;
 const PUBLIC = join(process.cwd(), 'public');
 const withPhoto = [...DEMO.stalls, ...DEMO.dishes].filter((x) => x.photo);
+/** A dish with no photo of its own shows the photo of the same recipe at another stall, credited "similar dish". */
+const isBorrowed = (x: { photo?: { source: string } }) => x.photo?.source === 'similar dish';
+const ownPhotos = withPhoto.filter((x) => !isBorrowed(x));
+const borrowedPhotos = withPhoto.filter(isBorrowed);
 
 test('every demo photo is one of our own files and the file exists', () => {
-  expect(withPhoto.length).toBeGreaterThan(30);
-  for (const x of withPhoto) {
+  expect(ownPhotos.length).toBeGreaterThan(30);
+  for (const x of ownPhotos) {
     const { src, thumb } = x.photo!;
     expect(src, x.id).toBe(`/photos/${x.id}-large.webp`);
     expect(thumb, x.id).toBe(`/photos/${x.id}-thumb.webp`);
     expect(existsSync(join(PUBLIC, src)), src).toBe(true);
     expect(existsSync(join(PUBLIC, thumb!)), thumb).toBe(true);
   }
+  // A borrowed photo is the donor dish's file, which exists.
+  for (const x of borrowedPhotos) {
+    const donor = DEMO.dishes.find((d) => d.id === SIMILAR[x.id]);
+    expect(donor?.photo, x.id).toBeDefined();
+    expect(x.photo!.src, x.id).toBe(donor!.photo!.src);
+    expect(existsSync(join(PUBLIC, x.photo!.src)), x.photo!.src).toBe(true);
+    expect(existsSync(join(PUBLIC, x.photo!.thumb!)), x.photo!.thumb).toBe(true);
+  }
 });
 
 test('every photo record belongs to a demo stall or dish and names where it came from', () => {
   const ids = new Set([...DEMO.stalls, ...DEMO.dishes].map((x) => x.id));
   for (const id of Object.keys(DEMO_PHOTOS)) expect(ids.has(id), id).toBe(true);
-  for (const x of withPhoto) {
+  for (const x of ownPhotos) {
     const entry = MANIFEST.photos.find((p) => p.id === x.id);
     expect(entry, x.id).toBeDefined();
     expect(x.photo!.source).toBe(entry!.source);
@@ -300,6 +312,11 @@ test('every photo record belongs to a demo stall or dish and names where it came
     expect(x.photo!.fetchedOn).toBe(MANIFEST.fetched);
     expect(x.photo!.width, x.id).toBeGreaterThan(0);
     expect(x.photo!.width, x.id).toBeLessThanOrEqual(800);
+  }
+  // A borrowed photo keeps the donor's record apart from the credit, which says it is of a similar dish.
+  for (const x of borrowedPhotos) {
+    const donor = DEMO.dishes.find((d) => d.id === SIMILAR[x.id])!;
+    expect(x.photo, x.id).toEqual({ ...donor.photo, source: 'similar dish' });
   }
 });
 
@@ -349,7 +366,8 @@ test('the photo files keep to the size budget', () => {
 test('every demo stall and dish either has a photo or is listed as not found', () => {
   const missing = new Set(MANIFEST.notFound.map((n) => n.id));
   for (const x of [...DEMO.stalls, ...DEMO.dishes]) {
-    expect(Boolean(x.photo) !== missing.has(x.id), `${x.id}: exactly one of photo / notFound`).toBe(true);
+    // A borrowed photo is not its own: such a dish is still listed as not found.
+    expect(Boolean(x.photo && !isBorrowed(x)) !== missing.has(x.id), `${x.id}: exactly one of photo / notFound`).toBe(true);
   }
   for (const n of MANIFEST.notFound) {
     expect(n.lookedFor.length, n.id).toBeGreaterThan(0);
@@ -425,4 +443,20 @@ test('the demo tour has 4 stops, each an Old Quarter demo stall with both notes,
     expect(stop.note.vi.length).toBeGreaterThan(0);
   }
   expect(new Set(stops.map((s) => s.stallId)).size).toBe(4);
+});
+
+test('a dish borrows a photo only from the same recipe at another stall, never one that changes what animal is in it', () => {
+  const ANIMAL: Substance[] = ['meat', 'pork', 'fish', 'shellfish'];
+  const missing = new Set(MANIFEST.notFound.map((n) => n.id));
+  expect(Object.keys(SIMILAR).length).toBeGreaterThan(0);
+  for (const [id, donorId] of Object.entries(SIMILAR)) {
+    const dish = DEMO.dishes.find((d) => d.id === id)!;
+    const donor = DEMO.dishes.find((d) => d.id === donorId)!;
+    expect(dish, id).toBeDefined();
+    expect(donor, donorId).toBeDefined();
+    expect(missing.has(id), `${id} has no photo of its own`).toBe(true);
+    expect(donor.stallId, id).not.toBe(dish.stallId);
+    expect(DEMO_PHOTOS[donorId], donorId).toBeDefined();
+    expect(ANIMAL.filter((s) => dish.contains.includes(s)), id).toEqual(ANIMAL.filter((s) => donor.contains.includes(s)));
+  }
 });
