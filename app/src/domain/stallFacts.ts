@@ -1,5 +1,5 @@
 import { distanceM, type LatLng } from './geo';
-import type { Area, Bilingual, BusyLevel, Dish, Stall, Substance } from './types';
+import type { Area, Bilingual, BusyLevel, Dish, Stall } from './types';
 
 /** One entry per hour from `fromHour` to `toHour` inclusive: the stall's usual busy level at that hour. */
 export function busyChart(
@@ -37,21 +37,6 @@ export const DEFAULT_USD_RATE = 26000;
 /** Thousands of dong to dollars, rounded to cents. */
 export function toUsd(k: number, vndPerUsd: number): number {
   return Math.round((k * 1000 / vndPerUsd) * 100) / 100;
-}
-
-const NONE: Bilingual = { en: 'None', vi: 'Không' };
-
-/** The four tiles of the Dish page: each part comes from `dish.facts` first, then from the dish's other fields. */
-export function dishFacts(dish: Dish): {
-  fishSauce: Bilingual; broth: Bilingual; spice: { level: 0 | 1 | 2 | 3; note?: Bilingual }; contains: Substance[];
-} {
-  const fishSauce = dish.facts?.fishSauce
-    ?? (dish.contains.includes('fish_sauce') ? { en: 'Yes', vi: 'Có' }
-      : dish.removable.includes('fish_sauce') ? { en: 'Can be left out', vi: 'Có thể bỏ' }
-        : NONE);
-  const broth = dish.facts?.broth ?? (dish.contains.includes('bone_broth') ? { en: 'Bone broth', vi: 'Nước xương' } : NONE);
-  const note = dish.facts?.spiceNote;
-  return { fishSauce, broth, spice: { level: dish.spice, ...(note ? { note } : {}) }, contains: dish.contains };
 }
 
 export const AREA_LABEL: Record<Area, Bilingual> = {

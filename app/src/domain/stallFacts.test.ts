@@ -1,8 +1,6 @@
-import { FIXTURES } from '../fixtures';
-import { AREA_LABEL, areaNear, busyChart, dishFacts, quietestHour, toUsd, typicalPrice } from './stallFacts';
+import { AREA_LABEL, areaNear, busyChart, quietestHour, toUsd, typicalPrice } from './stallFacts';
 import type { Dish } from './types';
 
-const dish = (over: Partial<Dish>): Dish => ({ ...FIXTURES.dishes[0], contains: [], mayContain: [], removable: [], ...over });
 const priced = (k: number): Pick<Dish, 'price'> => ({ price: { min: k, max: k, confirmedOn: '2026-11-28' } });
 
 test('busyChart takes the level from busyProfile and falls back on busyHours', () => {
@@ -34,22 +32,6 @@ test('typicalPrice is the median of the dish prices rounded to 5, and null for n
 test('toUsd converts thousands of dong to dollars rounded to cents', () => {
   expect(toUsd(45, 26000)).toBe(1.73);
   expect(toUsd(0, 26000)).toBe(0);
-});
-test('dishFacts reads fish sauce from contains, then removable, then none, and facts win', () => {
-  expect(dishFacts(dish({ contains: ['fish_sauce'] })).fishSauce.en).toBe('Yes');
-  expect(dishFacts(dish({ contains: ['fish_sauce'], removable: ['fish_sauce'] })).fishSauce.en).toBe('Yes');
-  expect(dishFacts(dish({ removable: ['fish_sauce'] })).fishSauce.en).toBe('Can be left out');
-  expect(dishFacts(dish({})).fishSauce).toEqual({ en: 'None', vi: 'Không' });
-  const own = { en: 'None · soy dip', vi: 'Không · nước chấm đậu' };
-  expect(dishFacts(dish({ contains: ['fish_sauce'], facts: { fishSauce: own } })).fishSauce).toEqual(own);
-});
-test('dishFacts reads broth from bone_broth and keeps spice and contains', () => {
-  expect(dishFacts(dish({ contains: ['bone_broth'] })).broth).toEqual({ en: 'Bone broth', vi: 'Nước xương' });
-  expect(dishFacts(dish({})).broth).toEqual({ en: 'None', vi: 'Không' });
-  const f = dishFacts(dish({ spice: 2, contains: ['soy', 'gluten'], facts: { spiceNote: { en: 'Chili on the side', vi: 'Ớt để riêng' } } }));
-  expect(f.spice).toEqual({ level: 2, note: { en: 'Chili on the side', vi: 'Ớt để riêng' } });
-  expect(f.contains).toEqual(['soy', 'gluten']);
-  expect(dishFacts(dish({ spice: 0 })).spice).toEqual({ level: 0 });
 });
 test('areaNear gives the area of the nearest stall that has one, and null without a position', () => {
   const stalls = [
