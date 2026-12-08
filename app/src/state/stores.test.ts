@@ -146,6 +146,14 @@ describe('order notes and tip', () => {
     o.setQty(dish.id, 0);
     expect(useOrder.getState()).toMatchObject({ stallId: null, lines: [], notes: [], tip: 0 });
   });
+  test('replaceWith (switching to another stall) starts the notes and tip afresh', () => {
+    const o = useOrder.getState();
+    o.add(dish);
+    o.toggleNote('take_away');
+    o.setTip(20);
+    o.replaceWith(dishById('bun-cha')!);
+    expect(useOrder.getState()).toMatchObject({ stallId: dishById('bun-cha')!.stallId, notes: [], tip: 0 });
+  });
   test('notes and tip persist and reload', async () => {
     const o = useOrder.getState();
     o.add(dish);

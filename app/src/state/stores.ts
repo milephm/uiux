@@ -141,7 +141,8 @@ export const useOrder = create<OrderData & OrderActions>()((set, get) => ({
     });
     return 'added';
   },
-  replaceWith: (dish, qty = 1) => set({ stallId: dish.stallId, lines: [newLine(dish, qty)] }),
+  // Another stall's order starts afresh: its notes and tip do not carry over.
+  replaceWith: (dish, qty = 1) => set({ ...emptyOrder, stallId: dish.stallId, lines: [newLine(dish, qty)] }),
   setQty: (dishId, qty) => {
     const q = Math.max(0, Math.min(MAX_QTY, Math.trunc(qty)));
     const lines = get().lines

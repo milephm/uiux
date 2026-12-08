@@ -3,7 +3,8 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import { setDemoNowStmt } from './clock';
 import { cardViewRowsSince } from './cardViews';
 import type { Env } from './env';
-import { ensureSeeded } from './seed';
+import { FIXTURES } from '../src/fixtures';
+import { ensureSeeded, seedDatabase } from './seed';
 import { call, makeTestEnv } from './testing';
 
 let env: Env;
@@ -49,11 +50,27 @@ test('a body without a stallId returns 400', async () => {
   expect((await view({ stallId: 5 })).status).toBe(400);
   expect(await rows()).toEqual([]);
 });
-test('the 61st public write from one address in an hour returns 429', async () => {
-  for (let i = 0; i < 60; i++) expect((await view({ stallId: 's01' }, '4.4.4.4')).status).toBe(204);
-  expect((await view({ stallId: 's01' }, '4.4.4.4')).status).toBe(429);
-  expect((await rows())[0]?.count).toBe(60);
+test('card views have their own allowance: 61 of them do not use up the booking and report allowance', async () => {
+  for (let i = 0; i < 61; i++) expect((await view({ stallId: 's01' }, '4.4.4.4')).status).toBe(204);
+  const report = await call(env, 'POST', '/api/corrections', { ip: '4.4.4.4', body: { stallId: 's01', text: 'Giá nay 55k' } });
+  expect(report.status).toBe(201);
+});
+test('the 301st card view from one address in an hour returns 429, and the count stops at 300', async () => {
+  for (let i = 0; i < 300; i++) expect((await view({ stallId: 's01' }, '5.5.5.5')).status).toBe(204);
+  expect((await view({ stallId: 's01' }, '5.5.5.5')).status).toBe(429);
+  expect((await rows())[0]?.count).toBe(300);
+}, 120_000);
+test('a visitor who used up the booking and report allowance can still count a card view', async () => {
+  for (let i = 0; i < 60; i++) await call(env, 'POST', '/api/corrections', { ip: '6.6.6.6', body: { stallId: 's01', text: 'x' } });
+  expect((await call(env, 'POST', '/api/corrections', { ip: '6.6.6.6', body: { stallId: 's01', text: 'x' } })).status).toBe(429);
+  expect((await view({ stallId: 's01' }, '6.6.6.6')).status).toBe(204);
 }, 60_000);
+test('the sample-data reset empties the card views', async () => {
+  await view({ stallId: 's01' });
+  expect(await rows()).toHaveLength(1);
+  await seedDatabase(env.DB, FIXTURES);
+  expect(await rows()).toEqual([]);
+});
 test('a card view does not change the snapshot version', async () => {
   const before = await version();
   await view({ stallId: 's01' });

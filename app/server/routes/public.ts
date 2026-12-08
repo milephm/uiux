@@ -20,6 +20,8 @@ const BAD_BODY = 'The request body must be a JSON object.';
 const MAX_PENDING = 200;
 const WRITES_PER_HOUR = 60;
 const HOUR_SEC = 3600;
+/** Opening an order card is frequent, and many phones can share one address, so card views have a higher allowance of their own. */
+const CARD_VIEWS_PER_HOUR = 300;
 const MAX_REPORT = 280;
 const MAX_NAME = 200;
 const MAX_CONTACT = 200;
@@ -51,6 +53,14 @@ publicRoutes.get('/snapshot', async (c) => {
 async function countPublicWrite(c: C): Promise<void> {
   const key = 'pub:' + (await clientKey(c.req.raw));
   if (!(await hitLimit(c.env.DB, key, WRITES_PER_HOUR, HOUR_SEC, Date.now()))) {
+    fail(429, 'rate_limited', 'Too many requests from this address. Try again in an hour.');
+  }
+}
+
+/** One card view from this address, counted apart from the other public writes so it cannot use up their allowance. */
+async function countCardViewWrite(c: C): Promise<void> {
+  const key = 'view:' + (await clientKey(c.req.raw));
+  if (!(await hitLimit(c.env.DB, key, CARD_VIEWS_PER_HOUR, HOUR_SEC, Date.now()))) {
     fail(429, 'rate_limited', 'Too many requests from this address. Try again in an hour.');
   }
 }
@@ -127,7 +137,7 @@ publicRoutes.post('/card-views', async (c) => {
   await ensureSeeded(c.env);
   const stall = await db.prepare('SELECT doc FROM stalls WHERE id = ?').bind(stallId).first<{ doc: string }>();
   if (!stall || (JSON.parse(stall.doc) as { listed?: unknown }).listed !== true) fail(400, 'invalid', 'That stall is not listed.');
-  await countPublicWrite(c);
+  await countCardViewWrite(c);
   await countCardView(db, stallId, vnDate(await serviceNow(db))).run();
   return c.body(null, 204);
 });
