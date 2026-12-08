@@ -1,0 +1,94 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { orderTotal } from '../../domain/orderCard';
+import { PRESETS } from '../../domain/substances';
+import { fixtureDish as dishById } from '../../fixtures/lookup';
+import { FIXTURES } from '../../fixtures';
+import { resetAllStores } from '../../state/reset';
+import { useOrder, useProfile, useSettings } from '../../state/stores';
+import { formatPrice } from '../../ui/format';
+import { renderApp, seedCatalog, stubFetch } from '../../test-utils';
+
+beforeEach(() => {
+  localStorage.clear();
+  resetAllStores();
+  useSettings.getState().setOnboarded(true);
+  seedCatalog({ demoNow: '2026-11-23T01:00:00Z' });
+  useOrder.getState().add(dishById('pho-bo')!, 2);
+});
+
+describe('the order page (Figma: Order)', () => {
+  test('the title is followed by the stall and the way to pay', () => {
+    renderApp('/order');
+    expect(screen.getByRole('heading', { level: 1, name: 'Your order' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Phở Cô Hồng' })).toHaveAttribute('href', '/stall/s01');
+    expect(screen.getByText(/· pay cash at the stall$/)).toBeInTheDocument();
+  });
+  test('"Note for the cook" has three chips that switch on and off and stay in the order', async () => {
+    renderApp('/order');
+    const group = screen.getByRole('group', { name: 'Note for the cook' });
+    for (const name of ['Less spicy', 'No herbs', 'Take away']) expect(within(group).getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(within(group).getByRole('button', { name: 'Take away' }));
+    await userEvent.click(within(group).getByRole('button', { name: 'Less spicy' }));
+    expect(useOrder.getState().notes).toEqual(['less_spicy', 'take_away']);
+    expect(within(group).getByRole('button', { name: 'Less spicy' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(within(group).getByRole('button', { name: 'Less spicy' }));
+    expect(useOrder.getState().notes).toEqual(['take_away']);
+  });
+  test('the summary counts the dishes, and the tip cycles 0k, 5k, 10k, 20k and back', async () => {
+    renderApp('/order');
+    const summary = screen.getByRole('region', { name: 'Your total' });
+    expect(within(summary).getByText('2 dishes')).toBeInTheDocument();
+    const tip = within(summary).getByRole('button', { name: /^Tip \(optional\)/ });
+    expect(tip).toHaveTextContent('0k');
+    for (const next of ['5k', '10k', '20k', '0k']) {
+      await userEvent.click(tip);
+      expect(tip).toHaveTextContent(next);
+    }
+    await userEvent.click(tip);
+    expect(useOrder.getState().tip).toBe(5);
+  });
+  test('"Total, cash" adds the tip and gives a dollar estimate', async () => {
+    renderApp('/order');
+    const summary = screen.getByRole('region', { name: 'Your total' });
+    await userEvent.click(within(summary).getByRole('button', { name: /^Tip \(optional\)/ }));
+    const base = orderTotal(useOrder.getState().lines, FIXTURES.dishes);
+    const total = within(summary).getByText(/^Total, cash/).closest('p')!;
+    expect(total).toHaveTextContent(formatPrice({ min: base.min + 5, max: base.max + 5 }));
+    expect(total).toHaveTextContent(/≈ \$\d+\.\d\d/);
+  });
+  test('the yellow note says there is no app at the stall, and mentions allergies only when there are some', () => {
+    const first = renderApp('/order');
+    expect(screen.getByText('NO APP AT THE STALL')).toBeInTheDocument();
+    expect(screen.getByText('Show your phone. The card is in big Vietnamese.')).toBeInTheDocument();
+    first.unmount();
+    useProfile.getState().setProfile({ avoid: PRESETS.vegetarian, allergies: ['peanut'] });
+    renderApp('/order');
+    expect(screen.getByText('Show your phone. The card is in big Vietnamese, with your allergies at the top.')).toBeInTheDocument();
+  });
+  test('"Show card to the vendor" counts a card view for the stall and opens the card', async () => {
+    const fetchMock = stubFetch();
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+    renderApp('/order');
+    await userEvent.click(screen.getByRole('link', { name: 'Show card to the vendor' }));
+    expect(await screen.findByText('2 × Phở bò')).toBeInTheDocument();
+    const views = fetchMock.mock.calls.filter(([url]) => String(url) === '/api/card-views');
+    expect(views).toHaveLength(1);
+    expect(JSON.parse(String(views[0]![1]?.body))).toEqual({ stallId: 's01' });
+  });
+  test('the card opens even when counting the view fails', async () => {
+    const fetchMock = stubFetch();
+    fetchMock.mockRejectedValue(new Error('offline'));
+    renderApp('/order');
+    await userEvent.click(screen.getByRole('link', { name: 'Show card to the vendor' }));
+    expect(await screen.findByText('2 × Phở bò')).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+  test('an empty order shows the empty state and no way to show a card', () => {
+    useOrder.getState().clear();
+    renderApp('/order');
+    expect(screen.getByText('Your order is empty')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Show card to the vendor' })).toBeNull();
+  });
+});

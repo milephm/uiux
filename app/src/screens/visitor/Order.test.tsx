@@ -21,8 +21,8 @@ test('S3: build an order and show it to the vendor', async () => {
   renderApp('/order');
   await userEvent.click(screen.getByRole('button', { name: 'Increase Bún chả' }));
   await userEvent.click(screen.getByRole('button', { name: 'no spring onion' }));
-  expect(screen.getByText('70–80k')).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('link', { name: 'Show to vendor' }));
+  expect(screen.getAllByText('70–80k')).toHaveLength(2); // the dishes line and the total
+  await userEvent.click(screen.getByRole('link', { name: 'Show card to the vendor' }));
   expect(screen.getByText('Cô ơi, cho cháu:')).toBeInTheDocument();
   expect(screen.getByText('2 × Bún chả')).toBeInTheDocument();
   expect(screen.getByText('(không hành)')).toBeInTheDocument();
@@ -45,7 +45,7 @@ test('flip turns the vendor area only', async () => {
 test.each(['/order', '/order/card'])('empty order on %s', (path) => {
   renderApp(path);
   expect(screen.getByText('Your order is empty')).toBeInTheDocument();
-  expect(screen.queryByRole('link', { name: 'Show to vendor' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Show card to the vendor' })).toBeNull();
 });
 
 test('diet question card and its two outcomes', async () => {
@@ -96,7 +96,7 @@ test('the nav count is singular for one item and plural for more', async () => {
 test('links styled as buttons use the shared classes and never vis-link', () => {
   useOrder.getState().add(dishById('bun-cha')!);
   const { unmount } = renderApp('/order');
-  const show = screen.getByRole('link', { name: 'Show to vendor' });
+  const show = screen.getByRole('link', { name: 'Show card to the vendor' });
   expect(show).toHaveAttribute('data-variant', 'primary');
   expect(show).not.toHaveClass('vis-link');
   unmount();
@@ -363,10 +363,10 @@ describe('Order page (redesign)', () => {
     expect(line.querySelector('[data-art]')).not.toBeNull();
   });
 
-  test('"Show to vendor" is pinned in a bar of its own at the bottom, above the navigation', () => {
+  test('"Show card to the vendor" is pinned in a bar of its own at the bottom, above the navigation', () => {
     useOrder.getState().add(dishById('bun-cha')!);
     renderApp('/order');
-    const show = screen.getByRole('link', { name: 'Show to vendor' });
+    const show = screen.getByRole('link', { name: 'Show card to the vendor' });
     expect(show.closest('[data-pinned-bottom]')).not.toBeNull();
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
   });
@@ -374,7 +374,7 @@ describe('Order page (redesign)', () => {
   test('an empty order offers one way on and nothing to show the vendor', () => {
     renderApp('/order');
     expect(screen.getByText('Your order is empty')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Show to vendor' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Show card to the vendor' })).toBeNull();
     expect(within(screen.getByRole('main')).getAllByRole('link').map((a) => a.textContent)).toEqual(['Browse dishes']);
   });
 });

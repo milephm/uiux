@@ -78,7 +78,7 @@ test('S1→S3: vegetarian finds an open dish and shows the card', async ({ page 
   await expect(page.getByText('Ask first').first()).toBeVisible();
   await page.getByRole('button', { name: 'Add to order' }).click();
   await page.getByRole('link', { name: 'View order' }).click();
-  await page.getByRole('link', { name: 'Show to vendor' }).click();
+  await page.getByRole('link', { name: 'Show card to the vendor' }).click();
   await expect(page.getByText('Anh ơi, cho em:')).toBeVisible();
   await expect(page.getByText('Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm.')).toBeVisible();
 });
@@ -346,7 +346,7 @@ type UiLang = 'en' | 'vi';
 
 /** Words of the controls these layout checks look for, per interface language. */
 const WORDS = {
-  en: { add: 'Add to order', show: 'Show to vendor', nav: 'Main' },
+  en: { add: 'Add to order', show: 'Show card to the vendor', nav: 'Main' },
   vi: { add: 'Thêm vào đơn', show: 'Đưa chủ quán xem', nav: 'Điều hướng chính' },
 } as const;
 
