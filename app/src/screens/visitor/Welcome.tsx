@@ -36,7 +36,7 @@ export default function Welcome() {
           <div role="group" aria-label={tr('welcome.language')} className="flex rounded-full bg-card p-1 shadow-float">
             {LANGS.map((l) => (
               <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}
-                className="outline-sun min-h-11 min-w-12 cursor-pointer rounded-full px-3 text-sm font-extrabold aria-pressed:bg-ink aria-pressed:text-ink-foreground">
+                className="outline-sun min-h-11 min-w-12 cursor-pointer rounded-full px-3 text-sm font-extrabold text-foreground aria-pressed:bg-ink aria-pressed:text-ink-foreground">
                 {l.toUpperCase()}
               </button>
             ))}

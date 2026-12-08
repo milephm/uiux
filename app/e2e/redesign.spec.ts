@@ -190,6 +190,8 @@ test.describe('the largest text size', () => {
             if (!ownText || el.clientWidth === 0) continue;
             // A horizontally scrolling strip (the dish tiles) is meant to run past the edge.
             if (el.closest('.overflow-x-auto') !== null && el.closest('a') === null) continue;
+            // Text kept for screen readers only (a one-pixel box) is clipped by design.
+            if (el.closest('.sr-only') !== null) continue;
             if (el.scrollWidth > el.clientWidth + 1) clipped.push(`${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 40)}"`);
           }
           return { clipped, overflow: document.documentElement.scrollWidth - window.innerWidth };

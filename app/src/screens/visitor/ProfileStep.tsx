@@ -163,7 +163,7 @@ export default function ProfileStep() {
     else finishOnboarding();
   };
 
-  const tile = 'outline-sun relative flex min-h-22 flex-col items-center justify-center gap-2 rounded-[1.25rem] border-2 border-border bg-card px-2 py-3 text-center text-sm font-bold aria-pressed:border-ink aria-pressed:bg-pop';
+  const tile = 'outline-sun relative flex min-h-22 flex-col items-center justify-center gap-2 rounded-[1.25rem] border-2 border-border bg-card px-2 py-3 text-center text-sm font-bold aria-pressed:border-ink aria-pressed:bg-pop aria-pressed:text-pop-foreground';
 
   return (
     <main className="flex min-h-dvh flex-col pb-[var(--bottom-space)]">
