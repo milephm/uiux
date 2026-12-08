@@ -133,8 +133,8 @@ export default function TourPage() {
     <main className="pb-bottom flex flex-col gap-5">
       {/* The tour as a picture first: what it is, who leads it, a few of its stops. */}
       <header className="relative flex min-h-[19rem] overflow-hidden rounded-b-[2.5rem] bg-primary text-primary-foreground sun:bg-background sun:text-foreground">
-        <svg aria-hidden="true" viewBox="0 0 390 300" preserveAspectRatio="none" className="absolute inset-0 size-full sun:hidden">
-          <path d="M-20 280 C 70 170, 150 320, 240 210 S 360 150, 420 200" fill="none" stroke="#FFC529" strokeWidth="3" strokeLinecap="round" />
+        <svg aria-hidden="true" viewBox="0 0 390 300" preserveAspectRatio="none" className="absolute inset-0 size-full text-pop sun:hidden">
+          <path d="M-20 280 C 70 170, 150 320, 240 210 S 360 150, 420 200" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
         </svg>
         <ScreenHeader back overPhoto />
         {stops.slice(0, 3).map(({ stall }, i) => (

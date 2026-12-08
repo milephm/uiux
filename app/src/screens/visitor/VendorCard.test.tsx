@@ -71,3 +71,12 @@ describe('the order card (Figma: Order card)', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('the dark bar uses the theme, not fixed colours', () => {
+  test('the bar and its title carry no hard-coded colour', () => {
+    renderApp('/order/card');
+    const bar = screen.getByTestId('turn-bar');
+    expect(bar.outerHTML).not.toMatch(/#[0-9a-f]{6}/i);
+    expect(bar.className).toContain('bg-night');
+  });
+});

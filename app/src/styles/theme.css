@@ -70,6 +70,8 @@
   --color-pop-tint: var(--pop-tint);
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
+  --color-night: var(--night);
+  --color-night-foreground: var(--night-foreground);
 
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
@@ -144,6 +146,9 @@
   --pop-tint: #FFF1C7;
   --ink: #1B1B1B;
   --ink-foreground: #FFFFFF;
+  /* A bar that stays dark in both themes (the order card's top bar). */
+  --night: #1B1B1B;
+  --night-foreground: #FFFFFF;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   /* Height of whatever is pinned to the bottom of the screen; App sets it. */
   --bottom-space: 0px;

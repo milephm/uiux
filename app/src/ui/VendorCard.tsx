@@ -34,8 +34,8 @@ export function CardTopBar({ stallName, fallback }: { stallName?: string; fallba
   const navigate = useNavigate();
   const location = useLocation();
   return (
-    <header className="flex flex-wrap items-center gap-2 rounded-full bg-[#1B1B1B] py-1 pr-5 pl-1 text-sm text-white">
-      <button type="button" className="grid size-11 place-items-center rounded-full bg-white text-[#1B1B1B]" aria-label={tr('ui.close')} onClick={() => (location.key !== 'default' ? navigate(-1) : navigate(fallback, { replace: true }))}>
+    <header className="flex flex-wrap items-center gap-2 rounded-full bg-night py-1 pr-5 pl-1 text-sm text-night-foreground">
+      <button type="button" className="grid size-11 place-items-center rounded-full bg-night-foreground text-night" aria-label={tr('ui.close')} onClick={() => (location.key !== 'default' ? navigate(-1) : navigate(fallback, { replace: true }))}>
         <X size={24} aria-hidden="true" />
       </button>
       <span className="flex-[1_1_40%] text-base font-extrabold" lang="vi">{stallName ?? ''}</span>
@@ -49,14 +49,14 @@ export function TurnBar({ title, fallback, onFlip }: { title: string; fallback: 
   const navigate = useNavigate();
   const location = useLocation();
   return (
-    <header data-testid="turn-bar" className="flex items-center gap-2 rounded-full bg-[#1B1B1B] p-1.5 text-white">
+    <header data-testid="turn-bar" className="flex items-center gap-2 rounded-full bg-night p-1.5 text-night-foreground">
       <button type="button" onClick={() => (location.key !== 'default' ? navigate(-1) : navigate(fallback))}
         className="outline-sun inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full pr-3 pl-2 text-base font-extrabold">
         <ChevronLeft size={20} aria-hidden="true" />{tr('card.doneBar')}
       </button>
-      <span className="min-w-0 flex-1 text-center text-xs leading-4 font-extrabold text-[#FFC529]">{title}</span>
+      <span className="min-w-0 flex-1 text-center text-xs leading-4 font-extrabold text-pop">{title}</span>
       <button type="button" onClick={onFlip}
-        className="outline-sun inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 border-white px-4 text-sm font-extrabold">
+        className="outline-sun inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 border-night-foreground px-4 text-sm font-extrabold">
         {tr('card.flipShort')}<RotateCw size={16} aria-hidden="true" />
       </button>
     </header>
