@@ -92,9 +92,8 @@ function DishDetail({ dish }: { dish: Dish }) {
   const inOrderQty = useOrder((s) => s.lines.find((l) => l.dishId === dish.id)?.qty ?? 0);
   const confirmed = isConfirmed(dish);
   const mayContain = inOrder(dish.mayContain).map((s) => SUBSTANCES[s][lang]).join(', ');
-  // The first clause of the description, in lower case: what the dish is, in a few words.
-  const firstClause = dish.desc[lang].split(/[,.;]/)[0]?.trim() ?? '';
-  const what = firstClause.charAt(0).toLocaleLowerCase(lang) + firstClause.slice(1);
+  // The first clause of the description, as written (it may open with a place name): what the dish is, in a few words.
+  const what = dish.desc[lang].split(/[,.;]/)[0]?.trim() ?? '';
   const avoidedHere = verdict ? verdict.substances.map((s) => SUBSTANCES[s][lang]).join(', ') : '';
 
   return (
@@ -111,7 +110,7 @@ function DishDetail({ dish }: { dish: Dish }) {
       <div className="flex flex-1 flex-col gap-3.5 px-4 pt-1 pb-6">
         <div className="flex flex-col items-center text-center">
           <h1 className="text-[2.125rem] leading-none font-black tracking-tight" lang="vi">{dish.nameVi}</h1>
-          <p className={`mt-1.5 text-base leading-6 ${HINT}`}>
+          <p className="mt-1.5 line-clamp-2 text-base leading-6 text-muted-foreground">
             <span className="font-semibold text-foreground">{`“${dish.sayIt}”`}</span>
             {' · '}{what}
           </p>

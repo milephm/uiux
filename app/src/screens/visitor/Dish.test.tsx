@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { DEMO as DEMO_DATA } from '../../demo/places';
 import type { Dataset, Dish } from '../../domain/types';
@@ -31,7 +32,7 @@ describe('the dish page (Figma: Dish)', () => {
   });
   test('the line under the name quotes how to say it, then says what the dish is', () => {
     renderApp(`/dish/${DISH}`);
-    expect(screen.getByRole('heading', { level: 1 }).parentElement).toHaveTextContent(/“boon chah tah” · grilled pork patties and pork belly/);
+    expect(screen.getByRole('heading', { level: 1 }).parentElement).toHaveTextContent(/“boon chah tah” · Grilled pork patties and pork belly/);
   });
   test('the stall is still one tap away', () => {
     renderApp(`/dish/${DISH}`);
@@ -70,4 +71,25 @@ describe('the dish page (Figma: Dish)', () => {
     expect(screen.getByText(/^About \$1\.73 · Price from beFood/)).toBeInTheDocument();
   });
 
+});
+
+describe('review fixes on the dish page', () => {
+  test('a long description with no early comma is cut to two lines in the subtitle', () => {
+    const desc = { en: 'A very long description without any punctuation that keeps on going and going about rice noodles and herbs and sauces', vi: 'Mô tả rất dài không dấu câu' };
+    seedCatalog({ demoNow: AT_8, data: demoWith(DISH, { desc }) });
+    renderApp(`/dish/${DISH}`);
+    const subtitle = screen.getByRole('heading', { level: 1 }).nextElementSibling as HTMLElement;
+    expect(subtitle.className).toContain('line-clamp-2');
+  });
+  test('the subtitle keeps a proper noun at the start of the description as written', () => {
+    seedCatalog({ demoNow: AT_8, data: demoWith(DISH, { desc: { en: 'Hà Nội style pork patties, with noodles', vi: 'Chả kiểu Hà Nội' } }) });
+    renderApp(`/dish/${DISH}`);
+    expect(screen.getByRole('heading', { level: 1 }).parentElement).toHaveTextContent('· Hà Nội style pork patties');
+  });
+  test('the stepper raises the quantity and the price on the button', async () => {
+    renderApp(`/dish/${DISH}`);
+    expect(screen.getByRole('button', { name: /^Add to order/ })).toHaveTextContent('Add to order · 80k');
+    await userEvent.click(screen.getByRole('button', { name: 'Increase Quantity' }));
+    expect(screen.getByRole('button', { name: /^Add to order/ })).toHaveTextContent('Add to order · 160k');
+  });
 });
