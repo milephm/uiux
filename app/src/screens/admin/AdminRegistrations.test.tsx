@@ -27,7 +27,7 @@ test('pending requests come first, the count is in the menu, and the decided one
   expect(within(items[1]).getByText('Cháo Cũ')).toBeInTheDocument();
   expect(within(items[1]).getByText('Lý do: Ngoài phường')).toBeInTheDocument();
   expect(within(items[1]).getByText(/lan ·/)).toBeInTheDocument();
-  expect(screen.getAllByRole('link', { name: 'Đăng ký quán (1)' }).length).toBeGreaterThan(0);
+  expect(screen.getAllByRole('link', { name: 'Cài đặt (1)' }).length).toBeGreaterThan(0);
   expect(screen.getByText('minh')).toBeInTheDocument();
 });
 

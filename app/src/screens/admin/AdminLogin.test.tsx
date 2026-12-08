@@ -60,7 +60,7 @@ test('after sign-in the stalls table comes from the overview', async () => {
   const user = userEvent.setup();
   mockApi('GET /api/admin/overview', 401, unauthorized());
   mockApi('POST /api/admin/login', 200, { username: 'hoi' });
-  renderApp('/admin');
+  renderApp('/admin/stalls');
   await user.type(await screen.findByLabelText('Tên đăng nhập'), 'hoi');
   await user.type(screen.getByLabelText('Mật khẩu'), 'test-password');
   const base = overview();
@@ -80,7 +80,7 @@ test('signed in, /admin/login goes to the overview', async () => {
   mockApi('GET /api/admin/overview', 200, overview());
   await act(async () => { await useAdmin.getState().refresh(); });
   renderApp('/admin/login');
-  expect(await screen.findByRole('heading', { name: 'Quán' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { level: 1, name: /nay, 8 quán$/ })).toBeInTheDocument();
 });
 
 test('a pending correction offers "Sửa và duyệt" linking to the dish editor with ?correction=', async () => {
@@ -96,7 +96,7 @@ test('a pending correction offers "Sửa và duyệt" linking to the dish editor
   const stallItem = items.find((li) => within(li).queryByText('Nghỉ thứ hai'))!;
   expect(within(stallItem).getByRole('link', { name: 'Sửa và duyệt' })).toHaveAttribute('href', '/admin/stalls/s03?correction=c2');
   expect(screen.queryByRole('button', { name: 'Duyệt' })).toBeNull();
-  expect(screen.getByRole('link', { name: 'Góp ý sửa (2)' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('link', { name: 'Góp ý (2)' })).toHaveAttribute('aria-current', 'page');
 });
 
 test('"Từ chối" posts rejected and shows "Đã từ chối" with "Hoàn tác"; an approved item has no "Hoàn tác"', async () => {
@@ -139,11 +139,11 @@ test('"Xác nhận" on a tour request posts confirmed', async () => {
   renderApp('/admin/bookings');
   expect(await screen.findByText('Alex · alex@example.com')).toBeInTheDocument();
   expect(screen.getByText('Ghi chú về ăn uống: Hai người ăn chay')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Đặt tour (1)' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Tour (1)' })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Xác nhận' }));
   expect(lastBody('POST /api/admin/bookings/b1')).toEqual({ status: 'confirmed' });
   expect(await screen.findByText('Đã xác nhận')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Đặt tour (0)' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Tour (0)' })).toBeInTheDocument();
 });
 
 test('a session that ends while working sends the user to sign in again, with the reason', async () => {
@@ -156,14 +156,13 @@ test('a session that ends while working sends the user to sign in again, with th
   expect(screen.getByRole('alert')).toHaveTextContent(SIGN_IN_AGAIN);
 });
 
-test('the navigation has Zalo (giả lập), Công cụ and "Đăng xuất", which signs out', async () => {
+test('the navigation has Cài đặt and "Đăng xuất", which signs out', async () => {
   const user = userEvent.setup();
   mockApi('GET /api/admin/overview', 200, overview());
   mockApi('POST /api/admin/logout', 200, { ok: true });
   renderApp('/admin');
   const nav = await screen.findByRole('navigation', { name: 'Hội' });
-  expect(within(nav).getByRole('link', { name: 'Zalo (giả lập)' })).toHaveAttribute('href', '/admin/zalo');
-  expect(within(nav).getByRole('link', { name: 'Công cụ' })).toHaveAttribute('href', '/admin/tools');
+  expect(within(nav).getByRole('link', { name: 'Cài đặt' })).toHaveAttribute('href', '/admin/tools');
   await user.click(screen.getByRole('button', { name: 'Đăng xuất' }));
   expect(await screen.findByRole('heading', { name: 'Hội – Đăng nhập' })).toBeInTheDocument();
   expect(useAdmin.getState()).toMatchObject({ status: 'out', overview: null });
@@ -179,7 +178,7 @@ test('a sign-out the server did not take keeps the user signed in', async () => 
   renderApp('/admin');
   await user.click(await screen.findByRole('button', { name: 'Đăng xuất' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Chưa làm được. Thử lại sau.');
-  expect(screen.getByRole('heading', { name: 'Quán' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: /nay, 8 quán$/ })).toBeInTheDocument();
   expect(useAdmin.getState().status).toBe('in');
 });
 
@@ -202,7 +201,7 @@ test('the overview is read again every 10 seconds while the page is visible, and
 test('an overview that cannot be loaded offers to try again', async () => {
   const user = userEvent.setup();
   mockApi('GET /api/admin/overview', 500, { error: { code: 'internal', message: 'Internal error' } });
-  renderApp('/admin');
+  renderApp('/admin/stalls');
   expect(await screen.findByRole('alert')).toHaveTextContent('Chưa tải được dữ liệu. Thử lại sau.');
   mockApi('GET /api/admin/overview', 200, overview());
   await user.click(screen.getByRole('button', { name: 'Thử lại' }));

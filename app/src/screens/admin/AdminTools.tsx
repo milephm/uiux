@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ApiFailure, resetDemoData, setDemoClock } from '../../api/client';
 import { vnDate, vnTime } from '../../domain/time';
 import { useAdmin } from '../../state/admin';
@@ -24,6 +25,7 @@ const isoToLine = (iso: string): string => {
 export default function AdminTools() {
   const demoNow = useAdmin((s) => s.overview?.demoNow ?? null);
   const accounts = useAdmin((s) => s.overview?.accounts ?? []);
+  const registrations = useAdmin((s) => s.overview?.registrations.filter((r) => r.status === 'pending').length ?? 0);
   const refresh = useAdmin((s) => s.refresh);
   // What was typed; until then the field shows the clock the server holds.
   const [typed, setTyped] = useState<string | null>(null);
@@ -65,6 +67,13 @@ export default function AdminTools() {
 
   return (
     <AdminShell title="Công cụ trình diễn">
+      <section className="flex flex-col gap-3" aria-labelledby="tools-pages">
+        <h2 id="tools-pages">Trang khác</h2>
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          <li><Link to="/admin/registrations" className="outline-sun flex min-h-11 items-center justify-between gap-2 rounded-[1.5rem] bg-card p-3 font-bold text-foreground no-underline">Đăng ký quán{registrations > 0 ? ` (${String(registrations)} chờ)` : ''}</Link></li>
+          <li><Link to="/admin/zalo" className="outline-sun flex min-h-11 items-center justify-between gap-2 rounded-[1.5rem] bg-card p-3 font-bold text-foreground no-underline">Zalo (giả lập)</Link></li>
+        </ul>
+      </section>
       <section className="flex flex-col gap-3" aria-labelledby="tools-clock">
         <h2 id="tools-clock">Đồng hồ</h2>
         <div className="flex flex-col gap-1 text-sm font-semibold">

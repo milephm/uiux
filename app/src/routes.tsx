@@ -17,6 +17,7 @@ import VendorPage from './screens/vendor/VendorPage';
 import { AdminGuard } from './screens/admin/AdminGuard';
 import AdminLogin from './screens/admin/AdminLogin';
 import AdminStalls from './screens/admin/AdminStalls';
+import AdminOverview from './screens/admin/AdminOverview';
 import AdminCorrections from './screens/admin/AdminCorrections';
 import AdminBookings from './screens/admin/AdminBookings';
 import AdminStallEdit from './screens/admin/AdminStallEdit';
@@ -52,7 +53,8 @@ const screens: Record<string, ReactElement> = {
   '/vendor/register': <VendorRegister />,
   '/admin/login': <AdminLogin />,
   // Every other back-office page needs an admin session.
-  '/admin': <AdminGuard><AdminStalls /></AdminGuard>,
+  '/admin': <AdminGuard><AdminOverview /></AdminGuard>,
+  '/admin/stalls': <AdminGuard><AdminStalls /></AdminGuard>,
   '/admin/corrections': <AdminGuard><AdminCorrections /></AdminGuard>,
   '/admin/bookings': <AdminGuard><AdminBookings /></AdminGuard>,
   '/admin/registrations': <AdminGuard><AdminRegistrations /></AdminGuard>,

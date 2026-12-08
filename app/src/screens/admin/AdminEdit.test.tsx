@@ -194,7 +194,7 @@ test('"Thêm quán" creates a stall with the defaults: listed off, photos off', 
   mockApi('GET /api/admin/overview', 200, o);
   const created = { ...o.stalls[0], id: 's20', number: 20, name: 'Bún ốc Cô Ba', updatedAt: NOW, hasPin: false };
   mockApi('POST /api/admin/stalls', 201, { stall: created });
-  renderApp('/admin');
+  renderApp('/admin/stalls');
   await user.click(await screen.findByRole('link', { name: 'Thêm quán' }));
   await user.type(await screen.findByLabelText('Số quán'), '20');
   await user.type(screen.getByLabelText('Tên quán'), 'Bún ốc Cô Ba');
@@ -270,7 +270,7 @@ test('ticking "Có chứa: lạc (đậu phộng)" adds peanut to contains', asy
 test('the stalls list opens each editor, says which stall is hidden from visitors, and has "Thêm quán"', async () => {
   const base = overview();
   mockApi('GET /api/admin/overview', 200, { ...base, stalls: base.stalls.map((s) => (s.id === 's02' ? { ...s, listed: false } : s)) });
-  renderApp('/admin');
+  renderApp('/admin/stalls');
   const hidden = await screen.findByRole('link', { name: /Bánh mì Anh Phúc/ });
   expect(hidden).toHaveAttribute('href', '/admin/stalls/s02');
   expect(hidden).toHaveTextContent('đang ẩn với khách');

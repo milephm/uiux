@@ -201,9 +201,9 @@ test('S8: tour request reaches the back office and comes back confirmed', async 
 
   await signInAdmin(page);
   await page.goto('/admin/bookings');
-  await expect(page.getByRole('link', { name: 'Đặt tour (1)' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Tour (1)' })).toBeVisible();
   await page.getByRole('button', { name: 'Xác nhận' }).click();
-  await expect(page.getByRole('link', { name: 'Đặt tour (0)' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Tour (0)' })).toBeVisible();
 
   await page.goto(requestUrl);
   await expect(page.getByText('Confirmed').first()).toBeVisible();
@@ -226,7 +226,7 @@ test('S6: after one visit the app works offline', async ({ page, context }) => {
 });
 
 const AXE_PATHS = [
-  '/', '/explore', '/stall/s01', '/dish/pho-bo', '/order/card', '/tour', '/settings', '/admin',
+  '/', '/explore', '/stall/s01', '/dish/pho-bo', '/order/card', '/tour', '/settings', '/admin', '/admin/stalls',
   '/order', '/saved', '/admin/corrections', '/admin/bookings', '/admin/registrations', '/vendor/register',
 ];
 
@@ -370,7 +370,7 @@ for (const lang of ['en', 'vi'] as const) {
   const suffix = lang === 'vi' ? ' in Vietnamese' : '';
 
   test.describe(`layout at 390 × 844${suffix}`, () => {
-    for (const path of ['/', '/explore', '/stall/s01', '/dish/pho-bo', '/order', '/order/card', '/tour', '/admin']) {
+    for (const path of ['/', '/explore', '/stall/s01', '/dish/pho-bo', '/order', '/order/card', '/tour', '/admin', '/admin/stalls']) {
       test(`no horizontal overflow on ${path}`, async ({ page }) => {
         await layoutSetup(page, lang);
         if (path.startsWith('/admin')) await signInAdmin(page);

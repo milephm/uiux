@@ -29,7 +29,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 
 async function open(over: Parameters<typeof fixtureOverview>[0] = {}) {
   mockApi('GET /api/admin/overview', 200, overview(over));
-  renderApp('/admin');
+  renderApp('/admin/stalls');
   await screen.findByRole('heading', { level: 1, name: 'Quán' });
 }
 const tile = (label: string) => screen.getByText(label).closest('[data-tile]')!;
@@ -102,27 +102,27 @@ describe('the list of stalls', () => {
 });
 
 describe('the back-office navigation', () => {
-  test('lists the six pages and marks the current one', async () => {
+  test('lists the five pages and marks the current one', async () => {
     await open();
     const nav = screen.getByRole('navigation', { name: 'Hội' });
     expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(
-      ['/admin', '/admin/corrections', '/admin/bookings', '/admin/registrations', '/admin/zalo', '/admin/tools']);
-    expect(within(nav).getByRole('link', { name: 'Quán' })).toHaveAttribute('aria-current', 'page');
-    expect(within(nav).getByRole('link', { name: 'Công cụ' })).not.toHaveAttribute('aria-current');
+      ['/admin', '/admin/stalls', '/admin/corrections', '/admin/bookings', '/admin/tools']);
+    expect(within(nav).getByRole('link', { name: 'Quán (8)' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: 'Cài đặt' })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument();
   });
 
-  test('shows how many items wait on Góp ý sửa and Đặt tour, as a badge and in the name', async () => {
+  test('shows how many items wait on Góp ý and Tour, as a badge and in the name', async () => {
     await open({ corrections: [correction('c1', 'pending'), correction('c2', 'pending')], bookings: [booking('b1', 'pending')] });
     const nav = screen.getByRole('navigation', { name: 'Hội' });
-    expect(within(within(nav).getByRole('link', { name: 'Góp ý sửa (2)' })).getByText('2')).toHaveAttribute('aria-hidden', 'true');
-    expect(within(within(nav).getByRole('link', { name: 'Đặt tour (1)' })).getByText('1')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(within(nav).getByRole('link', { name: 'Góp ý (2)' })).getByText('2')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(within(nav).getByRole('link', { name: 'Tour (1)' })).getByText('1')).toHaveAttribute('aria-hidden', 'true');
   });
 
   test('with nothing waiting there is no badge', async () => {
     await open();
-    const link = within(screen.getByRole('navigation', { name: 'Hội' })).getByRole('link', { name: 'Góp ý sửa (0)' });
-    expect(link).toHaveTextContent(/^Góp ý sửa$/);
+    const link = within(screen.getByRole('navigation', { name: 'Hội' })).getByRole('link', { name: 'Góp ý (0)' });
+    expect(link).toHaveTextContent(/^Góp ý$/);
   });
 
   test('on a wide screen the navigation is a sidebar that names the association', async () => {

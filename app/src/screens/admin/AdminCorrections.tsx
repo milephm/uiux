@@ -2,12 +2,13 @@ import { useState } from 'react';
 import type { Correction } from '../../domain/types';
 import { vnDate, vnTime } from '../../domain/time';
 import { patternSentence } from '../../domain/status';
-import type { AdminCorrection, AdminOverview } from '../../shared/api';
+import type { AdminOverview } from '../../shared/api';
 import { ApiFailure } from '../../api/client';
 import { formatDate, formatPrice } from '../../ui/format';
 import { useAdmin } from '../../state/admin';
 import { Button } from '../../ui/Button';
 import { ButtonLink } from '../../ui/ButtonLink';
+import { editorOf } from './adminFormat';
 import { AdminShell } from './AdminShell';
 import { pendingFirst } from './pendingFirst';
 
@@ -28,12 +29,6 @@ function currentValues(c: Correction, o: AdminOverview): string {
   if (c.category !== 'hours') parts.push(...dishes.map((d) => `${d.nameVi} ${formatPrice(d.price)}`));
   if (stall && (c.category === 'hours' || c.category === undefined)) parts.push(patternSentence('vi', stall));
   return parts.join(' · ');
-}
-
-/** The editor that fixes what the correction is about: its dish, else its stall. */
-function editorOf(c: AdminCorrection): string {
-  const q = `?correction=${encodeURIComponent(c.id)}`;
-  return c.dishId ? `/admin/dishes/${encodeURIComponent(c.dishId)}${q}` : `/admin/stalls/${encodeURIComponent(c.stallId)}${q}`;
 }
 
 export default function AdminCorrections() {
