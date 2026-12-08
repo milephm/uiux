@@ -33,7 +33,7 @@
 
 ## How every screen task is checked (the "visual check" step)
 
-1. `npm run build`. Apply migrations to a fresh local database: `node node_modules/wrangler/bin/wrangler.js d1 migrations apply streetbite-preview --local --persist-to .wrangler/cmp2`. In `D:\hmp\hust\20261\ui ux\.claude\launch.json` the preview entry `streetbite-compare` runs `serve.mjs`; change its `--persist-to` argument in `serve.mjs` to `.wrangler/cmp2` once, then `preview_start` it (port 4180). The first request seeds the 27 demo places.
+1. `npm run build`. Apply migrations to a fresh local database: `node node_modules/wrangler/bin/wrangler.js d1 migrations apply streetbite-preview --local --persist-to .wrangler/cmp2`. Serve `dist` with a local preview server on port 4180 that uses that database. The first request seeds the 27 demo places.
 2. Set the browser pane to 390 × 844, colour scheme light (admin: 1280 × 800). Put the app in the state of the Figma frame (for example profile Vegetarian + avoid fish and fish sauce + peanut allergy; two dishes from Bún Chả Đắc Kim `d04` in the order).
 3. Take a screenshot, read the Figma frame with `get_screenshot` (file key and node above), and list every visible difference in structure, copy, order, colour role and spacing rhythm. Fix each, or ledger it as a ruling when the difference is data (for example a different dish name).
 4. Figma tool order: `create_session` once for this plan, then for each frame `get_design_context` with `skillNames: "figma-design-to-code"` (it also returns a screenshot). The returned code is a reference, never pasted: translate it to the project's components and tokens.
