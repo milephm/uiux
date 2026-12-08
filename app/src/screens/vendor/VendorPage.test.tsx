@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 import { fixtureStall } from '../../fixtures/lookup';
 import type { ThreadMessage, VendorMe } from '../../shared/api';
 import { resetAllStores } from '../../state/reset';
@@ -27,6 +27,10 @@ beforeEach(() => {
   resetAllStores();
 });
 
+type User = ReturnType<typeof userEvent.setup>;
+/** The messages are behind the "Sửa giá, món" card: open them. */
+const openMessages = async (user: User) => { await user.click(await screen.findByRole('button', { name: /^Sửa giá, món/ })); };
+
 test('?stall=5 fills the stall number; a wrong PIN shows the server message', async () => {
   const user = userEvent.setup();
   mockApi('GET /api/vendor/me', 401, unauthorized());
@@ -49,11 +53,11 @@ test('signing in shows the stall, its status line and the three keys', async () 
   await user.type(await screen.findByLabelText('Mã PIN'), '123456');
   mockApi('GET /api/vendor/me', 200, me());
   await user.click(screen.getByRole('button', { name: 'Vào' }));
-  expect(await screen.findByRole('heading', { name: '#5 Cơm chay Chị Mai' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { level: 1, name: 'Hôm nay quán thế nào?' })).toBeInTheDocument();
+  expect(screen.getByText('#5 Cơm chay Chị Mai')).toBeInTheDocument();
   expect(screen.getByText('Khách đang thấy:')).toBeInTheDocument();
   expect(screen.getByText('Thường nghỉ giờ này')).toBeInTheDocument();
-  expect(screen.getByRole('log')).toBeInTheDocument();
-  for (const [key, caption] of [['1', 'Mở hàng'], ['2', 'Hết hàng'], ['3', 'Nghỉ']]) {
+  for (const [key, caption] of [['1', 'Mở bán'], ['2', 'Hết hàng'], ['3', 'Nghỉ hôm nay']]) {
     expect(screen.getByRole('button', { name: key })).toHaveAccessibleDescription(caption);
   }
 });
@@ -74,6 +78,7 @@ test('free text is sent from the field and the field is cleared', async () => {
   mockApi('GET /api/vendor/me', 200, me());
   mockApi('POST /api/vendor/messages', 200, { ...soldOut, message: { ...soldOut.message, text: 'hết rồi ạ' } });
   renderApp('/vendor');
+  await openMessages(user);
   await user.type(await screen.findByLabelText('Soạn tin nhắn'), 'hết rồi ạ');
   await user.click(screen.getByRole('button', { name: 'Gửi' }));
   expect(await screen.findByText(/Đã ghi: HẾT HÀNG lúc/)).toBeInTheDocument();
@@ -86,6 +91,7 @@ test('a 401 while sending returns to the sign-in form and keeps the typed text',
   mockApi('GET /api/vendor/me', 200, me());
   mockApi('POST /api/vendor/messages', 401, unauthorized('Hết phiên, vui lòng vào lại.'));
   renderApp('/vendor');
+  await openMessages(user);
   await user.type(await screen.findByLabelText('Soạn tin nhắn'), 'hết rồi');
   await user.click(screen.getByRole('button', { name: 'Gửi' }));
   expect(await screen.findByRole('button', { name: 'Vào' })).toBeInTheDocument();
@@ -94,13 +100,15 @@ test('a 401 while sending returns to the sign-in form and keeps the typed text',
   mockApi('POST /api/vendor/login', 200, { stall: me().stall });
   await user.type(screen.getByLabelText('Mã PIN'), '123456');
   await user.click(screen.getByRole('button', { name: 'Vào' }));
-  expect(await screen.findByLabelText('Soạn tin nhắn')).toHaveValue('hết rồi');
+  expect(await screen.findByLabelText('Soạn tin nhắn')).toHaveValue('hết rồi'); // the box stayed open
 });
 
 test('offline: the send controls are disabled and the line says so', async () => {
+  const user = userEvent.setup();
   mockApi('GET /api/vendor/me', 200, me());
   renderApp('/vendor');
   await screen.findByRole('button', { name: '1' });
+  await openMessages(user);
   setOnline(false);
   expect(await screen.findByText('Không có mạng. Tin nhắn chưa gửi được.')).toBeInTheDocument();
   for (const name of ['1', '2', '3', 'Gửi']) expect(screen.getByRole('button', { name })).toBeDisabled();
@@ -124,7 +132,7 @@ test('a failed logout (500) keeps the vendor signed in and shows the error', asy
   renderApp('/vendor');
   await user.click(await screen.findByRole('button', { name: 'Thoát' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Máy chủ gặp lỗi.');
-  expect(screen.getByLabelText('Soạn tin nhắn')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '1' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Vào' })).not.toBeInTheDocument();
 });
 
@@ -134,7 +142,7 @@ test('a logout that does not reach the server keeps the vendor signed in and sho
   renderApp('/vendor'); // no answer is set for the logout route: the request fails like a dead network
   await user.click(await screen.findByRole('button', { name: 'Thoát' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Chưa làm được. Thử lại sau.');
-  expect(screen.getByLabelText('Soạn tin nhắn')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '1' })).toBeInTheDocument();
 });
 
 test('a 401 on logout still returns to the sign-in form', async () => {
@@ -152,4 +160,42 @@ test('the page has no bottom bar and does not need a catalog snapshot', async ()
   await screen.findByRole('button', { name: '1' });
   expect(useCatalog.getState().snapshot).toBeNull();
   expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+});
+
+describe('the vendor page (Figma: Vendor)', () => {
+  const stall = fixtureStall('s05')!;
+  const withOwner = (name?: string): VendorMe => ({ ...me(), stall: { ...stall, ...(name === undefined ? {} : { ownerName: name }) } });
+
+  test('the greeting uses the address term, and the owner\u2019s name when it is set', async () => {
+    mockApi('GET /api/vendor/me', 200, withOwner());
+    const first = renderApp('/vendor');
+    expect(await screen.findByText(`Ch\u00e0o ${stall.ownerTerm}`)).toBeInTheDocument();
+    first.unmount();
+    mockApi('GET /api/vendor/me', 200, withOwner('Mai'));
+    renderApp('/vendor');
+    expect(await screen.findByText(`Ch\u00e0o ${stall.ownerTerm} Mai`)).toBeInTheDocument();
+  });
+  test('each key has its caption and a line saying what it does', async () => {
+    mockApi('GET /api/vendor/me', 200, me());
+    renderApp('/vendor');
+    for (const text of ['Qu\u00e1n \u0111ang b\u00e1n b\u00ecnh th\u01b0\u1eddng', '\u0110\u00f3ng s\u1edbm h\u00f4m nay', 'Kh\u00f4ng m\u1edf c\u1ea3 ng\u00e0y']) {
+      expect(await screen.findByText(text)).toBeInTheDocument();
+    }
+    expect(screen.getByText('B\u1ea5m m\u1ed9t n\u00fat. Xong.')).toBeInTheDocument();
+  });
+  test('"S\u1eeda gi\u00e1, m\u00f3n" opens the messages, which are hidden until then, and closes them again', async () => {
+    const user = userEvent.setup();
+    mockApi('GET /api/vendor/me', 200, me());
+    renderApp('/vendor');
+    const card = await screen.findByRole('button', { name: /^S\u1eeda gi\u00e1, m\u00f3n/ });
+    expect(card).toHaveTextContent(`H\u1ed9i ph\u01b0\u1eddng s\u1ebd duy\u1ec7t gi\u00fap ${stall.ownerTerm}`);
+    expect(card).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByLabelText('So\u1ea1n tin nh\u1eafn')).toBeNull();
+    await user.click(card);
+    expect(card).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByLabelText('So\u1ea1n tin nh\u1eafn')).toBeInTheDocument();
+    expect(screen.getByRole('log')).toBeInTheDocument();
+    await user.click(card);
+    expect(screen.queryByLabelText('So\u1ea1n tin nh\u1eafn')).toBeNull();
+  });
 });
