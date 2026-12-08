@@ -65,14 +65,17 @@ test('status line follows the catalog and the demo clock', async () => {
   expect(await screen.findByText('Sold out · 07:40')).toBeInTheDocument();
 });
 
-test('busy chart has a text alternative', () => {
+test('busy chart has a title and names the quietest hour', () => {
   wrap(<BusyChart stall={stallById('s01')!} />);
-  expect(screen.getByText('Usually busy 06:00–08:00 · quieter after 08:00')).toBeInTheDocument();
+  expect(screen.getByText('Busy hours today')).toBeInTheDocument();
+  expect(screen.getByText(/^Quietest \d\d:00$/)).toBeInTheDocument();
 });
 
-test('busy chart lists non-contiguous blocks', () => {
-  wrap(<BusyChart stall={stallById('s11')!} />);
-  expect(screen.getByText('Usually busy 08:00–09:00, 15:00–16:00 · quieter after 16:00')).toBeInTheDocument();
+test('busy chart marks each recorded busy hour as busiest, also when the hours are not next to each other', () => {
+  const { container } = wrap(<BusyChart stall={stallById('s11')!} />);
+  const busiest = [...container.querySelectorAll('[data-level="3"]')];
+  expect(busiest).toHaveLength(stallById('s11')!.busyHours.length);
+  expect(container.querySelectorAll('[data-level="1"]').length).toBeGreaterThan(0);
 });
 
 test('confirmation badge', () => {

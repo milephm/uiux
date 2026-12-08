@@ -1,42 +1,44 @@
 import { hmToMinutes } from '../domain/time';
-import type { Stall } from '../domain/types';
+import { busyChart, quietestHour } from '../domain/stallFacts';
+import type { BusyLevel, Stall } from '../domain/types';
 import { useT } from '../i18n';
 
-const hh = (h: number) => `${String(h).padStart(2, '0')}:00`;
+const BAR: Record<BusyLevel, string> = {
+  1: 'h-1/4 bg-input',
+  2: 'h-1/2 bg-pop',
+  3: 'h-full bg-primary',
+};
+const FIRST_HOUR = 6;
+const LAST_HOUR = 22;
 
-/** Contiguous runs of busy hours as [start, endExclusive). */
-function busyBlocks(hours: number[]): [number, number][] {
-  const sorted = [...new Set(hours)].sort((a, b) => a - b);
-  const out: [number, number][] = [];
-  for (const h of sorted) {
-    const last = out[out.length - 1];
-    if (last && last[1] === h) last[1] = h + 1;
-    else out.push([h, h + 1]);
-  }
-  return out;
-}
+/** Whether anything is recorded about when a stall is busy. */
+const hasBusyData = (stall: Pick<Stall, 'busyHours' | 'busyProfile'>): boolean =>
+  stall.busyHours.length > 0 || Object.keys(stall.busyProfile ?? {}).length > 0;
 
+/** "Busy hours today": one bar per hour the stall is open (quiet, getting busy, busiest) and the quietest hour. */
 export function BusyChart({ stall }: { stall: Stall }) {
   const tr = useT();
-  const runs = busyBlocks(stall.busyHours);
-  if (runs.length === 0) return null;
-  const first = Math.min(Math.floor(hmToMinutes(stall.pattern.opens) / 60), runs[0][0]);
-  const end = Math.max(Math.ceil(hmToMinutes(stall.pattern.usuallyEndsBy) / 60), runs[runs.length - 1][1]);
-  const hours = Array.from({ length: end - first }, (_, i) => first + i);
-  const caption = tr('busy.caption', {
-    blocks: runs.map(([a, b]) => `${hh(a)}–${hh(b)}`).join(', '),
-    end: hh(runs[runs.length - 1][1]),
-  });
+  if (!hasBusyData(stall)) return null;
+  const opens = Math.max(FIRST_HOUR, Math.floor(hmToMinutes(stall.pattern.opens) / 60));
+  const last = Math.min(LAST_HOUR, Math.ceil(hmToMinutes(stall.pattern.usuallyEndsBy) / 60) - 1);
+  const chart = busyChart(stall, opens, Math.max(opens, last));
+  const quiet = quietestHour(chart, opens);
   return (
     <figure className="m-0">
-      <div className="flex h-12 items-end gap-1" aria-hidden="true">
-        {hours.map((h) => (
-          <span key={h} className={stall.busyHours.includes(h)
-            ? 'h-full flex-1 rounded-sm bg-primary'
-            : 'h-1/3 flex-1 rounded-sm bg-input'} />
+      <figcaption className="mb-3 flex items-baseline justify-between gap-3">
+        <span className="text-lg leading-6 font-extrabold tracking-tight">{tr('busy.title')}</span>
+        {quiet !== null && (
+          <span className="text-[0.8125rem] font-semibold text-muted-foreground">{tr('busy.quietest', { t: `${String(quiet).padStart(2, '0')}:00` })}</span>
+        )}
+      </figcaption>
+      <ol className="m-0 flex h-16 list-none items-end gap-1 p-0">
+        {chart.map(({ hour, level }) => (
+          <li key={hour} data-level={level} className={`flex-1 rounded-md ${BAR[level]}`} />
         ))}
+      </ol>
+      <div className="mt-1 flex gap-1 text-center text-[0.6875rem] leading-4 text-muted-foreground" aria-hidden="true">
+        {chart.map(({ hour }) => <span key={hour} className="flex-1">{hour}</span>)}
       </div>
-      <figcaption className="mt-2 text-sm text-muted-foreground">{caption}</figcaption>
     </figure>
   );
 }

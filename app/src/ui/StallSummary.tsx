@@ -1,56 +1,43 @@
-import type { ReactNode } from 'react';
-import { busyFact } from '../domain/busy';
-import { stallPriceRange } from '../domain/catalog';
-import { vnMinutes } from '../domain/time';
+import { displayStatus, shortStatusLine } from '../domain/status';
 import type { Stall } from '../domain/types';
 import { useT } from '../i18n';
-import { useDishesOfStall } from '../state/catalog';
+import { useLatestUpdate } from '../state/catalog';
 import { useSettings } from '../state/stores';
 import { useNow } from '../state/useNow';
-import { formatDistanceIn, formatPrice } from './format';
-import { StatusLine } from './StatusLine';
-
-const hh = (h: number) => `${String(h).padStart(2, '0')}:00`;
-
-function Fact({ value, label }: { value: ReactNode; label: ReactNode }) {
-  return (
-    <div className="flex-1 border-r border-border px-1 text-center last:border-r-0 sun:border-r-2">
-      <dt className="text-[0.9375rem] leading-5 font-black">{value}</dt>
-      <dd className="text-[0.6875rem] leading-4 text-muted-foreground">{label}</dd>
-    </div>
-  );
-}
+import { STATUS_LOOK } from './statusLook';
+import { cn } from '@/lib/utils';
 
 /**
- * The card over a stall's cover: its name, number and kind, one status line, then up to three facts.
- * Only what is known is shown: the price range when the stall has dishes, the walk when the visitor's
- * place is known (`walk`), and how busy it is when the stall has busy hours recorded.
+ * The card under a stall's cover: its name, one line with the address, the walk and the kind, and a status card.
+ * `walk` is known once the visitor's place is. `onWrong` opens the report sheet ("Wrong?").
  */
-export function StallSummary({ stall, walk }: { stall: Stall; walk?: { distanceM: number; minutes: number } }) {
+export function StallSummary({ stall, walk, onWrong }: { stall: Stall; walk?: { distanceM: number; minutes: number }; onWrong: () => void }) {
   const tr = useT();
   const lang = useSettings((s) => s.lang);
   const now = useNow();
-  const range = stallPriceRange(useDishesOfStall(stall.id));
-  const busy = busyFact(stall.busyHours, Math.floor(vnMinutes(now) / 60));
-  const hasFacts = range !== null || walk !== undefined || busy !== null;
+  const latest = useLatestUpdate(stall.id);
+  const d = displayStatus(stall, latest, now);
+  const { Icon, filled } = STATUS_LOOK[d.state];
+  const open = d.state === 'open';
+  const title = open ? tr('stall.status.open', { t: stall.pattern.usuallyEndsBy }) : shortStatusLine(lang, stall, d, now);
+  const line = [stall.landmark[lang], walk ? tr('stall.fact.walk', { m: walk.minutes }) : null, stall.kind[lang]].filter(Boolean).join(' · ');
   return (
-    <div data-testid="stall-summary"
-      className="relative z-10 mx-5 mt-5 text-foreground">
+    <div data-testid="stall-summary" className="relative z-10 mx-5 mt-5 text-foreground">
       <h1 className="text-[1.875rem] leading-[1.05] font-black tracking-tight" lang="vi">{stall.name}</h1>
-      <p className="mt-0.5 text-[0.8125rem] leading-5 text-muted-foreground">{tr('stall.line', { n: stall.number, kind: stall.kind[lang] })}</p>
-      <div className="outline-sun mt-3 rounded-[1.25rem] bg-band px-4 py-3"><StatusLine stall={stall} className="text-sm" /></div>
-      {hasFacts && (
-        <dl className="mt-3 flex rounded-[1.25rem] border-2 border-border py-3">
-          {range && <Fact value={formatPrice(range)} label={tr('stall.fact.price')} />}
-          {walk && <Fact value={formatDistanceIn(lang, walk.distanceM)} label={tr('stall.fact.walk', { m: walk.minutes })} />}
-          {busy?.now === 'busy' && (
-            <Fact value={tr('stall.busy.now')} label={tr('stall.busy.quieterAfter', { t: hh(busy.quieterAfter) })} />
+      <p className="mt-1 text-base leading-6 text-muted-foreground">{line}</p>
+      <div data-status={d.state} className={cn('outline-sun mt-4 flex items-center gap-3 rounded-[1.25rem] px-4 py-3', open ? 'bg-ok-tint text-ok' : 'bg-band text-foreground')}>
+        <Icon size={22} className="shrink-0" aria-hidden="true" fill={filled ? 'currentColor' : 'none'} />
+        <div className="min-w-0 flex-1">
+          <p className="text-base leading-5 font-extrabold">{title}</p>
+          {d.confirmed && d.updatedAt !== undefined && open && (
+            <p className="text-[0.8125rem] leading-5 font-semibold">{tr('stall.status.confirmed', { t: d.updatedAt })}</p>
           )}
-          {busy?.now === 'quiet' && (
-            <Fact value={tr('stall.quiet.now')} label={tr('stall.quiet.busyAt', { a: busy.busyFrom, b: busy.busyTo })} />
-          )}
-        </dl>
-      )}
+        </div>
+        <button type="button" onClick={onWrong}
+          className="outline-sun min-h-11 shrink-0 cursor-pointer text-sm font-extrabold text-foreground underline underline-offset-4">
+          {tr('stall.wrong')}
+        </button>
+      </div>
     </div>
   );
 }
