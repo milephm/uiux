@@ -38,7 +38,7 @@ test('flip turns the vendor area only', async () => {
   renderApp('/order/card');
   const area = screen.getByTestId('vendor-area');
   expect(area).not.toHaveClass('flipped');
-  await userEvent.click(screen.getByRole('button', { name: 'Flip 180°' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Flip' }));
   expect(area).toHaveClass('flipped');
 });
 
@@ -109,7 +109,7 @@ test('links styled as buttons use the shared classes and never vis-link', () => 
 test.each(['/order/card', '/diet-card/che-bon-mua'])('close on %s goes back to the order or dish', async (path) => {
   useOrder.getState().add(dishById('bun-cha')!);
   renderApp(path);
-  await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+  await userEvent.click(screen.getByRole('button', { name: path === '/order/card' ? 'Done' : 'Close' }));
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(path === '/order/card' ? 'Your order' : 'Chè bốn mùa');
 });
 

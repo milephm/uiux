@@ -165,3 +165,9 @@ describe('notes for the cook', () => {
     expect(card().items).toEqual([{ text: '1 × Bún chả' }]);
   });
 });
+
+test('the question asks the vendor, by their own address term, whether they can make it', () => {
+  const lines = [{ dishId: 'bun-cha', qty: 1, optionIds: [] }];
+  expect(buildOrderCard(stallById('s07')!, lines, DISHES, { avoid: [], allergies: [] }).question).toBe('Cô có làm được không ạ?');
+  expect(buildOrderCard(stallById('s02')!, lines, DISHES, { avoid: [], allergies: [] }).question).toBe('Anh có làm được không ạ?');
+});

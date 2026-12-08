@@ -49,6 +49,8 @@ export interface OrderCard {
   dietLine?: string;
   /** The order's notes for the cook, e.g. "Ít cay, mang đi ạ."; absent when there are none. */
   noteLine?: string;
+  /** Asks the vendor, by their own address term, whether they can make it: "Cô có làm được không ạ?" */
+  question: string;
   thanks: string;
   english: string;
 }
@@ -99,6 +101,7 @@ export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[],
     warnings,
     ...(diet !== undefined ? { dietLine: diet } : {}),
     ...(noteLine !== undefined ? { noteLine } : {}),
+    question: `${capitalise(term)} có làm được không ạ?`,
     thanks: `${capitalise(self)} cảm ơn ${term} ạ`,
     english,
   };

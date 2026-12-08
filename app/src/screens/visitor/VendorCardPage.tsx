@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RotateCw } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { buildOrderCard } from '../../domain/orderCard';
 import { useT } from '../../i18n';
@@ -7,7 +7,7 @@ import { useDishes, useStall } from '../../state/catalog';
 import { useGuideSheet } from '../../state/guideSheet';
 import { useOrder, useProfile } from '../../state/stores';
 import { Button } from '../../ui/Button';
-import { CardTopBar, VendorCard, VendorWarning } from '../../ui/VendorCard';
+import { CardTopBar, TurnBar, VendorCard, VendorWarning } from '../../ui/VendorCard';
 import { EmptyOrder } from './OrderPage';
 import { ButtonLink } from '../../ui/ButtonLink';
 
@@ -17,6 +17,7 @@ export default function VendorCardPage() {
   const tr = useT();
   const stallId = useOrder((s) => s.stallId);
   const lines = useOrder((s) => s.lines);
+  const notes = useOrder((s) => s.notes);
   const profile = useProfile((s) => s.profile);
   const [flipped, setFlipped] = useState(false);
   const [answer, setAnswer] = useState<Answer>(null);
@@ -35,12 +36,13 @@ export default function VendorCardPage() {
       </main>
     );
   }
-  const card = buildOrderCard(stall, lines, dishes, profile);
+  const card = buildOrderCard(stall, lines, dishes, profile, notes);
 
   return (
     <main className="paper flex min-h-dvh flex-col gap-4 px-4 pt-2 pb-6">
-      <CardTopBar stallName={stall.name} fallback="/order" />
+      <TurnBar title={tr('card.turn')} fallback="/order" onFlip={() => setFlipped((f) => !f)} />
       <VendorCard flipped={flipped}>
+        {card.warnings.map((w) => <VendorWarning key={w.title} title={w.title} body={w.body} />)}
         <p className="text-[2.25rem] leading-[2.625rem] font-bold">{card.greeting}</p>
         {card.items.map((item) => (
           <div key={item.text}>
@@ -48,36 +50,34 @@ export default function VendorCardPage() {
             {item.note && <p className="text-[2.25rem] leading-[2.625rem] font-bold">{item.note}</p>}
           </div>
         ))}
-        {card.warnings.map((w) => <VendorWarning key={w.title} title={w.title} body={w.body} />)}
-        {card.dietLine && <p className="text-2xl leading-[1.875rem] font-medium">{card.dietLine}</p>}
-        <p className="text-2xl leading-[1.875rem] font-medium">{card.thanks}</p>
-        <div className="grid grid-cols-2 gap-3 [&>button]:min-h-22 [&>button]:rounded-[1.5rem] [&>button]:text-[2.25rem] [&>button]:leading-[2.625rem] [&>button]:[overflow-wrap:anywhere] [&>button:disabled]:cursor-not-allowed [&>button:disabled]:border-2 [&>button:disabled]:border-dashed [&>button:disabled]:border-muted-foreground [&>button:disabled]:bg-band [&>button:disabled]:text-muted-foreground [&>button:disabled]:opacity-100">
-          <Button variant="ok" onClick={() => setAnswer('yes')}>Có</Button>
-          <Button variant="danger-outline" onClick={() => setAnswer('soldOut')}>Hết món</Button>
+        {(card.dietLine || card.noteLine) && (
+          <div className="flex flex-col gap-2 border-t-[3px] border-paper-ink pt-4">
+            {card.dietLine && <p className="text-[1.75rem] leading-9 font-extrabold">{card.dietLine}</p>}
+            {card.noteLine && <p className="text-[1.75rem] leading-9 font-extrabold">{card.noteLine}</p>}
+          </div>
+        )}
+        <p className="text-2xl leading-[1.875rem] font-bold">{card.question}</p>
+        <div className="grid grid-cols-2 gap-3 [&>button]:min-h-22 [&>button]:rounded-[1.5rem] [&>button]:text-[2.25rem] [&>button]:leading-[2.625rem] [&>button]:[overflow-wrap:anywhere]">
+          <Button variant="ok" onClick={() => setAnswer('yes')}><Check size={32} aria-hidden="true" />Có</Button>
+          <Button variant="danger-outline" onClick={() => setAnswer('soldOut')}><X size={32} aria-hidden="true" />Hết món</Button>
         </div>
       </VendorCard>
 
-      <div className="flex flex-col items-start gap-2 font-bold empty:hidden [&>.sb-btn]:self-stretch">
-        <p role="status">
-          {answer === 'yes' && tr('card.yes')}
-          {answer === 'soldOut' && tr('card.soldOut')}
-        </p>
-        {answer === 'yes' && (
-          <>
-            <p className="font-normal">{tr('card.yes.next')}</p>
-            <Button onClick={done}>{tr('card.done')}</Button>
-            <Button variant="secondary" onClick={() => useGuideSheet.getState().setOpen(true)}>{tr('home.guide')}</Button>
-          </>
-        )}
-        {answer === 'soldOut' && <ButtonLink to="/explore" variant="secondary">{tr('card.findAnother')}</ButtonLink>}
-      </div>
+      <p role="status" className="rounded-[1.25rem] bg-band px-4 py-3 text-sm font-bold text-muted-foreground">
+        {answer === null ? tr('card.answerHint') : answer === 'yes' ? tr('card.yes') : tr('card.soldOut')}
+      </p>
+      {answer === 'yes' && (
+        <div className="flex flex-col items-start gap-2 font-bold [&>.sb-btn]:self-stretch">
+          <p className="font-normal">{tr('card.yes.next')}</p>
+          <Button onClick={done}>{tr('card.done')}</Button>
+          <Button variant="secondary" onClick={() => useGuideSheet.getState().setOpen(true)}>{tr('home.guide')}</Button>
+        </div>
+      )}
+      {answer === 'soldOut' && <ButtonLink to="/explore" variant="secondary">{tr('card.findAnother')}</ButtonLink>}
       <section className="outline-sun flex flex-col gap-2 rounded-[1.5rem] bg-band p-4">
         <p className="text-xs font-bold text-muted-foreground uppercase">{tr('card.forYou')}</p>
         <p>{card.english}</p>
       </section>
-      <Button variant="secondary" onClick={() => setFlipped((f) => !f)}>
-        <RotateCw size={20} aria-hidden="true" />{tr('card.flip')}
-      </Button>
       <p className="outline-sun rounded-[1.25rem] bg-band p-3.5 text-sm">{tr('welcome.disclaimer')}</p>
     </main>
   );

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { TriangleAlert, X } from 'lucide-react';
+import { ChevronLeft, RotateCw, TriangleAlert, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useT } from '../i18n';
 
@@ -39,6 +39,26 @@ export function CardTopBar({ stallName, fallback }: { stallName?: string; fallba
         <X size={24} aria-hidden="true" />
       </button>
       <span className="flex-[1_1_40%] text-base font-extrabold" lang="vi">{stallName ?? ''}</span>
+    </header>
+  );
+}
+
+/** The dark bar over the order card: Done on the left, what to do in the middle, Flip on the right. */
+export function TurnBar({ title, fallback, onFlip }: { title: string; fallback: string; onFlip: () => void }) {
+  const tr = useT();
+  const navigate = useNavigate();
+  const location = useLocation();
+  return (
+    <header data-testid="turn-bar" className="flex items-center gap-2 rounded-full bg-[#1B1B1B] p-1.5 text-white">
+      <button type="button" onClick={() => (location.key !== 'default' ? navigate(-1) : navigate(fallback))}
+        className="outline-sun inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full pr-3 pl-2 text-base font-extrabold">
+        <ChevronLeft size={20} aria-hidden="true" />{tr('card.doneBar')}
+      </button>
+      <span className="min-w-0 flex-1 text-center text-xs leading-4 font-extrabold text-[#FFC529]">{title}</span>
+      <button type="button" onClick={onFlip}
+        className="outline-sun inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 border-white px-4 text-sm font-extrabold">
+        {tr('card.flipShort')}<RotateCw size={16} aria-hidden="true" />
+      </button>
     </header>
   );
 }
