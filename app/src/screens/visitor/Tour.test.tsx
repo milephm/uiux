@@ -167,7 +167,7 @@ describe('the tour page (Figma: Tour)', () => {
     await userEvent.click(screen.getByRole('button', SEND));
     expect(lastBody('POST /api/bookings')).toEqual({
       date: '2026-11-26', slot: '06:30', groupSize: 2, contactName: 'Linh', contact: '0901234567',
-      dietNote: 'Vegetarian. Avoids: meat, fish sauce. Allergic to: peanuts.',
+      dietNote: 'Allergic to: peanuts. Vegetarian. Avoids: meat, fish sauce.',
     });
     const summary = (await screen.findByRole('heading', { name: 'Your request' })).closest('section')!;
     expect(within(summary).getByText('Pending')).toBeInTheDocument();
@@ -226,4 +226,15 @@ describe('the tour page (Figma: Tour)', () => {
     renderApp('/tour');
     expect(screen.getByLabelText('Phone or email')).not.toHaveAttribute('autocomplete', 'email');
   });
+});
+
+test('the allergy leads the diet note, so a long list of foods to avoid never pushes it out of sight', async () => {
+  useProfile.getState().setProfile({ preset: 'vegetarian', avoid: ['meat', 'fish', 'shellfish', 'bone_broth', 'fish_sauce'], allergies: ['peanut'] });
+  mockApi('POST /api/bookings', 201, booking());
+  renderApp('/tour');
+  const user = userEvent.setup({ delay: null });
+  await user.type(screen.getByLabelText('Contact name'), 'Linh');
+  await user.type(screen.getByLabelText('Phone or email'), '0901234567');
+  await user.click(screen.getByRole('button', { name: /^Send request/ }));
+  expect((lastBody('POST /api/bookings') as { dietNote: string }).dietNote.startsWith('Allergic to: peanuts.')).toBe(true);
 });

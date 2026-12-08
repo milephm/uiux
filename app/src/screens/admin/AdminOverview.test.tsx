@@ -140,3 +140,12 @@ describe('the back-office overview (Figma: Admin)', () => {
 
 /** The names of the fixture stalls, by id. */
 const FIXTURE_NAMES = Object.fromEntries(overview().stalls.map((s) => [s.id, s.name])) as Record<string, string>;
+
+describe('a long diet note on the overview', () => {
+  test('keeps the allergy, which comes first, when it is cut to fit', async () => {
+    const note = 'Allergic to: peanuts. Vegetarian. Avoids: meat, fish, shellfish, bone broth, fish sauce, egg, milk.';
+    await open({ bookings: [booking('b1', { dietNote: note })] });
+    const card = screen.getByRole('region', { name: 'Y\u00eau c\u1ea7u tour \u00b7 1 m\u1edbi' });
+    expect(within(card).getByText(/Allergic to: peanuts\./)).toBeInTheDocument();
+  });
+});

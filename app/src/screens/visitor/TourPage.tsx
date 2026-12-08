@@ -39,11 +39,12 @@ function guideName(tour: TourConfig, lang: Lang): string {
 /** What the guide should know about the visitor's diet, in English: "Vegetarian. Avoids: meat, fish sauce. Allergic to: peanut." */
 function profileNote(profile: Profile): string {
   const parts: string[] = [];
+  // The allergy goes first: it is the line that must never be cut off or missed.
+  const allergies = [...inOrder(profile.allergies).map((s) => SUBSTANCES[s].en), ...(profile.otherAllergies ?? [])];
+  if (allergies.length > 0) parts.push(`Allergic to: ${allergies.join(', ')}`);
   if (profile.preset !== undefined) parts.push(PRESET_EN[profile.preset]);
   const avoid = [...inOrder(profile.avoid).map((s) => SUBSTANCES[s].en), ...(profile.otherAvoid ?? [])];
   if (avoid.length > 0) parts.push(`Avoids: ${avoid.join(', ')}`);
-  const allergies = [...inOrder(profile.allergies).map((s) => SUBSTANCES[s].en), ...(profile.otherAllergies ?? [])];
-  if (allergies.length > 0) parts.push(`Allergic to: ${allergies.join(', ')}`);
   return parts.map((p) => `${p}.`).join(' ');
 }
 
