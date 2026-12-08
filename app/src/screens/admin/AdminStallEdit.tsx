@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { createStall, saveStall } from '../../api/client';
 import { foodKindOf } from '../../domain/catalog';
+import { FOOD_KIND_IDS, FOOD_KIND_INFO } from '../../domain/foodKinds';
 import type { Bilingual, FoodKind, OwnerTerm, Photo, Stall, StallArt } from '../../domain/types';
 import { vnDate } from '../../domain/time';
 import { validateStall } from '../../domain/validate';
@@ -20,11 +21,8 @@ import { useSave } from './useSave';
 
 const OWNER_TERMS: readonly (readonly [OwnerTerm, string])[] = (['cô', 'chú', 'bác', 'bà', 'anh', 'chị', 'anh/chị'] as const).map((t) => [t, t] as const);
 const ARTS: readonly (readonly [StallArt, string])[] = [['bowl', 'Tô'], ['baguette', 'Bánh mì'], ['glass', 'Ly'], ['plate', 'Đĩa']];
-const FOOD_KINDS: readonly (readonly [FoodKind, string])[] = [
-  ['noodles', 'Bún, phở, món nước'], ['banh_mi', 'Bánh mì'], ['rice', 'Cơm, xôi, cháo'],
-  ['snacks', 'Bánh cuốn, bánh rán, món ăn vặt'], ['drinks_sweets', 'Đồ uống, chè'],
-];
-const KNOWN = ['number', 'name', 'ownerTerm', 'kind', 'art', 'foodKind', 'landmark', 'geo', 'pattern', 'busyHours', 'cashOnly', 'extras', 'allowOwnerPhotos', 'listed', 'demo', 'dataConfirmedOn', 'photo'];
+const FOOD_KINDS: readonly (readonly [FoodKind, string])[] = FOOD_KIND_IDS.map((k) => [k, FOOD_KIND_INFO[k].vi] as const);
+const KNOWN = ['number', 'name', 'ownerTerm', 'kind', 'art', 'foodKind', 'landmark', 'geo', 'pattern', 'busyHours', 'cashOnly', 'extras', 'allowOwnerPhotos', 'listed', 'demo', 'dataConfirmedOn', 'busyProfile', 'area', 'foundedYear', 'ownerName', 'photo'];
 
 /** Everything the form edits; numbers stay text until saving so a half-typed value is not lost. */
 interface StallForm {
@@ -53,9 +51,13 @@ function placeOf(f: StallForm): { lat: number; lng: number } | null {
   return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
 }
 
-/** The document to send: `previous` supplies what the form has no field for (a `demo` flag that was set). */
+/** The document to send: `previous` supplies what the form has no field for (a `demo` flag that was set, the busy profile, area, founding year, owner's name). */
 function toDoc(f: StallForm, id: string, previous: Stall | null): unknown {
   return {
+    ...(previous?.busyProfile !== undefined ? { busyProfile: previous.busyProfile } : {}),
+    ...(previous?.area !== undefined ? { area: previous.area } : {}),
+    ...(previous?.foundedYear !== undefined ? { foundedYear: previous.foundedYear } : {}),
+    ...(previous?.ownerName !== undefined ? { ownerName: previous.ownerName } : {}),
     id, number: num(f.number), name: f.name, ownerTerm: f.ownerTerm, kind: f.kind, art: f.art, foodKind: f.foodKind, landmark: f.landmark,
     geo: { lat: num(f.lat), lng: num(f.lng) },
     pattern: { opens: f.opens, usuallyEndsBy: f.usuallyEndsBy, untilSoldOut: f.untilSoldOut },

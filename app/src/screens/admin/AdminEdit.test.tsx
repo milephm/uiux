@@ -406,3 +406,40 @@ test('the stall editor sets the kind of food the filter uses', async () => {
   expect(await screen.findByText('Đã lưu.')).toBeInTheDocument();
   expect((bodyOf('PUT /api/admin/stalls/s03').stall as { foodKind?: string }).foodKind).toBe('snacks');
 });
+
+test('saving a stall keeps the fields the form has no box for', async () => {
+  const user = userEvent.setup();
+  const o = overview();
+  const extra = { busyProfile: { 11: 2, 12: 3 }, area: 'old_quarter' as const, foundedYear: 1965, ownerName: 'Kim' };
+  const stalls = o.stalls.map((s) => (s.id === 's01' ? { ...s, ...extra } : s));
+  mockApi('GET /api/admin/overview', 200, { ...o, stalls });
+  mockApi('PUT /api/admin/stalls/s01', 200, { stall: { ...stalls[0], updatedAt: '2026-11-24T00:00:00.000Z' } });
+  renderApp('/admin/stalls/s01');
+  expect(await screen.findByLabelText('Địa chỉ ảnh')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText('Đã lưu.')).toBeInTheDocument();
+  expect(bodyOf('PUT /api/admin/stalls/s01').stall).toMatchObject(extra);
+});
+
+test('saving a dish keeps its facts', async () => {
+  const user = userEvent.setup();
+  const facts = { fishSauce: { en: 'None · soy dip', vi: 'Không · nước chấm đậu' }, broth: { en: 'Vegetable', vi: 'Rau củ' } };
+  const dishes = overview().dishes.map((d) => (d.id === 'pho-bo' ? { ...d, facts } : d));
+  dishSetup({ dishes });
+  renderApp('/admin/dishes/pho-bo');
+  await setPrice(user, '55', '55');
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  expect(await screen.findByText('Đã lưu.')).toBeInTheDocument();
+  expect(bodyOf('PUT /api/admin/dishes/pho-bo').dish.facts).toEqual(facts);
+});
+
+test('the stall editor offers rolls and porridge and shows the stall\'s own kind', async () => {
+  const o = overview();
+  const stalls = o.stalls.map((s) => (s.id === 's01' ? { ...s, foodKind: 'porridge' as const } : s));
+  mockApi('GET /api/admin/overview', 200, { ...o, stalls });
+  renderApp('/admin/stalls/s01');
+  const select = await screen.findByLabelText('Nhóm món (để khách lọc)');
+  expect(select).toHaveValue('porridge');
+  expect(within(select).getAllByRole('option').map((opt) => (opt as HTMLOptionElement).value)).toEqual(
+    ['noodles', 'banh_mi', 'rice', 'snacks', 'drinks_sweets', 'rolls', 'porridge']);
+});
