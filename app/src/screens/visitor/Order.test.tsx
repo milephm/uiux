@@ -440,7 +440,7 @@ describe('after the vendor answers the order card', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Có' }));
     await userEvent.click(screen.getByRole('button', { name: 'Done · clear my order' }));
     expect(useOrder.getState().lines).toEqual([]);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Hà Nội, Vietnam' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hà Nội' })).toBeInTheDocument();
   });
 
   test('"Hết món" still leads to another dish, and offers no "Done"', async () => {

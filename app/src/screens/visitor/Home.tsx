@@ -1,6 +1,7 @@
 import { ChevronRight, Info, Leaf, MapPin, Search, Settings, WifiOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FOOD_KINDS, foodKindOf, heroDish, rotateStalls } from '../../domain/catalog';
+import { AREA_LABEL, areaNear } from '../../domain/stallFacts';
 import type { FoodKind } from '../../domain/types';
 import { useDishes } from '../../state/catalog';
 import { Photo } from '../../ui/Photo';
@@ -84,6 +85,7 @@ export default function Home() {
   const lang = useSettings((s) => s.lang);
   const profile = useProfile((s) => s.profile);
   const { filters, clear } = useFilters();
+  const here = useFilters((st) => st.here);
   const now = useNow();
   const offlineReady = useOfflineReady();
   const listed = useListedStalls();
@@ -95,14 +97,22 @@ export default function Home() {
   const tiles = hero ? dishes.filter((d) => d.id !== hero.id) : dishes;
   const toExplore = () => navigate('/explore', { state: { focus: true } });
   const OfflineIcon = offlineReady ? WifiOff : Info;
+  const area = areaNear(listed, here);
+  const place = area !== null && area !== 'other' ? tr('home.place.area', { area: AREA_LABEL[area][lang] }) : tr('home.place');
 
   return (
     <main className="pb-bottom">
       <header className="flex items-start justify-between gap-3 px-5 pt-5">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-1 text-[0.8125rem] leading-5 font-bold text-muted-foreground">
-            <MapPin size={15} className="shrink-0 text-primary" strokeWidth={2.6} aria-hidden="true" />{tr('home.place')}
-          </h1>
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="flex items-center gap-1 text-[0.8125rem] leading-5 font-bold text-muted-foreground">
+              <MapPin size={15} className="shrink-0 text-primary" strokeWidth={2.6} aria-hidden="true" />{place}
+            </h1>
+            <Link to="/settings" aria-label={tr('settings.title')}
+              className="outline-sun -my-3 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-band">
+              <Settings size={20} aria-hidden="true" />
+            </Link>
+          </div>
           <p className="mt-0.5 text-[1.75rem] leading-[1.1] font-black tracking-tight">{tr(`home.greet.${mealOf(now)}` as TKey)}</p>
         </div>
         <div className="flex shrink-0 items-start gap-1.5">
@@ -127,22 +137,18 @@ export default function Home() {
             </div>
           )} />
           <StaleLine />
-          <div className="-my-2 flex items-center justify-between gap-2">
+          {!offlineReady && (
             <p className="flex items-center gap-1.5 text-xs leading-4 text-muted-foreground">
               <OfflineIcon size={14} className="shrink-0" aria-hidden="true" />
-              <span>{tr(offlineReady ? 'home.offline' : 'home.loaded', { n: listed.length })}</span>
+              <span>{tr('home.loaded', { n: listed.length })}</span>
             </p>
-            <Link to="/settings" aria-label={tr('settings.title')}
-              className="outline-sun grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-band">
-              <Settings size={20} aria-hidden="true" />
-            </Link>
-          </div>
+          )}
         </div>
         <KindCircles />
         {hero && <div className="mt-6"><HeroDish dish={hero} meal={mealOf(now)} /></div>}
 
         {stalls.length > 0
-          ? <StallGroups stalls={stalls} distances={distances} hideRest={filters.openNow} />
+          ? <StallGroups stalls={stalls} distances={distances} hideRest={filters.openNow} variant="home" />
           : <p className="mt-6 text-lg font-bold">{tr('home.noStalls')}</p>}
 
         {dishes.length === 0 ? (

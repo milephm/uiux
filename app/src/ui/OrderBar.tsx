@@ -21,8 +21,7 @@ export function OrderBar() {
       aria-label={count === 1 ? tr('order.bar.label.one', { total }) : tr('order.bar.label', { n: count, total })}
       className="fixed inset-x-0 bottom-[calc(4rem+var(--safe-bottom)+0.5rem)] z-40 mx-auto flex min-h-14 w-[calc(100%-1.5rem)] max-w-[28.5rem] items-center justify-between gap-3 rounded-full bg-primary py-2 pr-2 pl-5 font-bold text-primary-foreground no-underline shadow-float">
       <span className="flex items-center gap-2">
-        <span className="min-w-6 rounded-full bg-pop px-1.5 text-center text-sm leading-6 text-pop-foreground">{count}</span>
-        {tr('order.bar')}
+        {count === 1 ? tr('order.bar.dishes.one') : tr('order.bar.dishes', { n: count })}
       </span>
       <span className="rounded-full bg-primary-foreground px-4 py-2 text-primary">{total}</span>
     </Link>
