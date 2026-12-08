@@ -137,3 +137,31 @@ test('items typed in under "Other" reach the vendor card as written', () => {
   expect(card.dietLine).toBe('Cháu không ăn: mì chính.');
   expect(card.english).toContain("I'm allergic to peanuts, kiwi.");
 });
+
+describe('notes for the cook', () => {
+  const stall = stallById('s07')!;
+  const lines = [{ dishId: 'bun-cha', qty: 1, optionIds: [] }];
+  const card = (notes?: Parameters<typeof buildOrderCard>[4]) => buildOrderCard(stall, lines, DISHES, { avoid: [], allergies: [] }, notes);
+
+  test('noteLine is "Ít cay ạ." for less_spicy', () => {
+    expect(card(['less_spicy']).noteLine).toBe('Ít cay ạ.');
+  });
+  test('noteLine is "Ít cay, mang đi ạ." for less_spicy and take_away, whatever order they were chosen in', () => {
+    expect(card(['less_spicy', 'take_away']).noteLine).toBe('Ít cay, mang đi ạ.');
+    expect(card(['take_away', 'less_spicy']).noteLine).toBe('Ít cay, mang đi ạ.');
+  });
+  test('noteLine is "Không rau thơm ạ." for no_herbs', () => {
+    expect(card(['no_herbs']).noteLine).toBe('Không rau thơm ạ.');
+  });
+  test('there is no noteLine when there are no notes', () => {
+    expect('noteLine' in card([])).toBe(false);
+    expect('noteLine' in card()).toBe(false);
+  });
+  test('the english text mentions "less spicy" when that note is set', () => {
+    expect(card(['less_spicy']).english).toContain('less spicy');
+  });
+  test('the existing card output is unchanged when notes is omitted', () => {
+    expect(card().english).toBe("Excuse me, I'd like 1 Bún chả. Thank you.");
+    expect(card().items).toEqual([{ text: '1 × Bún chả' }]);
+  });
+});

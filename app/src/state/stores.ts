@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { StoreApi } from 'zustand';
+import { ORDER_NOTES, type OrderNote } from '../domain/orderCard';
 import type { Dish, OrderLine, Profile } from '../domain/types';
 import type { Lang } from '../i18n';
 import { readJson, writeJson } from './storage';
@@ -86,31 +87,48 @@ export const useSaved = create<{ ids: string[]; toggle(stallId: string): void; i
 
 // --- order ---
 
-interface OrderData { stallId: string | null; lines: OrderLine[] }
+export type { OrderNote };
+/** Tip choices in thousands of đồng, like prices. */
+export const TIP_CHOICES = [0, 5, 10, 20] as const;
+
+interface OrderData { stallId: string | null; lines: OrderLine[]; notes: OrderNote[]; tip: number }
 interface OrderActions {
   /** Adds `qty` portions (1 when omitted), up to 9 a line. */
   add(dish: Dish, qty?: number): 'added' | 'other_stall';
   replaceWith(dish: Dish, qty?: number): void;
   setQty(dishId: string, qty: number): void;
   toggleOption(dishId: string, optionId: string): void;
+  /** Adds the note for the cook, or takes it off when it is already there. */
+  toggleNote(note: OrderNote): void;
+  /** Sets the tip; a value that is not one of `TIP_CHOICES` is ignored. */
+  setTip(k: number): void;
   clear(): void;
   count(): number;
 }
 
-export const emptyOrder: OrderData = { stallId: null, lines: [] };
+export const emptyOrder: OrderData = { stallId: null, lines: [], notes: [], tip: 0 };
 const isOrderLine = (v: unknown): v is OrderLine =>
   isRec(v) && isStr(v.dishId) && Number.isInteger(v.qty) && (v.qty as number) >= 1 && (v.qty as number) <= MAX_QTY
   && isStrArray(v.optionIds);
 // An order belongs to one stall: the stall is set if and only if there are lines.
-const isOrder = (v: unknown): v is OrderData =>
+const isOrder = (v: unknown): v is Pick<OrderData, 'stallId' | 'lines'> & Rec =>
   isRec(v) && (v.stallId === null || isStr(v.stallId)) && arrayOf(isOrderLine)(v.lines)
   && (v.stallId !== null) === (v.lines.length > 0);
+
+/** The saved order. Notes and tip are cleaned rather than refused, so a bad one never costs the lines. */
+function readOrder(): OrderData {
+  const saved = readJson<(Pick<OrderData, 'stallId' | 'lines'> & Rec) | null>(KEY.order, null, isOrder);
+  if (saved === null || saved.lines.length === 0) return emptyOrder;
+  const savedNotes: unknown[] = Array.isArray(saved.notes) ? saved.notes : [];
+  const tip = (TIP_CHOICES as readonly unknown[]).includes(saved.tip) ? (saved.tip as number) : 0;
+  return { stallId: saved.stallId, lines: saved.lines, notes: ORDER_NOTES.filter((n) => savedNotes.includes(n)), tip };
+}
 
 const clampQty = (qty: number): number => Math.max(1, Math.min(MAX_QTY, Math.trunc(qty)));
 const newLine = (dish: Dish, qty = 1): OrderLine => ({ dishId: dish.id, qty: clampQty(qty), optionIds: [] });
 
 export const useOrder = create<OrderData & OrderActions>()((set, get) => ({
-  ...readJson(KEY.order, emptyOrder, isOrder),
+  ...readOrder(),
   add: (dish, qty = 1) => {
     const { stallId, lines } = get();
     if (stallId !== null && lines.length > 0 && stallId !== dish.stallId) return 'other_stall';
@@ -129,7 +147,8 @@ export const useOrder = create<OrderData & OrderActions>()((set, get) => ({
     const lines = get().lines
       .map((l) => (l.dishId === dishId ? { ...l, qty: q } : l))
       .filter((l) => l.qty > 0);
-    set({ stallId: lines.length > 0 ? get().stallId : null, lines });
+    // An emptied order forgets its notes and tip too.
+    set(lines.length > 0 ? { lines } : emptyOrder);
   },
   toggleOption: (dishId, optionId) => set((s) => ({
     lines: s.lines.map((l) => (l.dishId !== dishId ? l : {
@@ -139,6 +158,8 @@ export const useOrder = create<OrderData & OrderActions>()((set, get) => ({
         : [...l.optionIds, optionId],
     })),
   })),
+  toggleNote: (note) => set((s) => ({ notes: ORDER_NOTES.filter((n) => (n === note ? !s.notes.includes(n) : s.notes.includes(n))) })),
+  setTip: (k) => { if ((TIP_CHOICES as readonly number[]).includes(k)) set({ tip: k }); },
   clear: () => set(emptyOrder),
   count: () => get().lines.reduce((sum, l) => sum + l.qty, 0),
 }));
@@ -165,4 +186,4 @@ persist(useSettings, [[KEY.settings, (s): SettingsData => ({
 persist(useProfile, [[KEY.profile, (s) => s.profile]]);
 persist(useSaved, [[KEY.saved, (s) => s.ids]]);
 persist(useMyBookings, [[KEY.myBookings, (s) => s.ids]]);
-persist(useOrder, [[KEY.order, (s): OrderData => ({ stallId: s.stallId, lines: s.lines })]]);
+persist(useOrder, [[KEY.order, (s): OrderData => ({ stallId: s.stallId, lines: s.lines, notes: s.notes, tip: s.tip })]]);

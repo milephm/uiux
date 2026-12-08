@@ -32,16 +32,28 @@ export function dietLine(self: 'cháu' | 'em', avoid: Substance[], typed: string
   return items.length > 0 ? `${capitalise(self)} không ăn: ${items.join(', ')}.` : undefined;
 }
 
+/** What a visitor can ask of the cook for the whole order. */
+export type OrderNote = 'less_spicy' | 'no_herbs' | 'take_away';
+/** The notes in the order they are printed on the card. */
+export const ORDER_NOTES: readonly OrderNote[] = ['less_spicy', 'no_herbs', 'take_away'];
+const NOTE_TEXT: Record<OrderNote, { vi: string; en: string }> = {
+  less_spicy: { vi: 'ít cay', en: 'less spicy' },
+  no_herbs: { vi: 'không rau thơm', en: 'no herbs' },
+  take_away: { vi: 'mang đi', en: 'take away' },
+};
+
 export interface OrderCard {
   greeting: string;
   items: { text: string; note?: string }[];
   warnings: { title: string; body: string }[];
   dietLine?: string;
+  /** The order's notes for the cook, e.g. "Ít cay, mang đi ạ."; absent when there are none. */
+  noteLine?: string;
   thanks: string;
   english: string;
 }
 
-export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[], profile: Profile): OrderCard {
+export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[], profile: Profile, notes: OrderNote[] = []): OrderCard {
   const term = stall.ownerTerm;
   const self = selfTerm(term);
   const resolved = lines.flatMap((line) => {
@@ -66,12 +78,16 @@ export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[],
   const allergiesEn = [...allergies.map((s) => SUBSTANCES[s].en), ...otherAllergies];
   const avoidEn = [...avoid.map((s) => SUBSTANCES[s].en), ...otherAvoid];
 
+  const chosen = ORDER_NOTES.filter((n) => notes.includes(n));
+  const noteLine = chosen.length > 0 ? `${capitalise(chosen.map((n) => NOTE_TEXT[n].vi).join(', '))} ạ.` : undefined;
+
   const orderEn = resolved
     .map(({ qty, dish, options }) =>
       `${qty} ${dish.nameVi}${options.length > 0 ? ` (${options.map((o) => o.en).join(', ')})` : ''}`)
     .join(', ');
   const english = [
     `Excuse me, I'd like ${orderEn}.`,
+    chosen.length > 0 ? `Note: ${chosen.map((n) => NOTE_TEXT[n].en).join(', ')}.` : '',
     allergiesEn.length > 0 ? `I'm allergic to ${allergiesEn.join(', ')}.` : '',
     avoidEn.length > 0 ? `I don't eat ${avoidEn.join(', ')}.` : '',
     'Thank you.',
@@ -82,6 +98,7 @@ export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[],
     items,
     warnings,
     ...(diet !== undefined ? { dietLine: diet } : {}),
+    ...(noteLine !== undefined ? { noteLine } : {}),
     thanks: `${capitalise(self)} cảm ơn ${term} ạ`,
     english,
   };
