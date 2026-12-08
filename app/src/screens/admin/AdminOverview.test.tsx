@@ -132,7 +132,7 @@ describe('the back-office overview (Figma: Admin)', () => {
   test('"Cài đặt" leads to the registrations and the Zalo stand-in', async () => {
     mockApi('GET /api/admin/overview', 200, overview());
     renderApp('/admin/tools');
-    await screen.findByRole('heading', { level: 1, name: 'Công cụ trình diễn' });
+    await screen.findByRole('heading', { level: 1, name: 'Cài đặt' });
     expect(screen.getByRole('link', { name: /^Đăng ký quán/ })).toHaveAttribute('href', '/admin/registrations');
     expect(screen.getByRole('link', { name: 'Zalo (giả lập)' })).toHaveAttribute('href', '/admin/zalo');
   });

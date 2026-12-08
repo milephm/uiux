@@ -365,7 +365,6 @@ export const en = {
   'order.noapp.title': 'NO APP AT THE STALL',
   'order.noapp.body': 'Show your phone. The card is in big Vietnamese.',
   'order.noapp.allergy': 'Show your phone. The card is in big Vietnamese, with your allergies at the top.',
-
   'order.clear': 'Clear order',
   'order.clear.title': 'Clear your order?',
   'order.clear.body': 'All dishes will be removed.',
@@ -386,7 +385,7 @@ export const en = {
   'card.doneBar': 'Done',
   'card.flipShort': 'Flip',
   'card.answerHint': 'For you: their answer will show here in English.',
-  'card.yes': 'The vendor says: yes, we have it',
+  'card.yes': 'The vendor says: yes, we can make it',
   'card.soldOut': 'The vendor says: sold out',
   'card.yes.next': 'Take a seat. You pay the vendor when you have eaten.',
   'card.done': 'Done · clear my order',

@@ -172,7 +172,7 @@ test('accessibility: /vendor (both states), /admin/login, /admin, a stall editor
     ['/admin/stalls/s01', 'Quán 1 – Phở Cô Hồng'],
     ['/admin/dishes/pho-bo', 'Phở bò – Phở Cô Hồng'],
     ['/admin/zalo', 'Zalo (giả lập)'],
-    ['/admin/tools', 'Công cụ trình diễn'],
+    ['/admin/tools', 'Cài đặt'],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1, name: ready })).toBeVisible();

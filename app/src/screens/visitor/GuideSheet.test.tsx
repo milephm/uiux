@@ -89,7 +89,7 @@ describe('the guide sheet', () => {
     expect(within(dialog()).getByRole('list', { name: 'At the stall' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByText('The vendor says: yes, we have it')).toBeInTheDocument();
+    expect(screen.getByText('The vendor says: yes, we can make it')).toBeInTheDocument();
     expect(screen.getByText('Cô ơi, cho cháu:')).toBeInTheDocument();
     expect(useOrder.getState().lines).toEqual(before);
     expect(row()).toHaveFocus();

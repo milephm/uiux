@@ -231,7 +231,7 @@ test('V6: Có says the vendor has it, in plain words', async () => {
   useOrder.getState().add(dishById('bun-cha')!);
   renderApp('/order/card');
   await userEvent.click(screen.getByRole('button', { name: 'Có' }));
-  expect(screen.getByText('The vendor says: yes, we have it')).toBeInTheDocument();
+  expect(screen.getByText('The vendor says: yes, we can make it')).toBeInTheDocument();
 });
 
 describe('V7 state', () => {
@@ -429,7 +429,7 @@ describe('after the vendor answers the order card', () => {
   test('"Có": the page says what to do next and offers to finish', async () => {
     renderApp('/order/card');
     await userEvent.click(screen.getByRole('button', { name: 'Có' }));
-    expect(screen.getByText('The vendor says: yes, we have it')).toBeInTheDocument();
+    expect(screen.getByText('The vendor says: yes, we can make it')).toBeInTheDocument();
     expect(screen.getByText('Take a seat. You pay the vendor when you have eaten.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Done · clear my order' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'How to eat at a stall' })).toBeInTheDocument();

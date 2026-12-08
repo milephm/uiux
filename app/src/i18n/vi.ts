@@ -387,7 +387,7 @@ export const vi: Record<keyof typeof en, string> = {
   'card.flipShort': 'Lật',
   'card.answerHint': 'Dành cho bạn: câu trả lời của họ sẽ hiện ở đây bằng tiếng Anh.',
   'card.flip': 'Xoay 180°',
-  'card.yes': 'Chủ quán trả lời: có, còn món',
+  'card.yes': 'Chủ quán trả lời: có, làm được',
   'card.soldOut': 'Chủ quán trả lời: hết món',
   'card.yes.next': 'Mời bạn ngồi. Ăn xong bạn trả tiền cho chủ quán.',
   'card.done': 'Xong · xoá đơn',

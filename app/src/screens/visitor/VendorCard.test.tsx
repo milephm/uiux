@@ -50,7 +50,7 @@ describe('the order card (Figma: Order card)', () => {
     renderApp('/order/card');
     expect(screen.getByRole('status')).toHaveTextContent('For you: their answer will show here in English.');
     await userEvent.click(screen.getByRole('button', { name: 'C\u00f3' }));
-    expect(screen.getByRole('status')).toHaveTextContent('The vendor says: yes, we have it');
+    expect(screen.getByRole('status')).toHaveTextContent('The vendor says: yes, we can make it');
     await userEvent.click(screen.getByRole('button', { name: 'H\u1ebft m\u00f3n' }));
     expect(screen.getByRole('status')).toHaveTextContent('The vendor says: sold out');
   });

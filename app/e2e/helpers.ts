@@ -67,7 +67,8 @@ export async function signInAdmin(page: Page): Promise<void> {
   await page.getByLabel('Tên đăng nhập').fill(ADMIN.username);
   await page.getByLabel('Mật khẩu').fill(ADMIN.password);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
-  await expect(page.getByRole('heading', { name: 'Quán' })).toBeVisible();
+  // Signed in lands on the overview, whose menu item is the current page.
+  await expect(page.getByRole('navigation', { name: 'Hội' }).first().getByRole('link', { name: 'Tổng quan' })).toHaveAttribute('aria-current', 'page');
 }
 
 /** First launch: either go on to the profile step, pick a diet preset and save, or skip on the intro. Ends on Home. */

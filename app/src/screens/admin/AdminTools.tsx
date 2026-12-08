@@ -66,7 +66,7 @@ export default function AdminTools() {
   };
 
   return (
-    <AdminShell title="Công cụ trình diễn">
+    <AdminShell title="Cài đặt">
       <section className="flex flex-col gap-3" aria-labelledby="tools-pages">
         <h2 id="tools-pages">Trang khác</h2>
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
