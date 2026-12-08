@@ -59,7 +59,7 @@ describe('the stall page (Figma: Stall)', () => {
     seedCatalog({ demoNow: AT_8, data: demoWith('d01', { busyProfile: { 11: 2, 12: 3, 13: 3 } }) });
     renderApp('/stall/d01');
     expect(screen.getByText('Busy hours today')).toBeInTheDocument();
-    expect(screen.getByText('Quietest 08:00')).toBeInTheDocument();
+    expect(screen.getByText('Quietest 09:00')).toBeInTheDocument();
     const bars = [...document.querySelectorAll('[data-level]')];
     expect(bars).toHaveLength(14); // 08:00 to 22:00
     expect(bars.map((b) => b.getAttribute('data-level')).slice(3, 6)).toEqual(['2', '3', '3']);
@@ -98,5 +98,32 @@ describe('the stall page (Figma: Stall)', () => {
     expect(screen.queryByRole('navigation', { name: 'On this page' })).toBeNull();
     const where = screen.getByRole('region', { name: 'Where to find it' });
     expect(within(where).getByRole('link', { name: 'Directions' })).toBeInTheDocument();
+  });
+});
+
+describe('review fixes on the stall page', () => {
+  test('a stall that sells out does not promise a closing time', () => {
+    seedCatalog({ demoNow: AT_8, data: demoWith('d01', { pattern: { opens: '08:00', usuallyEndsBy: '11:30', untilSoldOut: true } }), updates: [statusUpdate('d01', 'open', '2026-11-23T00:55:00Z')] });
+    renderApp('/stall/d01');
+    expect(screen.getByText('Open now \u00b7 until sold out')).toBeInTheDocument();
+    expect(screen.queryByText('Open now \u00b7 until 11:30')).toBeNull();
+  });
+  test('"Quietest" counts from the hour it is now, not from when the stall opened', () => {
+    seedCatalog({ demoNow: '2026-11-23T05:00:00Z', data: demoWith('d01', { busyProfile: { 12: 3, 13: 3, 14: 2 } }) }); // 12:00
+    renderApp('/stall/d01');
+    expect(screen.getByText('Quietest 15:00')).toBeInTheDocument();
+    expect(screen.queryByText('Quietest 08:00')).toBeNull();
+  });
+  test('the chart has no quietest hour once none is left today', () => {
+    seedCatalog({ demoNow: '2026-11-23T14:30:00Z', data: demoWith('d01', { busyProfile: { 12: 3 } }) }); // 21:30, open to 22:00
+    renderApp('/stall/d01');
+    expect(screen.getByText('Busy hours today')).toBeInTheDocument();
+    expect(screen.queryByText(/^Quietest/)).toBeNull();
+  });
+  test('a screen reader is told the busiest hours, since the bars are only a picture', () => {
+    seedCatalog({ demoNow: AT_8, data: demoWith('d01', { busyProfile: { 11: 2, 12: 3, 13: 3, 18: 3 } }) });
+    renderApp('/stall/d01');
+    expect(screen.getByText('Busiest: 12:00\u201314:00, 18:00\u201319:00')).toBeInTheDocument();
+    expect(document.querySelector('ol[data-level-list]')?.getAttribute('aria-hidden')).toBe('true');
   });
 });

@@ -19,7 +19,7 @@ export function StallSummary({ stall, walk, onWrong }: { stall: Stall; walk?: { 
   const d = displayStatus(stall, latest, now);
   const { Icon, filled } = STATUS_LOOK[d.state];
   const open = d.state === 'open';
-  const title = open ? tr('stall.status.open', { t: stall.pattern.usuallyEndsBy }) : shortStatusLine(lang, stall, d, now);
+  const title = open ? (stall.pattern.untilSoldOut ? tr('stall.status.openSoldOut') : tr('stall.status.open', { t: stall.pattern.usuallyEndsBy })) : shortStatusLine(lang, stall, d, now);
   const line = [stall.landmark[lang], walk ? tr('stall.fact.walk', { m: walk.minutes }) : null, stall.kind[lang]].filter(Boolean).join(' · ');
   return (
     <div data-testid="stall-summary" className="relative z-10 mx-5 mt-5 text-foreground">
