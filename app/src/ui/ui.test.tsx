@@ -464,10 +464,11 @@ describe('MenuRow', () => {
     expect(screen.queryByText('somewhere else')).toBeNull();
   });
 
-  test('a dish that is not for the visitor has no add button', () => {
+  test('a dish that is not for the visitor still has a +, which asks before adding', async () => {
     wrap(<MenuRow dish={dishById('pho-bo')!} />);
     expect(screen.getByText('Not for you')).toBeInTheDocument();
-    expect(screen.queryByRole('button')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Add Phở bò/ }));
+    expect(useOrder.getState().lines).toHaveLength(0);
   });
 
   test('adding from a stall that reported sold out warns before it adds', async () => {

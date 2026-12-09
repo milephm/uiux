@@ -17,7 +17,7 @@ import { ScreenHeader } from '../../ui/ScreenHeader';
 /** The three keys. Each has its own colour, icon and word, so a glance is enough, and no state relies on colour alone. */
 const QUICK: { key: string; caption: string; hint: string; icon: LucideIcon; look: string }[] = [
   { key: '1', caption: 'Mở bán', hint: 'Quán đang bán bình thường', icon: Utensils, look: 'bg-ok-solid text-ok-solid-foreground' },
-  { key: '2', caption: 'Hết hàng', hint: 'Đóng sớm hôm nay', icon: UtensilsCrossed, look: 'bg-primary text-primary-foreground' },
+  { key: '2', caption: 'Hết hàng', hint: 'Đóng sớm hôm nay', icon: UtensilsCrossed, look: 'bg-chili text-chili-foreground' },
   { key: '3', caption: 'Nghỉ hôm nay', hint: 'Không mở cả ngày', icon: Moon, look: 'bg-ink text-ink-foreground' },
 ];
 

@@ -1,9 +1,11 @@
-import { ChevronRight, Info, Leaf, MapPin, Search, Settings, WifiOff } from 'lucide-react';
+import { ChevronRight, Info, Leaf, MapPin, Search, WifiOff } from 'lucide-react';
+import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FOOD_KINDS, foodKindOf, heroDish, rotateStalls } from '../../domain/catalog';
 import { AREA_LABEL, areaNear } from '../../domain/stallFacts';
 import type { FoodKind } from '../../domain/types';
-import { useDishes } from '../../state/catalog';
+import { useDishes, useLatestUpdates } from '../../state/catalog';
+import { displayStatus, isOpenCandidate } from '../../domain/status';
 import { Photo } from '../../ui/Photo';
 import { DishArt } from '../../ui/DishArt';
 import { avoided, isProfileEmpty, others } from '../../domain/diet';
@@ -85,8 +87,9 @@ export default function Home() {
   const navigate = useNavigate();
   const lang = useSettings((s) => s.lang);
   const profile = useProfile((s) => s.profile);
-  const { filters, clear } = useFilters();
+  const { filters, clear, applyDefaults } = useFilters();
   const here = useFilters((st) => st.here);
+  const updates = useLatestUpdates();
   const now = useNow();
   const offlineReady = useOfflineReady();
   const online = useOnline();
@@ -99,6 +102,12 @@ export default function Home() {
   const tiles = hero ? dishes.filter((d) => d.id !== hero.id) : dishes;
   const toExplore = () => navigate('/explore', { state: { focus: true } });
   const OfflineIcon = offlineReady ? WifiOff : Info;
+  // The first time Home opens, it starts on "Open now" (if anything is open) and "Fits my diet" (if there is a profile).
+  const anyOpen = listed.some((st) => isOpenCandidate(displayStatus(st, updates.find((u) => u.stallId === st.id), now).state));
+  const hasProfile = !isProfileEmpty(profile);
+  useEffect(() => {
+    if (listed.length > 0) applyDefaults({ openNow: anyOpen, fitsMe: hasProfile });
+  }, [listed.length, anyOpen, hasProfile, applyDefaults]);
   const area = areaNear(listed, here);
   const place = area !== null && area !== 'other' ? tr('home.place.area', { area: AREA_LABEL[area][lang] }) : tr('home.place');
 
@@ -106,15 +115,9 @@ export default function Home() {
     <main className="pb-bottom">
       <header className="flex items-start justify-between gap-3 px-5 pt-5">
         <div className="min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <h1 className="flex items-center gap-1 text-[0.8125rem] leading-5 font-bold text-muted-foreground">
-              <MapPin size={15} className="shrink-0 text-primary" strokeWidth={2.6} aria-hidden="true" />{place}
-            </h1>
-            <Link to="/settings" aria-label={tr('settings.title')}
-              className="outline-sun -my-3 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-band">
-              <Settings size={20} aria-hidden="true" />
-            </Link>
-          </div>
+          <h1 className="flex items-center gap-1 text-[0.8125rem] leading-5 font-bold text-muted-foreground">
+            <MapPin size={15} className="shrink-0 text-primary" strokeWidth={2.6} aria-hidden="true" />{place}
+          </h1>
           <p className="mt-0.5 text-[1.75rem] leading-[1.1] font-black tracking-tight">{tr(`home.greet.${mealOf(now)}` as TKey)}</p>
         </div>
         <div className="flex shrink-0 items-start gap-1.5">
@@ -174,6 +177,7 @@ export default function Home() {
             {tr('home.guide')}<ChevronRight size={20} aria-hidden="true" />
           </button>
           <Link to="/tour" className={QUIET_ROW}>{tr('home.tour')}<ChevronRight size={20} aria-hidden="true" /></Link>
+          <Link to="/settings" className={QUIET_ROW}>{tr('settings.title')}<ChevronRight size={20} aria-hidden="true" /></Link>
         </nav>
       </div>
     </main>

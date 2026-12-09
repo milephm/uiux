@@ -25,6 +25,8 @@ const LARGE_MAX_BYTES = 80_000;
 interface Entry {
   id: string; type: 'stall' | 'dish'; kind?: 'photo' | 'logo'; item?: string;
   source: string; page: string; image: string;
+  /** YYYY-MM-DD when this one was fetched on another day than the manifest. */
+  fetched?: string;
 }
 interface Missing { id: string; lookedFor: string; where: string[] }
 interface Manifest { fetched: string; photos: Entry[]; notFound: Missing[] }
@@ -204,7 +206,7 @@ async function fetchPhotos(): Promise<void> {
     records[entry.id] = {
       src: `/photos/${entry.id}-large.webp`, thumb: `/photos/${entry.id}-thumb.webp`, width,
       ...(entry.kind === 'logo' ? { kind: 'logo' as const } : {}),
-      source: entry.source, sourceUrl: entry.page, fetchedOn: manifest.fetched,
+      source: entry.source, sourceUrl: entry.page, fetchedOn: entry.fetched ?? manifest.fetched,
     };
     console.log(`${entry.id}: ${width}px, ${large.byteLength} bytes`);
   }

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { StoreApi } from 'zustand';
-import { ORDER_NOTES, type OrderNote } from '../domain/orderCard';
+import { ADDRESSES, ORDER_NOTES, type Address, type OrderNote } from '../domain/orderCard';
 import type { Dish, OrderLine, Profile } from '../domain/types';
 import type { Lang } from '../i18n';
 import { readJson, writeJson } from './storage';
@@ -29,27 +29,29 @@ const arrayOf = <T>(guard: (v: unknown) => v is T) =>
 
 export type TextSize = 'normal' | 'large' | 'larger';
 export type Appearance = 'system' | 'light' | 'dark';
-export interface SettingsData { lang: Lang; textSize: TextSize; sunMode: boolean; onboarded: boolean; appearance: Appearance }
+export interface SettingsData { lang: Lang; textSize: TextSize; sunMode: boolean; onboarded: boolean; appearance: Appearance; address: Address }
 interface SettingsActions {
   setLang(lang: Lang): void;
   setTextSize(size: TextSize): void;
   setSunMode(on: boolean): void;
   setOnboarded(done: boolean): void;
   setAppearance(appearance: Appearance): void;
+  setAddress(address: Address): void;
 }
 
-export const defaultSettings: SettingsData = { lang: 'en', textSize: 'normal', sunMode: false, onboarded: false, appearance: 'system' };
-/** Settings as stored; `appearance` is absent on a phone that saved them before it existed. */
-type StoredSettings = Omit<SettingsData, 'appearance'> & { appearance?: Appearance };
+export const defaultSettings: SettingsData = { lang: 'en', textSize: 'normal', sunMode: false, onboarded: false, appearance: 'system', address: 'auto' };
+/** Settings as stored; `appearance` and `address` are absent on a phone that saved them before they existed. */
+type StoredSettings = Omit<SettingsData, 'appearance' | 'address'> & { appearance?: Appearance; address?: Address };
 const isStoredSettings = (v: unknown): v is StoredSettings =>
   isRec(v) && oneOf(v.lang, ['en', 'vi']) && oneOf(v.textSize, ['normal', 'large', 'larger'])
   && typeof v.sunMode === 'boolean' && typeof v.onboarded === 'boolean'
-  && (v.appearance === undefined || oneOf(v.appearance, ['system', 'light', 'dark']));
+  && (v.appearance === undefined || oneOf(v.appearance, ['system', 'light', 'dark']))
+  && (v.address === undefined || oneOf(v.address, ADDRESSES));
 
 /** The saved settings, or the defaults. Settings saved before Appearance existed are kept and start on System. */
 export function readSettingsFromStorage(): SettingsData {
   const stored: StoredSettings = readJson(KEY.settings, defaultSettings, isStoredSettings);
-  return { ...stored, appearance: stored.appearance ?? 'system' };
+  return { ...stored, appearance: stored.appearance ?? 'system', address: stored.address ?? 'auto' };
 }
 
 export const useSettings = create<SettingsData & SettingsActions>()((set) => ({
@@ -59,6 +61,7 @@ export const useSettings = create<SettingsData & SettingsActions>()((set) => ({
   setSunMode: (sunMode) => set({ sunMode }),
   setOnboarded: (onboarded) => set({ onboarded }),
   setAppearance: (appearance) => set({ appearance }),
+  setAddress: (address) => set({ address }),
 }));
 
 // --- profile ---
@@ -182,7 +185,7 @@ function persist<S>(store: StoreApi<S>, writes: Array<[string, (s: S) => unknown
 }
 
 persist(useSettings, [[KEY.settings, (s): SettingsData => ({
-  lang: s.lang, textSize: s.textSize, sunMode: s.sunMode, onboarded: s.onboarded, appearance: s.appearance,
+  lang: s.lang, textSize: s.textSize, sunMode: s.sunMode, onboarded: s.onboarded, appearance: s.appearance, address: s.address,
 })]]);
 persist(useProfile, [[KEY.profile, (s) => s.profile]]);
 persist(useSaved, [[KEY.saved, (s) => s.ids]]);

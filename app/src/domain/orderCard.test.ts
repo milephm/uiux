@@ -9,7 +9,7 @@ test('card for an older vendor, with an allergy', () => {
     { avoid: [], allergies: ['peanut'] });
   expect(card.greeting).toBe('Cô ơi, cho cháu:');
   expect(card.items).toEqual([{ text: '2 × Bún chả', note: '(không hành)' }]);
-  expect(card.warnings).toEqual([{ title: 'CHÁU BỊ DỊ ỨNG LẠC (ĐẬU PHỘNG)', body: 'Xin đừng cho lạc (đậu phộng) vào món của cháu.' }]);
+  expect(card.warnings).toEqual([{ title: 'CHÁU BỊ DỊ ỨNG LẠC (ĐẬU PHỘNG)', body: 'Xin đừng cho lạc (đậu phộng) vào món của cháu. Một chút cũng nguy hiểm.' }]);
   expect(card.dietLine).toBeUndefined();
   expect(card.thanks).toBe('Cháu cảm ơn cô ạ');
   expect(card.english).toBe("Excuse me, I'd like 2 Bún chả (no spring onion). I'm allergic to peanuts. Thank you.");
@@ -170,4 +170,22 @@ test('the question asks the vendor, by their own address term, whether they can 
   const lines = [{ dishId: 'bun-cha', qty: 1, optionIds: [] }];
   expect(buildOrderCard(stallById('s07')!, lines, DISHES, { avoid: [], allergies: [] }).question).toBe('Cô có làm được không ạ?');
   expect(buildOrderCard(stallById('s02')!, lines, DISHES, { avoid: [], allergies: [] }).question).toBe('Anh có làm được không ạ?');
+});
+
+test('the address the visitor picked replaces the stall\'s own term, on the card and in the questions', () => {
+  const order = [{ dishId: 'bun-cha', qty: 1, optionIds: [] }];
+  const neutral = buildOrderCard(stallById('s07')!, order, DISHES, { avoid: [], allergies: ['peanut'] }, [], 'ban');
+  expect(neutral.greeting).toBe('Bạn ơi, cho mình:');
+  expect(neutral.question).toBe('Bạn có làm được không ạ?');
+  expect(neutral.warnings[0]?.title).toBe('MÌNH BỊ DỊ ỨNG LẠC (ĐẬU PHỘNG)');
+  expect(buildOrderCard(stallById('s07')!, order, DISHES, { avoid: [], allergies: [] }, [], 'anh_chi').greeting).toBe('Anh/chị ơi, cho em:');
+  expect(buildOrderCard(stallById('s07')!, order, DISHES, { avoid: [], allergies: [] }).greeting).toBe('Cô ơi, cho cháu:');
+});
+
+test('a vegetarian or vegan profile gets a short heading above the list of what is avoided', () => {
+  const order = [{ dishId: 'banh-mi-chay', qty: 1, optionIds: [] }];
+  const veg = buildOrderCard(stallById('s02')!, order, DISHES, { preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });
+  expect(veg.dietHeading).toBe('Em ăn chay');
+  expect(buildOrderCard(stallById('s02')!, order, DISHES, { preset: 'vegan', avoid: PRESETS.vegan, allergies: [] }).dietHeading).toBe('Em ăn thuần chay');
+  expect(buildOrderCard(stallById('s02')!, order, DISHES, { avoid: ['pork'], allergies: [] }).dietHeading).toBeUndefined();
 });

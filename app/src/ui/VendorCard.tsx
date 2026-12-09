@@ -10,7 +10,7 @@ import { useT } from '../i18n';
 export function VendorCard({ flipped, children }: { flipped: boolean; children: ReactNode }) {
   return (
     <div data-testid="vendor-area" lang="vi"
-      className={`flex flex-col gap-5 rounded-[1.75rem] border-[3px] border-foreground bg-paper p-5 text-paper-ink transition-transform duration-400 [overflow-wrap:anywhere] motion-reduce:transition-none${flipped ? ' flipped rotate-180' : ''}`}>
+      className={`flex flex-col gap-5 bg-paper px-1 py-2 text-paper-ink transition-transform duration-400 [overflow-wrap:anywhere] motion-reduce:transition-none${flipped ? ' flipped rotate-180' : ''}`}>
       {children}
     </div>
   );
@@ -18,11 +18,11 @@ export function VendorCard({ flipped, children }: { flipped: boolean; children: 
 
 export function VendorWarning({ title, body }: { title: string; body: string }) {
   return (
-    <div className="flex items-start gap-3 rounded-[1.5rem] bg-primary p-4 text-primary-foreground [&>svg]:shrink-0">
-      <TriangleAlert size={40} aria-hidden="true" />
+    <div className="flex items-center gap-3.5 rounded-[1.25rem] bg-chili p-4 text-chili-foreground">
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-chili" aria-hidden="true"><TriangleAlert size={26} strokeWidth={2.6} /></span>
       <div>
-        <p className="text-2xl leading-[1.875rem] font-extrabold">{title}</p>
-        <p className="text-2xl leading-[1.875rem]">{body}</p>
+        <p className="text-[1.625rem] leading-8 font-black">{title}</p>
+        <p className="text-base leading-6 font-semibold">{body}</p>
       </div>
     </div>
   );

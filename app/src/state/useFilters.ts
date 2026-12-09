@@ -23,6 +23,10 @@ interface FilterState {
   locating: LocationNeed | null;
   /** The last location request failed; the choice that asked went back to its default. */
   locationOff: LocationNeed | null;
+  /** Home has set its starting filters ("Open now", and "Fits my diet" when there is a profile) once this session. */
+  defaulted: boolean;
+  /** Turns the starting filters on, once: later visits keep whatever the visitor chose. */
+  applyDefaults(on: { openNow: boolean; fitsMe: boolean }): void;
   toggle(key: 'openNow' | 'fitsMe'): void;
   setPrice(cap: PriceCap | null): void;
   toggleKind(kind: FoodKind): void;
@@ -35,7 +39,7 @@ interface FilterState {
   reset(): void;
 }
 
-const initial = { filters: NO_FILTERS, order: 'fair' as StallOrder, here: null, locating: null, locationOff: null };
+const initial = { filters: NO_FILTERS, order: 'fair' as StallOrder, here: null, locating: null, locationOff: null, defaulted: false };
 
 /** Each location request has a number; an answer to an older one is ignored. */
 let request = 0;
@@ -74,6 +78,7 @@ export const useFilters = create<FilterState>()((set, get) => {
   };
   return {
     ...initial,
+    applyDefaults: (on) => set((s) => (s.defaulted ? s : { defaulted: true, filters: { ...s.filters, openNow: on.openNow || s.filters.openNow, fitsMe: on.fitsMe || s.filters.fitsMe } })),
     toggle: (key) => set((s) => ({ filters: { ...s.filters, [key]: !s.filters[key] } })),
     setPrice: (cap) => set((s) => ({ filters: { ...s.filters, priceUnder: cap } })),
     toggleKind: (kind) => set((s) => ({
@@ -91,7 +96,7 @@ export const useFilters = create<FilterState>()((set, get) => {
       set((s) => ({ filters: withoutFilter(s.filters, which) }));
       if (which.key === 'distance') settle('distance');
     },
-    clear: () => { request++; set({ filters: NO_FILTERS, order: 'fair', locating: null, locationOff: null }); },
+    clear: () => { request++; set({ filters: NO_FILTERS, order: 'fair', locating: null, locationOff: null, defaulted: true }); },
     reset: () => { request++; set(initial); },
   };
 });

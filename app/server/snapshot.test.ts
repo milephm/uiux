@@ -4,6 +4,7 @@ import { app } from './app';
 import { setDemoNowStmt } from './clock';
 import { bumpVersion } from './db';
 import type { Env } from './env';
+import { DEMO_OPENED, standingAt } from './demoStatus';
 import { ensureSeeded, seedDatabase } from './seed';
 import { call, makeTestEnv } from './testing';
 import type { Snapshot } from '../src/shared/api';
@@ -151,4 +152,23 @@ test('seeding the demo data writes the tour and the dollar rate, and a reset put
   } finally {
     await demo.dispose();
   }
+});
+test('with SEED = demo nine places start with an owner "open" report, dated by the day; fixtures start with none', async () => {
+  const demo = await makeTestEnv({ seed: 'demo' });
+  try {
+    await ensureSeeded(demo.env);
+    const snap: Snapshot = await (await call(demo.env, 'GET', '/api/snapshot')).json();
+    expect(snap.latestUpdates.map((u) => u.stallId).sort()).toEqual(Object.keys(DEMO_OPENED).sort());
+    expect(snap.latestUpdates.every((u) => u.status === 'open' && u.source === 'vendor')).toBe(true);
+    // never stale: dated by the service day, whichever day that is
+    await demo.env.DB.batch([setDemoNowStmt(demo.env.DB, '2027-03-05T03:00:00.000Z'), bumpVersion(demo.env.DB)]);
+    const later: Snapshot = await (await call(demo.env, 'GET', '/api/snapshot')).json();
+    expect(later.latestUpdates.find((u) => u.stallId === 'd04')?.at).toBe('2027-03-05T00:40:00.000Z');
+    expect(later.latestUpdates.find((u) => u.stallId === 'd14')?.at).toBe('2027-03-04T23:55:00.000Z');
+    expect(standingAt(new Date('2026-12-09T06:00:00+07:00'), '07:40')).toBe('2026-12-08T23:00:00.000Z');
+  } finally {
+    await demo.dispose();
+  }
+  await ensureSeeded(env);
+  expect(((await (await call(env, 'GET', '/api/snapshot')).json()) as Snapshot).latestUpdates).toHaveLength(0);
 });

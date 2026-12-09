@@ -1,0 +1,68 @@
+# 03 — Frontend (`app/src/`)
+
+## Bootstrap & layout
+- `main.tsx` imports `styles/theme.css`, calls `startSync()` (`state/sync.ts`), mounts `<StrictMode><BrowserRouter><App/>`. The service worker is registered by vite-plugin-pwa (`registerType: 'autoUpdate'`, generates `registerSW.js`), not by app code.
+- `App.tsx`: applies `lang`, `.dark`, `data-sun`, `data-text` (115%/130%) and `meta theme-color` to `<html>`; sets CSS var `--bottom-space`; redirects `/`→`/welcome` until `onboarded`; shows `FirstLoad` until the first snapshot (except `/vendor*`, `/admin*`); phone column `max-w-[30rem]` vs full width (`isWideArea`); renders `OrderBar`, `BottomNav`, `GuideSheet`.
+
+## Routes (`routes.tsx`; paths follow doc 03 §1)
+| Path | Screen (`screens/…`) | Notes |
+|---|---|---|
+| `/welcome`, `/welcome/profile` | visitor `Welcome`, `ProfileStep` | onboarding + Safety Profile |
+| `/` | `Home` | greeting, hero dish, now-time meal, dish list |
+| `/explore` | `Explore` | list/map, `FilterBar` + filter sheet |
+| `/stall/:stallId`, `/dish/:dishId` | `StallPage`, `DishPage` | add-to-order via `useAddToOrder` (warning/replace sheets) |
+| `/saved`, `/order`, `/order/card`, `/diet-card/:dishId` | `SavedPage`, `OrderPage`, `VendorCardPage`, `DietCardPage` | cards are large Vietnamese text, no clamping |
+| `/tour`, `/tour/requests/:requestId` | `TourPage`, `TourRequestPage` | booking form + status polling |
+| `/settings`, `/guide` | `SettingsPage`, `GuideRedirect` (opens `GuideSheet` on Home) | |
+| `/vendor`, `/vendor/register` | vendor `VendorPage`, `VendorRegister` | |
+| `/admin/login`; guarded: `/admin`, `/stalls`, `/corrections`, `/bookings`, `/registrations`, `/stalls/new|:id`, `/dishes/new|:id`, `/zalo`, `/tools` | admin `*` wrapped in `AdminGuard` | `AdminGuard` polls overview every 10 s |
+| `*` | `NotFound` | |
+Helpers: `TAB_PATHS = ['/','/explore','/order','/tour','/saved']`; `bottomBarFor(path, onboarded, cameFrom)`; `showsOrderBar(path)`; `isWideArea(path)`; `normalizePath`. Add a route = add to `screens` map + decide bottom bar/order bar/wide behaviour here.
+
+## State (`state/`, zustand; persisted via `storage.ts` `readJson/writeJson`)
+| Store / hook | Holds | localStorage key |
+|---|---|---|
+| `useSettings` (`stores.ts`) | `lang textSize sunMode onboarded appearance` | `streetbite.v2.settings` |
+| `useProfile` | Safety Profile (`avoid`, `allergies`, `preset`, typed others) | `streetbite.v1.profile` |
+| `useSaved` | saved stall ids | `streetbite.v1.saved` |
+| `useOrder` | one-stall order: `stallId, lines[], notes[], tip`; `count()` | `streetbite.v1.order` |
+| `useMyBookings` | ids of tour requests made on this phone | `streetbite.v2.myBookings` |
+| `useCatalog` (`catalog.ts`) | last `Snapshot` + `lastSyncAt` + etag; selectors `useStalls/useDishes/useStall/useDish/useDishesOfStall/useLatestUpdate(s)/useTour/useUsdRate`, `getStalls/getDishes` (non-hook) | `streetbite.v2.catalog` |
+| `useRoutes` (`routes.ts`) | last walking route per stall (OSRM) + `fetchWalkRoute` | `streetbite.v2.routes` |
+| `useOfflineMap` | save/remove the pmtiles in Cache `streetbite-map` | Cache API |
+| `useFilters` (`useFilters.ts`) | filters, order (`fair`/`nearest`), location request; hooks `useFilteredDishes/Stalls`, `useOrderedStalls`, `useDistances`, `useSortedForNow`, `useListedStalls/Dishes`, `useActiveFilters` | memory |
+| `useAdmin` (`admin.ts`) | admin session/overview, `useAdminNow` | memory |
+| `useBookingCache`/`useBookingSync` | polled status of my bookings | memory |
+| `useTourDraft`, `useGuideSheet`, `useNow`, `useOnline`, `useOfflineReady`, `useAppearance` | small UI/time/network hooks | memory |
+| `reset.ts: resetAllStores()` | clears everything (Settings "reset") | |
+`sync.ts`: `syncOnce()` (conditional GET with ETag) and `startSync()` (open + every 10 s + on focus). Staleness (`isStale`) drives `StaleLine` ("Offline · showing what we knew at …"). `useNow()` = device time, or the server's demo clock offset when set.
+
+## Domain (`domain/`, pure, unit-tested next to each file; shared with server)
+| File | Key exports / what it decides |
+|---|---|
+| `types.ts` | `Stall`, `Dish`, `Profile`, `Substance` (13), `StatusUpdate`, `OrderLine`, `Correction`, `BookingRequest`, `Dataset`, `Photo`, `Bilingual`, `Lang`, `OwnerTerm`, `FoodKind`, `Area`, `BusyLevel` |
+| `diet.ts` | `dietFit(dish, profile)` → `{fit: fits|ask_first|not_for_you, reason: contains|removable|may_contain|unconfirmed}`; `isConfirmed`, `isSoldToday` (lunar-day availability), `avoided`, `others` |
+| `status.ts` | `parseStatusMessage` (vendor text → open/sold_out/closed/unknown), `replyFor`, `displayStatus(stall, update, now)` → state, `statusLine`, `shortStatusLine`, `patternSentence`, `latestUpdate` |
+| `catalog.ts` | search (`searchDishes`, diacritic-folded), `rotateStalls` (daily fair order), `Filters`/`NO_FILTERS`, `filterDishes/Stalls`, `orderStalls`, `sortForNow`, `splitByOpen`, price caps `[30,50,100]`k, distances `[500,1000]`m, photo pickers `stallPhoto/platePhoto/heroDish` |
+| `orderCard.ts` | `buildOrderCard` (Vietnamese card text incl. diet/allergy warning, `selfTerm` cháu/em), `buildDietQuestions`, `allergyWarnings`, `orderTotal`, `ORDER_NOTES` (`less_spicy`,`no_herbs`,`take_away`) |
+| `orderWarnings.ts` | warnings before adding a dish (doesn't fit / not sold today / stall sold out or closed) |
+| `booking.ts`, `tour.ts` | booking validation, `TourConfig`/`DEFAULT_TOUR`, `tourDates`, `validateTourBooking` |
+| `validate.ts` | `validateStall`, `validateDish` → `Validated<T>` with per-field `errors` (used by admin forms AND server) |
+| `dashboard.ts`, `stallFacts.ts`, `notOpenBanner.ts`, `foodKinds.ts`, `substances.ts` | admin dashboard maths; busy chart/typical price/USD/area; banner for not-open stalls; kind→art/labels; substance labels/presets |
+| `geo.ts`, `time.ts`, `lunar.ts`, `text.ts` | distance/walk minutes; **Asia/Ho_Chi_Minh** date/time helpers (`vnDate`, `vnTime`, `vnMinutes`); lunar 1st/15th (`isChayDay`); `normalise` (fold diacritics) |
+
+## UI kit
+- `components/ui/*` — shadcn primitives (don't hand-edit unless restyling globally; `cn` from `lib/utils`).
+- `ui/*` — StreetBite components; reuse before creating: `Photo` (thumb/large/logo fallback → `DishArt`), `StallRow`, `StallGroups` (open vs rest), `DishCard/DishTile/HeroDish/MenuRow`, `FitBadge`, `StatusLine`, `NotOpenBanner`, `ConfirmBadge`, `DemoLine`, `FactGrid`, `BusyChart`, `FilterBar`+`Chip`, `Sheet`, `Stepper`, `RadioPill`, `Button/ButtonLink`, `ScreenHeader`, `BottomNav` (`BAR_HEIGHT`), `OrderBar` (`ORDER_BAR_SPACE`), `VendorCard`, `SayButton`, `StaleLine`, `StallMap` (Leaflet; lazy via `LazyStallMap`; **mocked in tests**), `MapPicker` (admin), `OfflineMap`, plus `format.ts`, `statusLook.ts`, `stallPins.ts`.
+
+## i18n
+`i18n/en.ts` defines keys (`TKey = keyof typeof en`); `vi.ts` is typed `Record<TKey,string>`, so a missing key is a **type error** (parity is enforced by `tsc`, not a test). `useT()` → `t(key, vars)` with `{name}` placeholders; `tParts` splits around a placeholder to embed an element. **Only visitor screens/`ui/` use i18n.** `screens/admin/*` and `screens/vendor/*` are Vietnamese-only and contain their Vietnamese strings inline in the TSX (no `useT`); follow that pattern there.
+
+## Theme / design
+`styles/theme.css` (`theme.test.ts` asserts ≥4.5:1 contrast for text/ground pairs in each mode): Be Vietnam Pro fonts, Tailwind 4 `@theme inline`, variables in `:root` (light), `.dark`, `[data-sun="true"]` (high-contrast outdoor), `[data-text]` scaling, `.sb-btn`, `.ink-panel`. Variants available in classes: `dark:` and `sun:`. Tokens/components spec: `docs/requirements/05-design-system.md`. Brand red `#CE221B` (PWA theme).
+
+## PWA / offline (`vite.config.ts`)
+Precache < 2 MB (js/css/html/woff2/png/svg + `photos/*-thumb.webp`; map chunk excluded). Runtime CacheFirst caches: map code, `/photos/*-large.webp`, `/api/say`, `/api/photos/<id>`, remote images, OSM tiles. `navigateFallback` excludes `/api/`. e2e asserts the 2 MB budget — don't import Leaflet outside `LazyStallMap`/`StallMap`.
+
+## Demo/test data
+`demo/places.ts` (`DEMO`: stalls `d01…d27`, dishes, `SIMILAR`) + `demo/photos.ts` (generated by `npm run photos:fetch`, don't hand-edit). `fixtures/` (`FIXTURES`: stalls `s01…s05, s07, s11, s15`) are what tests/e2e use; `fixtures/lookup.ts` helpers. Unit/UI tests get data via `test-utils.tsx` (`seedCatalog`, `fixtureSnapshot`).

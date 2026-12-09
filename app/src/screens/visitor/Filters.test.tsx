@@ -7,6 +7,7 @@ import { FIXTURES } from '../../fixtures';
 import { useProfile, useSettings } from '../../state/stores';
 import { resetAllStores } from '../../state/reset';
 import { renderApp, seedCatalog } from '../../test-utils';
+import { useFilters } from '../../state/useFilters';
 
 const DEMO = '2026-11-23T01:00:00Z'; // 08:00 Vietnam: s01–s04 and s11 usually open
 /** West of the market: s01 and s05 are within 500 m. */
@@ -15,6 +16,7 @@ const WEST = { lat: 21.0348, lng: 105.845 };
 beforeEach(() => {
   localStorage.clear();
   resetAllStores();
+  useFilters.getState().clear(); // these tests start with no filter on; Home's own starting filters have a test of their own
   useSettings.getState().setOnboarded(true);
   seedCatalog({ demoNow: DEMO });
   useProfile.getState().setProfile({ preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });

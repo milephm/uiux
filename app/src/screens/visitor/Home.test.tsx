@@ -89,6 +89,15 @@ test('the hero dish is not repeated under "More to try"', () => {
   expect(more).toHaveLength(11);
 });
 
+test('the first time Home opens it starts on "Open now" and "Fits my diet", once', async () => {
+  useFilters.getState().reset();
+  renderApp('/');
+  expect(screen.getByRole('button', { name: 'Remove filter: Open now' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Remove filter: Fits my diet' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Remove filter: Open now' }));
+  expect(screen.queryByRole('button', { name: 'Remove filter: Open now' })).toBeNull();
+});
+
 test('with no wide photo there is no hero, and the header still has the place, the profile and Settings', () => {
   const data = { stalls: FIXTURES.stalls, dishes: FIXTURES.dishes.map((d) => ({ ...d, photo: undefined })) };
   seedCatalog({ demoNow: DEMO, data });

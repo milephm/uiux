@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { ArrowLeft, Ban, Check, Leaf, Plus, Sprout, UtensilsCrossed, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { allergyWarnings, dietLine } from '../../domain/orderCard';
+import { addressTerms, allergyWarnings, dietLine } from '../../domain/orderCard';
 import { ALLERGY_OPTIONS, AVOID_OPTIONS, PRESETS, SUBSTANCES, inOrder } from '../../domain/substances';
 import type { Profile, Substance } from '../../domain/types';
 import { useT } from '../../i18n';
@@ -95,8 +95,11 @@ function Preview({ avoid, allergies, otherAvoid, otherAllergies }: {
   avoid: Substance[]; allergies: Substance[]; otherAvoid: string[]; otherAllergies: string[];
 }) {
   const tr = useT();
-  const warnings = allergyWarnings('cháu', allergies, otherAllergies);
-  const diet = dietLine('cháu', avoid.filter((s) => !allergies.includes(s)), otherAvoid);
+  const address = useSettings((s) => s.address);
+  // The preview speaks to a stall it does not know yet: "cháu" unless the visitor picked another way.
+  const self = address === 'auto' ? 'cháu' : addressTerms('anh/chị', address).self;
+  const warnings = allergyWarnings(self, allergies, otherAllergies);
+  const diet = dietLine(self, avoid.filter((s) => !allergies.includes(s)), otherAvoid);
   const empty = warnings.length === 0 && diet === undefined;
   return (
     <section aria-labelledby="preview-title" className="flex flex-col gap-3">

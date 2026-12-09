@@ -1,23 +1,23 @@
 import { Link } from 'react-router-dom';
-import { Compass, Home, Map, ShoppingBag, Star } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import type { ComponentType } from 'react';
 import { useT, type TKey } from '../i18n';
 import { useOrder } from '../state/stores';
+import { CompassIcon, HeartIcon, HomeIcon, MapIcon, ReceiptIcon } from './NavIcons';
 
-const tabs: { to: string; key: TKey; Icon: LucideIcon }[] = [
-  { to: '/', key: 'nav.home', Icon: Home },
-  { to: '/explore', key: 'nav.explore', Icon: Compass },
-  { to: '/order', key: 'nav.order', Icon: ShoppingBag },
-  { to: '/tour', key: 'nav.tour', Icon: Map },
-  { to: '/saved', key: 'nav.saved', Icon: Star },
+const tabs: { to: string; key: TKey; Icon: ComponentType<{ size?: number }> }[] = [
+  { to: '/', key: 'nav.home', Icon: HomeIcon },
+  { to: '/explore', key: 'nav.explore', Icon: CompassIcon },
+  { to: '/order', key: 'nav.order', Icon: ReceiptIcon },
+  { to: '/tour', key: 'nav.tour', Icon: MapIcon },
+  { to: '/saved', key: 'nav.saved', Icon: HeartIcon },
 ];
 
 /** Height of the bar without the phone's safe area, for whatever has to sit above it. */
-export const BAR_HEIGHT = '4rem';
+export const BAR_HEIGHT = '4.75rem';
 
-const TAB = 'relative flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 text-muted-foreground no-underline aria-[current=page]:font-extrabold aria-[current=page]:text-primary-press dark:aria-[current=page]:text-primary group';
+const TAB = 'relative flex min-h-11 min-w-0 max-w-16 flex-1 flex-col items-center justify-center gap-1 text-nav-foreground no-underline group';
 /* A label never wraps; it stops growing with the text-size setting once five of them would not fit. */
-const LABEL = 'text-[max(11px,min(0.75rem,3.5vw))] leading-4 whitespace-nowrap';
+const LABEL = 'text-[max(11px,min(13px,3.5vw))] leading-4 font-semibold whitespace-nowrap';
 
 /** `active` is the path of the tab to mark as current, or null when none belongs to the page. */
 export default function BottomNav({ active }: { active: string | null }) {
@@ -25,18 +25,18 @@ export default function BottomNav({ active }: { active: string | null }) {
   const count = useOrder((s) => s.count());
   return (
     <nav aria-label={tr('nav.label')} data-pinned-bottom
-      className="fixed inset-x-0 bottom-0 z-40 mx-auto flex h-[calc(4rem+var(--safe-bottom))] max-w-[30rem] border-t border-border bg-card pb-[var(--safe-bottom)] sun:border-t-2 sun:border-foreground">
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto flex h-[calc(4.75rem+var(--safe-bottom))] max-w-[30rem] items-start justify-between rounded-t-[1.75rem] bg-nav px-5 pt-3 pb-[var(--safe-bottom)] text-nav-foreground sun:border-t-2 sun:border-foreground">
       {tabs.map(({ to, key, Icon }) => {
         const badge = to === '/order' && count > 0;
         return (
           <Link key={to} to={to} className={TAB}
             {...(active === to ? { 'aria-current': 'page' as const } : {})}
             {...(badge ? { 'aria-label': count === 1 ? tr('nav.orderCount.one') : tr('nav.orderCount', { n: count }) } : {})}>
-            <span className="relative grid h-7 w-12 place-items-center rounded-full group-aria-[current=page]:bg-pop-tint">
+            <span className="relative grid h-8 w-[3.25rem] place-items-center rounded-full group-aria-[current=page]:bg-cream group-aria-[current=page]:text-nav-active-foreground">
               <Icon size={22} aria-hidden="true" />
               {badge && (
                 <span aria-hidden="true"
-                  className="absolute -top-1.5 left-7 min-w-5 rounded-full bg-primary px-1 text-center text-[0.6875rem] leading-5 font-bold text-primary-foreground">
+                  className="absolute -top-1 right-0 min-w-5 rounded-full bg-cream px-1 text-center text-[0.6875rem] leading-5 font-bold text-nav-active-foreground">
                   {count}
                 </span>
               )}
