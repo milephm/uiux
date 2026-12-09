@@ -5,8 +5,8 @@ import { useT } from '../i18n';
 import { useNow } from '../state/useNow';
 
 const BAR: Record<BusyLevel, string> = {
-  1: 'h-1/4 bg-input',
-  2: 'h-1/2 bg-pop',
+  1: 'h-[30%] bg-border',
+  2: 'h-[55%] bg-pop',
   3: 'h-full bg-primary',
 };
 const FIRST_HOUR = 6;
@@ -46,18 +46,18 @@ export function BusyChart({ stall }: { stall: Stall }) {
   return (
     <figure className="m-0">
       <figcaption className="mb-3 flex items-baseline justify-between gap-3">
-        <span className="text-lg leading-6 font-extrabold tracking-tight">{tr('busy.title')}</span>
+        <span className="text-xl leading-6 font-black tracking-tight">{tr('busy.title')}</span>
         {quiet !== null && (
-          <span className="text-[0.8125rem] font-semibold text-muted-foreground">{tr('busy.quietest', { t: `${String(quiet).padStart(2, '0')}:00` })}</span>
+          <span className="text-sm font-bold text-muted-foreground">{tr('busy.quietest', { t: `${String(quiet).padStart(2, '0')}:00` })}</span>
         )}
       </figcaption>
       {busiest !== '' && <p className="sr-only">{tr('busy.busiest', { blocks: busiest })}</p>}
-      <ol className="m-0 flex h-16 list-none items-end gap-1 p-0" data-level-list aria-hidden="true">
+      <ol className="m-0 flex h-24 list-none items-end gap-1.5 p-0" data-level-list aria-hidden="true">
         {chart.map(({ hour, level }) => (
-          <li key={hour} data-level={level} className={`flex-1 rounded-md ${BAR[level]}`} />
+          <li key={hour} data-level={level} className={`flex-1 rounded-[0.625rem] sun:border-2 sun:border-foreground ${BAR[level]}`} />
         ))}
       </ol>
-      <div className="mt-1 flex gap-1 text-center text-[0.6875rem] leading-4 text-muted-foreground" aria-hidden="true">
+      <div className="mt-2 flex gap-1.5 text-center text-xs leading-4 text-muted-foreground" aria-hidden="true">
         {chart.map(({ hour }) => <span key={hour} className="flex-1">{hour}</span>)}
       </div>
     </figure>

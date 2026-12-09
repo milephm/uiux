@@ -10,6 +10,21 @@ export function selfTerm(ownerTerm: OwnerTerm): 'cháu' | 'em' {
   return ownerTerm === 'anh' || ownerTerm === 'chị' || ownerTerm === 'anh/chị' ? 'em' : 'cháu';
 }
 
+/** How the visitor talks to the vendor on the cards (Settings). `auto` follows each stall's own term (doc 04 §6). */
+export type Address = 'auto' | 'co_chu' | 'anh_chi' | 'ban';
+export const ADDRESSES: readonly Address[] = ['auto', 'co_chu', 'anh_chi', 'ban'];
+const FIXED: Record<Exclude<Address, 'auto'>, { term: string; self: string }> = {
+  co_chu: { term: 'cô/chú', self: 'cháu' },
+  anh_chi: { term: 'anh/chị', self: 'em' },
+  // Neutral: no age or gender in it, and polite enough for a stall.
+  ban: { term: 'bạn', self: 'mình' },
+};
+
+/** What the visitor calls the vendor and themselves on a card. */
+export function addressTerms(ownerTerm: OwnerTerm, address: Address = 'auto'): { term: string; self: string } {
+  return address === 'auto' ? { term: ownerTerm, self: selfTerm(ownerTerm) } : FIXED[address];
+}
+
 /** "a", "a hoặc b", "a, b hoặc c" (or with `conj`, e.g. "và" for the can-omit question, or English "or"/"and"). */
 function joinWith(items: string[], conj: string): string {
   if (items.length <= 1) return items.join('');
@@ -17,17 +32,17 @@ function joinWith(items: string[], conj: string): string {
 }
 
 /** The loud allergy lines the vendor reads, one per allergen (doc 04 §6). */
-export function allergyWarnings(self: 'cháu' | 'em', allergies: Substance[], typed: string[] = []): { title: string; body: string }[] {
+export function allergyWarnings(self: string, allergies: Substance[], typed: string[] = []): { title: string; body: string }[] {
   // What the visitor typed in is shown as they wrote it.
   const names = [...inOrder(allergies).map((s) => SUBSTANCES[s].vi), ...typed.map((t) => t.trim()).filter(Boolean)];
   return names.map((name) => ({
     title: `${upper(self)} BỊ DỊ ỨNG ${upper(name)}`,
-    body: `Xin đừng cho ${name} vào món của ${self}.`,
+    body: `Xin đừng cho ${name} vào món của ${self}. Một chút cũng nguy hiểm.`,
   }));
 }
 
 /** "Cháu không ăn: thịt, thịt lợn." (doc 04 §6); undefined when there is nothing to avoid. */
-export function dietLine(self: 'cháu' | 'em', avoid: Substance[], typed: string[] = []): string | undefined {
+export function dietLine(self: string, avoid: Substance[], typed: string[] = []): string | undefined {
   const items = [...inOrder(avoid).map((s) => SUBSTANCES[s].vi), ...typed.map((t) => t.trim()).filter(Boolean)];
   return items.length > 0 ? `${capitalise(self)} không ăn: ${items.join(', ')}.` : undefined;
 }
@@ -47,6 +62,8 @@ export interface OrderCard {
   items: { text: string; note?: string }[];
   warnings: { title: string; body: string }[];
   dietLine?: string;
+  /** "Cháu ăn chay" for a vegetarian or vegan profile: the short way to say it, above the list of what is avoided. */
+  dietHeading?: string;
   /** The order's notes for the cook, e.g. "Ít cay, mang đi ạ."; absent when there are none. */
   noteLine?: string;
   /** Asks the vendor, by their own address term, whether they can make it: "Cô có làm được không ạ?" */
@@ -55,9 +72,8 @@ export interface OrderCard {
   english: string;
 }
 
-export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[], profile: Profile, notes: OrderNote[] = []): OrderCard {
-  const term = stall.ownerTerm;
-  const self = selfTerm(term);
+export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[], profile: Profile, notes: OrderNote[] = [], address: Address = 'auto'): OrderCard {
+  const { term, self } = addressTerms(stall.ownerTerm, address);
   const resolved = lines.flatMap((line) => {
     const dish = dishes.find((d) => d.id === line.dishId);
     if (!dish) return [];
@@ -100,6 +116,8 @@ export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[],
     items,
     warnings,
     ...(diet !== undefined ? { dietLine: diet } : {}),
+    ...(diet !== undefined && (profile.preset === 'vegetarian' || profile.preset === 'vegan')
+      ? { dietHeading: `${capitalise(self)} ${profile.preset === 'vegan' ? 'ăn thuần chay' : 'ăn chay'}` } : {}),
     ...(noteLine !== undefined ? { noteLine } : {}),
     question: `${capitalise(term)} có làm được không ạ?`,
     thanks: `${capitalise(self)} cảm ơn ${term} ạ`,
@@ -120,10 +138,10 @@ export interface DietQuestion {
  * everything avoided); then "can it be made without Y?" for what the stall can leave out and was not
  * already asked about.
  */
-export function buildDietQuestions(stall: Stall, dish: Dish, profile: Profile): DietQuestion[] {
+export function buildDietQuestions(stall: Stall, dish: Dish, profile: Profile, address: Address = 'auto'): DietQuestion[] {
   if (dietFit(dish, profile).fit === 'not_for_you') return [];
   const mine = avoided(profile);
-  const term = capitalise(stall.ownerTerm);
+  const term = capitalise(addressTerms(stall.ownerTerm, address).term);
   const contains = isConfirmed(dish) ? mine.filter((s) => dish.mayContain.includes(s)) : mine;
   const canOmit = mine.filter((s) => dish.removable.includes(s) && !contains.includes(s));
   // What the visitor typed in is always asked about, as they wrote it.

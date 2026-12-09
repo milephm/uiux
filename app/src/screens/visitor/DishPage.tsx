@@ -200,9 +200,9 @@ function DishDetail({ dish }: { dish: Dish }) {
         ) : (
           <div className="flex items-center gap-3">
             <Stepper value={qty} min={1} max={MAX_QTY} onChange={setQty} label={tr('dish.quantity')} />
-            <Button size="lg" className="min-w-0 flex-1 justify-between pl-5 text-base" onClick={onAdd}>
-              {tr('dish.add')} · {formatPrice({ min: dish.price.min * qty, max: dish.price.max * qty })}
-              <span className="-mr-3 ml-auto grid size-10 place-items-center rounded-full bg-pop text-pop-foreground" aria-hidden="true"><ArrowRight size={20} strokeWidth={2.8} /></span>
+            <Button size="lg" className="min-w-0 flex-1 justify-between gap-2 pl-4" onClick={onAdd}>
+              <span className="whitespace-nowrap">{tr('dish.add')} · {formatPrice({ min: dish.price.min * qty, max: dish.price.max * qty })}</span>
+              <span className="-mr-4 ml-auto grid size-10 shrink-0 place-items-center rounded-full bg-pop text-pop-foreground" aria-hidden="true"><ArrowRight size={20} strokeWidth={2.8} /></span>
             </Button>
           </div>
         )}

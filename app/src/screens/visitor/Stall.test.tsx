@@ -29,13 +29,13 @@ describe('the stall page (Figma: Stall)', () => {
     seedCatalog({ demoNow: AT_8, data: demoWith('d01', { foundedYear: 1965, cashOnly: true }) });
     renderApp('/stall/d01');
     expect(screen.getByText('Since 1965')).toBeInTheDocument();
-    expect(screen.getByText('Cash · ~80k')).toBeInTheDocument();
+    expect(screen.getByText('Cash · Price range: 80k')).toBeInTheDocument();
     expect(screen.queryByText('Stall #1')).toBeNull();
   });
   test('without a founding year or cash-only, the cover shows just the typical price', () => {
     renderApp('/stall/d01');
     expect(screen.queryByText(/^Since /)).toBeNull();
-    expect(screen.getByText('~80k')).toBeInTheDocument();
+    expect(screen.getByText('Price range: 80k')).toBeInTheDocument();
   });
   test('the title and the line under it: the address, then the kind, and the walk only once the position is known', () => {
     renderApp('/stall/d01');

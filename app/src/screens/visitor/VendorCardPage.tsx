@@ -5,7 +5,7 @@ import { buildOrderCard } from '../../domain/orderCard';
 import { useT } from '../../i18n';
 import { useDishes, useStall } from '../../state/catalog';
 import { useGuideSheet } from '../../state/guideSheet';
-import { useOrder, useProfile } from '../../state/stores';
+import { useOrder, useProfile, useSettings } from '../../state/stores';
 import { Button } from '../../ui/Button';
 import { CardTopBar, TurnBar, VendorCard, VendorWarning } from '../../ui/VendorCard';
 import { EmptyOrder } from './OrderPage';
@@ -18,6 +18,7 @@ export default function VendorCardPage() {
   const stallId = useOrder((s) => s.stallId);
   const lines = useOrder((s) => s.lines);
   const notes = useOrder((s) => s.notes);
+  const address = useSettings((s) => s.address);
   const profile = useProfile((s) => s.profile);
   const [flipped, setFlipped] = useState(false);
   const [answer, setAnswer] = useState<Answer>(null);
@@ -36,30 +37,33 @@ export default function VendorCardPage() {
       </main>
     );
   }
-  const card = buildOrderCard(stall, lines, dishes, profile, notes);
+  const card = buildOrderCard(stall, lines, dishes, profile, notes, address);
 
   return (
     <main className="paper flex min-h-dvh flex-col gap-4 px-4 pt-2 pb-6">
       <TurnBar title={tr('card.turn')} fallback="/order" onFlip={() => setFlipped((f) => !f)} />
       <VendorCard flipped={flipped}>
         {card.warnings.map((w) => <VendorWarning key={w.title} title={w.title} body={w.body} />)}
-        <p className="text-[2.25rem] leading-[2.625rem] font-bold">{card.greeting}</p>
-        {card.items.map((item) => (
-          <div key={item.text}>
-            <p className="text-[3.5rem] leading-[3.75rem] font-extrabold">{item.text}</p>
-            {item.note && <p className="text-[2.25rem] leading-[2.625rem] font-bold">{item.note}</p>}
-          </div>
-        ))}
+        <p className="text-xl leading-7 font-bold">{card.greeting}</p>
+        <div className="flex flex-col gap-2">
+          {card.items.map((item) => (
+            <div key={item.text}>
+              <p className="text-[2.25rem] leading-[2.75rem] font-extrabold">{item.text}</p>
+              {item.note && <p className="text-xl leading-7 font-bold">{item.note}</p>}
+            </div>
+          ))}
+        </div>
         {(card.dietLine || card.noteLine) && (
-          <div className="flex flex-col gap-2 border-t-[3px] border-paper-ink pt-4">
-            {card.dietLine && <p className="text-[1.75rem] leading-9 font-extrabold">{card.dietLine}</p>}
-            {card.noteLine && <p className="text-[1.75rem] leading-9 font-extrabold">{card.noteLine}</p>}
+          <div className="flex flex-col gap-1.5 border-t-2 border-paper-ink pt-4">
+            {card.dietHeading && <p className="text-2xl leading-8 font-black">{card.dietHeading}</p>}
+            {card.dietLine && <p className="text-lg leading-7 font-bold">{card.dietLine}</p>}
+            {card.noteLine && <p className="text-lg leading-7 font-bold">{card.noteLine}</p>}
           </div>
         )}
-        <p className="text-2xl leading-[1.875rem] font-bold">{card.question}</p>
-        <div className="grid grid-cols-2 gap-3 [&>button]:min-h-22 [&>button]:rounded-[1.5rem] [&>button]:text-[2.25rem] [&>button]:leading-[2.625rem] [&>button]:[overflow-wrap:anywhere]">
-          <Button variant="ok" onClick={() => setAnswer('yes')}><Check size={32} aria-hidden="true" />Có</Button>
-          <Button variant="danger-outline" onClick={() => setAnswer('soldOut')}><X size={32} aria-hidden="true" />Hết món</Button>
+        <p className="text-lg leading-7 font-bold">{card.question}</p>
+        <div className="grid grid-cols-2 gap-3 [&>button]:min-h-[4.75rem] [&>button]:rounded-[1.5rem] [&>button]:text-[1.75rem] [&>button]:leading-9 [&>button]:whitespace-nowrap">
+          <Button variant="ok" onClick={() => setAnswer('yes')}><Check size={28} aria-hidden="true" />Có</Button>
+          <Button variant="secondary" className="border-2 border-paper-ink" onClick={() => setAnswer('soldOut')}><X size={28} aria-hidden="true" />Hết món</Button>
         </div>
       </VendorCard>
 

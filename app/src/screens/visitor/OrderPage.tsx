@@ -51,6 +51,7 @@ export default function OrderPage() {
   const dishes = useDishes();
   const stall = useStall(stallId ?? '');
   const profile = useProfile((s) => s.profile);
+  const address = useSettings((s) => s.address);
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const total = orderTotal(lines, dishes);
   const withTip = { min: total.min + tip, max: total.max + tip };
@@ -59,7 +60,7 @@ export default function OrderPage() {
   const showCard = () => { if (stallId !== null) void sendCardView(stallId).catch(() => undefined); };
 
   // What the vendor is asked, read aloud: the greeting and the dishes (the server reads at most 100 characters).
-  const card = stall && lines.length > 0 ? buildOrderCard(stall, lines, dishes, profile) : undefined;
+  const card = stall && lines.length > 0 ? buildOrderCard(stall, lines, dishes, profile, [], address) : undefined;
   const sentence = card ? `${card.greeting.replace(/:$/, '')} ${card.items.map((i) => i.text.replace(' × ', ' ')).join(', ')}` : '';
   const spoken = sentence.length > 0 && sentence.length <= 100 ? sentence : undefined;
 

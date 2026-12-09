@@ -2,13 +2,13 @@ import { ArrowRight, UtensilsCrossed } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useT } from '../../i18n';
 import type { Lang } from '../../i18n';
-import { useDish } from '../../state/catalog';
+import { useMemo, useState } from 'react';
+import { useDishes } from '../../state/catalog';
 import { useListedStalls } from '../../state/useFilters';
 import { useSettings } from '../../state/stores';
 
-const HERO = '/photos/d04-bun-cha-large.webp';
-/** The dish the intro shows: its name and its price give the two tags on the picture. */
-const HERO_DISH = 'd04-bun-cha';
+/** A photo this wide is sharp on a plate 16 rem across, on any phone. */
+const MIN_HERO_WIDTH = 640;
 const LANGS: Lang[] = ['en', 'vi'];
 
 /** The first screen: the promise, in a language the visitor picks, and two ways on. */
@@ -19,7 +19,13 @@ export default function Welcome() {
   const setLang = useSettings((s) => s.setLang);
   const setOnboarded = useSettings((s) => s.setOnboarded);
   const stalls = useListedStalls();
-  const dish = useDish(HERO_DISH);
+  const dishes = useDishes();
+  // A different dish on each visit: it is picked once, when the screen opens, from the dishes with a sharp photo.
+  const [roll] = useState(() => Math.random());
+  const dish = useMemo(() => {
+    const pool = dishes.filter((d) => d.photo !== undefined && (d.photo.width ?? 0) >= MIN_HERO_WIDTH && d.photo.kind !== 'logo');
+    return pool[Math.floor(roll * pool.length)];
+  }, [dishes, roll]);
 
   const skip = () => {
     setOnboarded(true);
@@ -31,7 +37,7 @@ export default function Welcome() {
       <header className="pop-swoosh relative flex min-h-[26rem] flex-1 flex-col items-center overflow-hidden px-5 pt-5">
         <div className="relative z-10 flex w-full items-center justify-between">
           <span className="inline-flex items-center gap-2 text-lg font-black tracking-tight">
-            <span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground" aria-hidden="true"><UtensilsCrossed size={18} /></span>
+            <span className="grid size-9 place-items-center rounded-full bg-chili text-chili-foreground" aria-hidden="true"><UtensilsCrossed size={18} /></span>
             StreetBite
           </span>
           <div role="group" aria-label={tr('welcome.language')} className="flex rounded-full bg-card p-1 shadow-float">
@@ -44,9 +50,11 @@ export default function Welcome() {
           </div>
         </div>
         <div className="relative z-10 mt-8 flex flex-1 items-center justify-center">
-          <img src={HERO} alt="" aria-hidden="true" className="plate size-64 border-8 object-cover sun:hidden"
-            onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-          <span aria-hidden="true" className="absolute top-2 -left-3 z-20 -rotate-[8deg] rounded-full bg-primary px-3.5 py-1.5 text-sm font-extrabold text-primary-foreground sun:hidden">
+          {dish?.photo !== undefined && (
+            <img key={dish.id} src={dish.photo.src} alt="" aria-hidden="true" className="plate size-64 border-8 object-cover sun:hidden"
+              onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          )}
+          <span aria-hidden="true" className="absolute top-2 -left-3 z-20 -rotate-[8deg] rounded-full bg-chili px-3.5 py-1.5 text-sm font-extrabold text-chili-foreground sun:hidden">
             {dish?.nameVi ?? 'Bún chả'}
           </span>
           {dish !== undefined && (
@@ -69,7 +77,7 @@ export default function Welcome() {
             {tr('welcome.skip')}
           </button>
           <button type="button" onClick={() => navigate('/welcome/profile')}
-            className="outline-sun inline-flex min-h-14 cursor-pointer items-center gap-4 rounded-full bg-primary py-1.5 pr-1.5 pl-7 text-lg font-extrabold text-primary-foreground shadow-float">
+            className="outline-sun inline-flex min-h-14 cursor-pointer items-center gap-4 rounded-full bg-chili py-1.5 pr-1.5 pl-7 text-lg font-extrabold text-chili-foreground shadow-float">
             {tr('welcome.start')}
             <span className="grid size-11 place-items-center rounded-full bg-card text-primary" aria-hidden="true"><ArrowRight size={22} /></span>
           </button>

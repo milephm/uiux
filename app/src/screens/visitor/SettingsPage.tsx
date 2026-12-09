@@ -9,6 +9,7 @@ import type { Appearance, TextSize } from '../../state/stores';
 import { useListedStalls } from '../../state/useFilters';
 import { useOfflineReady } from '../../state/useOfflineReady';
 import { RadioPill } from '../../ui/RadioPill';
+import { ADDRESSES } from '../../domain/orderCard';
 import { Button } from '../../ui/Button';
 import { formatDate } from '../../ui/format';
 import { ScreenHeader } from '../../ui/ScreenHeader';
@@ -24,7 +25,7 @@ export default function SettingsPage() {
   const tr = useT();
   const offlineReady = useOfflineReady();
   const navigate = useNavigate();
-  const { lang, textSize, sunMode, appearance, setTextSize, setSunMode, setAppearance } = useSettings();
+  const { lang, textSize, sunMode, appearance, address, setTextSize, setSunMode, setAppearance, setAddress } = useSettings();
   const stalls = useListedStalls();
   const dataDate = stalls.map((s) => s.dataConfirmedOn).sort().at(-1) ?? '';
   const [confirming, setConfirming] = useState(false);
@@ -72,6 +73,17 @@ export default function SettingsPage() {
           ))}
         </div>
         {sunMode && <p className="mt-2 text-sm text-muted-foreground">{tr('settings.appearance.sun')}</p>}
+      </fieldset>
+      <fieldset className="m-0 min-w-0 border-0 p-0">
+        <legend className="mb-1 p-0 text-lg leading-6 font-extrabold tracking-tight">{tr('settings.address')}</legend>
+        <p className="mb-2 text-sm text-muted-foreground">{tr('settings.address.hint')}</p>
+        <div className="flex flex-wrap gap-2">
+          {ADDRESSES.map((a) => (
+            <RadioPill key={a} name="address" checked={address === a} onChange={() => setAddress(a)}>
+              <span lang={a === 'auto' ? undefined : 'vi'}>{tr(`settings.address.${a}` as TKey)}</span>
+            </RadioPill>
+          ))}
+        </div>
       </fieldset>
       <ButtonLink to="/welcome/profile" variant="secondary">{tr('settings.profile')}</ButtonLink>
 

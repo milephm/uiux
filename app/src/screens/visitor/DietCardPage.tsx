@@ -34,6 +34,7 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
   const navigate = useNavigate();
   const profile = useProfile((s) => s.profile);
   const lang = useSettings((s) => s.lang);
+  const address = useSettings((s) => s.address);
   const [flipped, setFlipped] = useState(false);
   const [step, setStep] = useState(0);
   const [outcome, setOutcome] = useState<Outcome>(null);
@@ -62,7 +63,7 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
       </main>
     );
   }
-  const questions = buildDietQuestions(stall, dish, profile);
+  const questions = buildDietQuestions(stall, dish, profile, address);
   if (questions.length === 0) {
     return (
       <main className="paper flex min-h-dvh flex-col gap-4 px-4 pt-2 pb-6">
