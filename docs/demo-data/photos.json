@@ -1160,6 +1160,55 @@
    "source": "beFood",
    "page": "https://food.be.com.vn/ha-noi/bun-oc-co-beo-hoe-nhai-2522",
    "image": "https://media.be.com.vn/be-food/image/b285d218-3bb0-11ee-8146-82365e52a8ee/original"
+  },
+  {
+   "id": "d01-bun-nem-chay-ta",
+   "type": "dish",
+   "source": "Wikimedia Commons",
+   "page": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_nem.jpg",
+   "image": "https://commons.wikimedia.org/wiki/Special:FilePath/B%C3%BAn%20nem.jpg?width=1000",
+   "fetched": "2026-12-09"
+  },
+  {
+   "id": "d01-bun-dau-chay-ta",
+   "type": "dish",
+   "source": "Wikimedia Commons",
+   "page": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_%C4%91%E1%BA%ADu_m%E1%BA%AFm_t%C3%B4m.jpg",
+   "image": "https://commons.wikimedia.org/wiki/Special:FilePath/B%C3%BAn%20%C4%91%E1%BA%ADu%20m%E1%BA%AFm%20t%C3%B4m.jpg?width=1000",
+   "fetched": "2026-12-09"
+  },
+  {
+   "id": "d03",
+   "type": "stall",
+   "source": "Wikimedia Commons",
+   "page": "https://commons.wikimedia.org/wiki/File:Banh_cuon_nhan_thit_cha_lua%2C_Banh_Cuon_Thang_Long.jpg",
+   "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Banh%20cuon%20nhan%20thit%20cha%20lua%2C%20Banh%20Cuon%20Thang%20Long.jpg?width=1000",
+   "fetched": "2026-12-09",
+   "kind": "photo"
+  },
+  {
+   "id": "d03-banh-cuon-thit-lon",
+   "type": "dish",
+   "source": "Wikimedia Commons",
+   "page": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_cu%E1%BB%91n_nh%C3%A2n_th%E1%BB%8Bt.JPG",
+   "image": "https://commons.wikimedia.org/wiki/Special:FilePath/B%C3%A1nh%20cu%E1%BB%91n%20nh%C3%A2n%20th%E1%BB%8Bt.JPG?width=1000",
+   "fetched": "2026-12-09"
+  },
+  {
+   "id": "d03-banh-cuon-thit-ga",
+   "type": "dish",
+   "source": "Wikimedia Commons",
+   "page": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_cu%E1%BB%91n_ch%E1%BA%A3_l%E1%BB%A5a.jpg",
+   "image": "https://commons.wikimedia.org/wiki/Special:FilePath/B%C3%A1nh%20cu%E1%BB%91n%20ch%E1%BA%A3%20l%E1%BB%A5a.jpg?width=1000",
+   "fetched": "2026-12-09"
+  },
+  {
+   "id": "d03-banh-cuon-tom",
+   "type": "dish",
+   "source": "Wikimedia Commons",
+   "page": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_cu%E1%BB%91n_Thanh_Tr%C3%AC.jpg",
+   "image": "https://commons.wikimedia.org/wiki/Special:FilePath/B%C3%A1nh%20cu%E1%BB%91n%20Thanh%20Tr%C3%AC.jpg?width=1000",
+   "fetched": "2026-12-09"
   }
  ],
  "notFound": [
@@ -1175,48 +1224,6 @@
    "lookedFor": "a photo of this dish that the shop's site labels as this dish; its gallery photos carry no captions",
    "where": [
     "https://www.bunchata.com/"
-   ]
-  },
-  {
-   "id": "d01-bun-nem-chay-ta",
-   "lookedFor": "a photo of this dish that the shop's site labels as this dish; its gallery photos carry no captions",
-   "where": [
-    "https://www.bunchata.com/"
-   ]
-  },
-  {
-   "id": "d01-bun-dau-chay-ta",
-   "lookedFor": "a photo of this dish that the shop's site labels as this dish; its gallery photos carry no captions",
-   "where": [
-    "https://www.bunchata.com/"
-   ]
-  },
-  {
-   "id": "d03",
-   "lookedFor": "the shop's own website or official page (none found; press photos are not the shop's own)",
-   "where": [
-    "https://vietnamnet.vn/en/53-year-old-banh-cuon-shop-attracts-foreigners-praised-by-michelin-2524498.html"
-   ]
-  },
-  {
-   "id": "d03-banh-cuon-thit-lon",
-   "lookedFor": "the shop's own website or official page (none found; press photos are not the shop's own)",
-   "where": [
-    "https://vietnamnet.vn/en/53-year-old-banh-cuon-shop-attracts-foreigners-praised-by-michelin-2524498.html"
-   ]
-  },
-  {
-   "id": "d03-banh-cuon-thit-ga",
-   "lookedFor": "the shop's own website or official page (none found; press photos are not the shop's own)",
-   "where": [
-    "https://vietnamnet.vn/en/53-year-old-banh-cuon-shop-attracts-foreigners-praised-by-michelin-2524498.html"
-   ]
-  },
-  {
-   "id": "d03-banh-cuon-tom",
-   "lookedFor": "the shop's own website or official page (none found; press photos are not the shop's own)",
-   "where": [
-    "https://vietnamnet.vn/en/53-year-old-banh-cuon-shop-attracts-foreigners-praised-by-michelin-2524498.html"
    ]
   }
  ]

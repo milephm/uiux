@@ -1163,5 +1163,53 @@ export const DEMO_PHOTOS: Record<string, Photo> = {
     "source": "beFood",
     "sourceUrl": "https://food.be.com.vn/ha-noi/bun-oc-co-beo-hoe-nhai-2522",
     "fetchedOn": "2026-11-24"
+  },
+  "d01-bun-nem-chay-ta": {
+    "src": "/photos/d01-bun-nem-chay-ta-large.webp",
+    "thumb": "/photos/d01-bun-nem-chay-ta-thumb.webp",
+    "width": 640,
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_nem.jpg",
+    "fetchedOn": "2026-12-09"
+  },
+  "d01-bun-dau-chay-ta": {
+    "src": "/photos/d01-bun-dau-chay-ta-large.webp",
+    "thumb": "/photos/d01-bun-dau-chay-ta-thumb.webp",
+    "width": 800,
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_%C4%91%E1%BA%ADu_m%E1%BA%AFm_t%C3%B4m.jpg",
+    "fetchedOn": "2026-12-09"
+  },
+  "d03": {
+    "src": "/photos/d03-large.webp",
+    "thumb": "/photos/d03-thumb.webp",
+    "width": 800,
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Banh_cuon_nhan_thit_cha_lua%2C_Banh_Cuon_Thang_Long.jpg",
+    "fetchedOn": "2026-12-09"
+  },
+  "d03-banh-cuon-thit-lon": {
+    "src": "/photos/d03-banh-cuon-thit-lon-large.webp",
+    "thumb": "/photos/d03-banh-cuon-thit-lon-thumb.webp",
+    "width": 800,
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_cu%E1%BB%91n_nh%C3%A2n_th%E1%BB%8Bt.JPG",
+    "fetchedOn": "2026-12-09"
+  },
+  "d03-banh-cuon-thit-ga": {
+    "src": "/photos/d03-banh-cuon-thit-ga-large.webp",
+    "thumb": "/photos/d03-banh-cuon-thit-ga-thumb.webp",
+    "width": 800,
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_cu%E1%BB%91n_ch%E1%BA%A3_l%E1%BB%A5a.jpg",
+    "fetchedOn": "2026-12-09"
+  },
+  "d03-banh-cuon-tom": {
+    "src": "/photos/d03-banh-cuon-tom-large.webp",
+    "thumb": "/photos/d03-banh-cuon-tom-thumb.webp",
+    "width": 800,
+    "source": "Wikimedia Commons",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_cu%E1%BB%91n_Thanh_Tr%C3%AC.jpg",
+    "fetchedOn": "2026-12-09"
   }
 };

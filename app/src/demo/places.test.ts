@@ -271,7 +271,7 @@ test('price dates carry no more precision than the source gives', () => {
 
 interface ManifestEntry {
   id: string; type: 'stall' | 'dish'; kind?: 'photo' | 'logo'; item?: string;
-  source: string; page: string; image: string;
+  source: string; page: string; image: string; fetched?: string;
 }
 interface Manifest { fetched: string; photos: ManifestEntry[]; notFound: { id: string; lookedFor: string; where: string[] }[] }
 const MANIFEST = JSON.parse(readFileSync(join(process.cwd(), '../docs/demo-data/photos.json'), 'utf8')) as Manifest;
@@ -309,7 +309,7 @@ test('every photo record belongs to a demo stall or dish and names where it came
     expect(entry, x.id).toBeDefined();
     expect(x.photo!.source).toBe(entry!.source);
     expect(x.photo!.sourceUrl).toBe(entry!.page);
-    expect(x.photo!.fetchedOn).toBe(MANIFEST.fetched);
+    expect(x.photo!.fetchedOn).toBe(entry!.fetched ?? MANIFEST.fetched);
     expect(x.photo!.width, x.id).toBeGreaterThan(0);
     expect(x.photo!.width, x.id).toBeLessThanOrEqual(800);
   }
@@ -333,13 +333,16 @@ test('a beFood dish photo is the photo of the menu item with the same name at th
   }
 });
 
-test('photos come only from beFood restaurant pages or the shop\'s own site', () => {
+test('photos come only from beFood restaurant pages, the shop\'s own site, or (for what neither shows) Wikimedia Commons', () => {
   const OWN_SITES: Record<string, string> = { d01: 'https://www.bunchata.com/', d02: 'https://cafegiang.vn/' };
   for (const p of MANIFEST.photos) {
     const stallId = p.type === 'stall' ? p.id : DEMO.dishes.find((d) => d.id === p.id)!.stallId;
     if (p.source === 'beFood') {
       expect(p.page, p.id).toMatch(/^https:\/\/food\.be\.com\.vn\/ha-noi\//);
       expect(p.image, p.id).not.toContain('default_item_image');
+    } else if (p.source === 'Wikimedia Commons') {
+      // Added on 9 December 2026 at the product owner's request, for the dishes no shop source shows.
+      expect(p.page, p.id).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
     } else {
       expect(p.source, p.id).toBe('shop website');
       expect(p.page.startsWith(OWN_SITES[stallId]), p.id).toBe(true);
