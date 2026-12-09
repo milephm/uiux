@@ -4,6 +4,7 @@ import { DEFAULT_TOUR } from '../src/domain/tour';
 import { FIXTURES } from '../src/fixtures';
 import type { Dataset } from '../src/domain/types';
 import { bumpVersion } from './db';
+import { DEMO_OPENED, STANDING_REPORT } from './demoStatus';
 import type { Env } from './env';
 
 const ENTRANCE = JSON.stringify({ lat: 21.0318, lng: 105.8523 });
@@ -24,6 +25,9 @@ export async function seedDatabase(db: D1Database, data: Dataset): Promise<void>
     ),
     ...data.dishes.map((d) =>
       db.prepare('INSERT INTO dishes (id, stall_id, doc, updated_at) VALUES (?, ?, ?, ?)').bind(d.id, d.stallId, JSON.stringify(d), now),
+    ),
+    ...data.stalls.filter((s) => s.demo && DEMO_OPENED[s.id] !== undefined).map((s) =>
+      db.prepare("INSERT INTO status_updates (stall_id, status, at, source, message_id) VALUES (?, 'open', ?, 'vendor', ?)").bind(s.id, now, STANDING_REPORT + (DEMO_OPENED[s.id] ?? '')),
     ),
     ...data.stalls.map((s) =>
       db.prepare('INSERT INTO zalo_senders (sender_id, stall_id) VALUES (?, ?)').bind('zalo-sim-' + s.id, s.id),

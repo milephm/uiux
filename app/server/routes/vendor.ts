@@ -4,7 +4,7 @@ import { vnMinutes } from '../../src/domain/time';
 import type { ThreadMessage, VendorMe } from '../../src/shared/api';
 import { checkVendorPin, createSession, endSession, requireVendor, VENDOR_SIGN_IN_AGAIN } from '../auth';
 import { getDemoNow, serviceNow } from '../clock';
-import { rowToStall } from '../db';
+import { rowToStall, updateOf, type UpdateRow } from '../db';
 import type { Env } from '../env';
 import { fail, readBody as readBodyOf } from '../http';
 import { ensureSeeded } from '../seed';
@@ -29,10 +29,10 @@ async function stallOf(db: D1Database, stallId: string) {
 
 async function latestOf(db: D1Database, stallId: string): Promise<StatusUpdate | null> {
   const row = await db
-    .prepare('SELECT stall_id, status, at, source FROM status_updates WHERE stall_id = ? ORDER BY id DESC LIMIT 1')
+    .prepare('SELECT stall_id, status, at, source, message_id FROM status_updates WHERE stall_id = ? ORDER BY id DESC LIMIT 1')
     .bind(stallId)
-    .first<{ stall_id: string; status: StatusUpdate['status']; at: string; source: StatusUpdate['source'] }>();
-  return row ? { stallId: row.stall_id, status: row.status, at: row.at, source: row.source } : null;
+    .first<UpdateRow>();
+  return row ? updateOf(row, await serviceNow(db)) : null;
 }
 
 /** This stall's messages of the Vietnam day of `now`, oldest first, the newest THREAD_LIMIT of them. */
