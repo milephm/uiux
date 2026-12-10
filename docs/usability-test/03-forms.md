@@ -368,7 +368,7 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 |---|---|---|---|---|
 | | | | | |
 
-- Path: ☐ **Change what I avoid** on the dish page (3 taps) ☐ **Back** / **Home** → chip (4 taps) ☐ gear → **Edit Safety Profile** (5 taps) ☐ other
+- Path: ☐ **Change what I avoid** on the dish page (3 taps) ☐ **Back** / **Home** → chip (4 taps) ☐ Home → **Settings** row → **Edit Safety Profile** ☐ other
 - Opened **Report wrong information**: ☐ · Chip on Home checked after the task: ☐
 - Final state: ☐ correct (Vegetarian, egg off; coffee reads ☐ "Fits you" ☐ "Ask first") ☐ egg still on ☐ PRE trap: Vegetarian cleared (**critical**) ☐ other change
 - Errors: ____________ · Rating "It was easy to put the mistake right.": __

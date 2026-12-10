@@ -2,7 +2,7 @@
 
 Everything needed to plan, run and report the team's formative usability test (HCI Lecture 12).
 
-**Where the kit stands.** This kit targets the MVP at `https://streetbite.pages.dev`, run on real devices. It has **not been run yet**: no dry run and no pilot. The first version of the kit (23 Nov 2026) was written for the prototype; `06-dry-run-report.md` is the expert review of that version and is kept as history. The prototype is still at `https://cabdfc66.streetbite.pages.dev` but this kit no longer fits it.
+**Where the kit stands.** Checked against the app on 10 Dec 2026; see "Changes after the Figma redesign" below. This kit targets the MVP at `https://streetbite.pages.dev`, run on real devices. It has **not been run yet**: no dry run and no pilot. The first version of the kit (23 Nov 2026) was written for the prototype; `06-dry-run-report.md` is the expert review of that version and is kept as history. The prototype is still at `https://cabdfc66.streetbite.pages.dev` but this kit no longer fits it.
 
 | File | What it is for |
 |---|---|
@@ -44,6 +44,20 @@ The first kit was written against the prototype, where everything ran on one pho
 | Consent text, ethics and the diet warning rewritten: the places are real, the dish information comes from published recipes and is not a kitchen check; typed requests are saved on the test server and cleared by the reset; location is the participant's choice | Different data and storage |
 | Hosting and build steps removed from the checklist; new checks for real devices (offline on iPhone and Android, location, venue network, PINs, admin sign-in) and a requirement to re-measure data use (the prototype's 260 kB figure no longer holds) | The app is already deployed |
 | Target values are unchanged | They are the committed Usability Requirements; no target referred to a prototype-only step |
+
+## Changes after the Figma redesign (8–9 Dec 2026)
+
+The screens were reworked after this kit was written. Labels in `01`–`03` were updated on 10 Dec 2026; these points change the protocol and need a team decision before the pilot:
+
+| What changed in the app | Effect on the kit |
+|---|---|
+| The welcome screen is two screens: **Let’s eat**, then "What do you not eat?" with **Save and find food** pinned at the bottom | T0 costs 3 taps (**Let’s eat** → **Vegetarian** → **Save and find food**) and needs no scrolling |
+| The first time Home opens in a session it turns on **Open now** and, with a profile, **Fits my diet** | S1's start state "no filter chip on" no longer holds by itself: decide whether to read S1 with the chips on (path (b) is then 0 taps) or to clear them first. S6 and E-S9 start "filters off": clear them with **Clear all** |
+| Nine places (#3, #4, #6, #8, #9, #10, #13, #14, #17) carry a standing "open" report dated 06:45–07:40 of each day, put back by **Đặt lại dữ liệu mẫu** | At 10:40 they read "Open · updated 07:xx", not "Usually open now". #1, #2, #7 and #21 are unaffected; E-S9 still works (#6 then reads "Open · updated 10:40") |
+| The Settings gear left Home's header; Settings is the last row of Home | Device setup and reset steps updated |
+| The menu's round **+** is there for every dish; for a "Not for you" dish it asks "Add this dish anyway?" | E-WARN can start from the menu as well as the dish page |
+| The order card has a Settings choice "How your order card addresses the vendor" (default: match the stall) and shows "Em ăn chay" above the diet line for a vegetarian profile | Card 1–3 checks: expect the extra line; keep the default address |
+| The order page has "Note for the cook" chips and an optional tip; its button is **Show card to the vendor** | S3 paths updated; the notes and tip are not scored |
 
 ## Team decisions
 

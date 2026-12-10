@@ -8,7 +8,7 @@
 | Path | Screen (`screens/…`) | Notes |
 |---|---|---|
 | `/welcome`, `/welcome/profile` | visitor `Welcome`, `ProfileStep` | onboarding + Safety Profile |
-| `/` | `Home` | greeting, hero dish, now-time meal, dish list |
+| `/` | `Home` | place + meal greeting, profile chip, search + `FilterBar`, kind circles, `HeroDish`, stall groups, "More to try" tiles, quiet rows (guide, tour, settings); turns on Open now / Fits my diet once per session (`useFilters.applyDefaults`) |
 | `/explore` | `Explore` | list/map, `FilterBar` + filter sheet |
 | `/stall/:stallId`, `/dish/:dishId` | `StallPage`, `DishPage` | add-to-order via `useAddToOrder` (warning/replace sheets) |
 | `/saved`, `/order`, `/order/card`, `/diet-card/:dishId` | `SavedPage`, `OrderPage`, `VendorCardPage`, `DietCardPage` | cards are large Vietnamese text, no clamping |
@@ -22,15 +22,15 @@ Helpers: `TAB_PATHS = ['/','/explore','/order','/tour','/saved']`; `bottomBarFor
 ## State (`state/`, zustand; persisted via `storage.ts` `readJson/writeJson`)
 | Store / hook | Holds | localStorage key |
 |---|---|---|
-| `useSettings` (`stores.ts`) | `lang textSize sunMode onboarded appearance` | `streetbite.v2.settings` |
+| `useSettings` (`stores.ts`) | `lang textSize sunMode onboarded appearance address` (`address`: how the order card addresses the vendor, `auto`/`co_chu`/`anh_chi`/`ban`) | `streetbite.v2.settings` |
 | `useProfile` | Safety Profile (`avoid`, `allergies`, `preset`, typed others) | `streetbite.v1.profile` |
 | `useSaved` | saved stall ids | `streetbite.v1.saved` |
-| `useOrder` | one-stall order: `stallId, lines[], notes[], tip`; `count()` | `streetbite.v1.order` |
+| `useOrder` | one-stall order: `stallId, lines[], notes[], tip` (`TIP_CHOICES` 0/5/10/20k); `count()` | `streetbite.v1.order` |
 | `useMyBookings` | ids of tour requests made on this phone | `streetbite.v2.myBookings` |
 | `useCatalog` (`catalog.ts`) | last `Snapshot` + `lastSyncAt` + etag; selectors `useStalls/useDishes/useStall/useDish/useDishesOfStall/useLatestUpdate(s)/useTour/useUsdRate`, `getStalls/getDishes` (non-hook) | `streetbite.v2.catalog` |
 | `useRoutes` (`routes.ts`) | last walking route per stall (OSRM) + `fetchWalkRoute` | `streetbite.v2.routes` |
 | `useOfflineMap` | save/remove the pmtiles in Cache `streetbite-map` | Cache API |
-| `useFilters` (`useFilters.ts`) | filters, order (`fair`/`nearest`), location request; hooks `useFilteredDishes/Stalls`, `useOrderedStalls`, `useDistances`, `useSortedForNow`, `useListedStalls/Dishes`, `useActiveFilters` | memory |
+| `useFilters` (`useFilters.ts`) | filters, order (`fair`/`nearest`), location request, `defaulted`/`applyDefaults` (Home's starting filters); hooks `useFilteredDishes/Stalls`, `useOrderedStalls`, `useDistances`, `useSortedForNow`, `useListedStalls/Dishes`, `useActiveFilters` | memory |
 | `useAdmin` (`admin.ts`) | admin session/overview, `useAdminNow` | memory |
 | `useBookingCache`/`useBookingSync` | polled status of my bookings | memory |
 | `useTourDraft`, `useGuideSheet`, `useNow`, `useOnline`, `useOfflineReady`, `useAppearance` | small UI/time/network hooks | memory |
@@ -44,7 +44,7 @@ Helpers: `TAB_PATHS = ['/','/explore','/order','/tour','/saved']`; `bottomBarFor
 | `diet.ts` | `dietFit(dish, profile)` → `{fit: fits|ask_first|not_for_you, reason: contains|removable|may_contain|unconfirmed}`; `isConfirmed`, `isSoldToday` (lunar-day availability), `avoided`, `others` |
 | `status.ts` | `parseStatusMessage` (vendor text → open/sold_out/closed/unknown), `replyFor`, `displayStatus(stall, update, now)` → state, `statusLine`, `shortStatusLine`, `patternSentence`, `latestUpdate` |
 | `catalog.ts` | search (`searchDishes`, diacritic-folded), `rotateStalls` (daily fair order), `Filters`/`NO_FILTERS`, `filterDishes/Stalls`, `orderStalls`, `sortForNow`, `splitByOpen`, price caps `[30,50,100]`k, distances `[500,1000]`m, photo pickers `stallPhoto/platePhoto/heroDish` |
-| `orderCard.ts` | `buildOrderCard` (Vietnamese card text incl. diet/allergy warning, `selfTerm` cháu/em), `buildDietQuestions`, `allergyWarnings`, `orderTotal`, `ORDER_NOTES` (`less_spicy`,`no_herbs`,`take_away`) |
+| `orderCard.ts` | `buildOrderCard(stall, lines, dishes, profile, notes, address)` (Vietnamese card: greeting, items, allergy panels, `dietHeading` "Cháu ăn chay", diet line, note line, question, English mirror), `addressTerms`/`ADDRESSES` (Settings override of `selfTerm` cháu/em), `buildDietQuestions`, `allergyWarnings`, `dietLine`, `orderTotal`, `ORDER_NOTES` (`less_spicy`,`no_herbs`,`take_away`) |
 | `orderWarnings.ts` | warnings before adding a dish (doesn't fit / not sold today / stall sold out or closed) |
 | `booking.ts`, `tour.ts` | booking validation, `TourConfig`/`DEFAULT_TOUR`, `tourDates`, `validateTourBooking` |
 | `validate.ts` | `validateStall`, `validateDish` → `Validated<T>` with per-field `errors` (used by admin forms AND server) |
@@ -53,13 +53,13 @@ Helpers: `TAB_PATHS = ['/','/explore','/order','/tour','/saved']`; `bottomBarFor
 
 ## UI kit
 - `components/ui/*` — shadcn primitives (don't hand-edit unless restyling globally; `cn` from `lib/utils`).
-- `ui/*` — StreetBite components; reuse before creating: `Photo` (thumb/large/logo fallback → `DishArt`), `StallRow`, `StallGroups` (open vs rest), `DishCard/DishTile/HeroDish/MenuRow`, `FitBadge`, `StatusLine`, `NotOpenBanner`, `ConfirmBadge`, `DemoLine`, `FactGrid`, `BusyChart`, `FilterBar`+`Chip`, `Sheet`, `Stepper`, `RadioPill`, `Button/ButtonLink`, `ScreenHeader`, `BottomNav` (`BAR_HEIGHT`), `OrderBar` (`ORDER_BAR_SPACE`), `VendorCard`, `SayButton`, `StaleLine`, `StallMap` (Leaflet; lazy via `LazyStallMap`; **mocked in tests**), `MapPicker` (admin), `OfflineMap`, plus `format.ts`, `statusLook.ts`, `stallPins.ts`.
+- `ui/*` — StreetBite components; reuse before creating (`BottomNav` uses its own icons from `NavIcons.tsx`, not Lucide): `Photo` (thumb/large/logo fallback → `DishArt`), `StallRow`, `StallGroups` (open vs rest), `DishCard/DishTile/HeroDish/MenuRow`, `FitBadge`, `StatusLine`, `NotOpenBanner`, `ConfirmBadge`, `DemoLine`, `FactGrid`, `BusyChart`, `FilterBar`+`Chip`, `Sheet`, `Stepper`, `RadioPill`, `Button/ButtonLink`, `ScreenHeader`, `BottomNav` (`BAR_HEIGHT` 4.75rem), `OrderBar` (`ORDER_BAR_SPACE` 4.75rem), `VendorCard`, `SayButton`, `StaleLine`, `StallMap` (Leaflet; lazy via `LazyStallMap`; **mocked in tests**), `MapPicker` (admin), `OfflineMap`, plus `format.ts`, `statusLook.ts`, `stallPins.ts`.
 
 ## i18n
 `i18n/en.ts` defines keys (`TKey = keyof typeof en`); `vi.ts` is typed `Record<TKey,string>`, so a missing key is a **type error** (parity is enforced by `tsc`, not a test). `useT()` → `t(key, vars)` with `{name}` placeholders; `tParts` splits around a placeholder to embed an element. **Only visitor screens/`ui/` use i18n.** `screens/admin/*` and `screens/vendor/*` are Vietnamese-only and contain their Vietnamese strings inline in the TSX (no `useT`); follow that pattern there.
 
 ## Theme / design
-`styles/theme.css` (`theme.test.ts` asserts ≥4.5:1 contrast for text/ground pairs in each mode): Be Vietnam Pro fonts, Tailwind 4 `@theme inline`, variables in `:root` (light), `.dark`, `[data-sun="true"]` (high-contrast outdoor), `[data-text]` scaling, `.sb-btn`, `.ink-panel`. Variants available in classes: `dark:` and `sun:`. Tokens/components spec: `docs/requirements/05-design-system.md`. Brand red `#CE221B` (PWA theme).
+`styles/theme.css` (`theme.test.ts` asserts ≥4.5:1 contrast for text/ground pairs in each mode): Be Vietnam Pro fonts, Tailwind 4 `@theme inline`, variables in `:root` (light), `.dark`, `[data-sun="true"]` (high-contrast outdoor), `[data-text]` scaling, `.sb-btn`, `.ink-panel`. Variants available in classes: `dark:` and `sun:`. Redesign-v2 tokens: `chili`/`chili-soft`/`chili-strong` (buttons), `nav`/`cream`/`nav-active-foreground` (red tab bar), `night`/`amber` ("View order" bar), `ink`, `pop`. `components/ui/button.tsx` variants: `primary` (chili), `dark`, `soft`, `secondary` (outline), `ok`, `danger-outline` (soft look), `ghost`, `link`; sizes L 56px / S 44px. Tokens/components spec: `docs/requirements/05-design-system.md`. PWA manifest `theme_color` `#CE221B`; the `theme-color` meta follows the page ground (`App.tsx`).
 
 ## PWA / offline (`vite.config.ts`)
 Precache < 2 MB (js/css/html/woff2/png/svg + `photos/*-thumb.webp`; map chunk excluded). Runtime CacheFirst caches: map code, `/photos/*-large.webp`, `/api/say`, `/api/photos/<id>`, remote images, OSM tiles. `navigateFallback` excludes `/api/`. e2e asserts the 2 MB budget — don't import Leaflet outside `LazyStallMap`/`StallMap`.

@@ -1,6 +1,6 @@
 # Agent guide — StreetBite
 
-Purpose: let an agent find the right file in one hop instead of re-reading the repo. Written 2026-12-09 from the code at commit `e4c20d3`. If you change structure (new folder, route, endpoint, table, store), update the matching doc in the same commit.
+Purpose: let an agent find the right file in one hop instead of re-reading the repo. Written 2026-12-09, re-checked 2026-12-10 against `main` at `eab4834` (PR #3). If you change structure (new folder, route, endpoint, table, store), update the matching doc in the same commit.
 
 ## What the product is (30 seconds)
 - Three audiences on one server: **visitors** (`/`, EN/VI, no account), **vendors** (`/vendor`, VI, stall number + 6-digit PIN, send "open/sold out/closed" as `1/2/3`), **association staff** (`/admin`, VI, personal accounts `hoi lan minh thu`).
@@ -20,6 +20,6 @@ React 19, react-router-dom 7, zustand 5, Tailwind 4 + shadcn/ui (Radix), Vite 8,
 ## Other docs (only when the task needs them)
 - `README.md` / `README.vi.md` (repo root): run, deploy, sign-in, data/photo/map procedures. Accurate; read the relevant section only.
 - `docs/requirements/01-product-requirements.md`: FR-xx §6, NFR-xx §7, open questions §10. `02`: tasks T1–T7, flows, scenarios S1–S10. `03`: sitemap + screen inventory V0–V13 / SIM1 / A1… `04`: entities, status rules §3, vendor message grammar §4, diet rules §5, order card §6, fixed copy §7, storage §9. `05`: design tokens + components + a11y checklist.
-- `docs/roadmap.md`: done / mocked / left by phase. `docs/map-data.md`: offline map build. `docs/demo-data/README.md`: sources of demo facts and photos. `docs/presentation-script.md`: live demo script. `docs/usability-test/`: test kit (not yet run).
-- `docs/superpowers/{specs,plans}/`: dated design specs and implementation plans (history; the 2026-12-08 *figma-alignment* ones are the latest).
+- `docs/roadmap.md`: done / mocked / left by phase. `docs/map-data.md`: offline map build. `docs/demo-data/README.md`: sources of demo facts and photos. `docs/presentation-script.md`: live demo script. `docs/usability-test/`: test kit (not yet run; its README lists what the 8–9 Dec redesign changed).
+- `docs/superpowers/{specs,plans}/`: dated design specs and implementation plans (history; the 2026-12-08 *figma-alignment* ones are the latest; PR #3's "Redesign v2" rework has no spec, docs 03 v0.5 / 05 v0.4 describe it).
 - `docs/copy-edit-report.md`: Vietnamese EN→VI copy review (Vietnamese).

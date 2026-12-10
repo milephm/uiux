@@ -1,6 +1,6 @@
 # StreetBite — Data and Content Model
 
-Version 0.2 · 2026-11-22. This document fixes the data shapes, the business rules and the exact wording that carry meaning. All stalls, people and prices in the seed data are fictional.
+Version 0.2 · 2026-11-22, updated 2026-12-10 (§6 form of address, notes and question on the card; §9 settings). This document fixes the data shapes, the business rules and the exact wording that carry meaning. All stalls, people and prices in the seed data are fictional.
 
 ## 1. Entities
 
@@ -219,18 +219,21 @@ Lunar days: a dish with `availability: 'lunar_1_15'` is sold only when the lunar
 
 ## 6. Order card and diet question
 
-Self-reference term from `ownerTerm`: `cô`, `chú`, `bác`, `bà` → `cháu`; `anh`, `chị` → `em`. Below, `{Term}`/`{Self}` are capitalised, `{term}`/`{self}` lower-case, `{SELF}` upper-case.
+Form of address (`addressTerms` in `app/src/domain/orderCard.ts`). By default (Settings → "How your order card addresses the vendor" = **Match the stall**, `auto`) `{term}` is the stall's `ownerTerm` and `{self}` follows from it: `cô`, `chú`, `bác`, `bà` → `cháu`; `anh`, `chị` → `em`. The visitor can instead fix one pair for every stall: `cô/chú · cháu`, `anh/chị · em`, or the neutral `bạn · mình`. The V0b preview, which has no stall yet, uses `cháu` unless a fixed pair is chosen. Below, `{Term}`/`{Self}` are capitalised, `{term}`/`{self}` lower-case, `{SELF}` upper-case.
 
 | Part | Text |
 |---|---|
 | Greeting | `{Term} ơi, cho {self}:` |
 | Line | `{qty} × {nameVi}` |
 | Line note (if options ticked) | `({option vi, joined with ", "})` |
-| Allergy block, one per allergy | Title `{SELF} BỊ DỊ ỨNG {SUBSTANCE VI IN UPPER CASE}` · Body `Xin đừng cho {substance vi} vào món của {self}.` |
+| Allergy block, one per allergy | Title `{SELF} BỊ DỊ ỨNG {SUBSTANCE VI IN UPPER CASE}` · Body `Xin đừng cho {substance vi} vào món của {self}. Một chút cũng nguy hiểm.` |
+| Diet heading (vegetarian or vegan preset, with a diet line) | `{Self} ăn chay` / `{Self} ăn thuần chay` |
 | Diet line (if `avoid` is non-empty) | `{Self} không ăn: {substance vi, joined with ", "}.` |
+| Note line (if order notes are ticked on V5) | `{notes vi, joined with ", ", first letter capitalised} ạ.` — notes `ít cay`, `không rau thơm`, `mang đi` |
+| Question | `{Term} có làm được không ạ?` |
 | Thanks | `{Self} cảm ơn {term} ạ` |
 | Vendor buttons | `Có` · `Hết món` |
-| English mirror | `Excuse me, I'd like {qty nameVi (options en), …}. {I'm allergic to {en list}. }{I don't eat {en list}. }Thank you.` |
+| English mirror | `Excuse me, I'd like {qty nameVi (options en), …}. {Note: {notes en}. }{I'm allergic to {en list}. }{I don't eat {en list}. }Thank you.` |
 
 Diet questions (V7) — up to two, asked one after the other on the same screen. `{list}` is the Vietnamese substance names joined with ", " and a conjunction before the last (English: ", " and the English conjunction). The Contains question uses "hoặc" / "or" (does it have any of these?); the Can omit question uses "và" / "and" (a "yes" must promise to leave out all of them): `không cho thịt lợn và nước mắm` / `without pork and fish sauce`.
 
@@ -314,3 +317,5 @@ Keys in `localStorage`, each holding JSON: `streetbite.v1.profile`, `.settings`,
 Settings: `{ lang: 'en' | 'vi'; textSize: 'normal' | 'large' | 'larger'; sunMode: boolean; onboarded: boolean; demoNow: string | null }`.
 
 Since the redesign the settings (key `streetbite.v2.settings`) also hold `appearance: 'system' | 'light' | 'dark'`. Settings saved before that are kept as they are and start on `system`.
+
+**MVP (current code).** Keys: `streetbite.v2.settings`, `streetbite.v1.profile`, `streetbite.v1.saved`, `streetbite.v1.order` (one stall: lines, order notes and tip), `streetbite.v2.myBookings` (ids of tour requests sent from this phone), `streetbite.v2.catalog` (the last snapshot and its ETag), `streetbite.v2.routes` (last walking route per stall); the saved offline map is in the Cache Storage cache `streetbite-map`. Statuses, corrections and bookings live on the server, and the demo clock is shared by every device (A7), so `.statusUpdates`, `.corrections`, `.bookings` and `demoNow` are gone. Settings: `{ lang; textSize; sunMode; onboarded; appearance: 'system' | 'light' | 'dark'; address: 'auto' | 'co_chu' | 'anh_chi' | 'ban' }`; `appearance` and `address` missing from older saved settings start on `system` and `auto`.

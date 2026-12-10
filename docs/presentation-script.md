@@ -16,7 +16,7 @@ Do this at least 30 minutes before, on the room's network if you can.
 
 1. **Sign in to the back office on the laptop first.** Open `/admin`, sign in as `hoi`. Do it now, not on stage: five wrong passwords lock that account for 15 minutes, whoever types them (each staff account locks on its own, so a second account such as `lan` is a spare). A session that is already signed in lasts 12 hours and is not affected by a lock, so once you are in, stay in and do not sign out.
 2. **Reset the demo data.** Back office → **Công cụ** → **Đặt lại dữ liệu mẫu** → **Đặt lại**. This clears every status, message, report and tour request left from rehearsals. It keeps the admin account and the PINs, and it puts the clock back to real time, so do step 3 after it. Do this reset within the hour before the talk, not the day before: it also clears the limit of 60 reports and tour requests an hour per network address, which a shared Wi-Fi address would otherwise run into.
-3. **Set the demo clock.** On the same page, **Đồng hồ trình diễn (giờ Việt Nam)**: 23 Nov 2026, 08:00 (or today's date at 08:00), then **Đặt giờ**. The line under it reads "Đang đặt: 08:00 …". Every device follows this clock, so the stalls read "Usually open now" whatever the real hour is.
+3. **Set the demo clock.** On the same page, **Đồng hồ trình diễn (giờ Việt Nam)**: 23 Nov 2026, 08:00 (or today's date at 08:00), then **Đặt giờ**. The line under it reads "Đang đặt: 08:00 …". Every device follows this clock, so whatever the real hour is, nine places read "Open · updated" with an early-morning time (#3, #4, #6, #8, #9, #10, #13, #14, #17: a standing "open" report that the reset puts back) and the others, #1 among them, "Usually open now · not confirmed today".
 4. **Make PINs for two stalls.** Open stall **#1 Bún Chả Ta** (row "Sửa") → **Mã PIN cho chủ quán** → **Tạo mã PIN mới**, and write the PIN down on paper. Do the same for **#6 Bánh Mì Bami Bread** as a spare. A PIN is shown only once. Five wrong PINs lock that stall's vendor sign-in for 15 minutes; if that happens, make a new PIN for the stall, which lifts the lock.
 5. **Sign the vendor phone in.** Open `/vendor?stall=1` on the vendor phone, type the PIN, **Vào**. The vendor session lasts 30 days and survives the reset, but making a new PIN for the stall signs its vendor out, so sign in after step 4.
 6. **Prepare the visitor phone.** Open the app, wait until Home shows "27 stalls · saved offline" (Settings shows "Saved offline · 27 stalls ready without data"). Then **Settings → Clear this phone's data** so the talk starts on the welcome screen (the app loads the stalls again at once).
@@ -29,10 +29,10 @@ About 10 minutes. Each step says what to do and what to point at.
 
 ### 1. A visitor sets a diet and finds a dish (visitor phone)
 
-1. On the welcome screen tap **Vegetarian**, then **Save my profile**.
-2. On Home tap **Filters**, tick **Open now** and **Fits my diet**, then **Show … stalls**. Point at the two chips under the search field: a tap on a chip's cross removes it.
+1. On the welcome screen tap **Let’s eat**; on "What do you not eat?" tap **Vegetarian** (point at "Your order card will say"), then **Save and find food**.
+2. Home opens with **Open now** and **Fits my diet** already on, because there is a profile and some places are open. Point at the two chips under the search field: a tap on a chip's cross removes it, and **Filters** opens the rest (price, kind, distance, order). Do not tap the chips to "turn them on": that turns them off.
 3. Open **Bún nem chay Ta** (Explore → search "nem chay" if it is not on screen). For the Vegetarian profile it reads "Fits you" with "Confirmed by vendor · verified by association": its dipping sauce is the vegetarian soy-based one, so there is no fish sauce. Say that its egg stays under "may contain" (recipes differ), which would make it "Ask first" for a vegan profile. For contrast, open **Bún chả Ta** (it has meat and fish sauce): "Not for you".
-4. Tap **Add to order**, **View order**, **Show to vendor**. The card reads "Anh/chị ơi, cho em:" and "Em không ăn: …" in large Vietnamese. Turn the phone to the audience.
+4. Tap **Add to order**, **View order**, **Show card to the vendor**. The card reads "Anh/chị ơi, cho em:", then "Em ăn chay" and "Em không ăn: …" in large Vietnamese. Turn the phone to the audience. (Settings → "How your order card addresses the vendor" can switch it to cô/chú · cháu or the neutral bạn · mình.)
 
 ### 2. A vendor sends "2" (vendor phone, then visitor phone)
 

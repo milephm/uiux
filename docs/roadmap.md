@@ -1,6 +1,6 @@
 # StreetBite — Roadmap: prototype to MVP
 
-Version 0.5 · 2026-12-08: the app's ten screens were brought to the Figma design "StreetBite – Thiết kế mới" in two stages (plans `superpowers/plans/2026-12-08-figma-alignment-data.md` and `…-screens.md`): the data first (busy hours, areas, a configured tour, a dollar rate, order notes and tip, an anonymous count of order-card views, an admin dashboard), then the screens. Version 0.4 · 2026-11-28. Version 0.2 (22 Nov 2026) planned phases 3–5 after the usability test; the course presentation brought the MVP forward. Version 0.3 (24 Nov 2026) recorded what the MVP does and what is still left; this version brings it in line with the code as of 24 Nov 2026 (27 places, filters, routes from the visitor's location) and treats the stalls' opt-in and photo permissions as given, since this is a course project. The MVP was merged into `main` and moved to `https://streetbite.pages.dev` on 24 Nov 2026.
+Version 0.6 · 2026-12-10: added the "Redesign v2" pass of 9 Dec (PR #3) below. Version 0.5 · 2026-12-08: the app's ten screens were brought to the Figma design "StreetBite – Thiết kế mới" in two stages (plans `superpowers/plans/2026-12-08-figma-alignment-data.md` and `…-screens.md`): the data first (busy hours, areas, a configured tour, a dollar rate, order notes and tip, an anonymous count of order-card views, an admin dashboard), then the screens. Version 0.4 · 2026-11-28. Version 0.2 (22 Nov 2026) planned phases 3–5 after the usability test; the course presentation brought the MVP forward. Version 0.3 (24 Nov 2026) recorded what the MVP does and what is still left; this version brings it in line with the code as of 24 Nov 2026 (27 places, filters, routes from the visitor's location) and treats the stalls' opt-in and photo permissions as given, since this is a course project. The MVP was merged into `main` and moved to `https://streetbite.pages.dev` on 24 Nov 2026.
 
 | Phase | Outcome | Plan |
 |---|---|---|
@@ -70,6 +70,12 @@ The interface was rebuilt on Tailwind CSS and shadcn/ui as a photo-first food-or
 - Filters moved into one sheet (open now, fits my diet, price, kind of food, distance, order of the list); the filter bar keeps only the Filters button and a chip per filter that is on. Each stall has a kind of food (`foodKind`), set in the back office.
 - 15 more places with photos: 10 around Bách Khoa and 5 in other districts.
 - Walking routes start from the visitor's location only; the Hoàn Kiếm Lake starting point is gone.
+
+## Figma alignment and Redesign v2 (8–9 Dec 2026)
+
+- PR #2 brought the ten screens to the Figma design (plans `superpowers/plans/2026-12-08-figma-alignment-*.md`): busy hours, areas, one configured tour, a dollar estimate, order notes and tip, an anonymous count of order-card views and an admin dashboard.
+- PR #3 ("Redesign v2"): chili-red buttons in four looks, a red tab bar with its own icons, a dark "View order" bar, a lighter vendor card with "Cháu ăn chay"; Home starts on "Open now" and "Fits my diet"; the menu's + is there for every dish; Settings lets the visitor choose how the card addresses the vendor (match the stall, cô/chú · cháu, anh/chị · em, bạn · mình); nine demo places read "Open · updated 07:xx" every day from a standing report; more dish photos from Wikimedia Commons. Screens: `requirements/03` v0.5; look: `requirements/05` v0.4.
+- The usability-test kit was written before both; its README lists what to decide before the pilot.
 
 ## Known limits
 

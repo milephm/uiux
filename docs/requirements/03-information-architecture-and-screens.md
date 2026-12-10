@@ -1,6 +1,6 @@
 # StreetBite — Information Architecture and Screens
 
-Version 0.4 · 2026-12-08: the screens follow the Figma design "StreetBite – Thiết kế mới" (V0 is two screens, V1 header and rows, V3 status card and busy hours, V4 tiles and dollar estimate, V5 notes and tip, V6 bar and question, V8 one configured tour, VD1 greeting, A1 overview; the sections below say what changed). Version 0.3 · 2026-11-24 (redesign: navigation, V1–V5, V12, the back-office frame, A1, A4, A5). Rules and exact copy referenced here are in `04-data-and-content-model.md`; visual rules in `05-design-system.md`.
+Version 0.5 · 2026-12-10: checked against the code after the "Redesign v2" pass (V0 picks a dish each visit, V1 layout and starting filters, V3 menu +, V5 notes and tip, V6 card layout, V12 form of address, red tab bar and dark "View order" bar). Version 0.4 · 2026-12-08: the screens follow the Figma design "StreetBite – Thiết kế mới" (V0 is two screens, V1 header and rows, V3 status card and busy hours, V4 tiles and dollar estimate, V5 notes and tip, V6 bar and question, V8 one configured tour, VD1 greeting, A1 overview; the sections below say what changed). Version 0.3 · 2026-11-24 (redesign: navigation, V1–V5, V12, the back-office frame, A1, A4, A5). Rules and exact copy referenced here are in `04-data-and-content-model.md`; visual rules in `05-design-system.md`.
 
 ## 1. Sitemap
 
@@ -42,10 +42,10 @@ In the MVP the prototype's vendor message simulator, `/sim/vendor` (SIM1), is go
 
 ## 2. Navigation
 
-- **Bottom bar**: Home · Explore · Order · Tour · Saved, five equal tabs; Order carries the number of items as a badge. It is on every visitor screen except V4, V6, V7 and the first-launch V0 (see below): V1, V2, V3, V5, V8, V9, V10, V12, V0 when opened in edit mode, and the Not-found page. Current tab: V1, V2, V5, V8 and V10 mark their own tab; V3 marks the list tab it was opened from (Explore by default); V9 marks Tour; V12, V0 in edit mode and Not found mark none.
-- **Order bar**: while the order has at least one item, a red bar "View order · {n} dishes" with the total beside it floats above the bottom bar on V1, V2, V3 and V10 and opens V5. It is not on the vendor page or the back office (VD1, A0–A7).
+- **Bottom bar**: Home · Explore · Order · Tour · Saved, five tabs on a red bar (the current one in a cream pill; look in doc 05 §5); Order carries the number of items as a badge. It is on every visitor screen except V4, V6, V7 and the first-launch V0 (see below): V1, V2, V3, V5, V8, V9, V10, V12, V0 when opened in edit mode, and the Not-found page. Current tab: V1, V2, V5, V8 and V10 mark their own tab; V3 marks the list tab it was opened from (Explore by default); V9 marks Tour; V12, V0 in edit mode and Not found mark none.
+- **Order bar**: while the order has at least one item, a dark bar with a red receipt icon, "View order · {n} dishes" and the total in amber floats above the bottom bar on V1, V2, V3 and V10 and opens V5. It is not on the vendor page or the back office (VD1, A0–A7).
 - V4 is a detail page with no bottom bar: its own bar, pinned to the bottom of the screen, holds the quantity and "Add to order". V5 pins "Show card to the vendor" above the bottom bar; its total is in the summary card. Every screen keeps its last content clear of whatever is pinned at the bottom.
-- **Header** on V1: the place (the area of the nearest stall, such as "Old Quarter, Hà Nội", or just "Hà Nội"), the offline line, the Safety Profile chip (opens V0 in edit mode) and the settings icon (V12), laid over the hero photo when there is one.
+- **Header** on V1: the place (the area of the nearest stall, such as "Old Quarter, Hà Nội", or just "Hà Nội"), a greeting by the hour and the Safety Profile chip (opens V0b in edit mode). Settings (V12) is a quiet row at the end of V1.
 - **Sheets** (V11, V13) open over the current screen and leave it as it was: Close, Escape or a tap outside puts them away, and focus returns to what opened them. V11 can be opened from V1 and V6; its open state is kept in one place and App draws it once, so it is the same sheet wherever it is opened, and it follows the app's normal mode even over the always-light V6. The old address `/guide` stays valid: it opens V1 with V11 open, and closing it leaves the visitor on `/`. Before the Safety Profile is done, `/guide` leads to V0 with no sheet.
 - **Back arrow** on V3 and V4 (a round button on the photo), V6, V7, V9, V12 and the two editors A4 and A5.
 - V6 and V7 are full-screen with no bottom bar: the vendor must see only the card. V0 on first launch has none either, because the visitor has to finish or skip it first.
@@ -56,7 +56,7 @@ In the MVP the prototype's vendor message simulator, `/sim/vendor` (SIM1), is go
 ## 3. Screen inventory
 
 ### V0 Welcome — FR-01
-- The app's name, an EN / VI switch, a round photo of a dish with two tags (its name and "from {price}k"), and "Hà Nội · {n} family stalls".
+- The app's name, an EN / VI switch, a round photo of a dish with two tags (its name and "from {price}k"), and "Hà Nội · {n} family stalls". The dish is picked at random each time the screen opens, among dishes with a photo at least 640px wide that is not a logo; with none, no photo.
 - "Eat street food like you live here." and one sentence on what the app does.
 - Actions: **Let’s eat** (goes to V0b), Skip for now (stores an empty profile and opens V1).
 
@@ -70,10 +70,12 @@ In the MVP the prototype's vendor message simulator, `/sim/vendor` (SIM1), is go
 
 ### V1 Home — FR-04, FR-05, FR-06, FR-22
 Top to bottom:
-- **Hero**: the photo of the first dish of "Good right now" that has a photo at least 640px wide, with "Good right now · {meal}" (breakfast, lunch, afternoon snack or dinner, by the hour), the dish, its stall, its price and its fit label. Tapping it opens the dish. With no such dish the header stands alone, without a photo.
-- Header over the hero: the place, the offline line ("{n} stalls · saved offline", or "{n} stalls loaded" before the offline copy is ready), the Safety Profile chip ("Vegetarian · No peanuts" or "Set my diet") and Settings.
-- The stale-data line when the data is old or the phone is offline.
-- Search field, overlapping the hero → V2 with focus.
+- **Header**: the place, then a greeting by the hour ("Breakfast time. What’s cooking?", lunch, snack or dinner); on the right the Safety Profile chip (a leaf, then "Vegetarian · No peanuts" or "Set my diet").
+- Search field → V2 with focus, with the filter bar under it.
+- The stale-data line when the data is old or the phone is offline; the offline line ("{n} stalls · saved offline", or "{n} stalls loaded" before the offline copy is ready) while the offline copy is not ready or the phone is offline.
+- **Kinds of food**: a row of round photos, one per kind (Noodle soup, Bánh mì, Rice, Snacks, Sweets, Rolls, Porridge); a tap turns that kind filter on or off (the same filter as in the sheet).
+- **Hero card**: the first dish of "Good right now" that has a photo at least 640px wide, on a turmeric-yellow card with "Good right now · {meal}" (breakfast, lunch, afternoon snack or dinner, by the hour), the dish, its stall, its price and its fit label. Tapping it opens the dish. With no such dish there is no card.
+- **Starting filters**: the first time Home opens in a session, "Open now" is turned on if any stall is open or usually open now, and "Fits my diet" if the Safety Profile is not empty. After that the visitor's choices are kept; "Clear all" also stops the defaults.
 - **Filter bar** (the same on V1 and V2): a "Filters" button that says how many filters are on ("Filters · 2"; its accessible name "Filters, 2 on") and opens the filter sheet, then one chip per filter that is on, with a cross (a tap turns that filter off). Nothing else sits in the bar: every filter is chosen in the sheet. The filters are shared by V1 and V2 and are not kept across a reload.
 - **Filter sheet** (a bottom sheet; each section a group with a heading):
   1. *Open*: "Open now" (stalls open or usually open now, dishes sold today).
@@ -84,12 +86,12 @@ Top to bottom:
   6. *Order of the list*: Fair order (default) · Nearest. Only V2's list uses it. "Nearest" asks for the location the same way; if refused, back to Fair order with "Could not get your location — showing the fair order."
   - A footer that stays in view: "Clear all" and "Show {n} stalls" (n: the stalls the choices leave), which closes the sheet. Choices apply as they are made, so closing the sheet any other way keeps them.
   - A dish passes when it passes every filter that is on; a stall is shown when it passes the stall filters (kind, distance, open) and at least one of its dishes passes. There is no order by popularity, rating or price: only the fair order and nearest.
-- "More to try": the other "Good right now" dishes as square photo tiles with fit label, name, stall and price. (Headed "Good right now" when there is no hero.)
 - "Open now · n", then "Not open now · n": stall rows, each group in the fair rotating order. The second group is hidden while "Open now" is on.
 - A stall row: photo, name, kind, one short status line, and how far it is, once the visitor has shared a location (by choosing a distance or "Nearest"). No price and no street address: prices are on the stall page, and the price filter still works on them. (The rows of Explore and Saved also show the price range, the number and the place.)
-- Links: "How to eat at a stall" (a button that opens V11 over Home); "Walking food tour" → V8.
+- "More to try": the other "Good right now" dishes as square photo tiles with fit label, name, stall and price, in a row that scrolls sideways. (Headed "Good right now" when there is no hero.)
+- Quiet rows at the end: "How to eat at a stall" (opens V11 over Home), "Walking food tour" → V8, "Settings" → V12.
 - Empty state when filters match nothing: "Nothing matches right now" plus a "Clear filters" button.
-- There is no greeting sentence, and nothing ranks, stars or promotes a stall.
+- Nothing ranks, stars or promotes a stall.
 
 ### V2 Explore — FR-03, FR-04, FR-06, FR-23
 - Search field (accent-insensitive; matches dish names first, then the dish's stall name or kind, then descriptions and ingredients), then the filter bar of V1 (same filters, same sheet).
@@ -101,11 +103,11 @@ Top to bottom:
 
 ### V3 Stall — FR-05, FR-15, FR-16, FR-17, FR-18, FR-23
 - **Cover**: the stall's photo (the shop's logo or banner; else a dish photo; else the drawing) with its credit, and round buttons on it: Back, Save, Share.
-- **Summary card** over the cover: name, "Stall #n · kind", one short status line, then up to three facts: the price range; the walk ("about 600 m · 8 min walk"), only once a walking route from the visitor's own place is known; how busy it is ("Busy now · quieter after 08:00" or "Quiet now · busy 11–13h"), only for a stall with busy hours recorded.
+- **Summary card** over the cover: name, "Stall #n · kind", one short status line, then up to three facts: the price range ("Price range: 30–40k", with "Cash ·" before it for a cash-only stall); the walk ("about 600 m · 8 min walk"), only once a walking route from the visitor's own place is known; how busy it is ("Busy now · quieter after 08:00" or "Quiet now · busy 11–13h"), only for a stall with busy hours recorded.
 - **Not-open banner**, directly under the summary card, only when the stall is not open and not usually open: an amber `role="status"` box with an icon and two lines. "Sold out today" / "Closed today" + "The stall reported it at {t}."; "May be sold out" + "It is past the time this stall usually sells out."; "Not open yet" + "Usually opens about {opens}." (before the usual opening time); otherwise "Not open now" + "Usually closed at this hour." The menu and the add-to-order warnings are unchanged.
 - Where: the address or landmark, with **Directions** (opens Maps, online only, in the same tab so Back returns to the app).
 - Links to the three sections of the page: Menu · Good to know · Map.
-- **Menu**: a row per dish with name, description, price, fit label and photo. The row opens the dish; a round **+** adds one to the order, through the same warnings as "Add to order". A dish that is *Not for you* has no +.
+- **Menu**: a row per dish with name, one line of description followed by the price, fit label and photo. The row opens the dish; a round **+** adds one to the order, through the same warnings as "Add to order" (for a dish that is *Not for you*, "Add this dish anyway?" first).
 - **Good to know**: the usual-hours sentence ("Opens about 05:00, until sold out, usually before 11:30"), the busy-hours chart when there is data, cash only, extra charges, "Please ask before filming" / "No photos of the owner, please", the line "Stall details last confirmed {date} · may have changed" only when the stall's data was confirmed more than 180 days ago, and for a stall whose data is not confirmed the line "Ingredients follow the usual recipe · not yet confirmed by this stall".
 - **Map**: the map (the same vector map as V2; once saved on the phone it needs no connection), "Show walking route" and its result. When the browser already lets this site use the visitor's location (Permissions API says `granted`), the route is drawn by itself when the page opens, with one request (offline: the saved route, if it starts within 150 m of the visitor, else the straight line); for "ask", "denied" or no Permissions API the page asks for nothing and the button is the only way. The route is drawn with a named dot where it starts ("You are here") and reaches the stall's pin. A route always starts where the visitor is, however far: with location off, refused or unavailable no route or line is drawn, and the page says "Turn on location to see the walking route from where you are."
 - "Report wrong information" as a text link at the end.
@@ -122,20 +124,23 @@ Top to bottom:
 - **Pinned at the bottom** (no bottom bar on this page): the quantity (1–9) and **Add to order · {price for that quantity}**. After adding: "Added to your order", "In your order: n ×" and a link "View order". For a dish that is *Not for you* the bar says what it contains that the visitor avoids and its main action is "Find another dish"; a plain text button still lets the visitor add it, after the "Add this dish anyway?" warning.
 
 ### V5 Order — FR-11
-- One stall per order. Stall name and status at the top.
-- Lines: the dish with its photo, quantity stepper (1–9), its fit label, option chips offered by that stall.
+- One stall per order. "Your order", then the stall's name (a link to V3) and "· pay cash at the stall"; three steps Pick · Show card · Pay cash, the first marked current; the not-open banner of V3 when the stall is not open.
+- Lines: the dish with its round photo, its price, a quantity stepper (0–9; 0 removes the line), its fit label, "Not sold today" for a lunar-day dish on another day, and the option chips offered by that stall.
+- "Add more from this stall" (→ the menu on V3).
 - Adding a dish from another stall asks: "Start a new order at {stall}? Your current order will be cleared."
-- **Listen to your order** (FR-25): plays the greeting and the dishes in Vietnamese, to practise before going to the stall; absent when the sentence is longer than 100 characters.
-- Estimated total as a range. Note: "You pay the vendor in cash."
-- Actions: **Show to vendor** (primary, pinned above the bottom bar with the total; absent when the order is empty), Clear order (a text button).
-- Empty state: "Your order is empty" plus a button to Explore.
+- **Listen to your order** (FR-25): plays the greeting and the dishes in Vietnamese, to practise before going to the stall; absent when the sentence is longer than 100 characters. Beside it **Clear order** (a text button), which asks "Clear your order?" first.
+- "Note for the cook": chips Less spicy · No herbs · Take away; they are printed on the card (doc 04 §6).
+- Summary card: "{n} dishes" with the price range, "Tip (optional)" (each tap moves through 0 · 5 · 10 · 20k), and "Total, cash" as a range with an estimate in dollars at the configured rate.
+- A yellow panel "No app at the stall": "Show your phone. The card is in big Vietnamese." (with "…with your allergies at the top." when there are allergies).
+- Pinned above the bottom bar: **Show card to the vendor**, which opens V6 and counts one anonymous card view for the stall.
+- Empty state: "Your order is empty" plus "Browse dishes" (→ V2).
 
 ### V6 Show-to-vendor card — FR-12
-- Top bar (small, English): stall name, close.
-- Vendor area (Vietnamese, very large): greeting, lines, option notes, warning block, thanks.
-- Vendor answer buttons: **Có** and **Hết món**. Tapping one shows the visitor an English explanation and the next step. After **Có**: "The vendor says: yes, we have it", "Take a seat. You pay the vendor when you have eaten.", **Done · clear my order** (empties the order and returns to V1) and a button "How to eat at a stall" that opens V11 over the card (the order and the card are untouched). After **Hết món**: "The vendor says: sold out" and "Find another dish" (→ V2).
+- Dark top bar (small, English): close, "Turn phone to vendor" and Flip.
+- Vendor area (Vietnamese, large; doc 04 §6): the allergy panels first, then the greeting, the lines with their option notes, a ruled block with "Cháu ăn chay" (vegetarian or vegan), the diet line and the note line, then the question "{Term} có làm được không ạ?". The form of address follows V12.
+- Vendor answer buttons: **Có** (green) and **Hết món** (outlined); before an answer the visitor reads "For you: their answer will show here in English." Tapping one shows the visitor an English explanation and the next step. After **Có**: "The vendor says: yes, we can make it", "Take a seat. You pay the vendor when you have eaten.", **Done · clear my order** (empties the order and returns to V1) and a button "How to eat at a stall" that opens V11 over the card (the order and the card are untouched). After **Hết món**: "The vendor says: sold out" and "Find another dish" (→ V2).
 - The whole page is light in every mode, dark included.
-- Visitor area (small, English): the same order as a sentence.
+- Visitor area (small, "For you · English"): the same order as a sentence.
 - Flip 180° rotates only the vendor area.
 - Disclaimer at the bottom.
 
@@ -166,6 +171,7 @@ Top to bottom:
 
 ### V12 Settings — FR-20, FR-21, FR-22
 - Language · Text size (Normal / Large / Larger) · Sun mode · Appearance (System / Light / Dark; while sun mode is on the app stays light and the page says so) · Edit Safety Profile.
+- "How your order card addresses the vendor": Match the stall (default) · cô/chú · cháu · anh/chị · em · bạn · mình (neutral), with the hint that Vietnamese has no neutral "you". Used by V6, V7 and the V0b preview (doc 04 §6).
 - Offline status and data date.
 - Offline map: "Map of Hà Nội · 8 MB" and **Save the map for offline**. While saving: a progress bar, the megabytes done and **Cancel**. Once saved: "Map saved on this phone. The street map works without a connection." and **Remove the saved map**. After a failure: "The map did not finish saving. Check your connection and try again." and **Try again**. A browser that cannot keep files says so and tells the visitor to open the app in Chrome or Safari.
 - Prototype tools: For vendors (VD1), For the association (A1), Clear this phone's data. In the MVP the demo clock and the data reset are in A7 and apply to every device.
@@ -220,7 +226,7 @@ Top to bottom:
 
 | Frame | Where | What she sees | What she does |
 |---|---|---|---|
-| 1 | Dorm, 10:40 | V1: "Vegetarian" chip, "Saved offline" | Taps "Fits my diet", then "Open now" |
+| 1 | Dorm, 10:40 | V1: "Vegetarian" chip; "Fits my diet" and "Open now" already on | Scrolls the open stalls |
 | 2 | Dorm | Dish cards: Cơm chay — *Fits you*; Bánh mì chay — *Ask first* | Taps Cơm chay |
 | 3 | Dorm | V4: no bone broth, no fish sauce, 30–40k, confirmed by vendor | Taps the stall name |
 | 4 | Dorm | V3: "Open · updated 10:35", busy 11:30–12:30, landmark "next to the pagoda gate" | Walks over |

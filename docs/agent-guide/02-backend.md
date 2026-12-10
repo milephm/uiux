@@ -45,7 +45,7 @@ Client counterpart for every row: `src/api/client.ts` (named helpers like `vendo
 Any write that changes what visitors see must `bumpVersion(db)` (inside the same `db.batch`) so the snapshot ETag changes; clients poll every 10 s (`src/state/sync.ts`). Forgetting this = visitors never see the change.
 
 ## Seeding (`seed.ts`)
-`ensureSeeded(env)` seeds on first request when `data_version` is missing: `datasetFor(env)` = `DEMO` (27 stalls `d01…d27`) or `FIXTURES` (8 stalls `s01…`). Demo stalls get an "open 07:40" vendor status. `seedDatabase` wipes stalls/dishes/statuses/messages/corrections/bookings/registrations/outbox/zalo_senders/card_views/rate_limits, re-inserts, resets settings; **not** admins, vendor_access, sessions, uploads.
+`ensureSeeded(env)` seeds on first request when `data_version` is missing: `datasetFor(env)` = `DEMO` (27 stalls `d01…d27`) or `FIXTURES` (8 stalls `s01…`). The 9 demo stalls in `DEMO_OPENED` (`demoStatus.ts`: d03 d04 d06 d08 d09 d10 d13 d14 d17) get a standing "open" vendor report whose `message_id` is `demo-standing@HH:MM`; `updateOf` in `db.ts` re-dates it to that time of the current (demo-clock) Vietnam day on every read, so they always read "Open · updated 07:40" until the vendor sends something. The other demo stalls read "Usually open · not confirmed today". `seedDatabase` wipes stalls/dishes/statuses/messages/corrections/bookings/registrations/outbox/zalo_senders/card_views/rate_limits, re-inserts, resets settings; **not** admins, vendor_access, sessions, uploads.
 
 ## Auth (`auth.ts`, `password.ts`)
 - Cookies `__Host-sb_admin` / `__Host-sb_vendor`, HttpOnly; D1 stores only `sha256(token)`. Secrets hashed with WebCrypto (`hashSecret/verifySecret`); no imports in `password.ts` so Node scripts can reuse it.
@@ -58,7 +58,7 @@ Any write that changes what visitors see must `bumpVersion(db)` (inside the same
 - `zalo.ts` — simulated Zalo OA: `simulatedEvent`, `receiveZaloEvent`, `sendZaloReply`, `notifyAssociation` (queues to `outbox`; run inside the batch of the write it announces).
 - `photoStore.ts` — `PhotoStore` interface; swap `photoStoreOf` to move to R2; URLs stay `/api/photos/<id>`.
 - `rateLimit.ts` — `hitLimit(db,key,limit,windowSec,nowMs)`, `clientKey(request)` (hashed IP).
-- `settings.ts` — `readTour`, `readUsdRate` with defaults (`DEFAULT_TOUR`, `DEFAULT_USD_RATE`=26000).
+- `settings.ts` — `readTour`, `readUsdRate` with defaults (`DEFAULT_TOUR` in `domain/tour.ts`, `DEFAULT_USD_RATE`=26000 in `domain/stallFacts.ts`).
 - `testing.ts` — `makeTestEnv({seed})` (local D1 via wrangler/miniflare), `call(env,method,path,{...})` (adds Origin/JSON), `signInVendor/Admin`. Use these in every `server/*.test.ts`.
 
 ## Env / secrets

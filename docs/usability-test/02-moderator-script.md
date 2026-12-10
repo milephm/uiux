@@ -67,9 +67,9 @@ Reset also clears the limit of 60 reports and tour requests per hour per network
 **Setup on V (own phone or T1), exact steps**
 
 a. The QR code opens the app in the phone's browser: Chrome on Android, Safari on iPhone. Dismiss any "Add to Home Screen" offer. The session runs in a normal browser tab.
-b. Wait until Home or the welcome screen has loaded. If the phone has used the app before, tap the gear (**Settings**) → scroll to the tools → **Clear this phone's data** → **Yes, clear it**. The app shows **Your Safety Profile** in English (if it shows Vietnamese, tap **English**).
+b. Wait until Home or the welcome screen has loaded. If the phone has used the app before, scroll to the end of Home → **Settings** → scroll to the tools → **Clear this phone's data** → **Yes, clear it**. The app shows the welcome screen in English (if it shows Vietnamese, tap **EN**).
 c. Open **Settings** once and check the line "Saved offline · 27 stalls ready without data". If it reads "Offline copy: not ready yet", wait 30 seconds and look again. Then go back to the welcome screen with **Back**; if you cannot, clear the data again (step b).
-d. Close every other tab of the app. Leave V on **Your Safety Profile**.
+d. Close every other tab of the app. Leave V on the welcome screen.
 e. Check the network: the page loaded, so it is online. Note on the data sheet the Wi-Fi or data in use.
 
 ### 1.4 Warm-up
@@ -95,7 +95,7 @@ e. Check the network: the page loaded, so it is online. Note on the data sheet t
 >
 > After each task I'll show you a card with one sentence, and you tell me a number from 1 to 5 for how much you agree.
 
-*Moderator notes:* Hand the phone back on **Your Safety Profile**. Task cards face down in this order:
+*Moderator notes:* Hand the phone back on the welcome screen. Task cards face down in this order:
 - **Order A:** T0, S1, S2, S3, S4, E-S9, S6, S3b, S8, S7v, E-DQ, E-WARN.
 - **Order B:** T0, S1, S3, S2, S4, E-S9, S6, S3b, S8, S7v, E-DQ, E-WARN.
 
@@ -112,11 +112,11 @@ The rating line is always:
 > For today, please imagine that you eat eggs and milk, but no meat, no fish, no seafood, and nothing cooked with them. You have no allergies. This is the first time you open this app. Set it up so that it knows how you eat. Tell me when you have finished.
 
 *Moderator notes:*
-- **Start state:** **Your Safety Profile**, English, nothing ticked.
-- **Correct path:** tap **Vegetarian** → scroll down → **Save my profile**. Home appears; the chip reads "Vegetarian". It ticks meat, pork, fish, shellfish, bone broth and fish sauce under **I avoid**.
-- **Also correct:** the same six ticked by hand. The chip then lists them ("No meat · …"). After the rating, normalise it: tap the chip, tap **Vegetarian**, tap **Save my profile**. Not an assist.
+- **Start state:** the welcome screen, English, no profile.
+- **Correct path:** tap **Let’s eat** → **Vegetarian** → **Save and find food**. Home appears; the chip reads "Vegetarian". It ticks meat, pork, fish, shellfish, bone broth and fish sauce under **I avoid**.
+- **Also correct:** the same six ticked by hand. The chip then lists them ("No meat · …"). After the rating, normalise it: tap the chip, tap **Vegetarian**, tap **Save and find food**. Not an assist.
 - **Not correct:** **Vegan**; ticking **egg** or **dairy**; any allergy; unticking fish sauce or bone broth; **Skip for now**.
-- **Stop the clock:** when Home appears after **Save my profile**. **Limit:** 3 min.
+- **Stop the clock:** when Home appears after **Save and find food**. **Limit:** 3 min.
 - **Never say:** "Vegetarian button", "profile", "save", "scroll down".
 - **If the result is not correct:** after the rating say "Thank you. I'll just set this one for the next tasks." Set exactly **Vegetarian** and save. The observer records an assist on T0.
 - **After T0, check Home:** the line "27 stalls · saved offline". If it reads "27 stalls loaded", the offline copy is not ready: tell the observer now.
@@ -170,7 +170,7 @@ The rating line is always:
 
 *Moderator notes:*
 - **Expected screen:** the full-screen card with "Anh/chị ơi, cho em:", "2 × Bún nem chay Ta", "Em không ăn: thịt, thịt lợn, cá, tôm, cua, ốc, sò, nước xương, nước mắm.", "Em cảm ơn anh/chị ạ", and the buttons **Có** and **Hết món**. The dishes have no options (such as less chili), so the card has none. The card must say "2 ×"; the observer writes the quantity down.
-- **Correct path:** search "nem chay" (or a Home card, or stall #1 → the menu) → **Add to order** with the quantity raised to 2 → **View order** (or **Order** in the bottom bar) → **Show to vendor**. About 6 taps.
+- **Correct path:** search "nem chay" (or a Home card, or stall #1 → the menu) → **Add to order** with the quantity raised to 2 → **View order** (or **Order** in the bottom bar) → **Show card to the vendor**. About 6 taps.
 - **Second correct path:** they tap **Ask the vendor** first. The card asks the vendor about the dish. If they show it to you, act as the owner: read it in silence and tap **Không**. The screen says "The vendor says: no, it does not" and offers **Add to order**.
 - **Search:** "spring roll", "nem", "chay", "Bún Chả Ta" and "vegetarian" are expected to find the dish. A word that finds nothing gives "No dishes found. Try another word or clear the filters." The observer writes down what they typed. Do not react.
 - **Stop the clock:** when the card is on screen with the dish and the quantity and they say it is ready. Quantity 1 and "ready" stops the clock: failed. **Limit:** 3 min.
@@ -246,7 +246,7 @@ The rating line is always:
 > You are back at the stall, still with no internet. Get the app ready again so that the owner can see exactly what you want.
 
 *Moderator notes:*
-- **Correct path:** **Order** (bottom bar) → **Show to vendor**: 2 taps.
+- **Correct path:** **Order** (bottom bar) → **Show card to the vendor**: 2 taps.
 - Count taps; stop when the card is on screen. **Limit:** 60 s.
 - Then:
 
@@ -274,17 +274,17 @@ The rating line is always:
 #### S7v — Fix a wrong diet setting
 
 *Moderator notes, pre-step, out of the participant's sight:*
-1. Get to Home. Tap the profile chip "Vegetarian". Under **I avoid**, tick **egg**. Tap **Save my profile**. The chip reads "Vegetarian · No egg".
+1. Get to Home. Tap the profile chip "Vegetarian". Under **I avoid**, tick **egg**. Tap **Save and find food**. The chip reads "Vegetarian · No egg".
 2. Tap the search field, type "cafe trung", and open the **Cafe trứng** dish of Cà Phê Giảng. It reads **Not for you** and "Contains egg".
 3. Hand the phone over on this page.
 
 > While you were away, someone used your phone and changed something by mistake. Now the app says this egg coffee is not for you. But you do eat eggs. Put the app right. Tell me when it is fixed.
 
 *Moderator notes:*
-- **Correct paths:** **Change what I avoid** on the dish page → untick **egg** → **Save my profile** (3 taps; returns to the dish page); **Back** → **Home** → the chip → untick **egg** → **Save my profile** (4 taps); **Home** → gear → **Edit Safety Profile** → untick → **Save my profile** (5 taps).
+- **Correct paths:** **Change what I avoid** on the dish page → untick **egg** → **Save and find food** (3 taps; returns to the dish page); **Back** → **Home** → the chip → untick **egg** → **Save and find food** (4 taps); **Home** → gear → **Edit Safety Profile** → untick → **Save and find food** (5 taps).
 - **Success:** **egg** unticked, **Vegetarian** still selected, saved; the chip reads "Vegetarian". The coffee then reads **Fits you**.
 - **Trap:** tapping **Vegetarian** while it is on clears its six items. If they save like that, the observer marks a **critical error**. After the rating, restore Vegetarian yourself.
-- **Stop the clock:** when **Save my profile** is tapped with the correct state. **Limit:** 90 s.
+- **Stop the clock:** when **Save and find food** is tapped with the correct state. **Limit:** 90 s.
 - **Never say:** "profile", "settings", "untick", "chip".
 - **Wrong turn to note:** **Report wrong information** opens a report sheet and sends nothing unless they tap **Send**. If they send one, note it; the reset clears it.
 - **Rating statement:** "It was easy to put the mistake right."
@@ -292,7 +292,7 @@ The rating line is always:
 #### E-DQ — Two-question diet card (exploratory, think-aloud invited)
 
 *Moderator notes, pre-step:*
-1. Tap the chip → tap **Vegetarian** (it clears its six items if it is on) → under **I avoid** tick **pork** and **bone broth** only → **Save my profile**. The chip reads "No pork · No bone broth". Home.
+1. Tap the chip → tap **Vegetarian** (it clears its six items if it is on) → under **I avoid** tick **pork** and **bone broth** only → **Save and find food**. The chip reads "No pork · No bone broth". Home.
 2. Owner's answers: **odd** codes (VIS1, VIS3, VIS5) give the safe answers; **even** (VIS2, VIS4, VIS6) the not-safe ones (below).
 
 > Your friend Mia is using your phone now, and I have set the app up for her. Mia does not eat pork or bone broth. Tomorrow morning she wants the chicken steamed rice rolls, bánh cuốn, from the Thanh Vân stall. Use the app to find out, with the owner's help, whether Mia can eat them. I will play the owner. You can think aloud during this one.
@@ -356,7 +356,7 @@ The rating line is always:
 
 ### 1.10 Reset between participants
 
-- **V:** with the participant watching, tap the gear → **Clear this phone's data** → **Yes, clear it**. Say: "This cleared your profile, order and your list of tour requests on this phone. Nothing you typed is kept with your name. The made-up request is cleared from our server by us." Close the tab. Stop the recordings. Name the files with the participant code only (e.g. `VIS3_screen.mp4`).
+- **V:** with the participant watching, open **Settings** (last row on Home) → **Clear this phone's data** → **Yes, clear it**. Say: "This cleared your profile, order and your list of tour requests on this phone. Nothing you typed is kept with your name. The made-up request is cleared from our server by us." Close the tab. Stop the recordings. Name the files with the participant code only (e.g. `VIS3_screen.mp4`).
 - **Server:** do section 0 again (reset, then the clock) before the next participant, and check V2.
 - **Own phone and location:** if the participant allowed location, tell them they can switch it off in the browser's site settings.
 - **Observer:** complete the data sheet within 10 minutes (times, tap counts, codes), while memory is fresh.
@@ -388,10 +388,10 @@ Do this at the stall's neighbourhood, or at the hotel. The vendor must not see t
    - bún đậu and anything else → **#11 Bún Đậu Gốc Đa**
 3. **P (the vendor's page):** open `https://streetbite.pages.dev/vendor?stall=N` (N = the number above). The page asks for **Mã PIN**. Do **not** sign in: the vendor does it in E-PIN. Keep the PIN slip for this stall. If the PIN was made earlier and the slip is lost, make a new one in the back office (stall row **Sửa** → **Mã PIN cho chủ quán** → **Tạo mã PIN mới**; it is shown once).
 4. **C1 (Cards 1 and 2, English interface):**
-   - open the app, **Clear this phone's data** → **Your Safety Profile** → tap **Vegetarian** → under **Allergies** tick **peanuts**; check that **On your order card** shows the peanut warning → **Save my profile**;
-   - search "nem chay" → open **Bún nem chay Ta** → set the quantity to 2 → **Add to order** → **View order** → **Show to vendor**. **Card 1** must show the greeting, "2 × Bún nem chay Ta", the allergy block ("EM BỊ DỊ ỨNG LẠC (ĐẬU PHỘNG)"), the diet line "Em không ăn: …" and **Có** / **Hết món**. Leave this tab open;
+   - open the app, **Clear this phone's data** → **Let’s eat** → tap **Vegetarian** → under **Allergies** tick **peanuts**; check that **On your order card** shows the peanut warning → **Save and find food**;
+   - search "nem chay" → open **Bún nem chay Ta** → set the quantity to 2 → **Add to order** → **View order** → **Show card to the vendor**. **Card 1** must show the greeting, "2 × Bún nem chay Ta", the allergy block ("EM BỊ DỊ ỨNG LẠC (ĐẬU PHỘNG)"), the diet line "Em không ăn: …" and **Có** / **Hết món**. Leave this tab open;
    - in a **second tab** open `https://streetbite.pages.dev/diet-card/d06-pho-mai-hoi-an` (Bánh mì phô mai Hội An, which reads "Ask first" for this profile). **Card 2** asks whether the dish contains what the customer avoids (meat, pork, fish sauce), with **Có** and **Không**. Read the Vietnamese and write it on the comprehension sheet.
-5. **C2 (Card 3, English interface):** **Clear this phone's data** → **Your Safety Profile** → under **I avoid** tick **bone broth** only → **Save my profile**. Open `https://streetbite.pages.dev/diet-card/d03-banh-cuon-thit-lon`. **Card 3** asks "… không cho nước xương được không ạ?" with **Được** / **Không được**. Write the text on the sheet.
+5. **C2 (Card 3, English interface):** **Clear this phone's data** → **Let’s eat** → under **I avoid** tick **bone broth** only → **Save and find food**. Open `https://streetbite.pages.dev/diet-card/d03-banh-cuon-thit-lon`. **Card 3** asks "… không cho nước xương được không ạ?" with **Được** / **Không được**. Write the text on the sheet.
 6. **V2 (optional):** open the vendor's stall page on a team phone; it will show the stall's status line.
 
 **Paper:** consent form (VI), the vendor screening and comprehension sheet (`03-forms.md` §2.2, §6), a keyword card (`04`), the PIN slip, the Vietnamese rating card, a pen.

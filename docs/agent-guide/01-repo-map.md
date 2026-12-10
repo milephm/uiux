@@ -1,7 +1,7 @@
 # 01 — Repo map
 
 ## Outer folder (`…/20261/ui ux/`, NOT a git repo)
-Course workspace. Only `streetbite/` is the software project (own git repo, branch `main`, ~136 commits).
+Course workspace. Only `streetbite/` is the software project (own git repo, branch `main`, ~100 commits; PRs squash-merged).
 - `Assignment/` — course deliverables (.docx/.pdf/.mp4): `User Requirements/` (personas, stories, empathy maps), `Task Analysis/` (user flows, scenarios, `Figures/*.py` generate HTA/flow diagrams, `_backup/`), `Prototyping/` (sitemap, wireframe, storyboard, journeys), `Stake holders meeting/` (client interview, minutes).
 - `Slide/` — HCI lecture PDFs (L01–L12). `STREETBITE — First Draft.{html,pdf}`, `usability_requirements_document_template_v1-0.docx`.
 - Binary/Office files: not useful to code agents. Requirements are already distilled in `streetbite/docs/requirements/`.
@@ -50,7 +50,7 @@ dist/, .wrangler/, node_modules/, test-results/   generated — never read
 | `routes/photos.ts` | upload (admin) + serve `/api/photos/:id` |
 | `routes/say.ts` | `GET /say` text-to-speech proxy (Google Translate TTS, cached, rate-limited) |
 | `auth.ts` `password.ts` | sessions (cookie `__Host-sb_admin` / `__Host-sb_vendor`, sha256 token hash in D1), PBKDF-style hashing (WebCrypto only), lock-outs |
-| `db.ts` `snapshot.ts` `seed.ts` `settings.ts` `clock.ts` `cardViews.ts` | row↔domain mapping, snapshot builder, seeding, settings (tour, usd rate), demo clock, daily card-view counter |
+| `db.ts` `snapshot.ts` `seed.ts` `settings.ts` `clock.ts` `cardViews.ts` `demoStatus.ts` | row↔domain mapping (`updateOf` dates standing demo reports), snapshot builder, seeding, settings (tour, usd rate), demo clock, daily card-view counter, the 9 demo places with a standing "open" report (`DEMO_OPENED`, `standingAt`) |
 | `vendorMessage.ts` `zalo.ts` | vendor message handling (shared by web + simulated Zalo), outbox |
 | `rateLimit.ts` `http.ts` `env.ts` `photoStore.ts` `testing.ts` | limits, `ApiError`/`fail`/`readBody`, `Env {DB, SEED}`, photo storage interface (D1 now, R2 later), test harness (`makeTestEnv`, `call`, `signInVendor/Admin`) |
 | `*.test.ts` | server tests on a real local D1 (miniflare) |
@@ -60,14 +60,14 @@ dist/, .wrangler/, node_modules/, test-results/   generated — never read
 |---|---|
 | `main.tsx`, `App.tsx` | bootstrap; global effects (lang, dark, sun, text size, `--bottom-space`), onboarding redirect, FirstLoad gate, layout (phone column vs wide) |
 | `routes.tsx` | route table + `bottomBarFor`, `showsOrderBar`, `isWideArea`, `normalizePath` |
-| `screens/visitor/` | Welcome, ProfileStep, Home, Explore, StallPage, DishPage, SavedPage, OrderPage, VendorCardPage, DietCardPage, TourPage, TourRequestPage, SettingsPage, GuideSheet/Redirect, NotFound + sheets (AddWarning, ReplaceOrder, Report) + hooks (`useAddToOrder`, `share.ts`) |
+| `screens/visitor/` | Welcome, ProfileStep, FirstLoad, LanguageSwitch, Home, Explore, StallPage, DishPage, SavedPage, OrderPage, VendorCardPage, DietCardPage, TourPage, TourRequestPage, SettingsPage, GuideSheet/Redirect, NotFound + sheets (AddWarning, ReplaceOrder, Report) + hooks (`useAddToOrder`, `share.ts`) |
 | `screens/vendor/` | VendorPage (login + status buttons + message thread), VendorRegister |
 | `screens/admin/` | AdminShell/Guard/Login, Overview, Stalls, StallEdit, DishEdit, Corrections, Bookings, Registrations, Zalo, Tools + form helpers (`fields`, `EditParts`, `PhotoFields`, `useSave`, `useWide`, `resizePhoto`, `fieldErrors`, `pendingFirst`, `adminFormat`) |
 | `domain/` | pure rules (diet, status, catalog filters, order card, booking, tour, geo, time, validate…) + `types.ts` entities |
 | `state/` | zustand stores + sync (`catalog`, `sync`, `stores`, `useFilters`, `routes`, `offlineMap`, `admin`, `bookingSync`, hooks `useNow/useOnline/…`) |
 | `api/client.ts` | typed `fetch` wrappers for every endpoint (`api()` + named helpers) |
 | `shared/api.ts` | request/response types used by BOTH client and server |
-| `ui/` | StreetBite components (Photo, StallRow, DishCard/Tile, Sheet, FilterBar, VendorCard, StallMap, OfflineMap, SayButton, BottomNav, OrderBar…) + `format.ts`, `statusLook.ts`, `stallPins.ts`; `__mocks__/StallMap.tsx` |
+| `ui/` | StreetBite components (Photo, StallRow, DishCard/Tile, HeroDish, Sheet, FilterBar, VendorCard, StallMap, OfflineMap, SayButton, BottomNav + `NavIcons`, OrderBar…) + `format.ts`, `statusLook.ts`, `stallPins.ts`; `__mocks__/StallMap.tsx` |
 | `components/ui/` | shadcn base: accordion badge button checkbox dialog input label select switch table tabs textarea toggle(-group) |
 | `i18n/` | `en.ts` (~460 keys, source of `TKey`), `vi.ts`, `index.ts` (`t`, `useT`, `tParts`); visitor-side only |
 | `styles/theme.css` | all design tokens + Tailwind theme; `theme.test.ts` guards it |

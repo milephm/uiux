@@ -78,7 +78,7 @@ Trên máy của bạn thì bạn tự chọn mật khẩu (xem [Cài đặt và
 ```
 
 - **Một project Cloudflare Pages** (`app/`) phục vụ cả app React lẫn API. Chỉ `/api/*` chạy code (`app/functions/api/[[route]].ts` → app Hono trong `app/server/`); mọi đường dẫn khác là file tĩnh.
-- **Dữ liệu** nằm trong cơ sở dữ liệu Cloudflare D1, gắn với tên `DB`. Cấu trúc bảng ở `app/migrations/` (`0001` các bảng chính, `0002` ảnh tải lên, `0003` đăng ký quán).
+- **Dữ liệu** nằm trong cơ sở dữ liệu Cloudflare D1, gắn với tên `DB`. Cấu trúc bảng ở `app/migrations/` (`0001` các bảng chính, `0002` ảnh tải lên, `0003` đăng ký quán, `0004` đếm lượt mở thẻ gọi món).
 - **Quy tắc nghiệp vụ** trong `app/src/domain/` chạy giống hệt ở app và ở máy chủ: món có hợp chế độ ăn không, quán có đang mở không, đọc tin nhắn của chủ quán, thẻ gọi món, kiểm tra đặt tour, khoảng cách và giờ Việt Nam.
 - **Đồng bộ.** App của khách tải ảnh chụp (snapshot) toàn bộ quán khi mở, rồi tải lại mỗi 10 giây và mỗi khi app được mở lại. App giữ bản cuối để dùng offline và báo "Offline · showing what we knew at …" khi dữ liệu đã cũ.
 - **Offline.** Service worker (vite-plugin-pwa) giữ sẵn app, phông chữ và ảnh nhỏ (tổng khoảng 1,7 MB). Ảnh lớn, âm thanh đã nghe, ảnh tải lên và code bản đồ được giữ lại từ lần dùng đầu tiên. File bản đồ (khoảng 8 MB) chỉ được lưu khi khách bấm lưu.

@@ -11,7 +11,8 @@
 | New/changed DB column or table | new `migrations/000N_*.sql` (never edit applied ones); apply `wrangler d1 migrations apply streetbite-preview --local|--remote`; update `seed.ts` `EMPTIED` if table is demo data; README migration list |
 | New field on Stall/Dish | `domain/types.ts`, `domain/validate.ts` (+test), admin editor fields (`screens/admin/AdminStallEdit|AdminDishEdit`, `fields.tsx`), demo/fixture data if needed. Stored as JSON `doc`, so no migration; make it optional (old rows lack it) |
 | Diet/allergy rule | `domain/diet.ts` (+`diet.test.ts`), copy in `domain/orderCard.ts`; spec doc 04 §5–6 |
-| Opening-status text/rules | `domain/status.ts`; vendor words doc 04 §3–4 |
+| Order-card wording / form of address | `domain/orderCard.ts` (`buildOrderCard`, `addressTerms`) + test; Settings choice in `SettingsPage.tsx` + `settings.address.*` keys; spec doc 04 §6 |
+| Opening-status text/rules | `domain/status.ts`; vendor words doc 04 §3–4. Which demo places start "open": `server/demoStatus.ts` `DEMO_OPENED` |
 | Filters / ordering | `domain/catalog.ts`, state `state/useFilters.ts`, UI `ui/FilterBar.tsx` + the sheet in `screens/visitor/Explore.tsx` |
 | Colours, dark/sun mode | `styles/theme.css` only (`theme.test.ts` checks 4.5:1 contrast per mode) |
 | Demo place facts | `src/demo/places.ts` (+ sources in `docs/demo-data/`); photos via `npm run photos:*`; then **Công cụ → Đặt lại dữ liệu mẫu** on a live DB |
@@ -26,8 +27,7 @@
 - Order to verify a change: `npm test` → `npm run typecheck` → `npm run lint` → (UI/route changes) `npm run e2e`.
 
 ## Gotchas / known drift (verify before trusting)
-- `.claude/agents/*.md` and parts of `docs/requirements/` predate the Tailwind redesign: they mention `src/styles/tokens.css`, `screens/**.css`, `src/data/` seed and plain CSS. Reality: tokens in `styles/theme.css`, Tailwind classes, seed in `src/demo/` + `src/fixtures/`, `src/data/` only has `guide.ts`.
-- README project-layout is current; README says migrations "0001..0003" in one place — there are four (`0004_card_views`).
+- Docs were re-checked against the code on 2026-12-10 (`.claude/agents/*` now point at `theme.css` and `src/demo/`). `docs/requirements/` §8 of doc 04 ("Seed data (prototype)") and §9's first paragraphs describe the prototype; their MVP paragraphs are current. `docs/superpowers/*` and `docs/copy-edit-report.md` are history: never update them, never trust them over code. Reality: tokens in `styles/theme.css`, Tailwind classes, seed in `src/demo/` + `src/fixtures/`, `src/data/` only has `guide.ts`.
 - `npm run dev` (Vite, :5173) has no API → visitor app stalls at "Could not load the stalls". Use `npm run build` + `npx wrangler pages dev dist` (:8788); rebuild after each change.
 - Sessions, lock-outs and rate limits use real time; statuses and the UI use the **demo clock** (`serviceNow`/`useNow`) — don't mix them.
 - `app/scripts/*.ts`, `e2e/setup.ts` and `server/password.ts` run directly in Node: no enums/namespaces/parameter properties, imports end in `.ts`, no path alias.
