@@ -13,9 +13,9 @@ const tabs: { to: string; key: TKey; Icon: ComponentType<{ size?: number }> }[] 
 ];
 
 /** Height of the bar without the phone's safe area, for whatever has to sit above it. */
-export const BAR_HEIGHT = '4.75rem';
+export const BAR_HEIGHT = '4.375rem';
 
-const TAB = 'relative flex min-h-11 min-w-0 max-w-16 flex-1 flex-col items-center justify-center gap-1 text-nav-foreground no-underline group';
+const TAB = 'relative flex min-h-11 min-w-0 max-w-16 flex-1 flex-col items-center justify-center gap-0.5 text-nav-foreground no-underline group';
 /* A label never wraps; it stops growing with the text-size setting once five of them would not fit. */
 const LABEL = 'text-[max(11px,min(13px,3.5vw))] leading-4 font-semibold whitespace-nowrap';
 
@@ -25,7 +25,7 @@ export default function BottomNav({ active }: { active: string | null }) {
   const count = useOrder((s) => s.count());
   return (
     <nav aria-label={tr('nav.label')} data-pinned-bottom
-      className="fixed inset-x-0 bottom-0 z-40 mx-auto flex h-[calc(4.75rem+var(--safe-bottom))] max-w-[30rem] items-start justify-between rounded-t-[1.75rem] bg-nav px-5 pt-3 pb-[var(--safe-bottom)] text-nav-foreground sun:border-t-2 sun:border-foreground">
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto flex h-[calc(4.375rem+var(--safe-bottom))] max-w-[30rem] items-start justify-between rounded-t-[1.75rem] bg-nav px-5 pt-2.5 pb-[var(--safe-bottom)] text-nav-foreground sun:border-t-2 sun:border-foreground">
       {tabs.map(({ to, key, Icon }) => {
         const badge = to === '/order' && count > 0;
         return (
