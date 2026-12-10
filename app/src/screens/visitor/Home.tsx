@@ -1,4 +1,4 @@
-import { ChevronRight, Info, Leaf, MapPin, Search, WifiOff } from 'lucide-react';
+import { ChevronRight, Info, Leaf, MapPin, Search, Settings, WifiOff } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FOOD_KINDS, foodKindOf, heroDish, rotateStalls } from '../../domain/catalog';
@@ -127,6 +127,10 @@ export default function Home() {
               {isProfileEmpty(profile) ? tr('home.profile.empty') : profileSummary(profile, lang, tr)}
             </span>
           </Link>
+          <Link to="/settings" aria-label={tr('settings.title')}
+            className="outline-sun grid size-12 shrink-0 place-items-center rounded-full bg-band text-foreground no-underline">
+            <Settings size={22} strokeWidth={2.4} aria-hidden="true" />
+          </Link>
         </div>
       </header>
 
@@ -177,7 +181,6 @@ export default function Home() {
             {tr('home.guide')}<ChevronRight size={20} aria-hidden="true" />
           </button>
           <Link to="/tour" className={QUIET_ROW}>{tr('home.tour')}<ChevronRight size={20} aria-hidden="true" /></Link>
-          <Link to="/settings" className={QUIET_ROW}>{tr('settings.title')}<ChevronRight size={20} aria-hidden="true" /></Link>
         </nav>
       </div>
     </main>

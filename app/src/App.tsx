@@ -5,6 +5,7 @@ import { bottomBarFor, isWideArea, normalizePath, routes, showsOrderBar } from '
 /** Tabs that list dishes and stalls: a dish or stall page opened from one keeps it marked. */
 const LIST_TABS = ['/', '/explore', '/saved'];
 import BottomNav, { BAR_HEIGHT } from './ui/BottomNav';
+import { reportToFrame } from './ui/phoneModels';
 import { ORDER_BAR_SPACE, OrderBar } from './ui/OrderBar';
 import FirstLoad from './screens/visitor/FirstLoad';
 import GuideSheet from './screens/visitor/GuideSheet';
@@ -16,7 +17,7 @@ import { useResolvedDark } from './state/useAppearance';
 const needsCatalog = (path: string) => !['/vendor', '/admin'].some((base) => path === base || path.startsWith(`${base}/`));
 
 export default function App() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { lang, sunMode, textSize, onboarded } = useSettings();
   const hasCatalog = useCatalog((s) => s.snapshot !== null);
   const dark = useResolvedDark() && !sunMode;
@@ -32,6 +33,23 @@ export default function App() {
     const ground = getComputedStyle(root).getPropertyValue('--background').trim();
     if (ground) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ground);
   }, [lang, sunMode, textSize, dark]);
+  // Inside the phone frame on a wide screen, the frame follows this page's address and colours.
+  useEffect(() => {
+    if (window.parent === window) return;
+    const report = () => reportToFrame(`${pathname}${search}`);
+    let queued = 0;
+    const onScroll = () => {
+      if (!queued) queued = requestAnimationFrame(() => { queued = 0; report(); });
+    };
+    report();
+    const settled = window.setTimeout(report, 300); // after the page's own transitions
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(settled);
+      cancelAnimationFrame(queued);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [pathname, search, lang, sunMode, textSize, dark]);
   // A new page starts at its top; Back and Forward keep the browser's restored position.
   const navType = useNavigationType();
   useEffect(() => {

@@ -4,13 +4,26 @@ import { BrowserRouter } from 'react-router-dom';
 import './styles/theme.css';
 import App from './App';
 import { startSync } from './state/sync';
+import DeviceFrame from './ui/DeviceFrame';
+import { shouldFrame } from './ui/phoneModels';
 
-startSync();
+const root = createRoot(document.getElementById('root')!);
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </StrictMode>,
-);
+// On a wide window the app runs inside a phone; the frame page itself holds no app state and starts no sync.
+if (shouldFrame({
+  inIframe: window.self !== window.top,
+  width: window.innerWidth,
+  pathname: location.pathname,
+  search: location.search,
+})) {
+  root.render(<StrictMode><DeviceFrame /></StrictMode>);
+} else {
+  startSync();
+  root.render(
+    <StrictMode>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </StrictMode>,
+  );
+}

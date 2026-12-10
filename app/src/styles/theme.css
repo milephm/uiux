@@ -170,6 +170,8 @@
   --nav-foreground: #FFFFFF;
   --nav-active-foreground: #A8321C;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Status bar of the phone frame (see ui/DeviceFrame.tsx); 0 on a real phone. */
+  --safe-top: 0px;
   /* Height of whatever is pinned to the bottom of the screen; App sets it. */
   --bottom-space: 0px;
 }
@@ -390,3 +392,9 @@
   background: #FFFFFF;
   color: #000000;
 }
+
+/* Inside the phone frame: no scrollbar, as on a phone; the page starts below the status bar, which floats over it.
+   The strip above the page takes the colour of the page's top edge (ui/phoneModels.ts sets it). */
+html[data-framed] { scrollbar-width: none; padding-top: var(--safe-top); }
+html[data-framed]::-webkit-scrollbar { display: none; }
+html[data-framed] .min-h-dvh { min-height: calc(100dvh - var(--safe-top)); }
