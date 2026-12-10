@@ -106,9 +106,9 @@ The test checks a few more pairs (text on `card`, `ok-tint` and `danger-tint`, `
 | Vendor card: question, answer buttons | 18 / 28 · 28 / 36 | 700 · 800 |
 
 - Radius: 12–16px on cards and photos; chips, badges and round buttons fully rounded.
-- Screen padding 16px. The visitor app is a column at most 480px wide, centred on a wide screen.
+- Screen padding 16px. The visitor app is a column at most 480px wide, centred on a wide screen; from 700px wide (not the back office, not with `?frame=off`) it is shown in a phone frame (`app/src/ui/DeviceFrame.tsx`, models in `phoneModels.ts`), whose status bar height reaches the page as `--safe-top`.
 - Minimum touch target 44 × 44 (NFR-02). A screen's main action sits at the bottom, within reach.
-- The bottom bar (tab bar) is 76px plus the safe-area inset, with rounded top corners; the "View order" bar floats 8px above it. Whatever is pinned at the bottom is announced to the page through `--bottom-space`, so no screen's last content hides behind it.
+- The bottom bar (tab bar) is 70px plus the safe-area inset, with rounded top corners; the "View order" bar floats 8px above it. Whatever is pinned at the bottom is announced to the page through `--bottom-space`, so no screen's last content hides behind it.
 
 ## 5. Components
 

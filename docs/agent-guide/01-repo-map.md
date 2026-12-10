@@ -58,7 +58,7 @@ dist/, .wrangler/, node_modules/, test-results/   generated — never read
 ### `app/src/` (client; ~12k lines incl. tests; details in 03-frontend.md)
 | Dir/file | Role |
 |---|---|
-| `main.tsx`, `App.tsx` | bootstrap; global effects (lang, dark, sun, text size, `--bottom-space`), onboarding redirect, FirstLoad gate, layout (phone column vs wide) |
+| `main.tsx`, `App.tsx` | bootstrap (`main.tsx` renders `DeviceFrame` instead of the app on a wide window); global effects (lang, dark, sun, text size, `--bottom-space`), onboarding redirect, FirstLoad gate, layout (phone column vs wide) |
 | `routes.tsx` | route table + `bottomBarFor`, `showsOrderBar`, `isWideArea`, `normalizePath` |
 | `screens/visitor/` | Welcome, ProfileStep, FirstLoad, LanguageSwitch, Home, Explore, StallPage, DishPage, SavedPage, OrderPage, VendorCardPage, DietCardPage, TourPage, TourRequestPage, SettingsPage, GuideSheet/Redirect, NotFound + sheets (AddWarning, ReplaceOrder, Report) + hooks (`useAddToOrder`, `share.ts`) |
 | `screens/vendor/` | VendorPage (login + status buttons + message thread), VendorRegister |
@@ -67,7 +67,7 @@ dist/, .wrangler/, node_modules/, test-results/   generated — never read
 | `state/` | zustand stores + sync (`catalog`, `sync`, `stores`, `useFilters`, `routes`, `offlineMap`, `admin`, `bookingSync`, hooks `useNow/useOnline/…`) |
 | `api/client.ts` | typed `fetch` wrappers for every endpoint (`api()` + named helpers) |
 | `shared/api.ts` | request/response types used by BOTH client and server |
-| `ui/` | StreetBite components (Photo, StallRow, DishCard/Tile, HeroDish, Sheet, FilterBar, VendorCard, StallMap, OfflineMap, SayButton, BottomNav + `NavIcons`, OrderBar…) + `format.ts`, `statusLook.ts`, `stallPins.ts`; `__mocks__/StallMap.tsx` |
+| `ui/` | StreetBite components (Photo, StallRow, DishCard/Tile, HeroDish, Sheet, FilterBar, VendorCard, StallMap, OfflineMap, SayButton, BottomNav + `NavIcons`, OrderBar…) + `format.ts`, `statusLook.ts`, `stallPins.ts`; `DeviceFrame.tsx` + `phoneModels.ts` (phone frame on wide screens); `__mocks__/StallMap.tsx` |
 | `components/ui/` | shadcn base: accordion badge button checkbox dialog input label select switch table tabs textarea toggle(-group) |
 | `i18n/` | `en.ts` (~460 keys, source of `TKey`), `vi.ts`, `index.ts` (`t`, `useT`, `tParts`); visitor-side only |
 | `styles/theme.css` | all design tokens + Tailwind theme; `theme.test.ts` guards it |

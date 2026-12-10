@@ -22,4 +22,4 @@ Mobile web app (React 19 + Hono on Cloudflare Pages + D1) that helps foreign vis
 - Server API errors use `fail(status, code, message)`; non-GET needs same-origin `Origin` + JSON body.
 - New tests sit next to the file (`x.ts` → `x.test.ts`); screen tests use `renderApp(path)` from `src/test-utils.tsx`.
 - Never commit `.env` (passwords/PINs). `.claude/` and `.superpowers/` are git-ignored.
-- Docs may be stale vs code (esp. `.claude/agents/*` mention `tokens.css`/`src/data` seed — now `theme.css` and `src/demo/`). Code wins; see pitfalls doc.
+- Docs were synced with the code on 2026-12-10; if they disagree later, code wins (see pitfalls doc) and fix the doc in the same commit. `docs/superpowers/*` and `docs/copy-edit-report.md` are history — don't update them.

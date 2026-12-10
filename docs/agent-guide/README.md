@@ -1,6 +1,6 @@
 # Agent guide — StreetBite
 
-Purpose: let an agent find the right file in one hop instead of re-reading the repo. Written 2026-12-09, re-checked 2026-12-10 against `main` at `eab4834` (PR #3). If you change structure (new folder, route, endpoint, table, store), update the matching doc in the same commit.
+Purpose: let an agent find the right file in one hop instead of re-reading the repo. Written 2026-12-09, re-checked 2026-12-10 against `main` at `0e58a0d` (PR #3 + phone frame + settings button in the Home header). If you change structure (new folder, route, endpoint, table, store), update the matching doc in the same commit.
 
 ## What the product is (30 seconds)
 - Three audiences on one server: **visitors** (`/`, EN/VI, no account), **vendors** (`/vendor`, VI, stall number + 6-digit PIN, send "open/sold out/closed" as `1/2/3`), **association staff** (`/admin`, VI, personal accounts `hoi lan minh thu`).

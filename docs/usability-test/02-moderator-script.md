@@ -67,7 +67,7 @@ Reset also clears the limit of 60 reports and tour requests per hour per network
 **Setup on V (own phone or T1), exact steps**
 
 a. The QR code opens the app in the phone's browser: Chrome on Android, Safari on iPhone. Dismiss any "Add to Home Screen" offer. The session runs in a normal browser tab.
-b. Wait until Home or the welcome screen has loaded. If the phone has used the app before, scroll to the end of Home → **Settings** → scroll to the tools → **Clear this phone's data** → **Yes, clear it**. The app shows the welcome screen in English (if it shows Vietnamese, tap **EN**).
+b. Wait until Home or the welcome screen has loaded. If the phone has used the app before, tap the gear (**Settings**) → scroll to the tools → **Clear this phone's data** → **Yes, clear it**. The app shows the welcome screen in English (if it shows Vietnamese, tap **EN**).
 c. Open **Settings** once and check the line "Saved offline · 27 stalls ready without data". If it reads "Offline copy: not ready yet", wait 30 seconds and look again. Then go back to the welcome screen with **Back**; if you cannot, clear the data again (step b).
 d. Close every other tab of the app. Leave V on the welcome screen.
 e. Check the network: the page loaded, so it is online. Note on the data sheet the Wi-Fi or data in use.
@@ -356,7 +356,7 @@ The rating line is always:
 
 ### 1.10 Reset between participants
 
-- **V:** with the participant watching, open **Settings** (last row on Home) → **Clear this phone's data** → **Yes, clear it**. Say: "This cleared your profile, order and your list of tour requests on this phone. Nothing you typed is kept with your name. The made-up request is cleared from our server by us." Close the tab. Stop the recordings. Name the files with the participant code only (e.g. `VIS3_screen.mp4`).
+- **V:** with the participant watching, tap the gear → **Clear this phone's data** → **Yes, clear it**. Say: "This cleared your profile, order and your list of tour requests on this phone. Nothing you typed is kept with your name. The made-up request is cleared from our server by us." Close the tab. Stop the recordings. Name the files with the participant code only (e.g. `VIS3_screen.mp4`).
 - **Server:** do section 0 again (reset, then the clock) before the next participant, and check V2.
 - **Own phone and location:** if the participant allowed location, tell them they can switch it off in the browser's site settings.
 - **Observer:** complete the data sheet within 10 minutes (times, tap counts, codes), while memory is fresh.

@@ -9,7 +9,7 @@
 | Path | Screen (`screens/…`) | Notes |
 |---|---|---|
 | `/welcome`, `/welcome/profile` | visitor `Welcome`, `ProfileStep` | onboarding + Safety Profile |
-| `/` | `Home` | place + meal greeting, profile chip, search + `FilterBar`, kind circles, `HeroDish`, stall groups, "More to try" tiles, quiet rows (guide, tour, settings); turns on Open now / Fits my diet once per session (`useFilters.applyDefaults`) |
+| `/` | `Home` | place + meal greeting, profile chip, search + `FilterBar`, kind circles, `HeroDish`, stall groups, "More to try" tiles, quiet rows (guide, tour); settings is a round button in the header; turns on Open now / Fits my diet once per session (`useFilters.applyDefaults`) |
 | `/explore` | `Explore` | list/map, `FilterBar` + filter sheet |
 | `/stall/:stallId`, `/dish/:dishId` | `StallPage`, `DishPage` | add-to-order via `useAddToOrder` (warning/replace sheets) |
 | `/saved`, `/order`, `/order/card`, `/diet-card/:dishId` | `SavedPage`, `OrderPage`, `VendorCardPage`, `DietCardPage` | cards are large Vietnamese text, no clamping |
@@ -54,7 +54,7 @@ Helpers: `TAB_PATHS = ['/','/explore','/order','/tour','/saved']`; `bottomBarFor
 
 ## UI kit
 - `components/ui/*` — shadcn primitives (don't hand-edit unless restyling globally; `cn` from `lib/utils`).
-- `ui/*` — StreetBite components; reuse before creating (`BottomNav` uses its own icons from `NavIcons.tsx`, not Lucide): `Photo` (thumb/large/logo fallback → `DishArt`), `StallRow`, `StallGroups` (open vs rest), `DishCard/DishTile/HeroDish/MenuRow`, `FitBadge`, `StatusLine`, `NotOpenBanner`, `ConfirmBadge`, `DemoLine`, `FactGrid`, `BusyChart`, `FilterBar`+`Chip`, `Sheet`, `Stepper`, `RadioPill`, `Button/ButtonLink`, `ScreenHeader`, `BottomNav` (`BAR_HEIGHT` 4.75rem), `OrderBar` (`ORDER_BAR_SPACE` 4.75rem), `VendorCard`, `SayButton`, `StaleLine`, `StallMap` (Leaflet; lazy via `LazyStallMap`; **mocked in tests**), `MapPicker` (admin), `OfflineMap`, plus `format.ts`, `statusLook.ts`, `stallPins.ts`.
+- `ui/*` — StreetBite components; reuse before creating (`BottomNav` uses its own icons from `NavIcons.tsx`, not Lucide): `Photo` (thumb/large/logo fallback → `DishArt`), `StallRow`, `StallGroups` (open vs rest), `DishCard/DishTile/HeroDish/MenuRow`, `FitBadge`, `StatusLine`, `NotOpenBanner`, `ConfirmBadge`, `DemoLine`, `FactGrid`, `BusyChart`, `FilterBar`+`Chip`, `Sheet`, `Stepper`, `RadioPill`, `Button/ButtonLink`, `ScreenHeader`, `BottomNav` (`BAR_HEIGHT` 4.375rem), `OrderBar` (`ORDER_BAR_SPACE` 4.75rem), `VendorCard`, `SayButton`, `StaleLine`, `StallMap` (Leaflet; lazy via `LazyStallMap`; **mocked in tests**), `MapPicker` (admin), `OfflineMap`, plus `format.ts`, `statusLook.ts`, `stallPins.ts`.
 
 ## i18n
 `i18n/en.ts` defines keys (`TKey = keyof typeof en`); `vi.ts` is typed `Record<TKey,string>`, so a missing key is a **type error** (parity is enforced by `tsc`, not a test). `useT()` → `t(key, vars)` with `{name}` placeholders; `tParts` splits around a placeholder to embed an element. **Only visitor screens/`ui/` use i18n.** `screens/admin/*` and `screens/vendor/*` are Vietnamese-only and contain their Vietnamese strings inline in the TSX (no `useT`); follow that pattern there.
