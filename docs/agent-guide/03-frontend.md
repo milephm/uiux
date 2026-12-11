@@ -1,7 +1,7 @@
 # 03 — Frontend (`app/src/`)
 
 ## Bootstrap & layout
-- `main.tsx` imports `styles/theme.css`, calls `startSync()` (`state/sync.ts`), mounts `<StrictMode><BrowserRouter><App/>`. The service worker is registered by vite-plugin-pwa (`registerType: 'autoUpdate'`, generates `registerSW.js`), not by app code.
+- `main.tsx` imports `styles/theme.css`, calls `startSync()` (`state/sync.ts`), mounts `<StrictMode><BrowserRouter><App/>`. The service worker is registered by vite-plugin-pwa (`registerType: 'autoUpdate'`, generates `registerSW.js`), not by app code; `lib/reloadOnUpdate.ts` (called first in `main.tsx`) reloads the page once when a newer worker takes over, so returning visitors don't see the cached build.
 - **Phone frame**: on a window ≥ 700 px wide (not `/admin`, not `?frame=off`, not already in an iframe) `main.tsx` renders `ui/DeviceFrame.tsx` instead of the app: a bezel + status bar around an `<iframe>` of the same URL, with a phone model picker and Fit/100/75/50% zoom (saved in `streetbite.v1.frame`). The inner app reports its path and colours via `postMessage` (`reportToFrame` in `ui/phoneModels.ts`, called from `App.tsx`); the frame mirrors the path into the address bar. Models, scale and `shouldFrame` live in `ui/phoneModels.ts` (named so it doesn't clash with `DeviceFrame.tsx` on case-insensitive disks).
 - `App.tsx`: applies `lang`, `.dark`, `data-sun`, `data-text` (115%/130%) and `meta theme-color` to `<html>`; sets CSS var `--bottom-space`; redirects `/`→`/welcome` until `onboarded`; shows `FirstLoad` until the first snapshot (except `/vendor*`, `/admin*`); phone column `max-w-[30rem]` vs full width (`isWideArea`); renders `OrderBar`, `BottomNav`, `GuideSheet`.
 
