@@ -20,7 +20,13 @@ export interface VendorMe {
   checks?: VendorCheck[];
   /** Messages from the association to this stall, newest first; absent from an older server. */
   notices?: VendorNotice[];
+  /** The stall's dishes, for the vendor's own price edits; absent from an older server. */
+  dishes?: VendorDish[];
+  /** The vendor's changes still waiting for the association (ingredients, diet, anything not price or hours). */
+  pending?: VendorPending[];
 }
+export interface VendorDish { id: string; nameVi: string; price: { min: number; max: number } }
+export interface VendorPending { id: string; dishId?: string; text: string; createdAt: string }
 export type AdminStall = Stall & { updatedAt: string; hasPin: boolean };
 export type AdminDish = Dish & { updatedAt: string };
 export type AdminCorrection = Correction & { resolvedAt?: string; resolvedBy?: string };

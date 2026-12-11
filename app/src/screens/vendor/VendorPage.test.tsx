@@ -28,8 +28,8 @@ beforeEach(() => {
 });
 
 type User = ReturnType<typeof userEvent.setup>;
-/** The messages are behind the "Sửa giá, món" card: open them. */
-const openMessages = async (user: User) => { await user.click(await screen.findByRole('button', { name: /^Sửa giá, món/ })); };
+/** The messages are behind the "Sửa giá, giờ bán, món" card: open them. */
+const openMessages = async (user: User) => { await user.click(await screen.findByRole('button', { name: /^Sửa giá, giờ bán, món/ })); };
 
 test('?stall=5 fills the stall number; a wrong PIN shows the server message', async () => {
   const user = userEvent.setup();
@@ -183,20 +183,58 @@ describe('the vendor page (Figma: Vendor)', () => {
     }
     expect(screen.getByText('B\u1ea5m m\u1ed9t n\u00fat. Xong.')).toBeInTheDocument();
   });
-  test('"S\u1eeda gi\u00e1, m\u00f3n" opens the messages, which are hidden until then, and closes them again', async () => {
+  test('"Sửa giá, giờ bán, món" opens the edits and the messages, which are hidden until then, and closes them again', async () => {
     const user = userEvent.setup();
     mockApi('GET /api/vendor/me', 200, me());
     renderApp('/vendor');
-    const card = await screen.findByRole('button', { name: /^S\u1eeda gi\u00e1, m\u00f3n/ });
-    expect(card).toHaveTextContent(`H\u1ed9i ph\u01b0\u1eddng s\u1ebd duy\u1ec7t gi\u00fap ${stall.ownerTerm}`);
+    const card = await screen.findByRole('button', { name: /^Sửa giá, giờ bán, món/ });
+    expect(card).toHaveTextContent('Giá và giờ: khách thấy ngay. Thành phần: Hội duyệt trước.');
     expect(card).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByLabelText('So\u1ea1n tin nh\u1eafn')).toBeNull();
+    expect(screen.queryByLabelText('Soạn tin nhắn')).toBeNull();
     await user.click(card);
     expect(card).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByLabelText('So\u1ea1n tin nh\u1eafn')).toBeInTheDocument();
+    expect(screen.getByLabelText('Soạn tin nhắn')).toBeInTheDocument();
     expect(screen.getByRole('log')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lưu giờ bán' })).toBeDisabled();
     await user.click(card);
-    expect(screen.queryByLabelText('So\u1ea1n tin nh\u1eafn')).toBeNull();
+    expect(screen.queryByLabelText('Soạn tin nhắn')).toBeNull();
+  });
+
+  test('a new price is saved for the dish and goes live; a price that is not a number is not sent (note B5)', async () => {
+    const user = userEvent.setup();
+    const dishes = [{ id: 'pho-chay', nameVi: 'Phở chay', price: { min: 40, max: 40 } }];
+    mockApi('GET /api/vendor/me', 200, { ...me(), dishes, pending: [] });
+    const put = mockApi('PUT /api/vendor/dishes/pho-chay/price', 200, { dish: { ...dishes[0], price: { min: 45, max: 50 } } });
+    renderApp('/vendor');
+    await openMessages(user);
+    const box = screen.getByLabelText('Phở chay');
+    await user.clear(box);
+    await user.type(box, 'bốn lăm');
+    await user.click(screen.getByRole('button', { name: 'Lưu' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ghi giá bằng số nghìn đồng, ví dụ 50 hoặc 50-65.');
+    await user.clear(box);
+    await user.type(box, '45-50');
+    await user.click(screen.getByRole('button', { name: 'Lưu' }));
+    expect(await screen.findByText('Đã lưu: Phở chay 45-50 nghìn. Khách thấy ngay.')).toBeInTheDocument();
+    expect(lastBody('PUT /api/vendor/dishes/pho-chay/price')).toEqual({ min: 45, max: 50 });
+    expect(put.mock.calls.filter(([, init]) => init?.method === 'PUT')).toHaveLength(1);
+  });
+
+  test('an ingredient change goes to the association with the dish picked, and is listed as waiting', async () => {
+    const user = userEvent.setup();
+    const dishes = [{ id: 'pho-chay', nameVi: 'Phở chay', price: { min: 40, max: 40 } }];
+    mockApi('GET /api/vendor/me', 200, { ...me(), dishes, pending: [] });
+    renderApp('/vendor');
+    await openMessages(user);
+    await user.selectOptions(screen.getByLabelText('Món'), 'pho-chay');
+    await user.type(screen.getByLabelText('Cần sửa gì'), 'nước dùng có thêm nấm');
+    mockApi('POST /api/vendor/changes', 201, { pending: [] });
+    mockApi('GET /api/vendor/me', 200, { ...me(), dishes, pending: [{ id: 'c1', dishId: 'pho-chay', text: 'nước dùng có thêm nấm', createdAt: NOW }] });
+    await user.click(screen.getByRole('button', { name: 'Gửi Hội duyệt' }));
+    expect(await screen.findByText('Đã gửi Hội. Hội kiểm tra rồi mới sửa cho khách thấy.')).toBeInTheDocument();
+    expect(lastBody('POST /api/vendor/changes')).toEqual({ text: 'nước dùng có thêm nấm', dishId: 'pho-chay' });
+    expect(await screen.findByText('Phở chay: nước dùng có thêm nấm')).toBeInTheDocument();
+    expect(screen.getByLabelText('Cần sửa gì')).toHaveValue('');
   });
 });
 

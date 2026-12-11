@@ -28,7 +28,7 @@ const DASHBOARD: AdminOverview['dashboard'] = {
 };
 const overview = (over: Partial<AdminOverview> = {}) => fixtureOverview({
   serverNow: NOW, demoNow: null, dashboard: DASHBOARD,
-  corrections: [correction('c1', 's01', 'Giá phở 50k thành 55k', 'regular'), correction('c2', 's02', 'Bánh mì có pate', 'visitor')],
+  corrections: [correction('c1', 's01', 'Giá phở 50k thành 55k', 'vendor'), correction('c2', 's02', 'Bánh mì có pate', 'visitor')],
   bookings: [booking('b1')], ...over,
 });
 
@@ -107,7 +107,7 @@ describe('the back-office overview (Figma: Admin)', () => {
     const card = screen.getByRole('region', { name: 'Góp ý chờ duyệt · 2' });
     expect(within(card).getByText(`${FIXTURE_NAMES.s01}: Giá phở 50k thành 55k`)).toBeInTheDocument();
     expect(within(card).getByText(/^Chủ quán gửi · 07:20$/)).toBeInTheDocument();
-    expect(within(card).getByText(/^Du khách báo · 07:20$/)).toBeInTheDocument();
+    expect(within(card).getByText(/^Du khách gửi · 07:20$/)).toBeInTheDocument();
     expect(within(card).getAllByRole('link', { name: 'Duyệt' })[0]).toHaveAttribute('href', '/admin/stalls/s01?correction=c1');
     await userEvent.click(within(card).getAllByRole('button', { name: 'Bỏ qua' })[1]!);
     expect(lastBody('POST /api/admin/corrections/c2')).toEqual({ status: 'rejected' });

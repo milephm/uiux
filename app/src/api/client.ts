@@ -2,7 +2,7 @@ import type { TourConfig } from '../domain/tour';
 import type { BookingInput } from '../domain/booking';
 import type { BookingRequest, Dish, Stall, StatusUpdate } from '../domain/types';
 import type {
-  AdminCorrection, AdminDish, AdminOverview, AdminStall, ApiErrorBody, Registration, RegistrationInput, Snapshot, ThreadMessage, VendorMe,
+  AdminCorrection, AdminDish, AdminOverview, AdminStall, ApiErrorBody, Registration, RegistrationInput, Snapshot, ThreadMessage, VendorDish, VendorMe, VendorPending,
 } from '../shared/api';
 
 /** A failed API call. `code` is the server's error code, or `network` when no JSON answer came back. */
@@ -94,6 +94,14 @@ export const answerTourCheck = (id: string, answer: 'yes' | 'no'): Promise<{ rep
 /** Asks every stop of the tour whether it can serve this group (H7). */
 export const askStalls = (bookingId: string): Promise<unknown> => api<unknown>('POST', `/api/admin/bookings/${bookingId}/ask-stalls`, {});
 export const vendorLogout = (): Promise<unknown> => api<unknown>('POST', '/api/vendor/logout', {});
+/** The vendor's own price for a dish, in thousand đồng; live at once (note B5). */
+export const setVendorPrice = (dishId: string, price: { min: number; max: number }): Promise<{ dish: VendorDish }> =>
+  api<{ dish: VendorDish }>('PUT', `/api/vendor/dishes/${encodeURIComponent(dishId)}/price`, price);
+export const setVendorHours = (opens: string, usuallyEndsBy: string): Promise<{ stall: Stall }> =>
+  api<{ stall: Stall }>('PUT', '/api/vendor/hours', { opens, usuallyEndsBy });
+/** A change the association reviews before visitors see it: ingredients, diet, anything else. */
+export const sendVendorChange = (text: string, dishId?: string): Promise<{ pending: VendorPending[] }> =>
+  api<{ pending: VendorPending[] }>('POST', '/api/vendor/changes', dishId ? { text, dishId } : { text });
 
 export interface CorrectionInput { stallId: string; dishId?: string; text: string; category?: 'price' | 'hours' | 'ingredients' | 'other' }
 export const sendCorrection = async (input: CorrectionInput): Promise<void> => {

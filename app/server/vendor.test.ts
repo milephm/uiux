@@ -229,7 +229,7 @@ describe('messages', () => {
     expect(await count("SELECT COUNT(*) AS n FROM messages WHERE stall_id = 's05'")).toBe(1);
   });
 
-  test('"Sửa: phở chay giá 45 nghìn" creates a pending correction from a regular and does not bump the version', async () => {
+  test('"Sửa: phở chay giá 45 nghìn" creates a pending correction from the vendor, tied to the dish, and does not bump the version', async () => {
     await ensureSeeded(env);
     await env.DB.batch([setDemoNowStmt(env.DB, '2026-11-23T01:00:00.000Z')]);
     const cookie = await signInVendor(env, 's05');
@@ -238,8 +238,8 @@ describe('messages', () => {
     expect(body.reply).toBe('Cảm ơn. Hội sẽ kiểm tra trước khi sửa.');
     const rows = await env.DB.prepare('SELECT stall_id, dish_id, text, category, source, status, created_at FROM corrections').all();
     expect(rows.results).toEqual([{
-      stall_id: 's05', dish_id: null, text: 'phở chay giá 45 nghìn', category: null,
-      source: 'regular', status: 'pending', created_at: '2026-11-23T01:00:00.000Z',
+      stall_id: 's05', dish_id: 'pho-chay', text: 'phở chay giá 45 nghìn', category: 'price',
+      source: 'vendor', status: 'pending', created_at: '2026-11-23T01:00:00.000Z',
     }]);
     expect(await count('SELECT COUNT(*) AS n FROM status_updates')).toBe(0);
     const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
@@ -410,5 +410,61 @@ describe('building blocks', () => {
     expect(await clientKey(withIp('203.0.113.7'))).toBe(await sha256Hex('203.0.113.7'));
     expect(await clientKey(withIp('203.0.113.8'))).not.toBe(await clientKey(withIp('203.0.113.7')));
     expect(await clientKey(withIp())).toBe(await sha256Hex('local'));
+  });
+});
+
+describe('the vendor edits the stall alone (note B5)', () => {
+  const version = async () => ((await (await call(env, 'GET', '/api/snapshot')).json()) as Snapshot).version;
+
+  test('a new price goes live at once, dated today, and the association sees it logged as approved', async () => {
+    await ensureSeeded(env);
+    await env.DB.batch([setDemoNowStmt(env.DB, '2026-11-23T01:00:00.000Z')]);
+    const cookie = await signInVendor(env, 's05');
+    const before = await version();
+    const res = await call(env, 'PUT', '/api/vendor/dishes/pho-chay/price', { cookie, body: { min: 45, max: 50 } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ dish: { id: 'pho-chay', nameVi: 'Phở chay', price: { min: 45, max: 50 } } });
+    const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
+    expect(snap.version).toBe(before + 1);
+    expect(snap.dishes.find((d) => d.id === 'pho-chay')?.price).toEqual({ min: 45, max: 50, confirmedOn: '2026-11-23', source: 'Chủ quán tự sửa' });
+    const log = await env.DB.prepare('SELECT dish_id, category, source, status, resolved_by FROM corrections').all();
+    expect(log.results).toEqual([{ dish_id: 'pho-chay', category: 'price', source: 'vendor', status: 'approved', resolved_by: 'chủ quán' }]);
+  });
+
+  test("a vendor cannot price another stall's dish, nor a price out of range", async () => {
+    const cookie = await signInVendor(env, 's05');
+    expect((await call(env, 'PUT', '/api/vendor/dishes/pho-bo/price', { cookie, body: { min: 1 } })).status).toBe(404);
+    const bad = await call(env, 'PUT', '/api/vendor/dishes/pho-chay/price', { cookie, body: { min: 60, max: 50 } });
+    expect(bad.status).toBe(400);
+    expect((await errorOf(bad)).message).toBe('Giá cao nhất phải không nhỏ hơn giá thấp nhất.');
+    expect(await count('SELECT COUNT(*) AS n FROM corrections')).toBe(0);
+    expect((await call(env, 'PUT', '/api/vendor/dishes/pho-chay/price', { body: { min: 45 } })).status).toBe(401);
+  });
+
+  test('new hours go live at once; ending before opening is refused', async () => {
+    const cookie = await signInVendor(env, 's05');
+    const bad = await call(env, 'PUT', '/api/vendor/hours', { cookie, body: { opens: '12:00', usuallyEndsBy: '06:00' } });
+    expect(bad.status).toBe(400);
+    const res = await call(env, 'PUT', '/api/vendor/hours', { cookie, body: { opens: '06:30', usuallyEndsBy: '13:00' } });
+    expect(res.status).toBe(200);
+    const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
+    const pattern = snap.stalls.find((s) => s.id === 's05')?.pattern;
+    expect(pattern && [pattern.opens, pattern.usuallyEndsBy]).toEqual(['06:30', '13:00']);
+    expect(await count("SELECT COUNT(*) AS n FROM corrections WHERE category = 'hours' AND status = 'approved'")).toBe(1);
+  });
+
+  test('an ingredient change waits for the association, shows in "me", and changes nothing visitors see', async () => {
+    const cookie = await signInVendor(env, 's05');
+    const before = await version();
+    const res = await call(env, 'POST', '/api/vendor/changes', { cookie, body: { text: 'nước dùng có thêm nấm', dishId: 'pho-chay' } });
+    expect(res.status).toBe(201);
+    const row = await env.DB.prepare('SELECT dish_id, category, source, status FROM corrections').first();
+    expect(row).toEqual({ dish_id: 'pho-chay', category: 'ingredients', source: 'vendor', status: 'pending' });
+    expect(await version()).toBe(before);
+    const me: VendorMe = await (await call(env, 'GET', '/api/vendor/me', { cookie })).json();
+    expect(me.pending?.map((p) => [p.dishId, p.text])).toEqual([['pho-chay', 'nước dùng có thêm nấm']]);
+    expect(me.dishes?.map((d) => d.id)).toEqual(['com-chay', 'pho-chay']);
+    expect((await call(env, 'POST', '/api/vendor/changes', { cookie, body: { text: 'x', dishId: 'pho-bo' } })).status).toBe(400);
+    expect((await call(env, 'POST', '/api/vendor/changes', { cookie, body: { text: '  ' } })).status).toBe(400);
   });
 });

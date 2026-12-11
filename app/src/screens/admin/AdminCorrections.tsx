@@ -3,6 +3,7 @@ import type { Correction } from '../../domain/types';
 import { vnDate, vnTime } from '../../domain/time';
 import { patternSentence } from '../../domain/status';
 import type { AdminOverview } from '../../shared/api';
+import { SOURCE_LABEL } from './correctionSource';
 import { ApiFailure } from '../../api/client';
 import { formatDate, formatPrice } from '../../ui/format';
 import { useAdmin } from '../../state/admin';
@@ -67,7 +68,7 @@ export default function AdminCorrections() {
             </p>
             <p>{c.text}</p>
             <p className="text-sm text-muted-foreground">
-              <span>{c.source === 'regular' ? 'Khách quen' : 'Du khách'}</span>
+              <span>{SOURCE_LABEL[c.source]}</span>
               {c.category && <span> · {CATEGORY[c.category]}</span>}
               <span> · {when(c.createdAt)}</span>
             </p>

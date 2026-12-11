@@ -13,6 +13,7 @@ import { Button } from '../../ui/Button';
 import { DishArt } from '../../ui/DishArt';
 import { Photo } from '../../ui/Photo';
 import { ScreenHeader } from '../../ui/ScreenHeader';
+import { VendorEdits } from './VendorEdits';
 
 /** The three keys. Each has its own colour, icon and word, so a glance is enough, and no state relies on colour alone. */
 const QUICK: { key: string; caption: string; hint: string; icon: LucideIcon; look: string }[] = [
@@ -254,12 +255,14 @@ export default function VendorPage() {
         className="outline-sun flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-[1.5rem] bg-band p-4 text-left text-foreground">
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-card" aria-hidden="true"><Pencil size={22} /></span>
         <span className="flex min-w-0 flex-col">
-          <strong className="text-lg leading-6 font-extrabold">Sửa giá, món</strong>
-          <span className="text-sm text-muted-foreground">{`Hội phường sẽ duyệt giúp ${me.stall.ownerTerm}`}</span>
+          <strong className="text-lg leading-6 font-extrabold">Sửa giá, giờ bán, món</strong>
+          <span className="text-sm text-muted-foreground">Giá và giờ: khách thấy ngay. Thành phần: Hội duyệt trước.</span>
         </span>
       </button>
       {messages && (
         <>
+        <VendorEdits me={me} disabled={cannotSend} reload={() => load('in')} />
+        <h2 className="text-lg font-extrabold">Tin nhắn với Hội</h2>
         <div role="log" aria-label="Tin nhắn trao đổi">
           <ul className="outline-sun m-0 flex max-h-[30vh] min-h-24 list-none flex-col gap-2 overflow-y-auto rounded-[1.5rem] bg-band p-3" ref={threadRef}>
             {thread.map((m) => (

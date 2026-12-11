@@ -114,7 +114,9 @@ export interface StatusUpdate { stallId: string; status: StallStatus; at: string
 export interface OrderLine { dishId: string; qty: number; optionIds: string[] }
 export interface Correction {
   id: string; stallId: string; dishId?: string; text: string; category?: 'price' | 'hours' | 'ingredients' | 'other';
-  source: 'regular' | 'visitor'; status: 'pending' | 'approved' | 'rejected'; createdAt: string;
+  /** `vendor`: the stall's owner (a "Sửa:" message, a change form, or a price or hours edit, logged as approved).
+   *  `regular`: kept only for reports saved before vendors had their own source. */
+  source: 'vendor' | 'visitor' | 'regular'; status: 'pending' | 'approved' | 'rejected'; createdAt: string;
 }
 export interface BookingRequest {
   /** `slot` is '08:30' or '09:30' on a request made with the old form, the tour's start time on a newer one. */
