@@ -31,9 +31,10 @@ describe('the guide sheet', () => {
     await userEvent.click(row());
     const d = dialog();
     const steps = within(within(d).getByRole('list', { name: 'At the stall' })).getAllByRole('listitem');
-    expect(steps).toHaveLength(5);
+    expect(steps).toHaveLength(6);
     expect(steps[0]).toHaveTextContent('Find a free stool and sit down');
-    expect(steps[2]).toHaveTextContent('Taste first');
+    expect(steps[2]).toHaveTextContent('"Ăn gì?" ("What will you eat?") is a normal, friendly question, not rudeness');
+    expect(steps[3]).toHaveTextContent('Taste first');
     for (const name of ['Ordering', 'Eating', 'Paying', 'Being a good guest']) {
       expect(within(d).getByRole('heading', { name })).toBeInTheDocument();
     }

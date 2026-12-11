@@ -14,6 +14,7 @@ import { useDishesOfStall, useStall } from '../../state/catalog';
 import { fetchWalkRoute, useRoutes } from '../../state/routes';
 import type { WalkRoute } from '../../state/routes';
 import { useSaved, useSettings } from '../../state/stores';
+import { currentPosition } from '../../state/location';
 import { useNow } from '../../state/useNow';
 import { useOnline } from '../../state/useOnline';
 import { BusyChart } from '../../ui/BusyChart';
@@ -33,7 +34,6 @@ import { ReportSheet } from './ReportSheet';
 import { useShare } from './share';
 
 const noop = () => undefined;
-const LOCATION_TIMEOUT_MS = 8000;
 const HINT = 'text-sm text-muted-foreground';
 const H2 = 'mb-1 pt-6 text-xl leading-6 font-black tracking-tight';
 /** A section the links at the top jump to; it stops clear of those links, which stay at the top of the screen. */
@@ -58,22 +58,14 @@ type Shown =
 /** A saved route is shown offline only when it starts this close to where the visitor is now. */
 const SAVED_START_NEAR_M = 150;
 
-/** The phone's place, asked only now; null when refused, unavailable or too slow. */
-function locate(): Promise<LatLng | null> {
-  return new Promise((resolve) => {
-    if (!('geolocation' in navigator)) { resolve(null); return; }
-    navigator.geolocation.getCurrentPosition(
-      (p) => { resolve({ lat: p.coords.latitude, lng: p.coords.longitude }); },
-      () => { resolve(null); },
-      { timeout: LOCATION_TIMEOUT_MS },
-    );
-  });
-}
+/** Where the route starts: the demo point or the phone's place (Settings); null when it cannot be had. */
+const locate = (): Promise<LatLng | null> => currentPosition();
 
 function StallDetail({ stall }: { stall: Stall }) {
   const tr = useT();
   const now = useNow();
   const lang = useSettings((s) => s.lang);
+  const demoLocation = useSettings((s) => s.demoLocation);
   const online = useOnline();
   const saved = useSaved((s) => s.ids.includes(stall.id));
   const toggle = useSaved((s) => s.toggle);
@@ -127,6 +119,8 @@ function StallDetail({ stall }: { stall: Stall }) {
     let alive = true;
     void (async () => {
       try {
+        // The demo point needs no permission, so its route is drawn straight away.
+        if (useSettings.getState().demoLocation) { if (alive) autoRoute(); return; }
         const status = await navigator.permissions.query({ name: 'geolocation' });
         if (alive && status.state === 'granted') autoRoute();
       } catch {
@@ -218,7 +212,7 @@ function StallDetail({ stall }: { stall: Stall }) {
           <div className="flex flex-col gap-3">
             <LazyStallMap stalls={[stall]} selectedId={stall.id} onSelect={noop}
               route={view?.kind === 'route' ? view.route.line : undefined}
-              routeStartLabel={view?.kind === 'route' ? tr('route.start.here') : undefined} />
+              routeStartLabel={view?.kind === 'route' ? tr(demoLocation ? 'route.start.demo' : 'route.start.here') : undefined} />
             {!online && <p className={HINT}>{tr('map.offline')}</p>}
             <Button variant="secondary" disabled={busy} aria-busy={busy} onClick={() => { void showRoute(); }}>{tr('route.show')}</Button>
             {online && (
@@ -227,7 +221,7 @@ function StallDetail({ stall }: { stall: Stall }) {
                 <Navigation size={16} aria-hidden="true" />{tr('stall.directions')}
               </a>
             )}
-            <p className={HINT}>{tr('route.privacy')}</p>
+            <p className={HINT}>{tr(demoLocation ? 'route.demo' : 'route.privacy')}</p>
             <div role="status" className="flex flex-col gap-1 empty:hidden">
               {view?.kind === 'route' && (
                 <p className="font-semibold">{tr('route.result', { d: formatDistanceIn(lang, view.route.distanceM), m: view.route.minutes })}</p>

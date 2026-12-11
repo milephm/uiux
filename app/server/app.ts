@@ -8,6 +8,7 @@ import { adminEditRoutes } from './routes/adminEdit';
 import { photoRoutes } from './routes/photos';
 import { publicRoutes } from './routes/public';
 import { sayRoutes } from './routes/say';
+import { translateRoutes } from './routes/translate';
 import { registrationRoutes } from './routes/registrations';
 import { vendorRoutes } from './routes/vendor';
 
@@ -50,6 +51,7 @@ app.notFound((c) =>
 app.get('/health', (c) => c.json({ ok: true }));
 app.route('/', publicRoutes);
 app.route('/', sayRoutes);
+app.route('/', translateRoutes);
 app.route('/', vendorRoutes);
 app.route('/', adminRoutes);
 app.route('/', adminEditRoutes);

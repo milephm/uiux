@@ -6,10 +6,11 @@ import { distanceM } from '../domain/geo';
 import type { LatLng } from '../domain/geo';
 import type { Dish, FoodKind, Stall } from '../domain/types';
 import { useDishes, useLatestUpdates, useStalls } from './catalog';
+import { DEMO_HERE, LOCATION_TIMEOUT_MS, usesDemoLocation } from './location';
 import { useProfile } from './stores';
 import { useNow } from './useNow';
 
-export const LOCATION_TIMEOUT_MS = 8000;
+export { LOCATION_TIMEOUT_MS };
 
 /** What asked for the visitor's location: a distance, or the "Nearest" order. */
 export type LocationNeed = 'distance' | 'order';
@@ -37,6 +38,8 @@ interface FilterState {
   clear(): void;
   /** Back to the first-launch state, location included. */
   reset(): void;
+  /** Forgets the location (Settings switched between the demo point and the real one); choices that need it go back. */
+  forgetLocation(): void;
 }
 
 const initial = { filters: NO_FILTERS, order: 'fair' as StallOrder, here: null, locating: null, locationOff: null, defaulted: false };
@@ -62,6 +65,7 @@ export const useFilters = create<FilterState>()((set, get) => {
   });
   const locate = (need: LocationNeed) => {
     const id = ++request;
+    if (usesDemoLocation()) { set({ here: DEMO_HERE, locating: null, locationOff: null }); return; }
     if (!('geolocation' in navigator)) { fail(need); return; }
     set({ locating: need, locationOff: null });
     navigator.geolocation.getCurrentPosition(
@@ -98,6 +102,10 @@ export const useFilters = create<FilterState>()((set, get) => {
     },
     clear: () => { request++; set({ filters: NO_FILTERS, order: 'fair', locating: null, locationOff: null, defaulted: true }); },
     reset: () => { request++; set(initial); },
+    forgetLocation: () => {
+      request++;
+      set((s) => ({ here: null, locating: null, locationOff: null, order: 'fair', filters: { ...s.filters, withinM: null } }));
+    },
   };
 });
 

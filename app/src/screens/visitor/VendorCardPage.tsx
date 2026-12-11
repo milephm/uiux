@@ -18,6 +18,7 @@ export default function VendorCardPage() {
   const stallId = useOrder((s) => s.stallId);
   const lines = useOrder((s) => s.lines);
   const notes = useOrder((s) => s.notes);
+  const custom = useOrder((s) => s.custom);
   const address = useSettings((s) => s.address);
   const profile = useProfile((s) => s.profile);
   const [flipped, setFlipped] = useState(false);
@@ -37,7 +38,7 @@ export default function VendorCardPage() {
       </main>
     );
   }
-  const card = buildOrderCard(stall, lines, dishes, profile, notes, address);
+  const card = buildOrderCard(stall, lines, dishes, profile, notes, address, custom);
 
   return (
     <main className="paper flex min-h-dvh flex-col gap-4 px-4 pt-2 pb-6">
@@ -53,11 +54,12 @@ export default function VendorCardPage() {
             </div>
           ))}
         </div>
-        {(card.dietLine || card.noteLine) && (
+        {(card.dietLine || card.noteLine || card.customLine) && (
           <div className="flex flex-col gap-1.5 border-t-2 border-paper-ink pt-4">
             {card.dietHeading && <p className="text-2xl leading-8 font-black">{card.dietHeading}</p>}
             {card.dietLine && <p className="text-lg leading-7 font-bold">{card.dietLine}</p>}
             {card.noteLine && <p className="text-lg leading-7 font-bold">{card.noteLine}</p>}
+            {card.customLine && <p className="text-lg leading-7 font-bold [overflow-wrap:anywhere]">{card.customLine}</p>}
           </div>
         )}
         <p className="text-lg leading-7 font-bold">{card.question}</p>

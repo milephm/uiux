@@ -137,13 +137,16 @@ export default function TourPage() {
           <path d="M-20 280 C 70 170, 150 320, 240 210 S 360 150, 420 200" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
         </svg>
         <ScreenHeader back overPhoto />
-        {stops.slice(0, 3).map(({ stall }, i) => (
-          <StopPhoto key={stall.id} stall={stall}
-            className={['plate absolute top-8 -right-10 size-44 border-4 sun:hidden', 'plate absolute top-40 right-24 size-24 border-4 sun:hidden', 'plate absolute top-32 -right-2 size-20 border-4 sun:hidden'][i] ?? ''} />
-        ))}
-        <div className="relative mt-auto flex w-[62%] flex-col gap-2 px-5 pt-16 pb-14">
+        {/* The plates keep to their own column on the right, so they never cover the words, at any width or text size. */}
+        <div aria-hidden="true" className="absolute inset-y-0 right-0 w-[38%] sun:hidden">
+          {stops.slice(0, 3).map(({ stall }, i) => (
+            <StopPhoto key={stall.id} stall={stall}
+              className={['plate absolute top-8 -right-10 size-40 border-4', 'plate absolute top-48 right-8 size-20 border-4', 'plate absolute top-[10.5rem] right-0 size-14 border-4'][i] ?? ''} />
+          ))}
+        </div>
+        <div className="relative z-10 mt-auto flex w-[62%] flex-col gap-2 pt-16 pb-14 pl-5">
           <span className="text-xs font-extrabold tracking-wider text-pop uppercase sun:text-foreground">{tr('tour.eyebrow')}</span>
-          <h1 className="text-[2rem] leading-[1.05] font-black tracking-tight">{tour.title[lang]}</h1>
+          <h1 className="text-[2rem] leading-[1.05] font-black tracking-tight hyphens-auto [overflow-wrap:anywhere]">{tour.title[lang]}</h1>
           <p className="text-sm leading-5">{tr('tour.led', { who })}</p>
         </div>
       </header>

@@ -6,7 +6,7 @@ import { useSettings } from '../../state/stores';
 import { resetAllStores } from '../../state/reset';
 import { syncOnce } from '../../state/sync';
 import type { Appearance, TextSize } from '../../state/stores';
-import { useListedStalls } from '../../state/useFilters';
+import { useFilters, useListedStalls } from '../../state/useFilters';
 import { useOfflineReady } from '../../state/useOfflineReady';
 import { RadioPill } from '../../ui/RadioPill';
 import { ADDRESSES } from '../../domain/orderCard';
@@ -25,7 +25,8 @@ export default function SettingsPage() {
   const tr = useT();
   const offlineReady = useOfflineReady();
   const navigate = useNavigate();
-  const { lang, textSize, sunMode, appearance, address, setTextSize, setSunMode, setAppearance, setAddress } = useSettings();
+  const { lang, textSize, sunMode, appearance, address, demoLocation, setTextSize, setSunMode, setAppearance, setAddress, setDemoLocation } = useSettings();
+  const resetLocation = useFilters((s) => s.forgetLocation);
   const stalls = useListedStalls();
   const dataDate = stalls.map((s) => s.dataConfirmedOn).sort().at(-1) ?? '';
   const [confirming, setConfirming] = useState(false);
@@ -77,14 +78,32 @@ export default function SettingsPage() {
       <fieldset className="m-0 min-w-0 border-0 p-0">
         <legend className="mb-1 p-0 text-lg leading-6 font-extrabold tracking-tight">{tr('settings.address')}</legend>
         <p className="mb-2 text-sm text-muted-foreground">{tr('settings.address.hint')}</p>
-        <div className="flex flex-wrap gap-2">
+        {/* Each choice says in the visitor's language who it suits: the Vietnamese words alone mean nothing to a newcomer. */}
+        <div className="flex flex-col gap-2">
           {ADDRESSES.map((a) => (
-            <RadioPill key={a} name="address" checked={address === a} onChange={() => setAddress(a)}>
-              <span lang={a === 'auto' ? undefined : 'vi'}>{tr(`settings.address.${a}` as TKey)}</span>
-            </RadioPill>
+            <label key={a} className="outline-sun flex min-h-11 cursor-pointer items-start gap-3 rounded-[1.25rem] border-2 border-border bg-card p-3 has-checked:border-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
+              <input type="radio" name="address" checked={address === a} onChange={() => setAddress(a)}
+                aria-describedby={`address-${a}-en`} className="mt-0.5 size-5 shrink-0 cursor-pointer accent-ink" />
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="font-bold" lang={a === 'auto' ? undefined : 'vi'}>{tr(`settings.address.${a}` as TKey)}</span>
+                <span id={`address-${a}-en`} className="text-sm text-muted-foreground">{tr(`settings.address.${a}.en` as TKey)}</span>
+              </span>
+            </label>
           ))}
         </div>
       </fieldset>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-lg leading-6 font-extrabold tracking-tight">{tr('settings.location')}</p>
+          <p className="font-bold" id="demo-location-label">{tr('settings.location.demo')}</p>
+          <p className="text-sm text-muted-foreground">{tr('settings.location.demo.hint')}</p>
+        </div>
+        <button type="button" role="switch" aria-checked={demoLocation} aria-labelledby="demo-location-label"
+          className="flex min-h-11 w-14 shrink-0 cursor-pointer items-center rounded-full border-2 border-input bg-card px-1 aria-checked:justify-end aria-checked:border-ok-solid aria-checked:bg-ok-solid"
+          onClick={() => { setDemoLocation(!demoLocation); resetLocation(); }}>
+          <span className={`size-7 rounded-full ${demoLocation ? 'bg-ok-solid-foreground' : 'bg-foreground'}`} aria-hidden="true" />
+        </button>
+      </div>
       <ButtonLink to="/welcome/profile" variant="secondary">{tr('settings.profile')}</ButtonLink>
 
       <section aria-labelledby="offline-title">

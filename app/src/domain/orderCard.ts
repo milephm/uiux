@@ -10,19 +10,28 @@ export function selfTerm(ownerTerm: OwnerTerm): 'cháu' | 'em' {
   return ownerTerm === 'anh' || ownerTerm === 'chị' || ownerTerm === 'anh/chị' ? 'em' : 'cháu';
 }
 
-/** How the visitor talks to the vendor on the cards (Settings). `auto` follows each stall's own term (doc 04 §6). */
-export type Address = 'auto' | 'co_chu' | 'anh_chi' | 'ban';
-export const ADDRESSES: readonly Address[] = ['auto', 'co_chu', 'anh_chi', 'ban'];
-const FIXED: Record<Exclude<Address, 'auto'>, { term: string; self: string }> = {
+/**
+ * How the visitor talks to the vendor on the cards (Settings). `auto` follows each stall's own term (doc 04 §6);
+ * `toi` keeps the stall's term for the vendor but says "tôi" for the visitor: neutral, right at any age.
+ */
+export type Address = 'auto' | 'toi' | 'co_chu' | 'anh_chi';
+export const ADDRESSES: readonly Address[] = ['auto', 'toi', 'co_chu', 'anh_chi'];
+const FIXED: Record<Exclude<Address, 'auto' | 'toi'>, { term: string; self: string }> = {
   co_chu: { term: 'cô/chú', self: 'cháu' },
   anh_chi: { term: 'anh/chị', self: 'em' },
-  // Neutral: no age or gender in it, and polite enough for a stall.
-  ban: { term: 'bạn', self: 'mình' },
 };
+
+/** A saved choice from an older version: "bạn · mình" was replaced by "tôi", which is polite to an older vendor too. */
+export function readAddress(v: unknown): Address | undefined {
+  if (v === 'ban') return 'toi';
+  return (ADDRESSES as readonly unknown[]).includes(v) ? (v as Address) : undefined;
+}
 
 /** What the visitor calls the vendor and themselves on a card. */
 export function addressTerms(ownerTerm: OwnerTerm, address: Address = 'auto'): { term: string; self: string } {
-  return address === 'auto' ? { term: ownerTerm, self: selfTerm(ownerTerm) } : FIXED[address];
+  if (address === 'auto') return { term: ownerTerm, self: selfTerm(ownerTerm) };
+  if (address === 'toi') return { term: ownerTerm, self: 'tôi' };
+  return FIXED[address];
 }
 
 /** "a", "a hoặc b", "a, b hoặc c" (or with `conj`, e.g. "và" for the can-omit question, or English "or"/"and"). */
@@ -48,14 +57,34 @@ export function dietLine(self: string, avoid: Substance[], typed: string[] = [])
 }
 
 /** What a visitor can ask of the cook for the whole order. */
-export type OrderNote = 'less_spicy' | 'no_herbs' | 'take_away';
+export type OrderNote = 'less_spicy' | 'no_herbs' | 'no_onion' | 'no_msg' | 'sauce_aside' | 'take_away';
 /** The notes in the order they are printed on the card. */
-export const ORDER_NOTES: readonly OrderNote[] = ['less_spicy', 'no_herbs', 'take_away'];
-const NOTE_TEXT: Record<OrderNote, { vi: string; en: string }> = {
+export const ORDER_NOTES: readonly OrderNote[] = ['less_spicy', 'no_herbs', 'no_onion', 'no_msg', 'sauce_aside', 'take_away'];
+export const NOTE_TEXT: Record<OrderNote, { vi: string; en: string }> = {
   less_spicy: { vi: 'ít cay', en: 'less spicy' },
   no_herbs: { vi: 'không rau thơm', en: 'no herbs' },
+  no_onion: { vi: 'không hành', en: 'no spring onion' },
+  no_msg: { vi: 'không mì chính', en: 'no MSG' },
+  sauce_aside: { vi: 'nước chấm để riêng', en: 'sauce on the side' },
   take_away: { vi: 'mang đi', en: 'take away' },
 };
+
+/** The longest note a visitor may type for the cook. */
+export const CUSTOM_NOTE_MAX = 120;
+
+/**
+ * A note the visitor typed. `vi` is its Vietnamese translation when one was made; without it the card shows the
+ * words as typed under a label that says they were not translated, so the vendor knows to ask.
+ */
+export interface CustomNote { text: string; vi?: string }
+
+/** The line the vendor reads for a typed note; undefined when there is none. */
+export function customNoteLine(note: CustomNote | undefined): string | undefined {
+  const text = note?.text.trim() ?? '';
+  if (text === '') return undefined;
+  const vi = note?.vi?.trim() ?? '';
+  return vi !== '' ? `Ghi chú: ${vi}` : `Khách ghi (chưa dịch): ${text}`;
+}
 
 export interface OrderCard {
   greeting: string;
@@ -66,13 +95,18 @@ export interface OrderCard {
   dietHeading?: string;
   /** The order's notes for the cook, e.g. "Ít cay, mang đi ạ."; absent when there are none. */
   noteLine?: string;
+  /** What the visitor typed for the cook, translated when it could be: "Ghi chú: cho thêm chanh". */
+  customLine?: string;
   /** Asks the vendor, by their own address term, whether they can make it: "Cô có làm được không ạ?" */
   question: string;
   thanks: string;
   english: string;
 }
 
-export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[], profile: Profile, notes: OrderNote[] = [], address: Address = 'auto'): OrderCard {
+export function buildOrderCard(
+  stall: Stall, lines: OrderLine[], dishes: Dish[], profile: Profile, notes: OrderNote[] = [], address: Address = 'auto',
+  custom?: CustomNote,
+): OrderCard {
   const { term, self } = addressTerms(stall.ownerTerm, address);
   const resolved = lines.flatMap((line) => {
     const dish = dishes.find((d) => d.id === line.dishId);
@@ -103,9 +137,12 @@ export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[],
     .map(({ qty, dish, options }) =>
       `${qty} ${dish.nameVi}${options.length > 0 ? ` (${options.map((o) => o.en).join(', ')})` : ''}`)
     .join(', ');
+  const customLine = customNoteLine(custom);
+  const typedNote = custom?.text.trim() ?? '';
   const english = [
     `Excuse me, I'd like ${orderEn}.`,
     chosen.length > 0 ? `Note: ${chosen.map((n) => NOTE_TEXT[n].en).join(', ')}.` : '',
+    typedNote !== '' ? `Your note: ${typedNote}${/[.!?]$/.test(typedNote) ? '' : '.'}` : '',
     allergiesEn.length > 0 ? `I'm allergic to ${allergiesEn.join(', ')}.` : '',
     avoidEn.length > 0 ? `I don't eat ${avoidEn.join(', ')}.` : '',
     'Thank you.',
@@ -119,8 +156,10 @@ export function buildOrderCard(stall: Stall, lines: OrderLine[], dishes: Dish[],
     ...(diet !== undefined && (profile.preset === 'vegetarian' || profile.preset === 'vegan')
       ? { dietHeading: `${capitalise(self)} ${profile.preset === 'vegan' ? 'ăn thuần chay' : 'ăn chay'}` } : {}),
     ...(noteLine !== undefined ? { noteLine } : {}),
+    ...(customLine !== undefined ? { customLine } : {}),
     question: `${capitalise(term)} có làm được không ạ?`,
-    thanks: `${capitalise(self)} cảm ơn ${term} ạ`,
+    // "Tôi cảm ơn" sounds stiff; with "tôi" the thanks leaves the self out.
+    thanks: self === 'tôi' ? `Cảm ơn ${term} ạ` : `${capitalise(self)} cảm ơn ${term} ạ`,
     english,
   };
 }

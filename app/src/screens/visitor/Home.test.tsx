@@ -22,6 +22,7 @@ const NOTHING_FITS = [
 beforeEach(() => {
   localStorage.clear();
   resetAllStores();
+  useSettings.getState().setDemoLocation(false); // these tests use the phone's real location; the demo point has tests of its own
   useFilters.getState().clear();
   useSettings.getState().setOnboarded(true);
   seedCatalog({ demoNow: DEMO });

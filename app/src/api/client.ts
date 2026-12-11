@@ -98,6 +98,10 @@ export const sendCardView = async (stallId: string): Promise<void> => {
   const res = await send('POST', '/api/card-views', {}, { stallId });
   if (!res.ok) throw await failure(res);
 };
+/** The visitor's note for the cook in Vietnamese (FR-12); throws when offline or when the service does not answer. */
+export const translateNote = async (text: string): Promise<string> =>
+  (await api<{ vi: string }>('GET', `/api/translate?q=${encodeURIComponent(text)}`)).vi;
+
 export const sendBooking = (input: BookingInput): Promise<BookingRequest> => api<BookingRequest>('POST', '/api/bookings', input);
 /** The request with this id, or null when the server does not know it. Other failures throw `ApiFailure`. */
 export async function fetchBooking(id: string): Promise<BookingRequest | null> {

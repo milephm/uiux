@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Banknote, CalendarX, Plus } from 'lucide-react';
 import { isSoldToday } from '../../domain/diet';
-import { ORDER_NOTES, buildOrderCard, orderTotal } from '../../domain/orderCard';
+import { CUSTOM_NOTE_MAX, ORDER_NOTES, buildOrderCard, orderTotal } from '../../domain/orderCard';
 import { toUsd } from '../../domain/stallFacts';
 import { useT } from '../../i18n';
-import { sendCardView } from '../../api/client';
+import { sendCardView, translateNote } from '../../api/client';
 import { useDishes, useStall, useUsdRate } from '../../state/catalog';
-import { TIP_CHOICES, useOrder, useProfile, useSettings } from '../../state/stores';
+import { TIP_CHOICES, TIP_MAX, useOrder, useProfile, useSettings } from '../../state/stores';
+import { useOnline } from '../../state/useOnline';
 import { useNow } from '../../state/useNow';
 import { Button } from '../../ui/Button';
 import { ButtonLink } from '../../ui/ButtonLink';
@@ -17,6 +18,7 @@ import { FitBadge } from '../../ui/FitBadge';
 import { NotOpenBanner } from '../../ui/NotOpenBanner';
 import { formatPrice } from '../../ui/format';
 import { Photo } from '../../ui/Photo';
+import { RadioPill } from '../../ui/RadioPill';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { SayButton } from '../../ui/SayButton';
 import { Sheet } from '../../ui/Sheet';
@@ -33,6 +35,96 @@ export function EmptyOrder() {
   );
 }
 
+/** The visitor's own note for the cook, with the Vietnamese the vendor will read (FR-11, FR-12). */
+function CustomNoteField() {
+  const tr = useT();
+  const online = useOnline();
+  const custom = useOrder((s) => s.custom);
+  const setText = useOrder((s) => s.setCustomText);
+  const setVi = useOrder((s) => s.setCustomVi);
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const text = custom.text.trim();
+
+  const translate = async () => {
+    if (text === '' || custom.vi !== undefined || !online || state === 'busy') return;
+    setState('busy');
+    try {
+      setVi(custom.text, await translateNote(text));
+      setState('idle');
+    } catch {
+      setState('failed');
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor="order-custom" className="text-sm font-semibold">{tr('order.custom.label')}</label>
+      <textarea id="order-custom" rows={2} maxLength={CUSTOM_NOTE_MAX} value={custom.text}
+        onChange={(e) => { setText(e.target.value); setState('idle'); }} onBlur={() => { void translate(); }}
+        aria-describedby="order-custom-state"
+        className="outline-sun w-full rounded-[1rem] border-2 border-border bg-band p-3 text-base font-normal text-foreground" />
+      <div id="order-custom-state" aria-live="polite" className="flex flex-col gap-1 text-sm empty:hidden">
+        {text !== '' && custom.vi !== undefined && (
+          <>
+            <p><span className="font-semibold text-muted-foreground">{tr('order.custom.onCard')}</span> <strong lang="vi">{custom.vi}</strong></p>
+            <p className="text-muted-foreground">{tr('order.custom.machine')}</p>
+          </>
+        )}
+        {text !== '' && custom.vi === undefined && state !== 'busy' && (
+          <p className="text-muted-foreground">{tr(state === 'failed' ? 'order.custom.failed' : 'order.custom.untranslated')}</p>
+        )}
+      </div>
+      {text !== '' && custom.vi === undefined && online && (
+        <div className="flex flex-col items-start gap-1">
+          <Button variant="secondary" size="sm" disabled={state === 'busy'} onClick={() => { void translate(); }}>
+            {tr(state === 'busy' ? 'order.custom.translating' : 'order.custom.translate')}
+          </Button>
+          <p className="text-xs text-muted-foreground">{tr('order.custom.privacy')}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Tip: a few quick amounts, or any amount typed in thousands of đồng. */
+function TipField() {
+  const tr = useT();
+  const tip = useOrder((s) => s.tip);
+  const setTip = useOrder((s) => s.setTip);
+  const amountId = useId();
+  const [other, setOther] = useState(() => !(TIP_CHOICES as readonly number[]).includes(tip));
+  const [typed, setTyped] = useState(other ? String(tip) : '');
+
+  return (
+    <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
+      <legend className="flex w-full items-baseline justify-between gap-3 p-0 text-base font-semibold text-muted-foreground">
+        <span>{tr('order.tip')}</span>
+        <span className="rounded-full bg-card px-3 py-1 font-extrabold text-foreground">{`${String(tip)}k`}</span>
+      </legend>
+      <p className="text-sm text-muted-foreground">{tr('order.tip.hint')}</p>
+      <div className="flex flex-wrap gap-2">
+        {TIP_CHOICES.map((k) => (
+          <RadioPill key={k} name="tip" checked={!other && tip === k} onChange={() => { setOther(false); setTip(k); }}>{`${String(k)}k`}</RadioPill>
+        ))}
+        <RadioPill name="tip" checked={other} onChange={() => { setOther(true); setTip(Number(typed) || 0); }}>{tr('order.tip.other')}</RadioPill>
+      </div>
+      {other && (
+        <div className="flex items-center gap-2">
+          <label htmlFor={amountId} className="text-sm font-semibold">{tr('order.tip.amount')}</label>
+          <input id={amountId} type="number" inputMode="numeric" min={0} max={TIP_MAX} step={1} value={typed}
+            onChange={(e) => {
+              setTyped(e.target.value);
+              const k = Math.trunc(Number(e.target.value));
+              setTip(Number.isFinite(k) ? Math.min(TIP_MAX, Math.max(0, k)) : 0);
+            }}
+            className="outline-sun min-h-11 w-24 rounded-[1rem] border-2 border-border bg-card px-3 text-base font-bold text-foreground" />
+          <span className="text-sm font-semibold" aria-hidden="true">k</span>
+        </div>
+      )}
+    </fieldset>
+  );
+}
+
 export default function OrderPage() {
   const tr = useT();
   const lang = useSettings((s) => s.lang);
@@ -44,7 +136,6 @@ export default function OrderPage() {
   const notes = useOrder((s) => s.notes);
   const toggleNote = useOrder((s) => s.toggleNote);
   const tip = useOrder((s) => s.tip);
-  const setTip = useOrder((s) => s.setTip);
   const rate = useUsdRate();
   const now = useNow();
   const [confirmClear, setConfirmClear] = useState(false);
@@ -55,7 +146,6 @@ export default function OrderPage() {
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const total = orderTotal(lines, dishes);
   const withTip = { min: total.min + tip, max: total.max + tip };
-  const nextTip = TIP_CHOICES[(TIP_CHOICES.findIndex((t) => t === tip) + 1) % TIP_CHOICES.length] ?? 0;
   // Counting the view is a courtesy to the association: it never holds up the card, and a failure is ignored.
   const showCard = () => { if (stallId !== null) void sendCardView(stallId).catch(() => undefined); };
 
@@ -148,6 +238,7 @@ export default function OrderPage() {
               <Chip key={n} pressed={notes.includes(n)} onToggle={() => toggleNote(n)}>{tr(`order.note.${n}`)}</Chip>
             ))}
           </div>
+          <CustomNoteField />
         </section>
 
         <section aria-label={tr('order.summary')} className="outline-sun flex flex-col gap-3 rounded-[1.75rem] bg-band p-5">
@@ -155,11 +246,7 @@ export default function OrderPage() {
             <span>{count === 1 ? tr('order.dishes.one') : tr('order.dishes', { n: count })}</span>
             <span>{formatPrice(total)}</span>
           </p>
-          <button type="button" onClick={() => setTip(nextTip)}
-            className="outline-sun flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 text-base font-semibold text-muted-foreground">
-            <span>{tr('order.tip')}</span>
-            <span className="rounded-full bg-card px-3 py-1 font-extrabold text-foreground">{`${String(tip)}k`}</span>
-          </button>
+          <TipField />
           <p className="flex items-baseline justify-between gap-3 border-t border-border pt-3 sun:border-t-2">
             <span className="text-lg font-extrabold">{tr('order.totalCash')}</span>
             <span className="text-right">
