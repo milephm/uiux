@@ -79,7 +79,7 @@ On your own computer you choose the passwords yourself (see [Install and run loc
 ```
 
 - **One Cloudflare Pages project** (`app/`) serves both the React app and the API. Only `/api/*` runs code (`app/functions/api/[[route]].ts` → the Hono app in `app/server/`); everything else is a static file.
-- **Data** lives in a Cloudflare D1 database bound as `DB`. The schema is in `app/migrations/` (`0001` the tables, `0002` uploaded photos, `0003` stall registrations, `0004` order-card view counts).
+- **Data** lives in a Cloudflare D1 database bound as `DB`. The schema is in `app/migrations/` (`0001` the tables, `0002` uploaded photos, `0003` stall registrations, `0004` order-card view counts, `0005` the association's questions to tour stops).
 - **Business rules** in `app/src/domain/` run unchanged in the app and on the server: diet fit, opening status, the vendor message parser, the order card, booking checks, distances and Vietnam time.
 - **Sync.** The visitor app loads a snapshot of all stalls when it opens, then again every 10 seconds and whenever it comes to the front. It keeps the last snapshot for offline use and says "Offline · showing what we knew at …" when the data is old.
 - **Offline.** A service worker (vite-plugin-pwa) keeps the app, the fonts and the small photos (about 1.7 MB in all). Large photos, played sounds, uploaded photos and the map code are kept the first time they are used. The map file (about 8 MB) is saved only when the visitor asks.

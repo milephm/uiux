@@ -29,7 +29,7 @@ components.json           shadcn config
 playwright.config.ts      e2e: webServer `npm run e2e:serve` on :4173, 1 worker, viewport 390×844
 index.html                SPA shell (theme-color meta, root div)
 functions/api/[[route]].ts  Pages Function: `handle(app)` from server/app.ts — the ONLY server entry
-migrations/0001..0004.sql   D1 schema (see 02-backend.md)
+migrations/0001..0005.sql   D1 schema (see 02-backend.md)
 public/                   _headers, _routes.json (/api/* only runs code), icons, map/hanoi.{pmtiles,json}, photos/ (~600 webp)
 scripts/                  build-map.ts, pmtiles-writer.ts, fetch-photos.ts, make-fixture-photos.ts, make-icons.mjs, set-admin-password.ts
 server/                   Hono API (see below)
@@ -43,15 +43,17 @@ dist/, .wrangler/, node_modules/, test-results/   generated — never read
 |---|---|
 | `app.ts` | Hono app, `basePath('/api')`, origin/content-type guard, error → JSON, mounts all route modules |
 | `routes/public.ts` | `GET /snapshot`, `POST /corrections`, `/bookings`, `/card-views`, `GET /bookings/:id` |
-| `routes/vendor.ts` | vendor login/logout/me/messages |
-| `routes/admin.ts` | admin login/logout/me/overview, ask vendor, resolve correction/booking, zalo-sim, demo-clock, reset |
+| `routes/vendor.ts` | vendor login/logout/me/messages, tour-check answers, own price/hours edits, changes for review |
+| `routes/admin.ts` | admin login/logout/me/overview, ask vendor, resolve correction/booking, ask the tour's stalls, save the tour, zalo/sms-sim, demo-clock, reset |
 | `routes/adminEdit.ts` | create/update stall & dish (validated, optimistic concurrency), PIN generation |
 | `routes/registrations.ts` | public vendor registration, admin approve/reject |
 | `routes/photos.ts` | upload (admin) + serve `/api/photos/:id` |
+| `routes/translate.ts` | `GET /translate` visitor's cook note → Vietnamese (cached, rate-limited) |
 | `routes/say.ts` | `GET /say` text-to-speech proxy (Google Translate TTS, cached, rate-limited) |
 | `auth.ts` `password.ts` | sessions (cookie `__Host-sb_admin` / `__Host-sb_vendor`, sha256 token hash in D1), PBKDF-style hashing (WebCrypto only), lock-outs |
 | `db.ts` `snapshot.ts` `seed.ts` `settings.ts` `clock.ts` `cardViews.ts` `demoStatus.ts` | row↔domain mapping (`updateOf` dates standing demo reports), snapshot builder, seeding, settings (tour, usd rate), demo clock, daily card-view counter, the 9 demo places with a standing "open" report (`DEMO_OPENED`, `standingAt`) |
-| `vendorMessage.ts` `zalo.ts` | vendor message handling (shared by web + simulated Zalo), outbox |
+| `vendorMessage.ts` `zalo.ts` | vendor message handling (shared by web + simulated Zalo and SMS), vendor changes for review, outbox |
+| `tourChecks.ts` `tourSeats.ts` | asking each tour stop about a group, answers, decision notices to stops and requester, vendor notices; people per date |
 | `rateLimit.ts` `http.ts` `env.ts` `photoStore.ts` `testing.ts` | limits, `ApiError`/`fail`/`readBody`, `Env {DB, SEED}`, photo storage interface (D1 now, R2 later), test harness (`makeTestEnv`, `call`, `signInVendor/Admin`) |
 | `*.test.ts` | server tests on a real local D1 (miniflare) |
 
@@ -61,10 +63,10 @@ dist/, .wrangler/, node_modules/, test-results/   generated — never read
 | `main.tsx`, `App.tsx` | bootstrap (`main.tsx` renders `DeviceFrame` instead of the app on a wide window); global effects (lang, dark, sun, text size, `--bottom-space`), onboarding redirect, FirstLoad gate, layout (phone column vs wide) |
 | `routes.tsx` | route table + `bottomBarFor`, `showsOrderBar`, `isWideArea`, `normalizePath` |
 | `screens/visitor/` | Welcome, ProfileStep, FirstLoad, LanguageSwitch, Home, Explore, StallPage, DishPage, SavedPage, OrderPage, VendorCardPage, DietCardPage, TourPage, TourRequestPage, SettingsPage, GuideSheet/Redirect, NotFound + sheets (AddWarning, ReplaceOrder, Report) + hooks (`useAddToOrder`, `share.ts`) |
-| `screens/vendor/` | VendorPage (login + status buttons + message thread), VendorRegister |
-| `screens/admin/` | AdminShell/Guard/Login, Overview, Stalls, StallEdit, DishEdit, Corrections, Bookings, Registrations, Zalo, Tools + form helpers (`fields`, `EditParts`, `PhotoFields`, `useSave`, `useWide`, `resizePhoto`, `fieldErrors`, `pendingFirst`, `adminFormat`) |
+| `screens/vendor/` | VendorPage (login + status keys 1–4 + tour questions + notices + message thread), VendorEdits (own prices/hours, changes for review), VendorRegister |
+| `screens/admin/` | AdminShell/Guard/Login, Overview, Stalls, StallEdit, DishEdit, Corrections, Bookings, Tour (tour editor), Registrations, Zalo (Zalo + SMS), Tools + form helpers (`correctionSource` labels, `fields`, `EditParts`, `PhotoFields`, `useSave`, `useWide`, `resizePhoto`, `fieldErrors`, `pendingFirst`, `adminFormat`) |
 | `domain/` | pure rules (diet, status, catalog filters, order card, booking, tour, geo, time, validate…) + `types.ts` entities |
-| `state/` | zustand stores + sync (`catalog`, `sync`, `stores`, `useFilters`, `routes`, `offlineMap`, `admin`, `bookingSync`, hooks `useNow/useOnline/…`) |
+| `state/` | zustand stores + sync (`catalog`, `sync`, `stores`, `useFilters`, `location`, `routes`, `offlineMap`, `admin`, `bookingSync`, `bookingNotices`, hooks `useNow/useOnline/…`) |
 | `api/client.ts` | typed `fetch` wrappers for every endpoint (`api()` + named helpers) |
 | `shared/api.ts` | request/response types used by BOTH client and server |
 | `ui/` | StreetBite components (Photo, StallRow, DishCard/Tile, HeroDish, Sheet, FilterBar, VendorCard, StallMap, OfflineMap, SayButton, BottomNav + `NavIcons`, OrderBar…) + `format.ts`, `statusLook.ts`, `stallPins.ts`; `DeviceFrame.tsx` + `phoneModels.ts` (phone frame on wide screens); `__mocks__/StallMap.tsx` |

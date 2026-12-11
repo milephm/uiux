@@ -37,8 +37,11 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 - The vendor page `/vendor`: a vendor signs in with the stall number and a 6-digit PIN that the association hands out, and can change only that stall (FR-34, with the PIN standing in for a registered phone number). Five wrong PINs lock that stall's sign-in for 15 minutes.
 - The same message parser serves the vendor page and the Zalo stand-in.
 
+- A vendor changes their own prices and hours on `/vendor` (live at once, logged for the association); ingredient and diet changes go to the association first (FR-36).
+
 **Mocked**
 
+- SMS, the target channel for basic phones (FR-30). `/admin/zalo` plays a basic phone's SMS next to Zalo; replies go without diacritics. Texts and e-mails to visitors (tour decisions) and to registering vendors are outbox rows too.
 - Zalo. `/admin/zalo` plays a vendor's Zalo message through the same adapter a real Official Account would use, and shows "Zalo của Hội", the messages the service would send to the association, such as a new tour request (FR-45).
 
 **Left**
@@ -76,6 +79,14 @@ The interface was rebuilt on Tailwind CSS and shadcn/ui as a photo-first food-or
 - PR #2 brought the ten screens to the Figma design (plans `superpowers/plans/2026-12-08-figma-alignment-*.md`): busy hours, areas, one configured tour, a dollar estimate, order notes and tip, an anonymous count of order-card views and an admin dashboard.
 - PR #3 ("Redesign v2"): chili-red buttons in four looks, a red tab bar with its own icons, a dark "View order" bar, a lighter vendor card with "Cháu ăn chay"; Home starts on "Open now" and "Fits my diet"; the menu's + is there for every dish; Settings lets the visitor choose how the card addresses the vendor (match the stall, cô/chú · cháu, anh/chị · em, bạn · mình); nine demo places read "Open · updated 07:xx" every day from a standing report; more dish photos from Wikimedia Commons. Screens: `requirements/03` v0.5; look: `requirements/05` v0.4.
 - The usability-test kit was written before both; its README lists what to decide before the pilot.
+
+## UI/UX review fixes (12 Dec 2026, branch `uiux-note-fixes`)
+
+From the review notes (`uiux note.pdf`):
+- Tour and regulars (A1, A3): one tour at 08:30 after the breakfast rush, 1–8 people, 8 places a day, 900k per person with the total shown; the association edits it at `/admin/tour`; it asks every stop before confirming ("Hỏi các quán"; vendors answer Có/Không by tap or message); the decision goes to the stops and the requester. A fourth vendor status "Còn ít" (key 4) keeps the last portions for regulars. The regular is no longer cast as a data editor.
+- Vendors (B4, B5, D10): SMS simulated next to Zalo; vendors edit their own prices and hours; their corrections are recorded as the vendor's, tied to a dish.
+- Visitors (A2, C6, C8, D9, UI notes): the "Ăn gì?" guide tip; why a group size is allowed; full days; the price per person and the total; a notice when a request is decided; demo dishes say their facts come from published recipes; a fixed demo location; the address choice "tôi" with English explanations; a typed note for the cook with a Vietnamese translation; any tip; the tour hero text no longer under the photos.
+- Not done: a real SMS gateway (still Phase 4). The details behind notes A1 and A2 were not heard in our own interview; check them in a follow-up interview before treating them as user evidence.
 
 ## Known limits
 

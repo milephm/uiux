@@ -5,7 +5,7 @@ export const en = {
   'nav.order': 'Order',
   'nav.tour': 'Tour',
   'nav.saved': 'Saved',
-  'err.date': 'Choose a date from tomorrow up to 60 days ahead.',
+  'err.date': 'Choose one of the dates the tour runs.',
   'err.slot': 'Choose a start time.',
   'err.groupSize': 'Choose a group size the tour takes.',
   'err.full': 'Not enough places left on this date. Pick another date or fewer people.',

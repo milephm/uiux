@@ -40,10 +40,10 @@ Where sources disagree, this document decides:
 | Group | Persona | Surface | Device |
 |---|---|---|---|
 | International visitor (primary) | Alex, vlogger; Sarah, vegetarian student | Visitor app | Own smartphone, unknown data allowance |
-| Stall owner / helper (primary) | Cô Hồng (phở), Anh Phúc (bánh mì) | SMS or Zalo message, and reading a card on the visitor's phone | Basic phone under the cart |
+| Stall owner / helper (primary) | Cô Hồng (phở), Anh Phúc (bánh mì) | SMS (basic phone) or Zalo message; reading a card on the visitor's phone; the vendor page for prices and hours when they have time | Basic phone under the cart |
 | Association (client, admin) | Chị Liên | Admin pages | Phone or laptop |
 | Tour guide (secondary) | — (not interviewed) | Tour booking form | Smartphone |
-| Local regular (affected) | Chú Bảo | SMS/Zalo correction | Own phone, dislikes typing |
+| Local regular (affected, protected) | Chú Bảo | None: the service protects his meal (tour after the breakfast rush, stalls asked before a group, "Còn ít" status). He is not asked to edit data. | Own phone, dislikes typing |
 
 ## 4. Problems to solve
 
@@ -59,13 +59,15 @@ Where sources disagree, this document decides:
 | P8 | Diet information is not trusted unless the owner confirmed it | T38 |
 | P9 | The association keeps stall data by phoning each stall; nobody owns the data; no budget | T5, T6, T23, T27 |
 | P10 | Group bookings run on phone calls and Zalo messages | T25, T26 |
+| P11 | A tour at breakfast time, confirmed by the association without asking the stalls, takes the portions regulars come for; vendors are not told before a group arrives | Review note A1 (hidden item H7). Not heard in our own interview: confirm it in a follow-up interview |
+| P12 | A vendor's short "Ăn gì?" ("What will you eat?") reads as rude to visitors, though it is the normal friendly question | Review note A2 (H8). Not heard in our own interview: confirm it in a follow-up interview |
 
 ### Conflicts and how the product resolves them
 
 | Conflict | Resolution |
 |---|---|
 | **X1** Visitors want certainty (price, hours, booking) ↔ vendors want flexibility and no promises (T34) | The app never promises. It shows the *usual pattern*, the *time of the last vendor update*, and prices as a *range with a confirmation date*. |
-| **X2** Association and guides want more visitors ↔ vendors and regulars fear being overrun (T42, T29, T18) | Busy-hour chart with a "quieter after …" hint; group visits only through the association, with a size limit; vendors opt in; fair rotating order instead of ranking; no public ratings. |
+| **X2** Association and guides want more visitors ↔ vendors and regulars fear being overrun (T42, T29, T18, P11) | Busy-hour chart with a "quieter after …" hint; group visits only through the association, after the breakfast rush, with a size limit and places per day; the association asks every stop before confirming a group; vendors can say "Còn ít" (few left, kept for regulars); vendors opt in; fair rotating order instead of ranking; no public ratings. |
 
 ## 5. Scope
 
@@ -98,17 +100,17 @@ Phase: **P** = prototype, **M** = MVP only. For the M rows, the phase column als
 | FR-06 | Stall list follows a fair rotating order that changes daily; the visitor may switch to "nearest first". | P | UR12, X2 |
 | FR-07 | Dish card: photo, Vietnamese name, how to say it, English description, ingredients without quantities, broth base, fish sauce, allergens, spice level, price range with confirmation date. | P | UR3, UR4, S2, P3, P7 |
 | FR-08 | Each dish gets one of three fit labels against the profile — *Fits you*, *Ask first*, *Not for you* — always as text plus icon. Unconfirmed information can never be *Fits you*. | P | UR5, S2, P8 |
-| FR-09 | "Confirmed by vendor · verified by association" badge with date; unconfirmed items are visibly marked. | P | UR5, UR9, P8 |
+| FR-09 | "Confirmed by vendor · verified by association" badge with date, only when both happened; unconfirmed items are visibly marked. Facts of demo places taken from published recipes say "From published recipes · not confirmed by this stall", and an allergic visitor is always told to ask the vendor there. | P | UR5, UR9, P8 |
 | FR-10 | Dishes sold only on lunar 1st/15th say so, and show whether today is such a day. | P | UR5, P4 |
 | FR-11 | Build an order from one stall: quantity plus the options that stall already offers (e.g. less chili, no spring onion). | P | UR6, S3 |
-| FR-12 | "Show to vendor" card: full screen, large Vietnamese text, correct form of address, allergy/diet warning added automatically, English mirror for the visitor, flip-180° button. Works offline. | P | UR6, S3, P7 |
+| FR-12 | "Show to vendor" card: full screen, large Vietnamese text, correct form of address (by age, or the neutral "tôi"; each choice explained in English), allergy/diet warning added automatically, the visitor's own note in Vietnamese (typed in any language and translated when online; marked "not translated" otherwise), English mirror for the visitor, flip-180° button. Works offline. | P | UR6, S3, P7 |
 | FR-13 | Diet question card: asks the vendor in Vietnamese whether a dish contains the things the visitor avoids, with large Có / Không areas the vendor can point at. | P | UR6, P4 |
-| FR-14 | Stall routine and eating tips per dish and in one Guide screen: sit and say the dish name, taste first, herbs and sauces, tissues may cost extra, ask before filming, do not ask to change the recipe, do not linger at busy times. | P | UR7, S4, P6 |
+| FR-14 | Stall routine and eating tips per dish and in one Guide screen: sit and say the dish name, taste first, herbs and sauces, tissues may cost extra, ask before filming, do not ask to change the recipe, do not linger at busy times; a short "Ăn gì?" is the normal friendly question, not rudeness. | P | UR7, S4, P6, P12 |
 | FR-15 | Stall page lists known extra charges (e.g. tissues) and "cash only". | P | UR4, P3 |
 | FR-16 | Busy-hours chart per stall with a "quieter after …" hint. | P | UR13, X2 |
 | FR-17 | Save stalls to a list; share a stall link through the phone's share sheet. | P | S-"share places", T39 |
 | FR-18 | "Report wrong information" on a stall or dish; goes privately to the association. | P | UR10, S7 |
-| FR-19 | Request the walking food tour for a group: date, time slot, group size, contact, optional diet note; see request status. The association's configured tour (start time, group limits, weekdays, days ahead; stored in the `tour` setting) is accepted alongside the original form (slots 08:30 and 09:30, groups of 1–12) until the original form is removed. | P | S8, P10 |
+| FR-19 | Request the walking food tour for a group: date, group size, contact, optional diet note; see request status. One tour, set by the association (FR-46): by default it starts at 08:30, after the breakfast rush, for groups of 1–8, with 8 places a day and 900k đồng per person; the form shows the price per person and the total, marks full and nearly full days, and says why a group size is not allowed. The old form (08:30 or 09:30, groups of 1–12) is no longer accepted. When the association decides, the requester is told by SMS or e-mail (simulated) and in the app. | P | S8, P10, P11 |
 | FR-20 | English and Vietnamese interface, switchable. | P | UR3 |
 | FR-21 | Sun mode (higher contrast) and three text sizes. | P | UR14 |
 | FR-22 | Works with no network after first load: stalls, dishes, cards, guide. Shows "Saved offline". | P | UR14, S6 |
@@ -120,11 +122,13 @@ Phase: **P** = prototype, **M** = MVP only. For the M rows, the phase column als
 
 | ID | Requirement | Phase | Traces |
 |---|---|---|---|
-| FR-30 | A vendor sets the stall status with one short message — a digit or one word — and always gets a confirmation reply. No account, no app. | P (simulated), M (real SMS/Zalo) | UR2, UR8, S5, P2 |
+| FR-30 | A vendor sets the stall status with one short message — a digit or one word — and always gets a confirmation reply. No account, no app. Plain SMS from a basic phone is the target channel; Zalo is optional. | P and M: simulated. `/admin/zalo` plays both an SMS (reply without diacritics) and a Zalo message; a real SMS gateway is not built | UR2, UR8, S5, P2 |
 | FR-31 | Messages are accepted with or without diacritics, in any letter case, with stray spaces or punctuation. | P | S5 |
 | FR-32 | A wrong status is corrected by sending another message; the latest wins. | P | S7 |
 | FR-33 | Nothing is required of the vendor during the rush. If no message arrives, the app falls back to the usual pattern and says so. | P | P2, X1 |
 | FR-34 | Only messages from a stall's registered number change its status. | M — done with a per-stall PIN on `/vendor` standing in for the number; mock sender ids in the Zalo stand-in | UR9 |
+| FR-36 | A vendor changes their own prices and usual hours on `/vendor`; visitors see them at once and the association sees each change in its list. Ingredient, diet and any other change goes to the association's queue first (FR-41), tied to the dish; a `SỬA …` message does the same. | P | P9, UR9 |
+| FR-37 | A fourth status, "Còn ít" (few left, kept for regulars; key 4): visitors see it with the time and are warned before ordering. | P | P11, X2 |
 | FR-35 | Vendors opt in to being listed and may forbid photos of their face. | P (data flags), M (workflow) — MVP: "listed" and photo consent editable in the stall editor. Simple workflow done: a vendor fills in `/vendor/register` (VD2), the association approves (an unlisted stall is created and its editor opens) or rejects in A8, and a message goes to "Zalo của Hội"; no calls or paperwork are tracked. For the course project the 27 demo places are treated as opted in | UR11 |
 
 ### Association back office
@@ -132,17 +136,19 @@ Phase: **P** = prototype, **M** = MVP only. For the M rows, the phase column als
 | ID | Requirement | Phase | Traces |
 |---|---|---|---|
 | FR-40 | Overview of all stalls with current status and the date each was last confirmed, oldest first. | P | P9 |
-| FR-41 | Queue of corrections from regulars and visitors; approve or reject. Nothing from the queue is published without approval. | P | UR9, S7 |
-| FR-42 | List of tour requests; confirm or decline; the requester sees the result. | P | S8, P10 |
+| FR-41 | Queue of corrections from vendors and visitors; approve or reject. Nothing from the queue is published without approval. | P | UR9, S7 |
+| FR-42 | List of tour requests with the places held per day; ask every stop of the tour whether it can serve the group (the vendor answers Có/Không with one tap or one message); confirm or decline; the stops and the requester are told the decision. | P | S8, P10, P11 |
 | FR-43 | Edit stall and dish data, including confirmation dates. | M — done | P9 |
 | FR-44 | Sign-in for association staff. | M — done: several accounts (`hoi`, `lan`, `minh`, `thu`) with the same rights and no roles; the signed-in name is shown and recorded on each decision | UR9 |
+| FR-46 | Edit the tour: title, start time, group limits, places per day, price and whether it is per person or per group, weekdays, days ahead, stops. | P | P10, P11 |
+| FR-47 | When a vendor's registration is approved or rejected, the vendor is told by SMS or e-mail (simulated). | P | UR11 |
 | FR-45 | New tour requests are also pushed to the association's Zalo. | M — mocked: shown in "Zalo của Hội" at `/admin/zalo` | P10 |
 
-### Regular customers
+### Regular customers (protected, not editors)
 
 | ID | Requirement | Phase | Traces |
 |---|---|---|---|
-| FR-50 | A regular sends a short correction by message (`SUA …`); it lands in the association's queue (FR-41). | P (simulated), M | UR9, S7 |
+| FR-50 | Regulars keep their meal: the tour starts after the breakfast rush (FR-19), no group is confirmed before its stops said yes (FR-42), and a vendor can keep the last portions for them (FR-37). Regulars are not asked to keep data; the earlier `SUA …` correction by a regular is now the vendor's own (FR-36). | P | X2, P11 |
 
 ## 7. Non-functional requirements
 
@@ -162,12 +168,15 @@ Phase: **P** = prototype, **M** = MVP only. For the M rows, the phase column als
 
 These are our calls. Each needs the association's agreement before the MVP.
 
-1. Tour slots start at 08:30 and 09:30, after the 6–8 rush; group size 1–12.
+1. One tour, starting 08:30 after the 6–8 breakfast rush; groups of 1–8; 8 places a day; 900k đồng per person. The association can change all of it (FR-46).
 2. Default stall order rotates daily; "nearest first" is the visitor's choice.
 3. A stall confirmed *open* today is shown as "may be sold out" once its usual sell-out time has passed.
-4. Three statuses only (Open, Sold out, Closed). "Moved today" is a note the association adds.
+4. Four statuses (Open, Few left, Sold out, Closed). "Moved today" is a note the association adds.
 5. Prices are shown as a range in thousands of đồng.
 6. The prototype is a web app installed to the home screen, not a store app.
+7. Vendors change price and hours alone; ingredients and diet wait for the association, because allergic visitors rely on them.
+8. SMS replies to vendors are sent without diacritics so every basic phone shows them and each part holds 160 characters.
+9. Tour requests need at least one person; a visitor alone may book. The "Ăn gì?" tip and the neutral "tôi" address are offered, not imposed: the card still uses cháu/em by age unless the visitor picks "tôi".
 
 ## 9. What changes from the STREETBITE first draft
 

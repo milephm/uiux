@@ -13,23 +13,29 @@ Runtime: Cloudflare Pages Function. `functions/api/[[route]].ts` → `handle(app
 | `GET /api/health` | – | liveness (e2e waits on it) | app.ts |
 | `GET /api/snapshot` | – | all listed stalls/dishes + latest statuses + tour + usdRate + demoNow; ETag `"v<data_version>"`, honours `If-None-Match` → 304; calls `ensureSeeded` | public.ts |
 | `POST /api/corrections` | rate-limit | visitor report (`stallId,dishId?,text≤280,category`) → pending correction + Zalo outbox note | public.ts |
-| `POST /api/bookings` | rate-limit | tour booking request (validated by `validateBooking`/`validateTourBooking`; max 200 pending) | public.ts |
+| `POST /api/bookings` | rate-limit | tour booking request, validated only by `validateTourBooking` against the configured tour and the places already taken on that date (`seatsTaken` in `tourSeats.ts`; 409 `full`); bumps the version (places left are in the snapshot as `tourTaken`); max 200 pending | public.ts |
 | `GET /api/bookings/:id` | UUID | visitor polls own booking | public.ts |
 | `POST /api/card-views` | own limit (300/h) | anonymous count of order-card opens per stall/day | public.ts |
 | `POST /api/registrations` | rate-limit | stall asks to be listed | registrations.ts |
+| `GET /api/translate?q=<text>` | rate-limit 30 / 10 min (only uncached) | visitor's typed cook note (≤120 chars) → Vietnamese via Google's unofficial endpoint, cached in Cache API; `{vi}` or an error the client turns into "not translated" | translate.ts |
 | `GET /api/say?q=<text>` | rate-limit (only uncached phrases) | pronunciation audio proxy (Google TTS), cached in Cache API | say.ts |
 | `GET /api/photos/:id` | – | uploaded photo bytes (`id` = 32 hex) | photos.ts |
-| `POST /api/vendor/login` `/logout`, `GET /vendor/me`, `POST /vendor/messages` | PIN / vendor cookie | stall number + PIN → session (30 d); `me` returns stall + thread + latest; `messages` parses text (`1/2/3`, words) via `handleVendorMessage` — the stall is always the session's | vendor.ts |
-| `POST /api/admin/login` `/logout`, `GET /admin/me`, `GET /admin/overview` | password / admin cookie | session 12 h; overview = `AdminOverview` (shared/api.ts): username, accounts, registrations, dashboard, all stalls (+`updatedAt`,`hasPin`)/dishes incl. unlisted, latestUpdates, corrections, bookings, outbox, threads; also purges bookings older than 30 days | admin.ts |
+| `POST /api/vendor/login` `/logout`, `GET /vendor/me`, `POST /vendor/messages` | PIN / vendor cookie | stall number + PIN → session (30 d); `me` returns stall + thread + latest + open tour `checks` + association `notices` + `dishes` (id, name, price) + `pending` vendor changes; `messages` parses text (`1/2/3/4`, words, `có/không`, `Sửa: …`) via `handleVendorMessage` — the stall is always the session's | vendor.ts |
+| `POST /api/vendor/tour-checks/:id` | vendor | answer the association's question about a tour group, body `{answer:'yes'|'no'}` (only this stall's open questions) | vendor.ts |
+| `PUT /api/vendor/dishes/:id/price`, `PUT /api/vendor/hours` | vendor | own price `{min,max}` / usual hours `{opens,usuallyEndsBy}` (rules in `domain/vendorEdit.ts`); live at once (bumpVersion) and logged as an approved `vendor` correction; 409 if the row changed meanwhile | vendor.ts |
+| `POST /api/vendor/changes` | vendor | `{text,dishId?}` → pending `vendor` correction (ingredients/diet/other) for the association; max 20 waiting per stall | vendor.ts |
+| `POST /api/admin/login` `/logout`, `GET /admin/me`, `GET /admin/overview` | password / admin cookie | session 12 h; overview = `AdminOverview` (shared/api.ts): username, accounts, registrations, dashboard, all stalls (+`updatedAt`,`hasPin`)/dishes incl. unlisted, latestUpdates, corrections, bookings, outbox, threads, `tour`, `tourChecks`; also purges bookings (and their checks) older than 30 days | admin.ts |
 | `POST /api/admin/stalls/:id/ask` | admin | message a vendor (simulated Zalo) | admin.ts |
-| `POST /api/admin/corrections/:id`, `/bookings/:id` | admin | resolve (reject/pending, confirm/decline) | admin.ts |
-| `POST /api/admin/zalo-sim/messages` | admin | play a vendor Zalo message through `receiveZaloEvent` | admin.ts |
+| `POST /api/admin/corrections/:id`, `/bookings/:id` | admin | resolve (reject/pending, confirm/decline); a booking decision also queues `decisionNotices` (each stop's Zalo + the requester's SMS/e-mail) and bumps the version | admin.ts |
+| `POST /api/admin/bookings/:id/ask-stalls` | admin | ask every stop of the tour about this group (`askStops`: a `tour_checks` row + a Zalo message per stop) | admin.ts |
+| `PUT /api/admin/tour` | admin | validated `TourConfig` → `settings.tour`; bumps the version | admin.ts |
+| `POST /api/admin/zalo-sim/messages` | admin | play a vendor message: `{stallId,text,channel?}`; `zalo` (default) through `receiveZaloEvent`, `sms` through `receiveSms` (reply without diacritics, outbox `sms` to `sms-sim-<stallId>`) | admin.ts |
 | `PUT /api/admin/demo-clock` | admin | set/clear shared demo clock (ISO or null) | admin.ts |
 | `POST /api/admin/reset` | admin, body `{confirm:'RESET'}` | `seedDatabase` (keeps accounts, PINs, uploads) | admin.ts |
 | `POST /api/admin/stalls`, `PUT /admin/stalls/:id`, `POST /admin/dishes`, `PUT /admin/dishes/:id` | admin | validated create/update; update needs `expectedUpdatedAt` (409 on conflict); may `resolvesCorrectionId` | adminEdit.ts |
 | `POST /api/admin/stalls/:id/pin` | admin | generate new 6-digit PIN (shown once; lifts lock, ends old sessions) | adminEdit.ts |
 | `POST /api/admin/photos` | admin | raw image body (Content-Type image/jpeg|png|webp) + query `kind=thumb|large&width=&height=` → 201 `{id,url,kind,width,height}`; size caps per kind | photos.ts |
-| `POST /api/admin/registrations/:id/approve` `/reject` | admin | approve creates an unlisted stall draft | registrations.ts |
+| `POST /api/admin/registrations/:id/approve` `/reject` | admin | approve creates an unlisted stall draft; both text the applicant (`notifyContact`, SMS or e-mail by the contact's form) | registrations.ts |
 
 Client counterpart for every row: `src/api/client.ts` (named helpers like `vendorLogin`, `saveStall`, `sendBooking`). Add a type to `src/shared/api.ts` when both sides need it.
 
@@ -38,6 +44,8 @@ Client counterpart for every row: `src/api/client.ts` (named helpers like `vendo
 - `0002_photos`: `uploads(id,kind,mime,bytes BLOB,width,height,created_at,created_by)`; `admins.last_sign_in`; `bookings.resolved_by`.
 - `0003_registrations`: `registrations(...)`.
 - `0004_card_views`: `card_views(day,stall_id,count)`.
+- `0005_tour_checks`: `tour_checks(id,booking_id,stall_id,asked_at,answer NULL|0|1,answered_at)` — the association's question to each stop about one group.
+- `corrections.source`: `visitor`, `vendor` (messages, change form, own price/hours edits logged as `approved` with `resolved_by='chủ quán'`), `regular` (old rows only). `messages.channel`: `web`, `zalo_sim`, `sms_sim`. `outbox.channel`: `zalo`, `sms`, `email`.
 - `settings` keys: `data_version`, `demo_now`, `entrance` (lat/lng JSON), `tour` (JSON), `usd_rate`.
 - New migration = new numbered file; update README's list and `migrations.test.ts` if it enumerates.
 
@@ -45,7 +53,7 @@ Client counterpart for every row: `src/api/client.ts` (named helpers like `vendo
 Any write that changes what visitors see must `bumpVersion(db)` (inside the same `db.batch`) so the snapshot ETag changes; clients poll every 10 s (`src/state/sync.ts`). Forgetting this = visitors never see the change.
 
 ## Seeding (`seed.ts`)
-`ensureSeeded(env)` seeds on first request when `data_version` is missing: `datasetFor(env)` = `DEMO` (27 stalls `d01…d27`) or `FIXTURES` (8 stalls `s01…`). The 9 demo stalls in `DEMO_OPENED` (`demoStatus.ts`: d03 d04 d06 d08 d09 d10 d13 d14 d17) get a standing "open" vendor report whose `message_id` is `demo-standing@HH:MM`; `updateOf` in `db.ts` re-dates it to that time of the current (demo-clock) Vietnam day on every read, so they always read "Open · updated 07:40" until the vendor sends something. The other demo stalls read "Usually open · not confirmed today". `seedDatabase` wipes stalls/dishes/statuses/messages/corrections/bookings/registrations/outbox/zalo_senders/card_views/rate_limits, re-inserts, resets settings; **not** admins, vendor_access, sessions, uploads.
+`ensureSeeded(env)` seeds on first request when `data_version` is missing: `datasetFor(env)` = `DEMO` (27 stalls `d01…d27`) or `FIXTURES` (8 stalls `s01…`). The 9 demo stalls in `DEMO_OPENED` (`demoStatus.ts`: d03 d04 d06 d08 d09 d10 d13 d14 d17) get a standing "open" vendor report whose `message_id` is `demo-standing@HH:MM`; `updateOf` in `db.ts` re-dates it to that time of the current (demo-clock) Vietnam day on every read, so they always read "Open · updated 07:40" until the vendor sends something. The other demo stalls read "Usually open · not confirmed today". `seedDatabase` wipes stalls/dishes/statuses/messages/corrections/bookings/tour_checks/registrations/outbox/zalo_senders/card_views/rate_limits, re-inserts, resets settings; **not** admins, vendor_access, sessions, uploads.
 
 ## Auth (`auth.ts`, `password.ts`)
 - Cookies `__Host-sb_admin` / `__Host-sb_vendor`, HttpOnly; D1 stores only `sha256(token)`. Secrets hashed with WebCrypto (`hashSecret/verifySecret`); no imports in `password.ts` so Node scripts can reuse it.
@@ -55,7 +63,10 @@ Any write that changes what visitors see must `bumpVersion(db)` (inside the same
 
 ## Other server modules
 - `vendorMessage.ts` + `src/domain/status.ts` (`parseStatusMessage`, `replyFor`) — the only place vendor text becomes a status.
-- `zalo.ts` — simulated Zalo OA: `simulatedEvent`, `receiveZaloEvent`, `sendZaloReply`, `notifyAssociation` (queues to `outbox`; run inside the batch of the write it announces).
+- `vendorMessage.ts` also has `dishesOf` and `vendorChange` (a pending vendor correction with `guessDish`/`guessCategory` from `domain/vendorEdit.ts`).
+- `zalo.ts` — simulated Zalo OA: `simulatedEvent`, `receiveZaloEvent`, `sendZaloReply`, `notifyAssociation` (queues to `outbox`; run inside the batch of the write it announces); simulated SMS: `receiveSms`, `smsRecipient`.
+- `tourChecks.ts` — tour groups and stalls (review note A1): `askStops`, `answerCheck`, `openChecksFor`, `noticesFor`, `decisionNotices`, `notifyContact`, `vendorRecipient`.
+- `tourSeats.ts` — `seatsTaken(db, fromDate)`: people per date in pending + confirmed requests.
 - `photoStore.ts` — `PhotoStore` interface; swap `photoStoreOf` to move to R2; URLs stay `/api/photos/<id>`.
 - `rateLimit.ts` — `hitLimit(db,key,limit,windowSec,nowMs)`, `clientKey(request)` (hashed IP).
 - `settings.ts` — `readTour`, `readUsdRate` with defaults (`DEFAULT_TOUR` in `domain/tour.ts`, `DEFAULT_USD_RATE`=26000 in `domain/stallFacts.ts`).

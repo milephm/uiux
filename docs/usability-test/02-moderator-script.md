@@ -258,11 +258,11 @@ The rating line is always:
 
 *Moderator notes, before reading:* Home; the phone is online. Put the card "Name: Sam Tran · Phone: 0912 345 678" on the table.
 
-> Now imagine you are a tour guide. Your group of six visitors would like the guided food walk that the stall owners' association runs, on Saturday 12 December, starting at half past nine in the morning. Ask for a place on it, using the name and phone number on this card. Tell me when you have finished.
+> Now imagine you are a tour guide. Your group of six visitors would like the guided food walk that the stall owners' association runs, on Saturday 5 December, at the usual start time. Ask for a place on it, using the name and phone number on this card. Tell me when you have finished.
 
 *Moderator notes:*
-- **Correct path:** **Tour** (bottom bar), or the **Walking food tour** card on Home → **Date** = 12 Dec 2026 → **09:30** → **Increase group size** four times (2 → 6) → **Contact name** "Sam Tran" → **Phone or email** "0912 345 678" → **Send request**.
-- **Expected screen:** **Tour request** with **Pending**, "The association will confirm by phone or email.", 12 Dec 2026, 09:30, 6 people, Sam Tran, "0912 345 678".
+- **Correct path:** **Tour** (bottom bar), or the **Walking food tour** card on Home → the date chip **Sat 5** → **Increase group size** four times (2 → 6) → **Contact name** "Sam Tran" → **Phone or email** "0912 345 678" → **Send request**.
+- **Expected screen:** **Tour request** with **Pending**, "The association will confirm by phone or email.", 5 Dec 2026, 08:30, 6 people, Sam Tran, "0912 345 678".
 - **Possible validation messages:** "Choose a date from tomorrow up to 60 days ahead.", "Choose a start time.", "Tell us who to ask for.", "Enter a phone number or email." The participant fixes them. Not an assist.
 - **Stop the clock:** when the **Tour request** page appears. **Limit:** 5 min.
 - **Success:** date, time and group size correct on that page. The observer copies what the page shows.
@@ -510,7 +510,7 @@ Do this at the stall's neighbourhood, or at the hotel. The vendor must not see t
 - **Success:** the first message is an "open" message: "1", "một", "số 1", "mở", "mo", "mở hàng", "mở cửa" or "đang bán" (full list in `04` §1). The reply reads "Đã ghi: MỞ HÀNG lúc 07:40. Hết hàng nhắn 2, nghỉ nhắn 3."
 - The observer **stops the learning clock when that reply appears**. **Limit:** 4 min.
 - If they tap the quick key **1** instead of typing, that is fine; note "quick key".
-- If the reply is "Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.", say nothing; let them try again. The first message counts for the target, and every message counts towards "accepted".
+- If the reply is "Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ, 4 = Còn ít.", say nothing; let them try again. The first message counts for the target, and every message counts towards "accepted".
 - **Never say**, once the explanation is over: the digit, "số 1", "mở".
 - An empty message gets no reply. The observer logs it as "(empty)".
 - If "Không có mạng. Tin nhắn chưa gửi được." appears, the network failed: note it, switch to the hotspot, and record "service".
@@ -655,10 +655,10 @@ Do this at the stall's neighbourhood, or at the hotel. The vendor must not see t
 L is a laptop with the back office (`/admin`), signed in by the team before the participant arrives (the participant never types the password). Use L's own browser window; a signed-in session lasts 12 hours (the page shows the staff account: "Đang đăng nhập: …"). If L asks to sign in, the person who holds the password does it; five wrong passwords lock an account for 15 minutes.
 
 1. Do section 0 on L: reset, then the clock **30 Nov 2026, 10:40**.
-2. **Stage a regular's correction.** On L open **Zalo (giả lập)**. Under **Chủ quán nhắn Hội** choose stall **#1** (Bún Chả Ta), type "Sửa: giá bún chả Ta bây giờ là 90 nghìn" in the field and tap **Gửi**. The reply reads "Cảm ơn. Hội sẽ kiểm tra trước khi sửa."
+2. **Stage a vendor's correction.** On L open **Cài đặt → Zalo, SMS (giả lập)**. Under **Chủ quán nhắn Hội** choose stall **#1** (Bún Chả Ta), type "Sửa: giá bún chả Ta bây giờ là 90 nghìn" in the field and tap **Gửi**. The reply reads "Cảm ơn. Hội sẽ kiểm tra trước khi sửa."
 3. **Stage a visitor's report.** On the staging phone (V or T1, English): clear the data, **Skip for now** on the welcome screen, search "che", open a dish of **#7 Chè Hương Hải** → **Report wrong information** → **Hours** → type "The stall was closed at 20:00 last night" → **Send** → "Thank you. The association checks reports before changing anything." Close the sheet.
-4. **Stage a tour request, only if the participant will not do S8g.** On the staging phone: **Tour** → **Date** = 12 Dec 2026 → **09:30** → **Increase group size** until 6 → **Contact name** "Sam Tran" → **Phone or email** "0912 345 678" → **Diet notes (optional)** "2 người ăn chay" → **Send request** → "Pending". Leave the staging phone on this request page: it is the guide's view for E-S10c (phone V2).
-5. On L open **Quán** (`/admin`). Check: the menu shows **Góp ý sửa (2)** and, if you staged a request, **Đặt tour (1)**; on **Zalo (giả lập)** under **Zalo của Hội** the message "Yêu cầu tour mới: …" is there.
+4. **Stage a tour request, only if the participant will not do S8g.** On the staging phone: **Tour** → the date chip **Sat 5** → **Increase group size** until 6 → **Contact name** "Sam Tran" → **Phone or email** "0912 345 678" → **Diet notes (optional)** "2 người ăn chay" → **Send request** → "Pending". Leave the staging phone on this request page: it is the guide's view for E-S10c (phone V2).
+5. On L open **Tổng quan** (`/admin`). Check: the menu shows **Góp ý (2)** and, if you staged a request, **Tour (1)**; on **Zalo, SMS (giả lập)** under **Zalo của Hội** the message "Yêu cầu tour mới: …" is there.
 6. Close any other tab of the app on L.
 
 ### 3.2 Welcome and consent
@@ -689,17 +689,17 @@ L is a laptop with the back office (`/admin`), signed in by the team before the 
 
 *Moderator notes:* The guide uses their own phone or T1, in Vietnamese (the visitor app's language switch, **Tiếng Việt**). Start on Home. Put the card "Sam Tran · 0912 345 678" on the table. Do not stage step 4 of 3.1; the guide's request replaces it.
 
-> Giả sử chị là hướng dẫn viên, dẫn một nhóm sáu khách. Hội các quán có tổ chức buổi đi bộ ăn thử các quán, có người dẫn. Nhóm chị muốn đi vào thứ Bảy, ngày 12 tháng 12, bắt đầu lúc chín rưỡi sáng. Chị đặt chỗ giúp nhóm, dùng tên và số điện thoại trên tấm thẻ này. Xong thì chị báo em nhé.
+> Giả sử chị là hướng dẫn viên, dẫn một nhóm sáu khách. Hội các quán có tổ chức buổi đi bộ ăn thử các quán, có người dẫn. Nhóm chị muốn đi vào thứ Bảy, ngày 5 tháng 12, vào giờ bắt đầu thường lệ. Chị đặt chỗ giúp nhóm, dùng tên và số điện thoại trên tấm thẻ này. Xong thì chị báo em nhé.
 
-*EN: Suppose you are a tour guide. Your group of six wants the association's guided food walk on Saturday 12 December, starting at 9:30 a.m. Book a place using the name and phone on this card. Tell me when you're done.*
+*EN: Suppose you are a tour guide. Your group of six wants the association's guided food walk on Saturday 5 December, at the usual start time. Book a place using the name and phone on this card. Tell me when you're done.*
 
 *Moderator notes:*
-- **Path:** **Tour** → **Ngày** 12/12/2026 → **09:30** → **+** ×4 (the buttons are named "Tăng số người") → **Tên người liên hệ** → **Điện thoại hoặc email** → **Gửi yêu cầu**.
+- **Path:** **Tour** → the date chip **Thứ 7 · 5** → **+** ×4 (the buttons are named "Tăng số người") → **Tên người liên hệ** → **Điện thoại hoặc email** → **Gửi yêu cầu**.
 - **Stop the clock** when the page shows "Chờ xác nhận" with the request's date, time and group size. **Limit:** 5 min.
-- **Possible validation messages:** "Chọn ngày trong vòng 60 ngày tới, sớm nhất là ngày mai.", "Chọn giờ bắt đầu.", "Nhập tên người liên hệ.", "Nhập số điện thoại hoặc email." The participant fixes them. Not an assist.
+- **Possible validation messages:** "Chọn một ngày tour có chạy.", "Chọn số người trong giới hạn của tour.", "Nhập tên người liên hệ.", "Nhập số điện thoại hoặc email." The participant fixes them. Not an assist.
 - **Never say**, apart from the task text: "tour", "gửi yêu cầu", "số người".
 - **Rating:** "Tôi hài lòng vì việc gửi yêu cầu đặt tour dễ dàng." (1–5)
-- Then, on L, **Đặt tour (1)** shows their request (with no diet note). Continue with 3.5 on L.
+- Then, on L, **Tour (1)** shows their request (with no diet note). Continue with 3.5 on L.
 
 ### 3.5 Back-office tasks (exploratory; think-aloud invited)
 
@@ -719,11 +719,11 @@ L is a laptop with the back office (`/admin`), signed in by the team before the 
 
 **E-S10b**
 
-> Có một khách quen nhắn tin báo là giá bún chả ở quán Bún Chả Ta đã thay đổi. Chị xử lý tin đó theo cách chị thấy hợp lý nhé.
+> Chủ quán Bún Chả Ta vừa nhắn tin báo là giá bún chả đã thay đổi. Chị xử lý tin đó theo cách chị thấy hợp lý nhé.
 
-*EN: A regular texted that the bún chả price at Bún Chả Ta has changed. Handle it as you think right.*
+*EN: The owner of Bún Chả Ta texted that the bún chả price has changed. Handle it as you think right.*
 
-*Moderator notes:* The path is **Góp ý sửa (2)** → the item "Bún Chả Ta" / "giá bún chả Ta bây giờ là 90 nghìn" (source "Khách quen") with "Khách đang thấy: …" → **Sửa và duyệt** → the editor opens with the report at the top → **Giá từ** / **Giá đến** → **Lưu** → the list shows "Đã duyệt". The other item (the visitor's report about #7, "Du khách · Giờ bán") is not part of the task; note whether they deal with it. Then ask:
+*Moderator notes:* The path is **Góp ý (2)** → the item "Bún Chả Ta" · "Bún chả Ta" / "giá bún chả Ta bây giờ là 90 nghìn" (source "Chủ quán") with "Khách đang thấy: …" → **Sửa và duyệt** → the editor opens with the report at the top → **Giá từ** / **Giá đến** → **Lưu** → the list shows "Đã duyệt". The other item (the visitor's report about #7, "Du khách · Giờ bán") is not part of the task; note whether they deal with it. Then ask:
 
 > Sau khi chị làm như vậy, khách mở ứng dụng sẽ thấy giá bún chả là bao nhiêu ạ?
 
@@ -741,8 +741,8 @@ L is a laptop with the back office (`/admin`), signed in by the team before the 
 *EN: A guide has just booked for six people. Please answer that request, as if the association accepts this group.*
 
 *Moderator notes:*
-- The path is **Đặt tour (1)** → "12/12/2026 · 09:30 · 6 người", "Sam Tran · 0912 345 678" (and "Ghi chú về ăn uống: 2 người ăn chay" if staged) → **Xác nhận** → "Đã xác nhận".
-- Show the guide's view: the staging phone (or V2) on the request page shows, within about 10 s, "Đã xác nhận" and "Hẹn bạn lúc 09:30 ngày 12/12/2026. Điểm hẹn: cổng chợ." (or the English words if the phone is in English). Note the seconds. Say:
+- The path is **Tour (1)** → "05/12/2026 · 08:30 · 6 người", "Sam Tran · 0912 345 678" (and "Ghi chú về ăn uống: 2 người ăn chay" if staged) → (note whether they tap **Hỏi các quán** first; no stall answers in this session) → **Xác nhận** → "Đã xác nhận".
+- Show the guide's view: the staging phone (or V2) on the request page shows, within about 10 s, "Đã xác nhận" and "Hẹn bạn lúc 08:30 ngày 05/12/2026. Điểm hẹn: cổng chợ." (or the English words if the phone is in English). Note the seconds. Say:
 
   > Đây là cái hướng dẫn viên sẽ thấy trên điện thoại của họ. Chị thấy thế đã đủ chưa ạ?
 
@@ -753,7 +753,7 @@ L is a laptop with the back office (`/admin`), signed in by the team before the 
 
   *EN: When a new tour request comes in, where would you want to be told?*
 
-  Let them look; if they do not find it, do not show it yet. After they answer, open **Zalo (giả lập)** → **Zalo của Hội**: "Yêu cầu tour mới: …". Say: "Đây là tin nhắn Zalo của Hội. Phần Zalo trong bản này là giả lập ạ." (This is the association's Zalo message; the Zalo part is simulated in this version.) Note their reaction.
+  Let them look; if they do not find it, do not show it yet. After they answer, open **Cài đặt → Zalo, SMS (giả lập)** → **Zalo của Hội**: "Yêu cầu tour mới: …". Say: "Đây là tin nhắn Zalo của Hội. Phần Zalo và SMS trong bản này là giả lập ạ." (This is the association's Zalo message; the Zalo part is simulated in this version.) Note their reaction.
 
 **Rating (one, after the three)**
 

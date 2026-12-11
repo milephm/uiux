@@ -13,7 +13,7 @@ type Substance =
   | 'egg' | 'dairy' | 'peanut' | 'tree_nut' | 'gluten' | 'soy' | 'sesame';
 
 type OwnerTerm = 'cô' | 'chú' | 'bác' | 'bà' | 'anh' | 'chị';
-type StallStatus = 'open' | 'sold_out' | 'closed';
+type StallStatus = 'open' | 'few_left' | 'sold_out' | 'closed'; // few_left: still selling, the rest kept for regulars
 
 interface Stall {
   id: string;                 // 's01'
@@ -70,8 +70,8 @@ interface Profile {
 
 interface StatusUpdate { stallId: string; status: StallStatus; at: string /* ISO */; source: 'vendor' | 'association' }
 interface OrderLine { dishId: string; qty: number; optionIds: string[] }
-interface Correction { id: string; stallId: string; dishId?: string; text: string; category?: 'price' | 'hours' | 'ingredients' | 'other'; source: 'regular' | 'visitor'; status: 'pending' | 'approved' | 'rejected'; createdAt: string }
-interface BookingRequest { id: string; date: string; slot: '08:30' | '09:30'; groupSize: number; contactName: string; contact: string; dietNote: string; status: 'pending' | 'confirmed' | 'declined'; createdAt: string }
+interface Correction { id: string; stallId: string; dishId?: string; text: string; category?: 'price' | 'hours' | 'ingredients' | 'other'; source: 'vendor' | 'visitor' | 'regular' /* old rows only */; status: 'pending' | 'approved' | 'rejected'; createdAt: string }
+interface BookingRequest { id: string; date: string; slot: string /* the tour's start time */; groupSize: number; contactName: string; contact: string; dietNote: string; status: 'pending' | 'confirmed' | 'declined'; createdAt: string }
 ```
 
 **Photos (redesign, 24 Nov 2026).** A stall and a dish may each carry an optional `photo`:
@@ -141,7 +141,8 @@ Given a stall, its latest `StatusUpdate` (if any) and `now`:
 |---|---|---|
 | Latest update is from today and is `sold_out` | `sold_out` | yes |
 | Latest update is from today and is `closed` | `closed` | yes |
-| Latest update is from today and is `open`, and `now ≥ usuallyEndsBy` | `may_be_sold_out` | yes |
+| Latest update is from today and is `open` or `few_left`, and `now ≥ usuallyEndsBy` | `may_be_sold_out` | yes |
+| Latest update is from today and is `few_left` | `few_left` | yes |
 | Latest update is from today and is `open` | `open` | yes |
 | No update today and `opens ≤ now < usuallyEndsBy` | `usually_open` | no |
 | Otherwise | `usually_closed` | no |
@@ -153,6 +154,7 @@ Given a stall, its latest `StatusUpdate` (if any) and `now`:
 | State | English | Vietnamese |
 |---|---|---|
 | open | Open · updated {t} | Đang mở · cập nhật {t} |
+| few_left | Few left · kept for regulars | Còn ít · để cho khách quen |
 | sold_out | Sold out · {t} | Hết hàng · {t} |
 | closed | Closed today | Hôm nay nghỉ |
 | may_be_sold_out | May be sold out | Có thể đã hết |
@@ -163,6 +165,8 @@ Given a stall, its latest `StatusUpdate` (if any) and `now`:
 
 "Usually" is what tells the visitor that the stall has not confirmed today. No line promises a time: "Usually open until 21:00" is allowed, "Open until 21:00" is not. A confirmed "Open" and an unconfirmed "Usually open" also differ by the shape of their icon (filled dot, empty circle), not by colour alone.
 
+`few_left` also shows a banner on the stall page and a warning before a dish is added (the last portions are kept for regulars; come back another day or pick another stall), and counts as selling on the association's dashboard.
+
 **Groups.** Home and Explore show stalls in two groups: "Open now" (`open` and `usually_open`) and "Not open now" (every other state). Inside each group the stalls keep the fair rotating order, or the order by distance when the visitor chose "Nearest".
 
 **Long status line.** The back office, the vendor page, the Zalo stand-in and the map pins' names keep the longer wording below (`{t}` = time of the update, `HH:mm`):
@@ -170,6 +174,7 @@ Given a stall, its latest `StatusUpdate` (if any) and `now`:
 | State | English | Vietnamese |
 |---|---|---|
 | open | Open · updated {t} | Đang mở · cập nhật {t} |
+| few_left | Few left, kept for regulars · updated {t} | Còn ít, để cho khách quen · cập nhật {t} |
 | sold_out | Sold out · updated {t} | Hết hàng · cập nhật {t} |
 | closed | Closed today · updated {t} | Hôm nay nghỉ · cập nhật {t} |
 | may_be_sold_out | May be sold out · opened {t} | Có thể đã hết · mở lúc {t} |
@@ -185,10 +190,12 @@ Normalise the message before matching: trim, lower-case, remove Vietnamese diacr
 | Normalised text | Meaning |
 |---|---|
 | `1`, `mot`, `mo`, `mo hang`, `mo cua`, `mo lai`, `ban`, `dang ban`, `van ban`, `open` | status `open` |
+| `4`, `bon`, `con it`, `sap het`, `gan het`, `few left` | status `few_left` |
 | `2`, `hai`, `het`, `het hang`, `het mon`, `da het`, `da het hang`, `sold out` | status `sold_out` |
 | `3`, `ba`, `nghi`, `nghi ban`, `khong ban`, `dong`, `dong cua`, `closed` | status `closed` |
 | one of the above with `nhan`, `so`, `quan` or `hom nay` in front, or `roi`, `hom nay`, `a`, `nhe`, `nha` at the end (repeated as needed) | the same status: `nhan so 1`, `het roi a`, `hom nay nghi` |
 | starts with `sua` followed by a space or `:` | correction; the text is everything after the keyword, with its original diacritics. If nothing is left after the keyword (`sua`, `sua:`, `Sửa: `), nothing is queued and the vendor gets the reply `Chưa có điều cần sửa. Viết ngay sau chữ Sửa, trong cùng một tin. Ví dụ: Sửa: phở bò giá 50 nghìn.` |
+| `co`, `duoc`, `ok`, `tiep duoc`, `yes` / `khong`, `ko`, `khong duoc`, `no` | answer to the stall's oldest open question about a tour group (yes / no). With no open question: the reply `Hội chưa hỏi gì…` and nothing changes |
 | anything else, or empty | unknown |
 
 Replies (`{t}` = `HH:mm`):
@@ -198,8 +205,13 @@ Replies (`{t}` = `HH:mm`):
 | open | `Đã ghi: MỞ HÀNG lúc {t}. Hết hàng nhắn 2, nghỉ nhắn 3.` |
 | sold_out | `Đã ghi: HẾT HÀNG lúc {t}. Nhắn nhầm? Nhắn 1 để mở lại.` |
 | closed | `Đã ghi: NGHỈ lúc {t}. Nhắn nhầm? Nhắn 1 để mở lại.` |
+| few_left | `Đã ghi: CÒN ÍT lúc {t}. Khách lạ được báo phần còn lại để cho khách quen. Hết hẳn nhắn 2.` |
 | correction | `Cảm ơn. Hội sẽ kiểm tra trước khi sửa.` |
-| unknown | `Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.` |
+| unknown | `Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ, 4 = Còn ít.` |
+
+A correction (`Sửa: …`) is stored with source `vendor` (older rows say `regular`), tied to the dish whose name it contains (the longest whole name, else the one dish sharing most words; none when unclear) and given a category (diet words first, then price, then hours; dish names are removed first so "cà phê trứng" is not an egg question). An SMS reply (FR-30, simulated) is the same text without diacritics.
+
+**Vendor's own edits (FR-36).** On `/vendor` a vendor sets a dish's price as `50` or `50-65` (thousand đồng, 1–2000, low ≤ high; `confirmedOn` becomes today and `source` "Chủ quán tự sửa") and the usual hours (`HH:MM`, opening before the usual end). Both go live at once and are logged as approved vendor corrections (`resolved_by` = `chủ quán`). Ingredient, diet and any other change is a pending vendor correction, tied to the dish the vendor picked or named.
 
 ## 5. Diet rules
 
@@ -219,7 +231,7 @@ Lunar days: a dish with `availability: 'lunar_1_15'` is sold only when the lunar
 
 ## 6. Order card and diet question
 
-Form of address (`addressTerms` in `app/src/domain/orderCard.ts`). By default (Settings → "How your order card addresses the vendor" = **Match the stall**, `auto`) `{term}` is the stall's `ownerTerm` and `{self}` follows from it: `cô`, `chú`, `bác`, `bà` → `cháu`; `anh`, `chị` → `em`. The visitor can instead fix one pair for every stall: `cô/chú · cháu`, `anh/chị · em`, or the neutral `bạn · mình`. The V0b preview, which has no stall yet, uses `cháu` unless a fixed pair is chosen. Below, `{Term}`/`{Self}` are capitalised, `{term}`/`{self}` lower-case, `{SELF}` upper-case.
+Form of address (`addressTerms` in `app/src/domain/orderCard.ts`). By default (Settings → "How your order card addresses the vendor" = **Match the stall**, `auto`) `{term}` is the stall's `ownerTerm` and `{self}` follows from it: `cô`, `chú`, `bác`, `bà` → `cháu`; `anh`, `chị` → `em`. The visitor can instead fix one pair for every stall: `cô/chú · cháu`, `anh/chị · em`, or the neutral `{ownerTerm} · tôi` (the stall's term, the visitor says `tôi`; the older `bạn · mình` choice is read as this one). Settings explain each choice in English. The V0b preview, which has no stall yet, uses `cháu` unless a fixed pair is chosen. Below, `{Term}`/`{Self}` are capitalised, `{term}`/`{self}` lower-case, `{SELF}` upper-case.
 
 | Part | Text |
 |---|---|
@@ -229,11 +241,12 @@ Form of address (`addressTerms` in `app/src/domain/orderCard.ts`). By default (S
 | Allergy block, one per allergy | Title `{SELF} BỊ DỊ ỨNG {SUBSTANCE VI IN UPPER CASE}` · Body `Xin đừng cho {substance vi} vào món của {self}. Một chút cũng nguy hiểm.` |
 | Diet heading (vegetarian or vegan preset, with a diet line) | `{Self} ăn chay` / `{Self} ăn thuần chay` |
 | Diet line (if `avoid` is non-empty) | `{Self} không ăn: {substance vi, joined with ", "}.` |
-| Note line (if order notes are ticked on V5) | `{notes vi, joined with ", ", first letter capitalised} ạ.` — notes `ít cay`, `không rau thơm`, `mang đi` |
+| Note line (if order notes are ticked on V5) | `{notes vi, joined with ", ", first letter capitalised} ạ.` — notes `ít cay`, `không rau thơm`, `không hành`, `không mì chính`, `nước chấm để riêng`, `mang đi` |
+| Typed note (V5, up to 120 characters) | `Ghi chú: {Vietnamese translation}`, or `Khách ghi (chưa dịch): {text as typed}` when it could not be translated (offline) |
 | Question | `{Term} có làm được không ạ?` |
-| Thanks | `{Self} cảm ơn {term} ạ` |
+| Thanks | `{Self} cảm ơn {term} ạ`; with `tôi`: `Cảm ơn {term} ạ` |
 | Vendor buttons | `Có` · `Hết món` |
-| English mirror | `Excuse me, I'd like {qty nameVi (options en), …}. {Note: {notes en}. }{I'm allergic to {en list}. }{I don't eat {en list}. }Thank you.` |
+| English mirror | `Excuse me, I'd like {qty nameVi (options en), …}. {Note: {notes en}. }{Your note: {typed text}. }{I'm allergic to {en list}. }{I don't eat {en list}. }Thank you.` |
 
 Diet questions (V7) — up to two, asked one after the other on the same screen. `{list}` is the Vietnamese substance names joined with ", " and a conjunction before the last (English: ", " and the English conjunction). The Contains question uses "hoặc" / "or" (does it have any of these?); the Can omit question uses "và" / "and" (a "yes" must promise to leave out all of them): `không cho thịt lợn và nước mắm` / `without pork and fish sauce`.
 
@@ -242,15 +255,18 @@ Diet questions (V7) — up to two, asked one after the other on the same screen.
 
 A dish whose fit is `not_for_you` (rule 1 of §5) is never asked about: V7 says "This dish contains {list}, which you avoid." / "Món này có thứ bạn kiêng: {list}." and offers "Find another dish". A confirmed dish with no hit in `mayContain` or `removable` has nothing to ask. Answer feedback (English): `The vendor says: yes, it does` / `…no, it does not` (contains) and `…yes, it can be left out` / `…no, it cannot be left out` (can omit). The "safe" outcome offers "Add to order"; the "not safe" outcome offers "Find another dish". Once there is an outcome the vendor answer buttons are disabled until "Ask again". Between the two questions the previous answer is cleared and the screen shows only "Question 2 of 2".
 
-Tour request validation. A request is valid when it passes **either** the original rules below **or** the rules of the configured tour (`tour` setting): the date is an allowed weekday from 2 days ahead up to `horizonDays` ahead (Vietnam date), the slot equals the tour's start time, and the group is `minGroup`–`maxGroup` people; name and contact follow the same rules. The original rules go when the original form is removed.
+Tour request validation (`validateTourBooking` in `app/src/domain/tour.ts`), against the tour the association set (`tour` setting, A-Tour; default in `DEFAULT_TOUR`). The original form (slots 08:30/09:30, groups of 1–12) is no longer accepted.
 
 | Field | Rule | Error (en) |
 |---|---|---|
-| date | from tomorrow to 60 days ahead (Vietnam date) | "Choose a date from tomorrow up to 60 days ahead." |
-| slot | `08:30` or `09:30` | "Choose a start time." |
-| groupSize | whole number 1–12 | "Groups are 1 to 12 people. For more, send two requests." |
+| date | a weekday the tour runs, from 2 days ahead up to `horizonDays` ahead (Vietnam date) | "Choose one of the dates the tour runs." |
+| slot | the tour's `startTime` (default `08:30`, after the breakfast rush) | "Choose a start time." |
+| groupSize | whole number `minGroup`–`maxGroup` (default 1–8) | "Choose a group size the tour takes." The form says why: a visitor alone may come; when `minGroup` > 1 it names the smallest group |
+| places | `groupSize` ≤ `seatsPerDay` (default 8) minus the people of pending and confirmed requests on that date | "Not enough places left on this date. Pick another date or fewer people." (server: 409 `full`) |
 | contactName | not blank | "Tell us who to ask for." |
 | contact | a phone number (8–15 digits, may start with +) or an email address | "Enter a phone number or email." |
+
+Price: `price` thousand đồng, `pricePer` `person` (default) or `group`; the form shows the per-person or per-group price and the total for the chosen group.
 
 ## 7. Fixed copy
 
@@ -318,4 +334,4 @@ Settings: `{ lang: 'en' | 'vi'; textSize: 'normal' | 'large' | 'larger'; sunMode
 
 Since the redesign the settings (key `streetbite.v2.settings`) also hold `appearance: 'system' | 'light' | 'dark'`. Settings saved before that are kept as they are and start on `system`.
 
-**MVP (current code).** Keys: `streetbite.v2.settings`, `streetbite.v1.profile`, `streetbite.v1.saved`, `streetbite.v1.order` (one stall: lines, order notes and tip), `streetbite.v2.myBookings` (ids of tour requests sent from this phone), `streetbite.v2.catalog` (the last snapshot and its ETag), `streetbite.v2.routes` (last walking route per stall), `streetbite.v1.frame` (phone model and zoom of the wide-screen phone frame); the saved offline map is in the Cache Storage cache `streetbite-map`. Statuses, corrections and bookings live on the server, and the demo clock is shared by every device (A7), so `.statusUpdates`, `.corrections`, `.bookings` and `demoNow` are gone. Settings: `{ lang; textSize; sunMode; onboarded; appearance: 'system' | 'light' | 'dark'; address: 'auto' | 'co_chu' | 'anh_chi' | 'ban' }`; `appearance` and `address` missing from older saved settings start on `system` and `auto`.
+**MVP (current code).** Keys: `streetbite.v2.settings`, `streetbite.v1.profile`, `streetbite.v1.saved`, `streetbite.v1.order` (one stall: lines, order notes and tip), `streetbite.v2.myBookings` (ids of tour requests sent from this phone), `streetbite.v2.bookingTold` (requests whose decision this phone has already shown), `streetbite.v2.catalog` (the last snapshot and its ETag), `streetbite.v2.routes` (last walking route per stall), `streetbite.v1.frame` (phone model and zoom of the wide-screen phone frame); the saved offline map is in the Cache Storage cache `streetbite-map`. Statuses, corrections and bookings live on the server, and the demo clock is shared by every device (A7), so `.statusUpdates`, `.corrections`, `.bookings` and `demoNow` are gone. Settings: `{ lang; textSize; sunMode; onboarded; appearance: 'system' | 'light' | 'dark'; address: 'auto' | 'co_chu' | 'anh_chi' | 'toi'; demoLocation: boolean }`; `appearance`, `address` and `demoLocation` missing from older saved settings start on `system`, `auto` and `true` (a stored `ban` is read as `toi`). With `demoLocation` on, "near me" and walking routes start from Hoàn Kiếm Lake (21.0318, 105.8523), so a demo away from Hà Nội does not show a 16 km route.

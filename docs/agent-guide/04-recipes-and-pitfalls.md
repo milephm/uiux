@@ -17,7 +17,9 @@
 | Colours, dark/sun mode | `styles/theme.css` only (`theme.test.ts` checks 4.5:1 contrast per mode) |
 | Demo place facts | `src/demo/places.ts` (+ sources in `docs/demo-data/`); photos via `npm run photos:*`; then **Công cụ → Đặt lại dữ liệu mẫu** on a live DB |
 | Offline map area | `npm run map:build`, `docs/map-data.md`, `public/map/hanoi.{pmtiles,json}` |
-| Vendor message words | `domain/status.ts` `parseStatusMessage` (+test), `server/vendorMessage.ts` |
+| Vendor message words | `domain/status.ts` `parseStatusMessage` (+test), `server/vendorMessage.ts`; a new status also needs `statusLook.ts`, `notOpenBanner.ts`, `orderWarnings.ts`, `dashboard.ts`, the vendor keys in `VendorPage.tsx` and `AdminZalo.tsx`, doc 04 §3–4 |
+| What a vendor may edit alone | `domain/vendorEdit.ts` (+test), `server/routes/vendor.ts`, `screens/vendor/VendorEdits.tsx`; FR-36 |
+| The tour (defaults, rules, places) | `domain/tour.ts` `DEFAULT_TOUR`/`validateTourBooking`; the association edits it at `/admin/tour`; asking stalls in `server/tourChecks.ts` |
 | Move photos to R2 | implement `PhotoStore` in `server/photoStore.ts`, switch `photoStoreOf` |
 
 ## Tests
@@ -27,11 +29,13 @@
 - Order to verify a change: `npm test` → `npm run typecheck` → `npm run lint` → (UI/route changes) `npm run e2e`.
 
 ## Gotchas / known drift (verify before trusting)
-- Docs were re-checked against the code on 2026-12-10 (`.claude/agents/*` now point at `theme.css` and `src/demo/`). `docs/requirements/` §8 of doc 04 ("Seed data (prototype)") and §9's first paragraphs describe the prototype; their MVP paragraphs are current. `docs/superpowers/*` and `docs/copy-edit-report.md` are history: never update them, never trust them over code. Reality: tokens in `styles/theme.css`, Tailwind classes, seed in `src/demo/` + `src/fixtures/`, `src/data/` only has `guide.ts`.
+- Docs were re-checked against the code on 2026-12-12 after the UI/UX review fixes (branch `uiux-note-fixes`); before that on 2026-12-10 (`.claude/agents/*` now point at `theme.css` and `src/demo/`). `docs/requirements/` §8 of doc 04 ("Seed data (prototype)") and §9's first paragraphs describe the prototype; their MVP paragraphs are current. `docs/superpowers/*` and `docs/copy-edit-report.md` are history: never update them, never trust them over code. Reality: tokens in `styles/theme.css`, Tailwind classes, seed in `src/demo/` + `src/fixtures/`, `src/data/` only has `guide.ts`.
 - `npm run dev` (Vite, :5173) has no API → visitor app stalls at "Could not load the stalls". Use `npm run build` + `npx wrangler pages dev dist` (:8788); rebuild after each change.
 - Sessions, lock-outs and rate limits use real time; statuses and the UI use the **demo clock** (`serviceNow`/`useNow`) — don't mix them.
 - `app/scripts/*.ts`, `e2e/setup.ts` and `server/password.ts` run directly in Node: no enums/namespaces/parameter properties, imports end in `.ts`, no path alias.
-- Demo data are treated as vendor-confirmed for the course only; keep the `demo` flag/`DemoLine` behaviour.
+- Demo places' facts come from published recipes, not from the stalls: `ConfirmBadge fromRecipe` and `DemoLine` say so, and an allergic visitor is always sent to ask the vendor there. Keep the `demo` flag behaviour.
+- The visitor app starts "near me" and routes from Hoàn Kiếm Lake by default (`demoLocation`); screen tests that need the real browser position call `useSettings.getState().setDemoLocation(false)` in `beforeEach`.
+- SMS, Zalo and e-mail are simulated: they are rows in `outbox`; nothing leaves the server. Say so in demos (FR-30: SMS is the target channel).
 - Vendor card/diet card text must never be truncated; touch targets ≥ 44 px; colour never the only signal (icons + words).
 - Don't add a `404.html`; keep `public/_headers` (SW freshness).
 - `dist/`, `.wrangler/`, `test-results/`, `node_modules/`, `e2e/screenshots/`, `public/photos/` are noise: exclude them from searches (`rg` respects `.gitignore` for the first three; pass `-g '!app/public/photos' -g '!app/e2e/screenshots'`).

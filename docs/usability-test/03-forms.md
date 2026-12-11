@@ -349,8 +349,8 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 
 | Field | Correct | Shown on the "Tour request" page | Correct? |
 |---|---|---|---|
-| Date | 12 Dec 2026 | | ☐ |
-| Start time | 09:30 | | ☐ |
+| Date | 5 Dec 2026 | | ☐ |
+| Start time | 08:30 | | ☐ |
 | Group size | 6 people | | ☐ |
 | Contact name | Sam Tran | | ☐ (not scored) |
 | Contact | 0912 345 678 | | ☐ (not scored) |

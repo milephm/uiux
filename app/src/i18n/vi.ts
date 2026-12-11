@@ -7,7 +7,7 @@ export const vi: Record<keyof typeof en, string> = {
   'nav.order': 'Gọi món',
   'nav.tour': 'Tour',
   'nav.saved': 'Đã lưu',
-  'err.date': 'Chọn ngày trong vòng 60 ngày tới, sớm nhất là ngày mai.',
+  'err.date': 'Chọn một ngày tour có chạy.',
   'err.slot': 'Chọn giờ bắt đầu.',
   'err.groupSize': 'Chọn số người trong giới hạn của tour.',
   'err.full': 'Ngày này không còn đủ chỗ. Chọn ngày khác hoặc bớt số người.',
