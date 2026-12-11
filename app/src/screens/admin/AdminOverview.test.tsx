@@ -134,7 +134,7 @@ describe('the back-office overview (Figma: Admin)', () => {
     renderApp('/admin/tools');
     await screen.findByRole('heading', { level: 1, name: 'Cài đặt' });
     expect(screen.getByRole('link', { name: /^Đăng ký quán/ })).toHaveAttribute('href', '/admin/registrations');
-    expect(screen.getByRole('link', { name: 'Zalo (giả lập)' })).toHaveAttribute('href', '/admin/zalo');
+    expect(screen.getByRole('link', { name: 'Zalo, SMS (giả lập)' })).toHaveAttribute('href', '/admin/zalo');
   });
 });
 

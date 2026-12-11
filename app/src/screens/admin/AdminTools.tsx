@@ -71,7 +71,7 @@ export default function AdminTools() {
         <h2 id="tools-pages">Trang khác</h2>
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           <li><Link to="/admin/registrations" className="outline-sun flex min-h-11 items-center justify-between gap-2 rounded-[1.5rem] bg-card p-3 font-bold text-foreground no-underline">Đăng ký quán{registrations > 0 ? ` (${String(registrations)} chờ)` : ''}</Link></li>
-          <li><Link to="/admin/zalo" className="outline-sun flex min-h-11 items-center justify-between gap-2 rounded-[1.5rem] bg-card p-3 font-bold text-foreground no-underline">Zalo (giả lập)</Link></li>
+          <li><Link to="/admin/zalo" className="outline-sun flex min-h-11 items-center justify-between gap-2 rounded-[1.5rem] bg-card p-3 font-bold text-foreground no-underline">Zalo, SMS (giả lập)</Link></li>
         </ul>
       </section>
       <section className="flex flex-col gap-3" aria-labelledby="tools-clock">

@@ -132,7 +132,7 @@ test.describe('accessibility in every mode', () => {
     for (const [path, heading] of [
       ['/admin', /^(Sáng|Trưa|Chiều|Tối) nay, \d+ quán$/], ['/admin/stalls', 'Quán'], ['/admin/corrections', 'Góp ý sửa thông tin'], ['/admin/bookings', 'Yêu cầu đặt tour'], ['/admin/registrations', 'Đăng ký quán'],
       ['/admin/stalls/s01', 'Quán 1 – Phở Cô Hồng'], ['/admin/dishes/pho-bo', 'Phở bò – Phở Cô Hồng'],
-      ['/admin/zalo', 'Zalo (giả lập)'], ['/admin/tools', 'Cài đặt'],
+      ['/admin/zalo', 'Zalo, SMS (giả lập)'], ['/admin/tools', 'Cài đặt'],
     ] as const) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();

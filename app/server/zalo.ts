@@ -1,4 +1,5 @@
 import type { ThreadMessage } from '../src/shared/api';
+import { unaccent } from '../src/domain/text';
 import { fail } from './http';
 import { handleVendorMessage } from './vendorMessage';
 
@@ -59,4 +60,23 @@ export async function receiveZaloEvent(db: D1Database, event: ZaloTextEvent): Pr
   const result = await handleVendorMessage(db, { stallId, text: event.message.text, channel: 'zalo_sim' });
   await sendZaloReply(db, event.sender.id, result.reply, new Date(result.message.at)).run();
   return result;
+}
+
+// The SMS stand-in (note B4): what FR-30 asks for, since many vendors have a basic phone without Zalo. A real build
+// would take messages from an SMS gateway on a short number; the demo plays them from the admin simulator only.
+
+/** Where SMS replies to a stall's phone are queued. */
+export const smsRecipient = (stallId: string): string => 'sms-sim-' + stallId;
+
+/** Handles a vendor's SMS like any other message; the reply goes back as an SMS without Vietnamese marks. */
+export async function receiveSms(db: D1Database, stallId: string, text: string): Promise<{ reply: string; message: ThreadMessage }> {
+  const exists = await db.prepare('SELECT 1 AS ok FROM stalls WHERE id = ?').bind(stallId).first();
+  if (!exists) fail(404, 'not_found', 'Số điện thoại này chưa đăng ký cho quán nào.');
+  const result = await handleVendorMessage(db, { stallId, text, channel: 'sms_sim' });
+  const reply = unaccent(result.reply);
+  await db
+    .prepare("INSERT INTO outbox (id, channel, recipient, text, created_at) VALUES (?, 'sms', ?, ?, ?)")
+    .bind(crypto.randomUUID(), smsRecipient(stallId), reply, result.message.at)
+    .run();
+  return { reply, message: { ...result.message, reply } };
 }

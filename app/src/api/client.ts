@@ -161,9 +161,9 @@ export const saveDish = async (dish: Dish, opts: SaveOptions): Promise<AdminDish
 /** A new vendor PIN for the stall; the old one stops working. The PIN is shown once. */
 export const newPin = async (stallId: string): Promise<string> =>
   (await api<{ pin: string }>('POST', `/api/admin/stalls/${encodeURIComponent(stallId)}/pin`, {})).pin;
-/** Plays a vendor's Zalo message through the stand-in. */
-export const zaloSimSend = (stallId: string, text: string): Promise<{ reply: string; message: ThreadMessage }> =>
-  api<{ reply: string; message: ThreadMessage }>('POST', '/api/admin/zalo-sim/messages', { stallId, text });
+/** Plays a vendor's Zalo message, or with `sms` a basic phone's text message, through the stand-in. */
+export const zaloSimSend = (stallId: string, text: string, channel: 'zalo' | 'sms' = 'zalo'): Promise<{ reply: string; message: ThreadMessage }> =>
+  api<{ reply: string; message: ThreadMessage }>('POST', '/api/admin/zalo-sim/messages', channel === 'sms' ? { stallId, text, channel } : { stallId, text });
 /** Sets the shared demo clock (an ISO instant), or returns every device to real time with null. */
 export const setDemoClock = (demoNow: string | null): Promise<{ demoNow: string | null }> =>
   api<{ demoNow: string | null }>('PUT', '/api/admin/demo-clock', { demoNow });

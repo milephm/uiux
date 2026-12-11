@@ -12,7 +12,7 @@ import { fail, readBody as readBodyOf } from '../http';
 import { datasetFor, ensureSeeded, seedDatabase } from '../seed';
 import { readTour } from '../settings';
 import { askStops, decisionNotices, toCheck, type CheckRow } from '../tourChecks';
-import { receiveZaloEvent, sendZaloReply, simulatedEvent } from '../zalo';
+import { receiveSms, receiveZaloEvent, sendZaloReply, simulatedEvent } from '../zalo';
 import { isTourConfig, type TourConfig } from '../../src/domain/tour';
 import { toRegistration } from './registrations';
 
@@ -237,8 +237,11 @@ adminRoutes.put('/admin/tour', async (c) => {
 adminRoutes.post('/admin/zalo-sim/messages', async (c) => {
   await requireAdmin(c);
   await ensureSeeded(c.env);
-  const { stallId, text } = await readBody(c);
-  if (typeof stallId !== 'string' || stallId.length > MAX_USERNAME || typeof text !== 'string') fail(400, 'invalid', BAD_BODY);
+  const { stallId, text, channel } = await readBody(c);
+  if (typeof stallId !== 'string' || stallId.length > MAX_USERNAME || typeof text !== 'string'
+    || (channel !== undefined && channel !== 'zalo' && channel !== 'sms')) fail(400, 'invalid', BAD_BODY);
+  // A basic phone texts by SMS (FR-30); a smartphone by Zalo. Both are played here.
+  if (channel === 'sms') return c.json(await receiveSms(c.env.DB, stallId, text));
   return c.json(await receiveZaloEvent(c.env.DB, simulatedEvent(stallId, text, await serviceNow(c.env.DB))));
 });
 

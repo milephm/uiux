@@ -58,3 +58,15 @@ test('the simulator route needs an admin session; there is no public webhook rou
   expect((await call(env, 'POST', '/api/admin/zalo-sim/messages', { body: { stallId: 's03', text: '1' } })).status).toBe(401);
   expect((await call(env, 'POST', '/api/zalo/webhook', { body: {} })).status).toBe(404);
 });
+
+test('an SMS from a basic phone (FR-30) updates the stall the same way; the reply SMS has no Vietnamese marks', async () => {
+  const res = await call(env, 'POST', '/api/admin/zalo-sim/messages', { cookie: admin, body: { stallId: 's03', text: 'hết hàng', channel: 'sms' } });
+  expect(res.status).toBe(200);
+  const reply = ((await res.json()) as { reply: string }).reply;
+  expect(reply).toMatch(/^Da ghi: HET HANG luc \d\d:\d\d\. Nhan nham\? Nhan 1 de mo lai\.$/);
+  expect(await env.DB.prepare('SELECT channel, recipient, text FROM outbox').first()).toEqual({ channel: 'sms', recipient: 'sms-sim-s03', text: reply });
+  expect(await env.DB.prepare('SELECT channel FROM messages').first()).toEqual({ channel: 'sms_sim' });
+  expect(await env.DB.prepare('SELECT stall_id, status FROM status_updates').first()).toEqual({ stall_id: 's03', status: 'sold_out' });
+  expect((await call(env, 'POST', '/api/admin/zalo-sim/messages', { cookie: admin, body: { stallId: 's03', text: '1', channel: 'fax' } })).status).toBe(400);
+  expect((await call(env, 'POST', '/api/admin/zalo-sim/messages', { cookie: admin, body: { stallId: 'nope', text: '1', channel: 'sms' } })).status).toBe(404);
+});

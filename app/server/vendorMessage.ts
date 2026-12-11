@@ -14,7 +14,7 @@ export const MAX_MESSAGE_CHARS = 500;
  */
 export async function handleVendorMessage(
   db: D1Database,
-  input: { stallId: string; text: string; channel: 'web' | 'zalo_sim' },
+  input: { stallId: string; text: string; channel: ThreadMessage['channel'] },
 ): Promise<{ reply: string; message: ThreadMessage }> {
   const text = input.text.trim();
   if (text === '') fail(400, 'invalid', 'Tin nhắn đang trống.');

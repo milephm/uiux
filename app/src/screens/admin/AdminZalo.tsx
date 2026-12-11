@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ApiFailure, zaloSimSend } from '../../api/client';
 import { displayStatus, latestUpdate, statusLine } from '../../domain/status';
+import { unaccent } from '../../domain/text';
 import { vnTime } from '../../domain/time';
 import { useAdmin, useAdminNow } from '../../state/admin';
 import { Button } from '../../ui/Button';
@@ -24,29 +25,32 @@ export default function AdminZalo() {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Zalo for a smartphone; SMS for a basic phone (FR-30). Both are played here: nothing really leaves the server.
+  const [channel, setChannel] = useState<'zalo' | 'sms'>('zalo');
+  const sms = channel === 'sms';
 
   const stall = stalls.find((s) => s.id === chosen) ?? stalls[0];
   const stallId = stall?.id;
   // Both sides of each exchange: what the vendor typed, then the service's reply, oldest first.
   const thread = (overview?.threads ?? [])
-    .filter((m) => m.stallId === stallId && m.channel === 'zalo_sim')
+    .filter((m) => m.stallId === stallId && m.channel === (sms ? 'sms_sim' : 'zalo_sim'))
     .sort((a, b) => a.at.localeCompare(b.at));
   const association = (overview?.outbox ?? [])
     .filter((m) => m.recipient === 'association')
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   // What the association sent this vendor (questions about tour groups, decisions), shown in the thread at its time.
   const toVendor = (overview?.outbox ?? [])
-    .filter((m) => stallId !== undefined && m.recipient === `zalo-sim-${stallId}`);
+    .filter((m) => !sms && stallId !== undefined && m.recipient === `zalo-sim-${stallId}`);
   const bubbles = [
     ...thread.flatMap((m) => [
       { key: `${m.id}-v`, at: m.at, text: m.text, from: 'vendor' as const },
-      { key: `${m.id}-s`, at: m.at, text: m.reply, from: 'service' as const },
+      { key: `${m.id}-s`, at: m.at, text: sms ? unaccent(m.reply) : m.reply, from: 'service' as const },
     ]),
     ...toVendor.map((m) => ({ key: m.id, at: m.createdAt, text: m.text, from: 'association' as const })),
   ].sort((a, b) => a.at.localeCompare(b.at));
   // Texts and e-mails to visitors and to vendors who asked to be listed: simulated, nothing is really sent.
   const toPeople = (overview?.outbox ?? [])
-    .filter((m) => m.channel === 'sms' || m.channel === 'email')
+    .filter((m) => (m.channel === 'sms' && !m.recipient.startsWith('sms-sim-')) || m.channel === 'email')
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   // Keep the newest reply in view inside the thread, so the field below never moves off screen.
@@ -63,7 +67,7 @@ export default function AdminZalo() {
     setBusy(true);
     setError(null);
     try {
-      await zaloSimSend(stallId, trimmed);
+      await zaloSimSend(stallId, trimmed, channel);
       setDraft('');
     } catch (e) {
       setError(e instanceof ApiFailure && e.code !== 'network' ? e.message : GENERIC_ERROR);
@@ -80,9 +84,21 @@ export default function AdminZalo() {
   const line = stall && statusLine('vi', displayStatus(stall, latestUpdate(overview?.latestUpdates ?? [], stall.id), now));
 
   return (
-    <AdminShell title="Zalo (giả lập)">
+    <AdminShell title="Zalo, SMS (giả lập)">
       <section className="flex flex-col gap-3" aria-labelledby="zalo-vendor">
         <h2 id="zalo-vendor">Chủ quán nhắn Hội</h2>
+        <fieldset className="flex flex-col gap-1">
+          <legend className="text-sm font-semibold">Chủ quán nhắn bằng</legend>
+          <div className="flex gap-2">
+            {([['zalo', 'Zalo (điện thoại thông minh)'], ['sms', 'SMS (điện thoại cơ bản)']] as const).map(([value, label]) => (
+              <label key={value} className={`outline-sun flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-full border-2 px-3 text-center text-sm font-bold has-focus-visible:ring-2 has-focus-visible:ring-ring ${channel === value ? 'border-foreground bg-foreground text-background' : 'border-border bg-card'}`}>
+                <input type="radio" name="zalo-channel" value={value} checked={channel === value} onChange={() => { setChannel(value); setError(null); }} className="sr-only" />
+                {label}
+              </label>
+            ))}
+          </div>
+          {sms && <p className="text-sm text-muted-foreground">Bản thật: chủ quán nhắn tới tổng đài SMS của Hội. Ở đây chỉ giả lập; câu trả lời gửi không dấu để máy nào cũng đọc được.</p>}
+        </fieldset>
         <div className="flex flex-col gap-1 text-sm font-semibold">
           <label htmlFor="zalo-stall">Quán</label>
           <select id="zalo-stall" className="outline-sun min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-base font-normal text-foreground aria-invalid:border-2 aria-invalid:border-primary" value={stallId ?? ''} onChange={(e) => { setChosen(e.target.value); setError(null); }}>

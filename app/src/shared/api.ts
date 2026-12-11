@@ -13,7 +13,7 @@ export interface Snapshot {
   /** Dong per dollar. Absent from an old cached snapshot. */
   usdRate?: number;
 }
-export interface ThreadMessage { id: string; stallId: string; channel: 'web' | 'zalo_sim'; text: string; reply: string; at: string }
+export interface ThreadMessage { id: string; stallId: string; channel: 'web' | 'zalo_sim' | 'sms_sim'; text: string; reply: string; at: string }
 export interface VendorMe {
   stall: Stall; thread: ThreadMessage[]; latest: StatusUpdate | null; serverNow: string; demoNow: string | null;
   /** Questions about tour groups waiting for this stall's answer; absent from an older server. */

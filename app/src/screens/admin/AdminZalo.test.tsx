@@ -20,7 +20,7 @@ test('choosing a stall and tapping 2 posts { stallId, text: "2" } and shows the 
   mockApi('GET /api/admin/overview', 200, overview());
   mockApi('POST /api/admin/zalo-sim/messages', 200, { reply: sent.reply, message: sent });
   renderApp('/admin/zalo');
-  expect(await screen.findByRole('heading', { name: 'Zalo (giả lập)' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Zalo, SMS (giả lập)' })).toBeInTheDocument();
   await user.selectOptions(await screen.findByLabelText('Quán'), 's02');
   mockApi('GET /api/admin/overview', 200, overview({ threads: [sent] }));
   await user.click(screen.getByRole('button', { name: '2' }));
@@ -99,4 +99,20 @@ test('"Khách đang thấy" shows the status the visitors see for the chosen sta
   renderApp('/admin/zalo');
   const seen = within((await screen.findByRole('heading', { name: 'Khách đang thấy:' })).closest('section')!);
   expect(seen.getByText('Hết hàng · cập nhật 08:00')).toBeInTheDocument();
+});
+
+test('SMS from a basic phone (FR-30): sent with channel "sms", its thread kept apart, the reply shown without marks', async () => {
+  const user = userEvent.setup();
+  const first = overview().stalls[0]!.id;
+  const sms = msg('s1', first, 'sms_sim', '2', 'Đã ghi: HẾT HÀNG lúc 08:00.');
+  mockApi('GET /api/admin/overview', 200, overview({ threads: [msg('z1', first, 'zalo_sim', 'tin-zalo')] }));
+  mockApi('POST /api/admin/zalo-sim/messages', 200, { reply: 'Da ghi: HET HANG luc 08:00.', message: sms });
+  renderApp('/admin/zalo');
+  await user.click(await screen.findByRole('radio', { name: 'SMS (điện thoại cơ bản)' }));
+  const thread = within(screen.getByRole('log', { name: 'Tin nhắn trao đổi' }));
+  expect(thread.queryByText('tin-zalo')).not.toBeInTheDocument();
+  mockApi('GET /api/admin/overview', 200, overview({ threads: [sms] }));
+  await user.click(screen.getByRole('button', { name: '2' }));
+  expect(lastBody('POST /api/admin/zalo-sim/messages')).toEqual({ stallId: first, text: '2', channel: 'sms' });
+  expect(await thread.findByText('Da ghi: HET HANG luc 08:00.')).toBeInTheDocument();
 });

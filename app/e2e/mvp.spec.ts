@@ -89,7 +89,7 @@ test('a tour request reaches "Zalo của Hội", is confirmed, and the visitor s
 
   const office = await newDevice(browser); await signInAdmin(office);
   await office.getByRole('link', { name: 'Cài đặt' }).click();
-  await office.getByRole('link', { name: 'Zalo (giả lập)' }).click();
+  await office.getByRole('link', { name: 'Zalo, SMS (giả lập)' }).click();
   const zalo = office.getByRole('region', { name: 'Zalo của Hội' });
   await expect(zalo.getByText(/Yêu cầu tour mới: \d\d\/\d\d, 06:30, 2 người — Anna Becker/)).toBeVisible();
   await office.getByRole('link', { name: 'Tour (1)' }).click();
@@ -171,7 +171,7 @@ test('accessibility: /vendor (both states), /admin/login, /admin, a stall editor
   for (const [path, ready] of [
     ['/admin/stalls/s01', 'Quán 1 – Phở Cô Hồng'],
     ['/admin/dishes/pho-bo', 'Phở bò – Phở Cô Hồng'],
-    ['/admin/zalo', 'Zalo (giả lập)'],
+    ['/admin/zalo', 'Zalo, SMS (giả lập)'],
     ['/admin/tools', 'Cài đặt'],
   ] as const) {
     await page.goto(path);
