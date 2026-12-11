@@ -2,6 +2,7 @@ import {
   defaultProfile, defaultSettings, emptyOrder, useMyBookings, useOrder, useProfile, useSaved, useSettings,
 } from './stores';
 import { useAdmin } from './admin';
+import { useBookingTold } from './bookingNotices';
 import { useBookingCache } from './bookingSync';
 import { useCatalog } from './catalog';
 import { useGuideSheet } from './guideSheet';
@@ -17,6 +18,7 @@ export function resetAllStores(): void {
   useOrder.setState(emptyOrder);
   useMyBookings.setState({ ids: [] });
   useBookingCache.setState({ byId: {}, gone: {} });
+  useBookingTold.getState().reset();
   useAdmin.setState(useAdmin.getInitialState());
   useFilters.getState().reset();
   useTourDraft.getState().clear();

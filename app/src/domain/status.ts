@@ -6,6 +6,8 @@ export type ParsedMessage =
   | { kind: 'status'; status: StallStatus }
   | { kind: 'correction'; text: string }
   | { kind: 'correction_empty' }
+  /** "Có" / "Không": the vendor's answer to the association's question about a tour group. */
+  | { kind: 'tour_answer'; yes: boolean }
   | { kind: 'unknown' };
 
 export type DisplayState =
@@ -41,6 +43,23 @@ function keywordStatus(text: string): StallStatus | undefined {
   }
 }
 
+// A vendor's answer to "can you serve this tour group?" (doc 04 §4). "Không bán" stays "closed" above.
+const ANSWERS = new Map<string, boolean>(Object.entries({
+  co: true, 'co a': true, duoc: true, 'duoc a': true, ok: true, 'tiep duoc': true, yes: true,
+  khong: false, ko: false, 'khong a': false, 'khong duoc': false, 'khong tiep duoc': false, no: false,
+}));
+
+function tourAnswer(text: string): boolean | undefined {
+  let key = normaliseKeyword(text);
+  for (;;) {
+    const yes = ANSWERS.get(key);
+    if (yes !== undefined) return yes;
+    const shorter = key.replace(LEAD, '').replace(TAIL, '');
+    if (shorter === key) return undefined;
+    key = shorter;
+  }
+}
+
 function parseCorrection(text: string): string | undefined {
   const chars = [...text.trim().normalize('NFC')];
   let folded = '';
@@ -54,6 +73,8 @@ function parseCorrection(text: string): string | undefined {
 export function parseStatusMessage(text: string): ParsedMessage {
   const status = keywordStatus(text);
   if (status) return { kind: 'status', status };
+  const yes = tourAnswer(text);
+  if (yes !== undefined) return { kind: 'tour_answer', yes };
   const correction = parseCorrection(text);
   if (correction === '') return { kind: 'correction_empty' };
   if (correction !== undefined) return { kind: 'correction', text: correction };
@@ -71,6 +92,9 @@ export function replyFor(parsed: ParsedMessage, at: Date): string {
       return 'Cảm ơn. Hội sẽ kiểm tra trước khi sửa.';
     case 'correction_empty':
       return 'Chưa có điều cần sửa. Viết ngay sau chữ Sửa, trong cùng một tin. Ví dụ: Sửa: phở bò giá 50 nghìn.';
+    case 'tour_answer':
+      // The server replies with the group it recorded the answer for; this is the reply when nothing was asked.
+      return 'Hội chưa hỏi gì đang chờ trả lời. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.';
     case 'unknown':
       return 'Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.';
   }

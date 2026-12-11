@@ -190,3 +190,11 @@ describe('short status line (redesign §6.2)', () => {
     }
   });
 });
+
+test('"có" and "không" answer the association\'s question about a tour group, in the words vendors use', () => {
+  for (const yes of ['Có', 'co', 'có ạ', 'Được', 'được ạ', 'OK', 'tiếp được']) expect(parseStatusMessage(yes)).toEqual({ kind: 'tour_answer', yes: true });
+  for (const no of ['Không', 'ko', 'không ạ', 'không được', 'Không tiếp được']) expect(parseStatusMessage(no)).toEqual({ kind: 'tour_answer', yes: false });
+  // "Không bán" is still "closed", and the digits keep their meaning.
+  expect(parseStatusMessage('không bán')).toEqual({ kind: 'status', status: 'closed' });
+  expect(parseStatusMessage('2')).toEqual({ kind: 'status', status: 'sold_out' });
+});

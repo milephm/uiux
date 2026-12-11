@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ApiFailure, vendorLogin, vendorLogout, vendorMe, vendorSend } from '../../api/client';
+import { answerTourCheck, ApiFailure, vendorLogin, vendorLogout, vendorMe, vendorSend } from '../../api/client';
 import { displayStatus, statusLine } from '../../domain/status';
 import type { StatusUpdate } from '../../domain/types';
 import { vnTime } from '../../domain/time';
 import type { ThreadMessage, VendorMe } from '../../shared/api';
 import { useOnline } from '../../state/useOnline';
-import { Moon, Pencil, Store, UtensilsCrossed, Utensils } from 'lucide-react';
+import { Check, Megaphone, Moon, Pencil, Store, UsersRound, UtensilsCrossed, Utensils, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '../../ui/Button';
 import { DishArt } from '../../ui/DishArt';
@@ -42,6 +42,7 @@ export default function VendorPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState(false);
+  const [answered, setAnswered] = useState<string | null>(null);
 
   const applyMe = useCallback((m: VendorMe) => {
     setMe(m);
@@ -89,6 +90,23 @@ export default function VendorPage() {
       setSent((s) => [...s, res.message]);
       if (res.latest) setLatest(res.latest);
       if (clearDraft) setDraft('');
+      await load('in');
+    } catch (err) {
+      if (err instanceof ApiFailure && err.status === 401) setPhase('out');
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // One tap answers the association's question about a tour group; the reply shows like a message's.
+  const answer = async (id: string, yes: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await answerTourCheck(id, yes ? 'yes' : 'no');
+      setAnswered(res.reply);
       await load('in');
     } catch (err) {
       if (err instanceof ApiFailure && err.status === 401) setPhase('out');
@@ -201,6 +219,33 @@ export default function VendorPage() {
           );
         })}
       </div>
+      {(me.checks ?? []).map((q) => (
+        <section key={q.id} aria-labelledby={`check-${q.id}`} className="outline-sun flex flex-col gap-3 rounded-[1.75rem] bg-pop p-5 text-pop-foreground">
+          <h2 id={`check-${q.id}`} className="flex items-center gap-2 text-xl leading-7 font-black">
+            <UsersRound size={26} aria-hidden="true" />{`Đoàn ${String(q.groupSize)} khách, ngày ${q.date.slice(8, 10)}/${q.date.slice(5, 7)}`}
+          </h2>
+          <p className="text-lg leading-6 font-bold">{`Khoảng ${q.slot}. Quán tiếp được mà vẫn đủ phần cho khách quen không ạ?`}</p>
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="ok" size="lg" className="min-h-16 text-2xl" disabled={cannotSend} onClick={() => { void answer(q.id, true); }}><Check size={26} aria-hidden="true" />Có</Button>
+            <Button variant="secondary" size="lg" className="min-h-16 text-2xl" disabled={cannotSend} onClick={() => { void answer(q.id, false); }}><X size={26} aria-hidden="true" />Không</Button>
+          </div>
+          <p className="text-sm font-semibold">Không chắc thì bấm Không. Hội sẽ sắp xếp quán khác.</p>
+        </section>
+      ))}
+      {answered !== null && <p role="status" className="outline-sun rounded-[1.25rem] bg-ok-tint p-4 text-lg leading-6 font-bold">{answered}</p>}
+      {(me.notices ?? []).length > 0 && (
+        <section aria-labelledby="vendor-notices" className="flex flex-col gap-2">
+          <h2 id="vendor-notices" className="flex items-center gap-2 text-lg font-extrabold"><Megaphone size={20} aria-hidden="true" />Tin từ Hội</h2>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {(me.notices ?? []).slice(0, 3).map((n) => (
+              <li key={n.id} className="outline-sun flex flex-col rounded-[1.25rem] bg-band px-4 py-3 text-base leading-6">
+                <span>{n.text}</span>
+                <span className="text-sm text-muted-foreground">{vnTime(new Date(n.createdAt))}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {!messages && sent.length > 0 && (
         <p role="status" className="outline-sun rounded-[1.25rem] bg-ok-tint p-4 text-lg leading-6 font-bold">{sent[sent.length - 1]?.reply}</p>
       )}

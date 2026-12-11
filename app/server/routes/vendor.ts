@@ -9,6 +9,7 @@ import type { Env } from '../env';
 import { fail, readBody as readBodyOf } from '../http';
 import { ensureSeeded } from '../seed';
 import { handleVendorMessage } from '../vendorMessage';
+import { answerCheck, noticesFor, openChecksFor } from '../tourChecks';
 
 type C = Context<{ Bindings: Env }>;
 
@@ -77,8 +78,20 @@ vendorRoutes.get('/vendor/me', async (c) => {
   await ensureSeeded(c.env);
   const db = c.env.DB;
   const [stall, now, demoNow, latest] = await Promise.all([stallOf(db, stallId), serviceNow(db), getDemoNow(db), latestOf(db, stallId)]);
-  const me: VendorMe = { stall, thread: await threadOf(db, stallId, now), latest, serverNow: now.toISOString(), demoNow };
+  const [thread, checks, notices] = await Promise.all([threadOf(db, stallId, now), openChecksFor(db, stallId), noticesFor(db, stallId)]);
+  const me: VendorMe = { stall, thread, latest, serverNow: now.toISOString(), demoNow, checks, notices };
   return c.json(me);
+});
+
+/** The vendor answers the association's question about a tour group with one tap (H7). Only this stall's open questions. */
+vendorRoutes.post('/vendor/tour-checks/:id', async (c) => {
+  const { stallId } = await requireVendor(c);
+  const { answer } = await readBody(c);
+  if (answer !== 'yes' && answer !== 'no') fail(400, 'invalid', 'Chọn Có hoặc Không.');
+  const db = c.env.DB;
+  const done = await answerCheck(db, stallId, answer === 'yes', await serviceNow(db), c.req.param('id'));
+  if (!done) fail(404, 'not_found', 'Câu hỏi này không còn chờ trả lời.');
+  return c.json(done);
 });
 
 vendorRoutes.post('/vendor/messages', async (c) => {

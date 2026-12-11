@@ -12,6 +12,7 @@ import { fail, readBody as readBodyOf } from '../http';
 import { clientKey, hitLimit } from '../rateLimit';
 import { ensureSeeded } from '../seed';
 import { notifyAssociation } from '../zalo';
+import { notifyContact } from '../tourChecks';
 
 // FR-35: a vendor asks to be listed (public), the association approves or rejects (back office).
 
@@ -123,6 +124,10 @@ registrationRoutes.post('/admin/registrations/:id/reject', async (c) => {
   const text = typeof reason === 'string' ? reason.trim() : '';
   if (text.length > MAX_REASON) fail(400, 'invalid', `Lý do tối đa ${String(MAX_REASON)} ký tự.`, { reason: `Tối đa ${String(MAX_REASON)} ký tự.` });
   const row = await claim(c.env.DB, c.req.param('id'), 'rejected', username, text === '' ? null : text);
+  // The vendor who asked hears the answer by SMS (simulated, in the outbox).
+  await notifyContact(c.env.DB, row.phone,
+    `StreetBite: Hội ẩm thực chưa nhận quán ${row.stall_name} lúc này${text === '' ? '' : `. Lý do: ${text}`}. Cô chú cần hỏi thêm thì gọi Hội ạ.`,
+    await serviceNow(c.env.DB)).run();
   return c.json({ registration: toRegistration(row) });
 });
 
@@ -153,6 +158,8 @@ registrationRoutes.post('/admin/registrations/:id/approve', async (c) => {
       db.prepare('INSERT INTO zalo_senders (sender_id, stall_id) VALUES (?, ?)').bind('zalo-sim-' + id, id),
       db.prepare('UPDATE registrations SET stall_id = ? WHERE id = ?').bind(id, row.id),
       bumpVersion(db),
+      notifyContact(db, row.phone,
+        `StreetBite: Hội ẩm thực đã nhận quán ${row.stall_name}. Hội sẽ gọi cô chú để ghi thực đơn và đưa mã PIN, rồi quán mới hiện cho khách.`, now),
     ]);
     return c.json({ registration: toRegistration({ ...row, stall_id: id }), stallId: id });
   } catch (err) {

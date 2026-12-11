@@ -3,6 +3,7 @@ import type { ThreadMessage } from '../src/shared/api';
 import { serviceNow } from './clock';
 import { bumpVersion } from './db';
 import { fail } from './http';
+import { answerCheck } from './tourChecks';
 
 export const MAX_MESSAGE_CHARS = 500;
 
@@ -21,7 +22,9 @@ export async function handleVendorMessage(
   const now = await serviceNow(db);
   const at = now.toISOString();
   const parsed = parseStatusMessage(text);
-  const reply = replyFor(parsed, now);
+  // "Có"/"Không" answers the stall's oldest open question about a tour group (H7); without one, the usual reply.
+  const answered = parsed.kind === 'tour_answer' ? await answerCheck(db, input.stallId, parsed.yes, now) : null;
+  const reply = answered?.reply ?? replyFor(parsed, now);
   const message: ThreadMessage = { id: crypto.randomUUID(), stallId: input.stallId, channel: input.channel, text, reply, at };
 
   const writes = [

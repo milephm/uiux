@@ -40,6 +40,7 @@ export function fixtureOverview(overrides: Partial<AdminOverview> = {}, data: Da
     accounts: [{ username: 'hoi', lastSignIn: null, locked: false }],
     registrations: [],
     tour: DEFAULT_TOUR,
+    tourChecks: [],
     stalls: data.stalls.map((s) => ({ ...s, updatedAt, hasPin: false })),
     dishes: data.dishes.map((d) => ({ ...d, updatedAt })),
     latestUpdates: [],

@@ -11,6 +11,7 @@ import type { Env } from '../env';
 import { fail, readBody as readBodyOf } from '../http';
 import { datasetFor, ensureSeeded, seedDatabase } from '../seed';
 import { readTour } from '../settings';
+import { askStops, decisionNotices, toCheck, type CheckRow } from '../tourChecks';
 import { receiveZaloEvent, sendZaloReply, simulatedEvent } from '../zalo';
 import { isTourConfig, type TourConfig } from '../../src/domain/tour';
 import { toRegistration } from './registrations';
@@ -78,9 +79,12 @@ adminRoutes.get('/admin/overview', async (c) => {
   const now = await serviceNow(db);
   // Vietnam keeps one offset all year, so 30 × 24 h back is exactly 30 Vietnam days back.
   const oldestKept = vnDate(new Date(now.getTime() - KEEP_BOOKING_DAYS * DAY_MS));
-  await db.prepare('DELETE FROM bookings WHERE date < ?').bind(oldestKept).run();
+  await db.batch([
+    db.prepare('DELETE FROM tour_checks WHERE booking_id IN (SELECT id FROM bookings WHERE date < ?)').bind(oldestKept),
+    db.prepare('DELETE FROM bookings WHERE date < ?').bind(oldestKept),
+  ]);
 
-  const [stalls, dishes, updates, corrections, bookings, outbox, threads, demoNow, admins, registrations, cardViewRows, tour] = await Promise.all([
+  const [stalls, dishes, updates, corrections, bookings, outbox, threads, demoNow, admins, registrations, cardViewRows, tour, checks] = await Promise.all([
     db.prepare(
       `SELECT s.doc AS doc, s.updated_at AS updated_at, (v.pin_hash IS NOT NULL) AS has_pin
        FROM stalls s LEFT JOIN vendor_access v ON v.stall_id = s.id ORDER BY s.number`,
@@ -91,7 +95,7 @@ adminRoutes.get('/admin/overview', async (c) => {
     db.prepare('SELECT * FROM bookings ORDER BY created_at, rowid').all<BookingRow>(),
     db.prepare('SELECT id, channel, recipient, text, created_at FROM outbox ORDER BY created_at DESC, rowid DESC LIMIT ?')
       .bind(OUTBOX_LIMIT)
-      .all<{ id: string; channel: 'zalo'; recipient: string; text: string; created_at: string }>(),
+      .all<{ id: string; channel: OutboxMessage['channel']; recipient: string; text: string; created_at: string }>(),
     db.prepare('SELECT id, stall_id, channel, text, reply, at FROM messages ORDER BY at DESC, rowid DESC LIMIT ?')
       .bind(THREAD_LIMIT)
       .all<{ id: string; stall_id: string; channel: ThreadMessage['channel']; text: string; reply: string; at: string }>(),
@@ -101,6 +105,7 @@ adminRoutes.get('/admin/overview', async (c) => {
     db.prepare('SELECT * FROM registrations ORDER BY created_at, rowid').all<Parameters<typeof toRegistration>[0]>(),
     cardViewRowsSince(db, vnDate(new Date(now.getTime() - (CARD_VIEW_DAYS - 1) * DAY_MS))),
     readTour(db),
+    db.prepare('SELECT * FROM tour_checks ORDER BY asked_at, rowid').all<CheckRow>(),
   ]);
 
   const nowIso = new Date().toISOString();
@@ -117,6 +122,7 @@ adminRoutes.get('/admin/overview', async (c) => {
     corrections: corrections.results.map(toCorrection),
     bookings: bookings.results.map(rowToBooking),
     tour,
+    tourChecks: checks.results.map(toCheck),
     // Oldest first, like a thread.
     outbox: outbox.results
       .map((r): OutboxMessage => ({ id: r.id, channel: r.channel, recipient: r.recipient, text: r.text, createdAt: r.created_at }))
@@ -169,15 +175,39 @@ adminRoutes.post('/admin/bookings/:id', async (c) => {
   const { status } = await readBody(c);
   if (typeof status !== 'string' || !BOOKING_STATUSES.includes(status)) fail(400, 'invalid', 'Trạng thái chưa đúng.');
   const db = c.env.DB;
+  const id = c.req.param('id');
+  const before = await db.prepare('SELECT * FROM bookings WHERE id = ?').bind(id).first<BookingRow>();
+  if (!before) fail(404, 'not_found', 'Không tìm thấy yêu cầu này.');
+  const next = status as BookingRequest['status'];
+  const booking: BookingRequest = { ...rowToBooking(before), status: next };
+  const now = await serviceNow(db);
+  // The stops and the visitor hear about a decision (simulated Zalo and SMS/e-mail, in the outbox).
+  const notices = await decisionNotices(db, booking, rowToBooking(before).status, await readTour(db), now, new URL(c.req.url).origin);
   const [updated] = await db.batch<BookingRow>([
-    db.prepare('UPDATE bookings SET status = ?, resolved_by = ? WHERE id = ? RETURNING *')
-      .bind(status as BookingRequest['status'], status === 'pending' ? null : username, c.req.param('id')),
+    db.prepare('UPDATE bookings SET status = ?, resolved_by = ? WHERE id = ? RETURNING *').bind(next, next === 'pending' ? null : username, id),
     // A declined request frees its places on that date; the snapshot must say so.
     bumpVersion(db),
+    ...notices,
   ]);
   const row = updated?.results[0];
   if (!row) fail(404, 'not_found', 'Không tìm thấy yêu cầu này.');
   return c.json(rowToBooking(row));
+});
+
+/** H7: before confirming, ask every stop of the tour whether it can serve this group and still keep its regulars' portions. */
+adminRoutes.post('/admin/bookings/:id/ask-stalls', async (c) => {
+  await requireAdmin(c);
+  const db = c.env.DB;
+  const row = await db.prepare('SELECT * FROM bookings WHERE id = ?').bind(c.req.param('id')).first<BookingRow>();
+  if (!row) fail(404, 'not_found', 'Không tìm thấy yêu cầu này.');
+  const booking = rowToBooking(row);
+  if (booking.status !== 'pending') fail(409, 'conflict', 'Chỉ hỏi quán cho yêu cầu đang chờ.');
+  const tour = await readTour(db);
+  if (tour.stops.length === 0) fail(409, 'conflict', 'Tour chưa có quán nào trong lộ trình.');
+  const writes = await askStops(db, booking, tour, await serviceNow(db));
+  if (writes.length > 0) await db.batch(writes);
+  const checks = await db.prepare('SELECT * FROM tour_checks WHERE booking_id = ? ORDER BY asked_at, rowid').bind(booking.id).all<CheckRow>();
+  return c.json({ checks: checks.results.map(toCheck) });
 });
 
 /** The walking tour the association offers (FR-19): its time, group limits, places per day, price, days and stops. */

@@ -33,10 +33,24 @@ export default function AdminZalo() {
   const association = (overview?.outbox ?? [])
     .filter((m) => m.recipient === 'association')
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  // What the association sent this vendor (questions about tour groups, decisions), shown in the thread at its time.
+  const toVendor = (overview?.outbox ?? [])
+    .filter((m) => stallId !== undefined && m.recipient === `zalo-sim-${stallId}`);
+  const bubbles = [
+    ...thread.flatMap((m) => [
+      { key: `${m.id}-v`, at: m.at, text: m.text, from: 'vendor' as const },
+      { key: `${m.id}-s`, at: m.at, text: m.reply, from: 'service' as const },
+    ]),
+    ...toVendor.map((m) => ({ key: m.id, at: m.createdAt, text: m.text, from: 'association' as const })),
+  ].sort((a, b) => a.at.localeCompare(b.at));
+  // Texts and e-mails to visitors and to vendors who asked to be listed: simulated, nothing is really sent.
+  const toPeople = (overview?.outbox ?? [])
+    .filter((m) => m.channel === 'sms' || m.channel === 'email')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   // Keep the newest reply in view inside the thread, so the field below never moves off screen.
   const threadRef = useRef<HTMLUListElement>(null);
-  const shown = thread.length;
+  const shown = bubbles.length;
   useEffect(() => {
     const el = threadRef.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -76,16 +90,13 @@ export default function AdminZalo() {
         </div>
         <div role="log" aria-label="Tin nhắn trao đổi">
           <ul className="outline-sun m-0 flex max-h-[38vh] min-h-30 list-none flex-col gap-2 overflow-y-auto rounded-2xl border border-border bg-background p-3" ref={threadRef}>
-            {thread.flatMap((m) => [
-              <li key={`${m.id}-v`} className="outline-sun flex max-w-[90%] flex-col rounded-xl border border-border px-3 py-2 text-lg leading-6 self-end bg-ok-tint">
+            {bubbles.map((m) => (
+              <li key={m.key} className={`outline-sun flex max-w-[90%] flex-col rounded-xl border border-border px-3 py-2 text-lg leading-6 ${m.from === 'vendor' ? 'self-end bg-ok-tint' : 'self-start bg-card'}`}>
+                {m.from === 'association' && <span className="text-sm font-bold text-muted-foreground">Hội nhắn</span>}
                 <span>{m.text}</span>
                 <span className="text-sm text-muted-foreground">{vnTime(new Date(m.at))}</span>
-              </li>,
-              <li key={`${m.id}-s`} className="outline-sun flex max-w-[90%] flex-col rounded-xl border border-border px-3 py-2 text-lg leading-6 self-start bg-card">
-                <span>{m.reply}</span>
-                <span className="text-sm text-muted-foreground">{vnTime(new Date(m.at))}</span>
-              </li>,
-            ])}
+              </li>
+            ))}
           </ul>
         </div>
         <div className="flex gap-3">
@@ -108,6 +119,22 @@ export default function AdminZalo() {
             <p className="font-bold">{stall.name}</p>
             <p>{line}</p>
           </section>
+        )}
+      </section>
+      <section className="flex flex-col gap-3" aria-labelledby="zalo-people">
+        <h2 id="zalo-people">Tin gửi khách và người đăng ký (SMS, email giả lập)</h2>
+        {toPeople.length === 0 ? (
+          <p>Chưa có tin nào.</p>
+        ) : (
+          <ul className="m-0 grid list-none gap-3 p-0 min-[900px]:grid-cols-2">
+            {toPeople.map((m) => (
+              <li key={m.id} className="outline-sun flex flex-col rounded-xl border border-border bg-card px-3 py-2 text-base leading-6">
+                <span className="text-sm font-bold text-muted-foreground">{`${m.channel === 'sms' ? 'SMS' : 'Email'} tới ${m.recipient}`}</span>
+                <span className="[overflow-wrap:anywhere]">{m.text}</span>
+                <span className="text-sm text-muted-foreground">{vnTime(new Date(m.createdAt))}</span>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
       <section className="flex flex-col gap-3" aria-labelledby="zalo-oa">

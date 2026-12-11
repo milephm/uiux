@@ -14,11 +14,27 @@ export interface Snapshot {
   usdRate?: number;
 }
 export interface ThreadMessage { id: string; stallId: string; channel: 'web' | 'zalo_sim'; text: string; reply: string; at: string }
-export interface VendorMe { stall: Stall; thread: ThreadMessage[]; latest: StatusUpdate | null; serverNow: string; demoNow: string | null }
+export interface VendorMe {
+  stall: Stall; thread: ThreadMessage[]; latest: StatusUpdate | null; serverNow: string; demoNow: string | null;
+  /** Questions about tour groups waiting for this stall's answer; absent from an older server. */
+  checks?: VendorCheck[];
+  /** Messages from the association to this stall, newest first; absent from an older server. */
+  notices?: VendorNotice[];
+}
 export type AdminStall = Stall & { updatedAt: string; hasPin: boolean };
 export type AdminDish = Dish & { updatedAt: string };
 export type AdminCorrection = Correction & { resolvedAt?: string; resolvedBy?: string };
-export interface OutboxMessage { id: string; channel: 'zalo'; recipient: string; text: string; createdAt: string }
+/**
+ * A message the service sent (simulated: nothing leaves the server). `zalo` goes to the association ('association') or
+ * to a vendor ('zalo-sim-<stallId>'); `sms` and `email` go to a visitor's or a registering vendor's contact.
+ */
+export interface OutboxMessage { id: string; channel: 'zalo' | 'sms' | 'email'; recipient: string; text: string; createdAt: string }
+/** The association's question to one tour stop about one request (H7): can the stall serve the group? */
+export interface TourCheck { id: string; bookingId: string; stallId: string; askedAt: string; answer: 'yes' | 'no' | null; answeredAt: string | null }
+/** An open question as the vendor sees it, with the group it is about. */
+export interface VendorCheck { id: string; date: string; slot: string; groupSize: number; askedAt: string }
+/** What the association sent this stall lately, newest first. */
+export interface VendorNotice { id: string; text: string; createdAt: string }
 export interface AdminAccount { username: string; lastSignIn: string | null; locked: boolean }
 /** A vendor's request to be listed (FR-35). `stallId` is the stall made when it was approved. */
 export interface Registration {
@@ -40,6 +56,7 @@ export interface AdminOverview {
   latestUpdates: StatusUpdate[]; corrections: AdminCorrection[]; bookings: BookingRequest[];
   outbox: OutboxMessage[]; threads: ThreadMessage[];
   tour: TourConfig;
+  tourChecks: TourCheck[];
   dashboard: Dashboard;
 }
 export type { Dashboard, DashboardStall } from '../domain/dashboard';

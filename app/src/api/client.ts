@@ -88,6 +88,11 @@ export const vendorLogin = (stallNumber: number, pin: string): Promise<{ stall: 
 export const vendorSend = (text: string): Promise<{ reply: string; message: ThreadMessage; latest: StatusUpdate | null }> =>
   api<{ reply: string; message: ThreadMessage; latest: StatusUpdate | null }>('POST', '/api/vendor/messages', { text });
 // A POST without a JSON body is refused by the server, so logout sends an empty object.
+/** The vendor's one-tap answer to the association's question about a tour group (H7). */
+export const answerTourCheck = (id: string, answer: 'yes' | 'no'): Promise<{ reply: string }> =>
+  api<{ reply: string }>('POST', `/api/vendor/tour-checks/${id}`, { answer });
+/** Asks every stop of the tour whether it can serve this group (H7). */
+export const askStalls = (bookingId: string): Promise<unknown> => api<unknown>('POST', `/api/admin/bookings/${bookingId}/ask-stalls`, {});
 export const vendorLogout = (): Promise<unknown> => api<unknown>('POST', '/api/vendor/logout', {});
 
 export interface CorrectionInput { stallId: string; dishId?: string; text: string; category?: 'price' | 'hours' | 'ingredients' | 'other' }
