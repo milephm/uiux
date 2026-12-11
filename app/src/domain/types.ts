@@ -7,7 +7,11 @@ export type Substance =
   | 'egg' | 'dairy' | 'peanut' | 'tree_nut' | 'gluten' | 'soy' | 'sesame';
 
 export type OwnerTerm = 'cô' | 'chú' | 'bác' | 'bà' | 'anh' | 'chị' | 'anh/chị';
-export type StallStatus = 'open' | 'sold_out' | 'closed';
+/**
+ * What a vendor reports. `few_left`: still selling, but the rest is kept for regulars, so visitors and groups
+ * should go elsewhere for now (H7).
+ */
+export type StallStatus = 'open' | 'few_left' | 'sold_out' | 'closed';
 
 export type StallArt = 'bowl' | 'baguette' | 'glass' | 'plate';
 /** What a stall mostly sells, for the "Kind of food" filter. Not the same thing as its drawing (`art`). */

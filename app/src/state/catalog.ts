@@ -31,7 +31,7 @@ const isDishShape = (v: unknown): boolean =>
   && isStrArray(v.contains) && isStrArray(v.mayContain) && isStrArray(v.removable);
 const isUpdate = (v: unknown): v is StatusUpdate =>
   isRec(v) && isStr(v.stallId) && isInstant(v.at)
-  && ['open', 'sold_out', 'closed'].includes(v.status as string) && ['vendor', 'association'].includes(v.source as string);
+  && ['open', 'few_left', 'sold_out', 'closed'].includes(v.status as string) && ['vendor', 'association'].includes(v.source as string);
 
 /** The shape of a snapshot: the clocks, the version, the entrance, and stalls and dishes with the fields the screens read. */
 export function isSnapshot(v: unknown): v is Snapshot {

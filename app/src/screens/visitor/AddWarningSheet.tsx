@@ -15,6 +15,7 @@ export function AddWarningSheet({ open, warnings, onAdd, onClose }: {
     switch (w.kind) {
       case 'not_for_you': return tr('warn.notForYou', { list: w.substances.map((s) => SUBSTANCES[s][lang]).join(', ') });
       case 'not_sold_today': return tr('warn.notSoldToday');
+      case 'few_left': return tr('warn.fewLeft', { t: w.at });
       case 'sold_out': return tr('warn.soldOut', { t: w.at });
       case 'closed': return tr('warn.closed', { t: w.at });
     }

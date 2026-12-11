@@ -35,3 +35,8 @@ test('no banner when the stall is open or usually open', () => {
   expect(banner(at('2026-11-23T01:00:00Z'), upd('open', '2026-11-23T00:00:00Z'))).toBeNull();
   expect(banner(at('2026-11-23T01:00:00Z'))).toBeNull();
 });
+
+test('few left: tells visitors the last portions are kept for regulars, with the time (H7)', () => {
+  expect(banner(at('2026-11-23T03:00:00Z'), upd('few_left', '2026-11-23T02:15:00Z')))
+    .toEqual({ title: 'stall.banner.fewLeft.title', body: 'stall.banner.fewLeft.body', t: '09:15' });
+});

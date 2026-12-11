@@ -57,7 +57,7 @@ test('signing in shows the stall, its status line and the three keys', async () 
   expect(screen.getByText('#5 Cơm chay Chị Mai')).toBeInTheDocument();
   expect(screen.getByText('Khách đang thấy:')).toBeInTheDocument();
   expect(screen.getByText('Thường nghỉ giờ này')).toBeInTheDocument();
-  for (const [key, caption] of [['1', 'Mở bán'], ['2', 'Hết hàng'], ['3', 'Nghỉ hôm nay']]) {
+  for (const [key, caption] of [['1', 'Mở bán'], ['2', 'Hết hàng'], ['3', 'Nghỉ hôm nay'], ['4', 'Còn ít']]) {
     expect(screen.getByRole('button', { name: key })).toHaveAccessibleDescription(caption);
   }
 });

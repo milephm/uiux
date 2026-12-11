@@ -7,7 +7,7 @@ import type { StatusUpdate } from '../../domain/types';
 import { vnTime } from '../../domain/time';
 import type { ThreadMessage, VendorMe } from '../../shared/api';
 import { useOnline } from '../../state/useOnline';
-import { Check, Megaphone, Moon, Pencil, Store, UsersRound, UtensilsCrossed, Utensils, X } from 'lucide-react';
+import { Check, Hourglass, Megaphone, Moon, Pencil, Store, UsersRound, UtensilsCrossed, Utensils, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '../../ui/Button';
 import { DishArt } from '../../ui/DishArt';
@@ -19,6 +19,7 @@ const QUICK: { key: string; caption: string; hint: string; icon: LucideIcon; loo
   { key: '1', caption: 'Mở bán', hint: 'Quán đang bán bình thường', icon: Utensils, look: 'bg-ok-solid text-ok-solid-foreground' },
   { key: '2', caption: 'Hết hàng', hint: 'Đóng sớm hôm nay', icon: UtensilsCrossed, look: 'bg-primary text-primary-foreground' },
   { key: '3', caption: 'Nghỉ hôm nay', hint: 'Không mở cả ngày', icon: Moon, look: 'bg-ink text-ink-foreground' },
+  { key: '4', caption: 'Còn ít', hint: 'Phần còn lại để cho khách quen', icon: Hourglass, look: 'bg-warn text-warn-foreground' },
 ];
 
 const FIELD = 'outline-sun min-h-14 w-full rounded-[1.25rem] border-2 border-border bg-band px-4 text-2xl font-bold tracking-wide text-foreground aria-invalid:border-primary';

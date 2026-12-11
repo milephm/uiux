@@ -89,7 +89,7 @@ test('a vendor can answer only their own stall\'s open question; "có" with noth
   const other = await signInVendor(env, 's02');
   expect((await call(env, 'POST', `/api/vendor/tour-checks/${checks[0]!.id}`, { cookie: other, body: { answer: 'yes' } })).status).toBe(404);
   const reply: { reply: string } = await (await call(env, 'POST', '/api/vendor/messages', { cookie: other, body: { text: 'có' } })).json();
-  expect(reply.reply).toBe('Hội chưa hỏi gì đang chờ trả lời. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.');
+  expect(reply.reply).toBe('Hội chưa hỏi gì đang chờ trả lời. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ, 4 = Còn ít.');
   expect((await call(env, 'POST', `/api/vendor/tour-checks/${checks[0]!.id}`, { body: { answer: 'yes' } })).status).toBe(401);
 });
 

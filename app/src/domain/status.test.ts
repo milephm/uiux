@@ -4,7 +4,7 @@ import { parseStatusMessage, replyFor, displayStatus, statusLine, shortStatusLin
 
 const s01 = stallById('s01')!;            // 05:00–11:30, until sold out
 const at = (iso: string) => new Date(iso); // Vietnam is UTC+7
-const upd = (status: 'open' | 'sold_out' | 'closed', iso: string) =>
+const upd = (status: 'open' | 'few_left' | 'sold_out' | 'closed', iso: string) =>
   ({ stallId: 's01', status, at: iso, source: 'vendor' as const });
 
 test('Vietnam time ignores the device zone', () => {
@@ -31,7 +31,7 @@ test('corrections and unknowns', () => {
   expect(parseStatusMessage('alo')).toEqual({ kind: 'unknown' });
   expect(parseStatusMessage('')).toEqual({ kind: 'unknown' });
   expect(parseStatusMessage('12')).toEqual({ kind: 'unknown' });
-  expect(parseStatusMessage('số 4')).toEqual({ kind: 'unknown' });
+  expect(parseStatusMessage('số 5')).toEqual({ kind: 'unknown' });
   expect(parseStatusMessage('1 2')).toEqual({ kind: 'unknown' });
   expect(parseStatusMessage('hôm nay hết hàng sớm vì đông khách')).toEqual({ kind: 'unknown' });
   expect(parseStatusMessage('rồi')).toEqual({ kind: 'unknown' });
@@ -41,7 +41,7 @@ test('replies use the exact copy', () => {
   const t = at('2026-11-23T00:40:00Z');    // 07:40
   expect(replyFor({ kind: 'status', status: 'sold_out' }, t)).toBe('Đã ghi: HẾT HÀNG lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại.');
   expect(replyFor({ kind: 'status', status: 'open' }, t)).toBe('Đã ghi: MỞ HÀNG lúc 07:40. Hết hàng nhắn 2, nghỉ nhắn 3.');
-  expect(replyFor({ kind: 'unknown' }, t)).toBe('Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.');
+  expect(replyFor({ kind: 'unknown' }, t)).toBe('Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ, 4 = Còn ít.');
   expect(replyFor({ kind: 'correction', text: 'x' }, t)).toBe('Cảm ơn. Hội sẽ kiểm tra trước khi sửa.');
   expect(replyFor({ kind: 'status', status: 'closed' }, t)).toBe('Đã ghi: NGHỈ lúc 07:40. Nhắn nhầm? Nhắn 1 để mở lại.');
 });
@@ -197,4 +197,18 @@ test('"có" and "không" answer the association\'s question about a tour group, 
   // "Không bán" is still "closed", and the digits keep their meaning.
   expect(parseStatusMessage('không bán')).toEqual({ kind: 'status', status: 'closed' });
   expect(parseStatusMessage('2')).toEqual({ kind: 'status', status: 'sold_out' });
+});
+
+test.each([['4'], ['Còn ít'], ['còn ít ạ'], ['sắp hết'], ['gần hết'], ['bốn']])(
+  '"%s" means few portions are left, kept for regulars (H7)', (text) => {
+    expect(parseStatusMessage(text)).toEqual({ kind: 'status', status: 'few_left' });
+  });
+
+test('few left: shown as its own state until the usual end, and the reply says what visitors will read', () => {
+  const few = upd('few_left', '2026-11-23T00:40:00Z'); // 07:40
+  expect(displayStatus(s01, few, at('2026-11-23T01:00:00Z'))).toEqual({ state: 'few_left', confirmed: true, updatedAt: '07:40' });
+  expect(displayStatus(s01, few, at('2026-11-23T04:30:00Z')).state).toBe('may_be_sold_out');
+  expect(statusLine('en', { state: 'few_left', confirmed: true, updatedAt: '07:40' })).toBe('Few left, kept for regulars · updated 07:40');
+  expect(replyFor({ kind: 'status', status: 'few_left' }, at('2026-11-23T00:40:00Z')))
+    .toBe('Đã ghi: CÒN ÍT lúc 07:40. Khách lạ được báo phần còn lại để cho khách quen. Hết hẳn nhắn 2.');
 });

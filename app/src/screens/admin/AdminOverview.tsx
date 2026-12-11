@@ -18,7 +18,7 @@ const GENERIC_ERROR = 'Chưa làm được. Thử lại sau.';
 const WEEKDAY = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 const WEEKDAY_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const STATUS: Record<Dashboard['freshness'][number]['status'], string> = {
-  unconfirmed: '○ Thường mở · chưa xác nhận', open: '● Đang mở', sold_out: '● Hết hàng', closed: '● Nghỉ',
+  unconfirmed: '○ Thường mở · chưa xác nhận', open: '● Đang mở', few_left: '● Còn ít (để cho khách quen)', sold_out: '● Hết hàng', closed: '● Nghỉ',
 };
 const SHOWN = 5;
 const DIET_MAX = 60;

@@ -12,6 +12,7 @@ const QUICK = [
   { key: '1', caption: 'Mở hàng' },
   { key: '2', caption: 'Hết hàng' },
   { key: '3', caption: 'Nghỉ' },
+  { key: '4', caption: 'Còn ít' },
 ];
 
 export default function AdminZalo() {
