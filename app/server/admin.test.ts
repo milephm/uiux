@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { DEFAULT_TOUR } from '../src/domain/tour';
+import type { Snapshot } from '../src/shared/api';
 import { setPin } from './auth';
 import { setDemoNowStmt } from './clock';
 import type { Env } from './env';
@@ -289,7 +291,7 @@ describe('bookings', () => {
   test('confirming a tour request shows in the visitor\'s GET /api/bookings/:id', async () => {
     await env.DB.batch([setDemoNowStmt(env.DB, DEMO_NOW)]);
     const made = await call(env, 'POST', '/api/bookings', {
-      body: { date: '2026-11-26', slot: '09:30', groupSize: 3, contactName: 'Linh', contact: 'l@x.vn', dietNote: 'chay' },
+      body: { date: '2026-11-26', slot: '08:30', groupSize: 3, contactName: 'Linh', contact: 'l@x.vn', dietNote: 'chay' },
     });
     const { id }: BookingRequest = await made.json();
     const admin = await signInAdmin(env);
@@ -385,5 +387,36 @@ describe('dashboard and asking a vendor', () => {
     const vendor = await signInVendor(env, 's05');
     expect((await call(env, 'POST', '/api/admin/stalls/s05/ask', { cookie: vendor, body: {} })).status).toBe(401);
     expect(await count('SELECT COUNT(*) AS n FROM outbox')).toBe(0);
+  });
+});
+
+describe('the tour editor (FR-19)', () => {
+  test('the association changes the tour; the snapshot and the overview show it', async () => {
+    const admin = await signInAdmin(env);
+    const tour = { ...DEFAULT_TOUR, startTime: '09:00', maxGroup: 6, seatsPerDay: 12, price: 750, pricePer: 'group' as const, stops: [{ stallId: 's01', note: { en: 'Beef noodle soup', vi: 'Phở bò' } }] };
+    const res = await call(env, 'PUT', '/api/admin/tour', { cookie: admin, body: { tour } });
+    expect(res.status).toBe(200);
+    const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
+    expect(snap.tour).toEqual(tour);
+    const overview: AdminOverview = await (await call(env, 'GET', '/api/admin/overview', { cookie: admin })).json();
+    expect(overview.tour).toEqual(tour);
+  });
+
+  test('a broken tour, an unknown stop or a repeated stop is refused and nothing changes', async () => {
+    const admin = await signInAdmin(env);
+    const bad = [
+      { ...DEFAULT_TOUR, startTime: '25:00' },
+      { ...DEFAULT_TOUR, minGroup: 5, maxGroup: 2 },
+      { ...DEFAULT_TOUR, weekdays: [] },
+      { ...DEFAULT_TOUR, stops: [{ stallId: 'nope', note: { en: 'x', vi: 'x' } }] },
+      { ...DEFAULT_TOUR, stops: [{ stallId: 's01', note: { en: 'x', vi: 'x' } }, { stallId: 's01', note: { en: 'y', vi: 'y' } }] },
+    ];
+    for (const tour of bad) expect((await call(env, 'PUT', '/api/admin/tour', { cookie: admin, body: { tour } })).status).toBe(400);
+    const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
+    expect(snap.tour?.startTime).toBe(DEFAULT_TOUR.startTime);
+  });
+
+  test('only the association can change it', async () => {
+    expect((await call(env, 'PUT', '/api/admin/tour', { body: { tour: DEFAULT_TOUR } })).status).toBe(401);
   });
 });

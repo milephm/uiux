@@ -10,7 +10,9 @@ import { bumpVersion, latestUpdates, rowToBooking, rowToDish, rowToStall, type B
 import type { Env } from '../env';
 import { fail, readBody as readBodyOf } from '../http';
 import { datasetFor, ensureSeeded, seedDatabase } from '../seed';
+import { readTour } from '../settings';
 import { receiveZaloEvent, sendZaloReply, simulatedEvent } from '../zalo';
+import { isTourConfig, type TourConfig } from '../../src/domain/tour';
 import { toRegistration } from './registrations';
 
 type C = Context<{ Bindings: Env }>;
@@ -78,7 +80,7 @@ adminRoutes.get('/admin/overview', async (c) => {
   const oldestKept = vnDate(new Date(now.getTime() - KEEP_BOOKING_DAYS * DAY_MS));
   await db.prepare('DELETE FROM bookings WHERE date < ?').bind(oldestKept).run();
 
-  const [stalls, dishes, updates, corrections, bookings, outbox, threads, demoNow, admins, registrations, cardViewRows] = await Promise.all([
+  const [stalls, dishes, updates, corrections, bookings, outbox, threads, demoNow, admins, registrations, cardViewRows, tour] = await Promise.all([
     db.prepare(
       `SELECT s.doc AS doc, s.updated_at AS updated_at, (v.pin_hash IS NOT NULL) AS has_pin
        FROM stalls s LEFT JOIN vendor_access v ON v.stall_id = s.id ORDER BY s.number`,
@@ -98,6 +100,7 @@ adminRoutes.get('/admin/overview', async (c) => {
       .all<{ username: string; last_sign_in: string | null; locked_until: string | null }>(),
     db.prepare('SELECT * FROM registrations ORDER BY created_at, rowid').all<Parameters<typeof toRegistration>[0]>(),
     cardViewRowsSince(db, vnDate(new Date(now.getTime() - (CARD_VIEW_DAYS - 1) * DAY_MS))),
+    readTour(db),
   ]);
 
   const nowIso = new Date().toISOString();
@@ -113,6 +116,7 @@ adminRoutes.get('/admin/overview', async (c) => {
     latestUpdates: updates,
     corrections: corrections.results.map(toCorrection),
     bookings: bookings.results.map(rowToBooking),
+    tour,
     // Oldest first, like a thread.
     outbox: outbox.results
       .map((r): OutboxMessage => ({ id: r.id, channel: r.channel, recipient: r.recipient, text: r.text, createdAt: r.created_at }))
@@ -164,12 +168,39 @@ adminRoutes.post('/admin/bookings/:id', async (c) => {
   const { username } = await requireAdmin(c);
   const { status } = await readBody(c);
   if (typeof status !== 'string' || !BOOKING_STATUSES.includes(status)) fail(400, 'invalid', 'Trạng thái chưa đúng.');
-  const row = await c.env.DB
-    .prepare('UPDATE bookings SET status = ?, resolved_by = ? WHERE id = ? RETURNING *')
-    .bind(status as BookingRequest['status'], status === 'pending' ? null : username, c.req.param('id'))
-    .first<BookingRow>();
+  const db = c.env.DB;
+  const [updated] = await db.batch<BookingRow>([
+    db.prepare('UPDATE bookings SET status = ?, resolved_by = ? WHERE id = ? RETURNING *')
+      .bind(status as BookingRequest['status'], status === 'pending' ? null : username, c.req.param('id')),
+    // A declined request frees its places on that date; the snapshot must say so.
+    bumpVersion(db),
+  ]);
+  const row = updated?.results[0];
   if (!row) fail(404, 'not_found', 'Không tìm thấy yêu cầu này.');
   return c.json(rowToBooking(row));
+});
+
+/** The walking tour the association offers (FR-19): its time, group limits, places per day, price, days and stops. */
+adminRoutes.put('/admin/tour', async (c) => {
+  await requireAdmin(c);
+  const { tour } = await readBody(c);
+  if (!isTourConfig(tour)) fail(400, 'invalid', 'Thông tin tour chưa đúng. Kiểm tra giờ, số người, giá và các ngày.');
+  const db = c.env.DB;
+  await ensureSeeded(c.env);
+  const t: TourConfig = tour;
+  if (t.title.en.trim() === '' || t.title.vi.trim() === '' || t.guide.name.trim() === '') fail(400, 'invalid', 'Cần có tên tour (hai thứ tiếng) và tên người dẫn.');
+  if (t.weekdays.length === 0) fail(400, 'invalid', 'Chọn ít nhất một ngày trong tuần.');
+  const ids = new Set(t.stops.map((s) => s.stallId));
+  if (ids.size !== t.stops.length) fail(400, 'invalid', 'Một quán chỉ có một lần trong lộ trình.');
+  for (const id of ids) {
+    const row = await db.prepare('SELECT doc FROM stalls WHERE id = ?').bind(id).first<{ doc: string }>();
+    if (!row || (JSON.parse(row.doc) as { listed?: unknown }).listed !== true) fail(400, 'invalid', 'Lộ trình có quán chưa được đăng.');
+  }
+  await db.batch([
+    db.prepare("INSERT INTO settings (key, value) VALUES ('tour', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(t)),
+    bumpVersion(db),
+  ]);
+  return c.json(t);
 });
 
 // The Zalo stand-in: the admin plays a vendor's Zalo message. Only here; there is no public webhook.

@@ -3,8 +3,11 @@ import type { Snapshot } from '../src/shared/api';
 import { getDemoNow } from './clock';
 import { latestUpdates, rowToDish, rowToStall } from './db';
 import { readTour, readUsdRate } from './settings';
+import { vnDate } from '../src/domain/time';
+import { seatsTaken } from './tourSeats';
 
 export async function buildSnapshot(db: D1Database): Promise<Snapshot> {
+  const now = new Date();
   const [version, stallRows, dishRows, updates, entrance, demoNow, tour, usdRate] = await Promise.all([
     db.prepare("SELECT value FROM settings WHERE key = 'data_version'").first<{ value: string }>(),
     db.prepare('SELECT doc FROM stalls ORDER BY number').all<{ doc: string }>(),
@@ -28,6 +31,7 @@ export async function buildSnapshot(db: D1Database): Promise<Snapshot> {
     latestUpdates: updates.filter((u) => ids.has(u.stallId)),
     entrance: JSON.parse(entrance?.value ?? '{}') as Snapshot['entrance'],
     tour,
+    tourTaken: await seatsTaken(db, vnDate(demoNow === null ? now : new Date(demoNow))),
     usdRate,
   };
 }

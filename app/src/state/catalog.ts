@@ -125,6 +125,9 @@ export const useStalls = (): Stall[] => useCatalog((s) => s.snapshot?.stalls ?? 
 export const useDishes = (): Dish[] => useCatalog((s) => s.snapshot?.dishes ?? NO_DISHES);
 /** The walking tour; the default for a snapshot cached before tours were sent. */
 export const useTour = (): TourConfig => useCatalog((s) => (isTourConfig(s.snapshot?.tour) ? s.snapshot.tour : DEFAULT_TOUR));
+const NO_TAKEN: Record<string, number> = {};
+/** People asked for or confirmed on each coming tour date; none for an old snapshot. */
+export const useTourTaken = (): Record<string, number> => useCatalog((s) => s.snapshot?.tourTaken ?? NO_TAKEN);
 /** Dong per dollar for the "About $…" line. */
 export const useUsdRate = (): number => useCatalog((s) => {
   const rate = s.snapshot?.usdRate;

@@ -1,5 +1,4 @@
 import type { BookingRequest } from './types';
-import { vnDate } from './time';
 
 export type BookingInput = Pick<BookingRequest, 'date' | 'slot' | 'groupSize' | 'contactName' | 'contact' | 'dietNote'>;
 export type BookingField = 'date' | 'slot' | 'groupSize' | 'contactName' | 'contact';
@@ -20,29 +19,10 @@ export function calendarDay(value: string): number | undefined {
   return ms / DAY_MS;
 }
 
-function validDate(date: string | undefined, now: Date): boolean {
-  const day = date === undefined ? undefined : calendarDay(date);
-  const today = calendarDay(vnDate(now));
-  if (day === undefined || today === undefined) return false;
-  const ahead = day - today;
-  return ahead >= 1 && ahead <= 60;
-}
-
 export function validContact(contact: string | undefined): boolean {
   const c = (contact ?? '').trim();
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return true;
   if (!/^\+?[\d\s.-]+$/.test(c)) return false;
   const digits = c.replace(/\D/g, '').length;
   return digits >= 8 && digits <= 15;
-}
-
-export function validateBooking(input: Partial<BookingInput>, now: Date): Partial<Record<BookingField, string>> {
-  const errors: Partial<Record<BookingField, string>> = {};
-  if (!validDate(input.date, now)) errors.date = 'err.date';
-  if (input.slot !== '08:30' && input.slot !== '09:30') errors.slot = 'err.slot';
-  const g = input.groupSize;
-  if (g === undefined || !Number.isInteger(g) || g < 1 || g > 12) errors.groupSize = 'err.groupSize';
-  if ((input.contactName ?? '').trim() === '') errors.contactName = 'err.contactName';
-  if (!validContact(input.contact)) errors.contact = 'err.contact';
-  return errors;
 }

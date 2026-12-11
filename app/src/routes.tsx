@@ -25,6 +25,7 @@ import AdminDishEdit from './screens/admin/AdminDishEdit';
 import AdminZalo from './screens/admin/AdminZalo';
 import AdminTools from './screens/admin/AdminTools';
 import AdminRegistrations from './screens/admin/AdminRegistrations';
+import AdminTour from './screens/admin/AdminTour';
 import VendorRegister from './screens/vendor/VendorRegister';
 import NotFound from './screens/visitor/NotFound';
 
@@ -57,6 +58,7 @@ const screens: Record<string, ReactElement> = {
   '/admin/stalls': <AdminGuard><AdminStalls /></AdminGuard>,
   '/admin/corrections': <AdminGuard><AdminCorrections /></AdminGuard>,
   '/admin/bookings': <AdminGuard><AdminBookings /></AdminGuard>,
+  '/admin/tour': <AdminGuard><AdminTour /></AdminGuard>,
   '/admin/registrations': <AdminGuard><AdminRegistrations /></AdminGuard>,
   '/admin/stalls/new': <AdminGuard><AdminStallEdit /></AdminGuard>,
   '/admin/stalls/:stallId': <AdminGuard><AdminStallEdit /></AdminGuard>,

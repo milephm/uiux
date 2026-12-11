@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { platePhoto } from '../../domain/catalog';
 import { SUBSTANCES, inOrder } from '../../domain/substances';
-import { tourDates, validateTourBooking } from '../../domain/tour';
+import { seatsLeft, tourDates, tourTotal, validateTourBooking } from '../../domain/tour';
 import type { TourConfig } from '../../domain/tour';
 import { DIET_NOTE_MAX, type BookingField } from '../../domain/booking';
 import type { Lang, Profile, Stall } from '../../domain/types';
@@ -12,7 +12,7 @@ import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
 import { ApiFailure, sendBooking } from '../../api/client';
 import { useBookingCache, useBookingSync } from '../../state/bookingSync';
-import { useDishes, useStalls, useTour } from '../../state/catalog';
+import { useDishes, useStalls, useTour, useTourTaken } from '../../state/catalog';
 import { useMyBookings, useProfile, useSettings } from '../../state/stores';
 import { useNow } from '../../state/useNow';
 import { useOnline } from '../../state/useOnline';
@@ -61,6 +61,7 @@ export default function TourPage() {
   const now = useNow();
   const online = useOnline();
   const tour = useTour();
+  const taken = useTourTaken();
   const stalls = useStalls();
   const profile = useProfile((s) => s.profile);
   const ids = useMyBookings((s) => s.ids);
@@ -73,10 +74,14 @@ export default function TourPage() {
   const dates = tourDates(tour, now);
   const { date, groupSize, contactName, contact, dietNote } = useTourDraft((s) => s.draft);
   const patch = useTourDraft((s) => s.patch);
-  // A saved date that is no longer offered falls back to the first day, so a chip is always chosen.
-  const chosen = dates.includes(date) ? date : (dates[0] ?? '');
+  const open = (d: string) => seatsLeft(tour, taken, d) >= tour.minGroup;
+  // A saved date that is no longer offered, or now full, falls back to the first open day, so a chip is always chosen.
+  const chosen = dates.includes(date) && open(date) ? date : (dates.find(open) ?? dates[0] ?? '');
   const profileText = profileNote(profile);
-  const people = Math.min(tour.maxGroup, Math.max(tour.minGroup, groupSize));
+  // The group can be no bigger than the places left on the chosen date.
+  const most = Math.max(tour.minGroup, Math.min(tour.maxGroup, seatsLeft(tour, taken, chosen)));
+  const people = Math.min(most, Math.max(tour.minGroup, groupSize));
+  const total = tourTotal(tour, people);
   const [errors, setErrors] = useState<Partial<Record<BookingField, string>>>({});
 
   const stops = tour.stops.flatMap((s) => {
@@ -94,7 +99,7 @@ export default function TourPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const diet = [profileText, dietNote.trim()].filter(Boolean).join(' ');
-    const found = validateTourBooking({ date: chosen, slot: tour.startTime, groupSize: people, contactName, contact, dietNote: diet }, now, tour);
+    const found = validateTourBooking({ date: chosen, slot: tour.startTime, groupSize: people, contactName, contact, dietNote: diet }, now, tour, taken);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     setBusy(true);
@@ -106,6 +111,8 @@ export default function TourPage() {
       useTourDraft.getState().clear();
       navigate(`/tour/requests/${booking.id}`);
     } catch (err) {
+      // Someone else took the last places meanwhile: say it on the date, where the visitor can fix it.
+      if (err instanceof ApiFailure && err.code === 'full') { setErrors({ date: 'err.full' }); return; }
       const tooMany = err instanceof ApiFailure && (err.code === 'rate_limited' || err.code === 'too_many_pending');
       setFailure(tooMany ? 'send.tooMany' : 'send.failed');
     } finally {
@@ -127,6 +134,7 @@ export default function TourPage() {
     { big: tr('tour.stat.hours', { n: tour.hours }), small: tr('tour.stat.start', { t: tour.startTime }) },
     ...(stops.length > 0 ? [{ big: tr('tour.stat.stalls', { n: stops.length }), small: tr('tour.stat.family') }] : []),
     { big: `${String(tour.minGroup)}–${String(tour.maxGroup)}`, small: tr('tour.stat.people') },
+    { big: `${String(tour.price)}k`, small: tr(tour.pricePer === 'group' ? 'tour.stat.priceGroup' : 'tour.stat.price') },
   ];
 
   return (
@@ -199,22 +207,34 @@ export default function TourPage() {
           <fieldset className="m-0 min-w-0 border-0 p-0" {...(errors.date === undefined ? {} : { 'data-invalid': 'true', 'aria-describedby': 'tour-err-date' })}>
             <legend className="mb-3 p-0 text-xl leading-6 font-black tracking-tight">{tr('tour.requestDate')}</legend>
             <div role="radiogroup" aria-label={tr('tour.requestDate')} className="grid grid-cols-4 gap-2">
-              {dates.map((d) => (
-                <button key={d} type="button" role="radio" aria-checked={chosen === d} aria-label={`${weekday(d)} ${String(Number(d.slice(8)))}`}
-                  onClick={() => patch({ date: d })}
-                  className="outline-sun flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-[1.25rem] border-2 border-border bg-card px-1 py-2 aria-checked:border-ink aria-checked:bg-pop aria-checked:text-pop-foreground">
-                  <span className="text-xs leading-4 font-bold" aria-hidden="true">{weekday(d)}</span>
-                  <span className="text-xl leading-6 font-black" aria-hidden="true">{Number(d.slice(8))}</span>
-                </button>
-              ))}
+              {dates.map((d) => {
+                const left = seatsLeft(tour, taken, d);
+                const full = left < tour.minGroup;
+                // Only a nearly full date says how many places are left; a full one cannot be picked.
+                const note = full ? tr('tour.full') : left < tour.maxGroup ? tr('tour.left', { n: left }) : '';
+                return (
+                  <button key={d} type="button" role="radio" aria-checked={chosen === d} aria-disabled={full}
+                    aria-label={[`${weekday(d)} ${String(Number(d.slice(8)))}`, note].filter(Boolean).join(', ')}
+                    onClick={() => { if (!full) patch({ date: d }); }}
+                    className="outline-sun flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-[1.25rem] border-2 border-border bg-card px-1 py-2 aria-checked:border-ink aria-checked:bg-pop aria-checked:text-pop-foreground aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:text-muted-foreground">
+                    <span className="text-xs leading-4 font-bold" aria-hidden="true">{weekday(d)}</span>
+                    <span className={`text-xl leading-6 font-black ${full ? 'line-through' : ''}`} aria-hidden="true">{Number(d.slice(8))}</span>
+                    {note !== '' && <span className="text-[0.6875rem] leading-4 font-bold" aria-hidden="true">{note}</span>}
+                  </button>
+                );
+              })}
             </div>
             {errorText('date')}
           </fieldset>
 
           <div className="flex items-center justify-between gap-3 rounded-[1.25rem] bg-band p-2 pl-4">
             <span className="text-base font-extrabold">{tr('tour.people')}</span>
-            <Stepper value={people} min={tour.minGroup} max={tour.maxGroup} onChange={(v) => patch({ groupSize: v })} label={tr('tour.groupLabel')} />
+            <Stepper value={people} min={tour.minGroup} max={most} onChange={(v) => patch({ groupSize: v })} label={tr('tour.groupLabel')} />
           </div>
+          {/* Why the group has limits, and that someone alone is welcome (or what to do when the tour needs more people). */}
+          <p className="-mt-3 text-sm leading-5 text-muted-foreground">
+            {tour.minGroup <= 1 ? tr('tour.groupWhy.solo', { max: tour.maxGroup }) : tr('tour.groupWhy.min', { min: tour.minGroup, max: tour.maxGroup })}
+          </p>
           {errorText('groupSize')}
 
           <div className="flex flex-col gap-1.5 text-sm font-semibold">
@@ -233,12 +253,16 @@ export default function TourPage() {
               onChange={(e) => patch({ dietNote: e.target.value })} />
           </div>
 
+          <p className="rounded-[1.25rem] bg-band p-4 text-base leading-6">
+            <strong className="font-extrabold">{tr(tour.pricePer === 'group' ? 'tour.price.group' : 'tour.price.person', { price: tour.price })}</strong>
+            {' · '}{tr('tour.price.total', { total })}
+          </p>
           <p className="text-sm leading-5 text-muted-foreground">{tr('tour.small', { who })}</p>
           {!online && <p className="text-sm text-muted-foreground">{tr('net.needed')}</p>}
           {failure !== null && <p role="alert" className="text-sm font-bold text-primary">{tr(failure)}</p>}
           <button type="submit" disabled={!online || busy}
             className="outline-sun inline-flex min-h-14 w-full cursor-pointer items-center justify-between rounded-full bg-ink py-1.5 pr-1.5 pl-6 text-lg font-extrabold text-ink-foreground disabled:cursor-not-allowed disabled:opacity-40">
-            {tr('tour.send.price', { price: tour.price })}
+            {tr('tour.send.price', { price: total })}
             <span className="grid size-11 place-items-center rounded-full bg-pop text-pop-foreground" aria-hidden="true"><ArrowRight size={22} strokeWidth={2.8} /></span>
           </button>
         </form>

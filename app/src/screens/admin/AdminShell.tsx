@@ -20,7 +20,7 @@ function NavLinks({ wide }: { wide: boolean }) {
     { to: '/admin', label: 'Tổng quan', active: here === '/admin' },
     { to: '/admin/stalls', label: 'Quán', active: at('/admin/stalls', '/admin/dishes'), waiting: stalls },
     { to: '/admin/corrections', label: 'Góp ý', active: at('/admin/corrections'), waiting: corrections },
-    { to: '/admin/bookings', label: 'Tour', active: at('/admin/bookings'), waiting: bookings },
+    { to: '/admin/bookings', label: 'Tour', active: at('/admin/bookings', '/admin/tour'), waiting: bookings },
     { to: '/admin/tools', label: 'Cài đặt', active: at('/admin/tools', '/admin/registrations', '/admin/zalo'), ...(registrations > 0 ? { waiting: registrations } : {}) },
   ];
   return (

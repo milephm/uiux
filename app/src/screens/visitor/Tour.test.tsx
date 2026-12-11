@@ -108,14 +108,14 @@ const SEND = { name: /^Send request/ };
 describe('the tour page (Figma: Tour)', () => {
   test('the hero names the tour, who leads it and what kind of outing it is', () => {
     renderApp('/tour');
-    expect(screen.getByRole('heading', { level: 1, name: 'Eat the Old Quarter at dawn' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Old Quarter breakfast, after the rush' })).toBeInTheDocument();
     expect(screen.getByText('WALKING TOUR \u00b7 WITH A LOCAL')).toBeInTheDocument();
     expect(screen.getByText('Led by Ms. Hoa from the ward food association')).toBeInTheDocument();
   });
   test('the stats card gives the hours, the start, the stalls and the group size from the tour', () => {
     seedDemoTour();
     renderApp('/tour');
-    for (const text of ['3 hours', '06:30 start', '4 stalls', 'all family-run', '2\u20138', 'people']) expect(screen.getByText(text)).toBeInTheDocument();
+    for (const text of ['3 hours', '08:30 start', '4 stalls', 'all family-run', '1\u20138', 'people', '900k', 'per person']) expect(screen.getByText(text)).toBeInTheDocument();
   });
   test('the route lists the stops in order with their notes, and is left out when the tour has none', () => {
     seedDemoTour();
@@ -143,30 +143,54 @@ describe('the tour page (Figma: Tour)', () => {
     expect(chips[2]).toHaveAttribute('aria-checked', 'true');
     expect(chips[0]).toHaveAttribute('aria-checked', 'false');
   });
-  test('people start at the tour minimum and stop at its limits', async () => {
+  test('people go down to 1 (someone alone is welcome, and told so) and up to the tour limit', async () => {
     renderApp('/tour');
     const less = screen.getByRole('button', { name: 'Decrease group size' });
     const more = screen.getByRole('button', { name: 'Increase group size' });
+    expect(screen.getByText(/Coming alone is fine\./)).toBeInTheDocument();
+    await userEvent.click(less);
     expect(less).toBeDisabled();
     for (let i = 0; i < 10; i++) if (!more.hasAttribute('disabled')) await userEvent.click(more);
     expect(more).toBeDisabled();
     expect(screen.getByText('8')).toBeInTheDocument();
   });
-  test('the button shows the price, and the small print says nothing is paid now', () => {
+  test('the price says it is per person and the button shows the total for the group', () => {
     renderApp('/tour');
-    expect(screen.getByRole('button', SEND)).toHaveTextContent('Send request \u00b7 900k');
+    expect(screen.getByText('900k per person')).toBeInTheDocument();
+    expect(screen.getByText(/Total 1800k, paid in cash to the guide on the day\./)).toBeInTheDocument();
+    expect(screen.getByRole('button', SEND)).toHaveTextContent('Send request \u00b7 1800k');
     expect(screen.getByText('No payment now. Ms. Hoa replies within a day. Your diet profile goes with the request.')).toBeInTheDocument();
+  });
+  test('a full date is marked and cannot be chosen; a nearly full one says how many places are left', async () => {
+    seedCatalog({ demoNow: NOW, overrides: { tourTaken: { '2026-11-26': 8, '2026-11-28': 5 } } });
+    renderApp('/tour');
+    const chips = within(screen.getByRole('radiogroup', { name: 'Request a date' })).getAllByRole('radio');
+    expect(chips.map((c) => c.getAttribute('aria-label'))).toEqual(['Thu 26, Full', 'Sat 28, 3 left', 'Sun 29', 'Tue 1']);
+    expect(chips[0]).toHaveAttribute('aria-disabled', 'true');
+    expect(chips[1]).toHaveAttribute('aria-checked', 'true'); // the first open date
+    await userEvent.click(chips[0]!);
+    expect(chips[1]).toHaveAttribute('aria-checked', 'true');
+    const more = screen.getByRole('button', { name: 'Increase group size' });
+    for (let i = 0; i < 10; i++) if (!more.hasAttribute('disabled')) await userEvent.click(more);
+    expect(screen.getByText('3')).toBeInTheDocument(); // no more people than places left
+  });
+  test('when the date fills up meanwhile, the server\'s "full" shows on the date', async () => {
+    mockApi('POST /api/bookings', 409, { error: { code: 'full', message: 'err.full' } });
+    renderApp('/tour');
+    await fillContact();
+    await userEvent.click(screen.getByRole('button', SEND));
+    expect(await screen.findByText('Not enough places left on this date. Pick another date or fewer people.')).toBeInTheDocument();
   });
   test('S8: a sent request goes at the tour time with the diet profile, is added to My requests and opens its page', async () => {
     useProfile.getState().setProfile({ preset: 'vegetarian', avoid: ['meat', 'fish_sauce'], allergies: ['peanut'] });
-    const sent = booking({ date: '2026-11-26', slot: '06:30', groupSize: 2, contact: '0901234567' });
+    const sent = booking({ date: '2026-11-26', slot: '08:30', groupSize: 2, contact: '0901234567' });
     mockApi('POST /api/bookings', 201, sent);
     mockApi('GET /api/bookings/b1', 200, sent);
     renderApp('/tour');
     await fillContact();
     await userEvent.click(screen.getByRole('button', SEND));
     expect(lastBody('POST /api/bookings')).toEqual({
-      date: '2026-11-26', slot: '06:30', groupSize: 2, contactName: 'Linh', contact: '0901234567',
+      date: '2026-11-26', slot: '08:30', groupSize: 2, contactName: 'Linh', contact: '0901234567',
       dietNote: 'Allergic to: peanuts. Vegetarian. Avoids: meat, fish sauce.',
     });
     const summary = (await screen.findByRole('heading', { name: 'Your request' })).closest('section')!;

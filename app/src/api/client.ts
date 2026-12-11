@@ -1,3 +1,4 @@
+import type { TourConfig } from '../domain/tour';
 import type { BookingInput } from '../domain/booking';
 import type { BookingRequest, Dish, Stall, StatusUpdate } from '../domain/types';
 import type {
@@ -154,4 +155,7 @@ export const zaloSimSend = (stallId: string, text: string): Promise<{ reply: str
 export const setDemoClock = (demoNow: string | null): Promise<{ demoNow: string | null }> =>
   api<{ demoNow: string | null }>('PUT', '/api/admin/demo-clock', { demoNow });
 /** Restores the sample data and clears every status, message, correction and tour request. */
+/** Replaces the walking tour the association offers (FR-19). */
+export const saveTour = (tour: TourConfig): Promise<TourConfig> => api<TourConfig>('PUT', '/api/admin/tour', { tour });
+
 export const resetDemoData = (): Promise<{ ok: true }> => api<{ ok: true }>('POST', '/api/admin/reset', { confirm: 'RESET' });

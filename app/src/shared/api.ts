@@ -8,6 +8,8 @@ export interface Snapshot {
   entrance: { lat: number; lng: number };
   /** Absent from a snapshot cached before the new design; readers fall back on the defaults. */
   tour?: TourConfig;
+  /** People asked for or confirmed on each coming tour date. Absent from an old cached snapshot. */
+  tourTaken?: Record<string, number>;
   /** Dong per dollar. Absent from an old cached snapshot. */
   usdRate?: number;
 }
@@ -37,6 +39,7 @@ export interface AdminOverview {
   serverNow: string; demoNow: string | null; stalls: AdminStall[]; dishes: AdminDish[];
   latestUpdates: StatusUpdate[]; corrections: AdminCorrection[]; bookings: BookingRequest[];
   outbox: OutboxMessage[]; threads: ThreadMessage[];
+  tour: TourConfig;
   dashboard: Dashboard;
 }
 export type { Dashboard, DashboardStall } from '../domain/dashboard';
