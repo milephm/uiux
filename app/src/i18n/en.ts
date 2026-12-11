@@ -26,6 +26,7 @@ export const en = {
   'confirm.yes': 'Confirmed by vendor · verified by association',
   'confirm.old': 'Last confirmed {date} · may have changed, ask the vendor',
   'confirm.no': 'Not confirmed yet',
+  'confirm.recipe': 'From published recipes · not confirmed by this stall',
   'stall.number': 'Stall #{n}',
   'stall.line': 'Stall #{n} · {kind}',
   'stall.kindPrice': '{kind} · {price}',

@@ -343,7 +343,7 @@ const DEMO_UNCONFIRMED = {
 };
 
 describe('demo places', () => {
-  test('the line about unconfirmed ingredients shows only for a demo dish that is not confirmed', () => {
+  test('a demo place always says its facts come from recipes; it never claims the stall confirmed them', () => {
     const fixture = renderApp('/stall/s01');
     expect(screen.queryByText(DEMO_LINE)).toBeNull();
     fixture.unmount();
@@ -354,12 +354,13 @@ describe('demo places', () => {
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     const stall = renderApp('/stall/d01');
     expect(screen.getByRole('heading', { name: 'Bún Chả Ta' })).toBeInTheDocument();
-    expect(screen.queryByText(DEMO_LINE)).toBeNull();
+    expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
     stall.unmount();
-    const confirmed = renderApp('/dish/d01-bun-cha-ta');
-    expect(screen.queryByText(DEMO_LINE)).toBeNull();
-    expect(screen.getByText('Confirmed by vendor · verified by association')).toBeInTheDocument();
-    confirmed.unmount();
+    const recipe = renderApp('/dish/d01-bun-cha-ta');
+    expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
+    expect(screen.getByText('From published recipes · not confirmed by this stall')).toBeInTheDocument();
+    expect(screen.queryByText('Confirmed by vendor · verified by association')).toBeNull();
+    recipe.unmount();
 
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO_UNCONFIRMED });
     const dishPage = renderApp('/dish/d01-bun-cha-ta');
@@ -367,6 +368,13 @@ describe('demo places', () => {
     dishPage.unmount();
     renderApp('/stall/d01');
     expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
+  });
+
+  test('on a demo place, a dish that fits an allergic visitor still offers to ask the vendor', () => {
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    useProfile.getState().setProfile({ avoid: [], allergies: ['shellfish'] });
+    renderApp('/dish/d01-bun-cha-ta');
+    expect(screen.getByRole('link', { name: /Ask the vendor/i })).toBeInTheDocument();
   });
 
   test('the demo line is in Vietnamese when the language is Vietnamese', () => {
@@ -616,7 +624,7 @@ describe('dish page (redesign)', () => {
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     const fits = renderApp('/dish/d01-bun-cha-ta');
     expect(screen.getByText('Fits you')).toBeInTheDocument();
-    expect(screen.queryByText(DEMO_LINE)).toBeNull();
+    expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
     fits.unmount();
     renderApp('/dish/d05-bun-bo-nam-bo');
     expect(screen.queryByText('Fits you')).toBeNull();
@@ -669,6 +677,7 @@ describe('plain wording about unconfirmed data', () => {
     useProfile.getState().setProfile({ preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });
     renderApp('/dish/d04-bun-cha'); // contains meat: the reason is "Contains …"
     const panel = screen.getByRole('region', { name: 'Does it fit you' });
-    expect(within(panel).getByText('Not confirmed yet')).toBeInTheDocument();
+    // A demo place: not confirmed, and the panel says where the facts come from instead.
+    expect(within(panel).getByText('From published recipes · not confirmed by this stall')).toBeInTheDocument();
   });
 });

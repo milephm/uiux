@@ -2,7 +2,6 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Banknote, Camera, Flag, HandCoins, Heart, Navigation, Share2 } from 'lucide-react';
 import { platePhoto } from '../../domain/catalog';
-import { isConfirmed } from '../../domain/diet';
 import { distanceM } from '../../domain/geo';
 import { typicalPrice } from '../../domain/stallFacts';
 import type { LatLng } from '../../domain/geo';
@@ -203,7 +202,7 @@ function StallDetail({ stall }: { stall: Stall }) {
               ))}
             </ul>
             {isConfirmationOld(stall.dataConfirmedOn, now) && <p className={HINT}>{tr('stall.confirmedOld', { date: formatDate(lang, stall.dataConfirmedOn) })}</p>}
-            {stall.demo && dishes.some((d) => !isConfirmed(d)) && <DemoLine />}
+            {stall.demo && <DemoLine />}
           </div>
         </section>
 

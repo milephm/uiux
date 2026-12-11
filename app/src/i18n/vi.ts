@@ -28,6 +28,7 @@ export const vi: Record<keyof typeof en, string> = {
   'confirm.yes': 'Chủ quán đã xác nhận · Hội đã kiểm tra',
   'confirm.old': 'Xác nhận lần cuối {date} · có thể đã thay đổi, hãy hỏi chủ quán',
   'confirm.no': 'Chưa xác nhận',
+  'confirm.recipe': 'Theo công thức đã công bố · quán chưa xác nhận',
   'stall.number': 'Quán số {n}',
   'stall.line': 'Quán số {n} · {kind}',
   'stall.kindPrice': '{kind} · {price}',

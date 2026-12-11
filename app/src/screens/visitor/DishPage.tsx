@@ -91,6 +91,8 @@ function DishDetail({ dish }: { dish: Dish }) {
   const { start: onAdd, sheets, kept } = useAddToOrder(dish, () => { setAdded(true); setQty(1); }, qty);
   const inOrderQty = useOrder((s) => s.lines.find((l) => l.dishId === dish.id)?.qty ?? 0);
   const confirmed = isConfirmed(dish);
+  // On a place whose facts come from recipes, an allergic visitor is always offered the question card.
+  const hasAllergy = profile.allergies.length > 0 || (profile.otherAllergies ?? []).length > 0;
   const mayContain = inOrder(dish.mayContain).map((s) => SUBSTANCES[s][lang]).join(', ');
   // The first clause of the description, as written (it may open with a place name): what the dish is, in a few words.
   const what = dish.desc[lang].split(/[,.;]/)[0]?.trim() ?? '';
@@ -125,9 +127,9 @@ function DishDetail({ dish }: { dish: Dish }) {
               <Link to="/welcome/profile" className="font-bold text-foreground underline underline-offset-4">{tr('diet.setProfile')}</Link>
             </p>
           )}
-          {(confirmed || verdict?.reason !== 'unconfirmed') && <ConfirmBadge dish={dish} />}
+          {(confirmed || verdict?.reason !== 'unconfirmed') && <ConfirmBadge dish={dish} fromRecipe={stall?.demo === true} />}
           {dish.availability === 'on_request' && <p className="text-sm">{tr('dish.onRequest')}</p>}
-          {(fit === 'ask_first' || (fit === 'fits' && (verdict?.others?.length ?? 0) > 0)) && <ButtonLink to={`/diet-card/${dish.id}`} variant="secondary" size="sm">{tr('dish.askVendor')}</ButtonLink>}
+          {(fit === 'ask_first' || (fit === 'fits' && ((verdict?.others?.length ?? 0) > 0 || (stall?.demo === true && hasAllergy)))) && <ButtonLink to={`/diet-card/${dish.id}`} variant="secondary" size="sm">{tr('dish.askVendor')}</ButtonLink>}
           {fit === 'not_for_you' && <ButtonLink to="/welcome/profile" variant="secondary" size="sm">{tr('dish.changeProfile')}</ButtonLink>}
         </section>
 
@@ -176,7 +178,7 @@ function DishDetail({ dish }: { dish: Dish }) {
           )}
         </Accordion>
 
-        {stall?.demo && !confirmed && <DemoLine />}
+        {stall?.demo && <DemoLine />}
         <Button variant="link" onClick={() => setReporting(true)}>
           <Flag size={18} aria-hidden="true" />{tr('stall.report')}
         </Button>
