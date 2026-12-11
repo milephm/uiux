@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { rotateStalls, splitByOpen } from '../src/domain/catalog';
 import { FIXTURES } from '../src/fixtures';
-import { newDevice, onboard, pinFor, resetServer, setClock, signInAdmin, standInForOutsideServices } from './helpers';
+import { newDevice, onboard, pinFor, realLocation, resetServer, setClock, signInAdmin, standInForOutsideServices } from './helpers';
 
 const CLOCK = '2026-11-23T08:00';
 
@@ -352,6 +352,7 @@ test('raster tiles (used outside our own map of Hà Nội) are kept in their own
 test('a walking route names where it starts and is drawn to the stall', async ({ browser }) => {
   const page = await newDevice(browser, { permissions: ['geolocation'], geolocation: { latitude: 21.0332, longitude: 105.8492 } });
   await onboard(page);
+  await realLocation(page);
   await page.goto('/stall/s05');
   await page.getByRole('button', { name: 'Show walking route' }).click();
   // The route starts where the visitor is, and the map says so beside the dot.

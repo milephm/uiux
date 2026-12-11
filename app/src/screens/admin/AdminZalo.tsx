@@ -39,8 +39,10 @@ export default function AdminZalo() {
     .filter((m) => m.recipient === 'association')
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   // What the association sent this vendor (questions about tour groups, decisions), shown in the thread at its time.
+  // The service's automatic replies are queued to the same Zalo id; they are already in the thread, so leave them out.
+  const isReply = (o: { text: string; createdAt: string }) => thread.some((m) => m.reply === o.text && m.at === o.createdAt);
   const toVendor = (overview?.outbox ?? [])
-    .filter((m) => !sms && stallId !== undefined && m.recipient === `zalo-sim-${stallId}`);
+    .filter((m) => !sms && stallId !== undefined && m.recipient === `zalo-sim-${stallId}` && !isReply(m));
   const bubbles = [
     ...thread.flatMap((m) => [
       { key: `${m.id}-v`, at: m.at, text: m.text, from: 'vendor' as const },

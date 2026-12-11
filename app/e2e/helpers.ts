@@ -84,6 +84,14 @@ export async function onboard(page: Page, opts: { preset?: 'Vegetarian' | 'Vegan
   await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
 }
 
+/** Routes and "near me" start from the phone's own position: turns off the demo location, which is on by default. */
+export async function realLocation(page: Page): Promise<void> {
+  await page.goto('/settings');
+  const demo = page.getByRole('switch', { name: 'Demo location: Hoàn Kiếm Lake' });
+  if ((await demo.getAttribute('aria-checked')) === 'true') await demo.click();
+  await expect(demo).toHaveAttribute('aria-checked', 'false');
+}
+
 // --- outside services ---
 
 /** A 1 × 1 PNG, served for every map tile. */

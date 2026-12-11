@@ -116,3 +116,16 @@ test('SMS from a basic phone (FR-30): sent with channel "sms", its thread kept a
   expect(lastBody('POST /api/admin/zalo-sim/messages')).toEqual({ stallId: first, text: '2', channel: 'sms' });
   expect(await thread.findByText('Da ghi: HET HANG luc 08:00.')).toBeInTheDocument();
 });
+
+test("the service's reply shows once in the thread, though it is also in the outbox; the association's own message shows too", async () => {
+  const first = overview().stalls[0]!.id;
+  const outbox: OutboxMessage[] = [
+    { id: 'o1', channel: 'zalo', recipient: `zalo-sim-${first}`, text: 'r-m1', createdAt: NOW },
+    { id: 'o2', channel: 'zalo', recipient: `zalo-sim-${first}`, text: 'Hội hỏi: đoàn 4 khách', createdAt: NOW },
+  ];
+  mockApi('GET /api/admin/overview', 200, overview({ threads: [msg('m1', first, 'zalo_sim', 'Sửa')], outbox }));
+  renderApp('/admin/zalo');
+  const thread = within(await screen.findByRole('log', { name: 'Tin nhắn trao đổi' }));
+  expect(await thread.findAllByText('r-m1')).toHaveLength(1);
+  expect(thread.getByText('Hội hỏi: đoàn 4 khách')).toBeInTheDocument();
+});

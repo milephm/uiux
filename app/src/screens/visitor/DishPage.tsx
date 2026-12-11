@@ -203,7 +203,8 @@ function DishDetail({ dish }: { dish: Dish }) {
           <div className="flex items-center gap-3">
             <Stepper value={qty} min={1} max={MAX_QTY} onChange={setQty} label={tr('dish.quantity')} />
             <Button size="lg" className="min-w-0 flex-1 justify-between gap-2 pl-4" onClick={onAdd}>
-              <span className="whitespace-nowrap">{tr('dish.add')} · {formatPrice({ min: dish.price.min * qty, max: dish.price.max * qty })}</span>
+              {/* May wrap onto two lines on a narrow phone or at a large text size, rather than push the arrow off screen. */}
+              <span className="min-w-0 text-left leading-5 [text-wrap:balance]">{tr('dish.add')} · {formatPrice({ min: dish.price.min * qty, max: dish.price.max * qty })}</span>
               <span className="-mr-4 ml-auto grid size-10 shrink-0 place-items-center rounded-full bg-pop text-pop-foreground" aria-hidden="true"><ArrowRight size={20} strokeWidth={2.8} /></span>
             </Button>
           </div>

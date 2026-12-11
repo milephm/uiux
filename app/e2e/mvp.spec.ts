@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
 import {
-  ROUTE, newDevice, onboard, pinFor, resetServer, setClock, signInAdmin, standInForOutsideServices,
+  ROUTE, newDevice, onboard, pinFor, realLocation, resetServer, setClock, signInAdmin, standInForOutsideServices,
 } from './helpers';
 
 const CLOCK = '2026-11-23T08:00';
@@ -91,14 +91,14 @@ test('a tour request reaches "Zalo của Hội", is confirmed, and the visitor s
   await office.getByRole('link', { name: 'Cài đặt' }).click();
   await office.getByRole('link', { name: 'Zalo, SMS (giả lập)' }).click();
   const zalo = office.getByRole('region', { name: 'Zalo của Hội' });
-  await expect(zalo.getByText(/Yêu cầu tour mới: \d\d\/\d\d, 06:30, 2 người — Anna Becker/)).toBeVisible();
+  await expect(zalo.getByText(/Yêu cầu tour mới: \d\d\/\d\d, 08:30, 2 người — Anna Becker/)).toBeVisible();
   await office.getByRole('link', { name: 'Tour (1)' }).click();
   await office.getByRole('button', { name: 'Xác nhận' }).click();
   await expect(office.getByText('Đã xác nhận')).toBeVisible();
 
   // The visitor's request page asks the server again every 10 s.
   await expect(visitor.getByText('Confirmed').first()).toBeVisible({ timeout: 15_000 });
-  await expect(visitor.getByText('See you at 06:30 on')).toBeVisible();
+  await expect(visitor.getByText('See you at 08:30 on')).toBeVisible();
 });
 
 test('the demo clock set in the back office changes "Open now" on a visitor phone', async ({ browser }) => {
@@ -216,6 +216,7 @@ test.describe('the real map', () => {
   test('a stall page draws a walking route from the visitor, with distance and minutes', async ({ browser }) => {
     const visitor = await newDevice(browser, { permissions: ['geolocation'], geolocation: NEARBY });
     await onboard(visitor);
+    await realLocation(visitor);
     await visitor.goto('/stall/s01');
     await visitor.getByRole('button', { name: 'Show walking route' }).click();
     await expect(visitor.getByText(`about 400 m · about ${String(ROUTE.minutes)} min on foot`)).toBeVisible();
@@ -226,9 +227,19 @@ test.describe('the real map', () => {
     await expect(visitor.locator('.stall-map__start-label')).toHaveText('You are here');
   });
 
+  test('with the demo location (the default), the route starts at Hoàn Kiếm Lake by itself, without asking for location', async ({ browser }) => {
+    const visitor = await newDevice(browser, { permissions: [] });
+    await onboard(visitor);
+    await visitor.goto('/stall/s01');
+    await expect(visitor.locator('.stall-map__start-label')).toHaveText('Demo start: Hoàn Kiếm Lake');
+    await expect(visitor.locator('path.stall-map__route:not(.stall-map__route--door)')).toHaveCount(1);
+    await expect(visitor.getByText('Demo location: routes start at Hoàn Kiếm Lake. Change it in Settings.')).toBeVisible();
+  });
+
   test('with location denied, no walking route is drawn and the page says to turn location on', async ({ browser }) => {
     const visitor = await newDevice(browser, { permissions: [] });
     await onboard(visitor);
+    await realLocation(visitor);
     await visitor.goto('/stall/s01');
     await visitor.getByRole('button', { name: 'Show walking route' }).click();
     await expect(visitor.getByText('Turn on location to see the walking route from where you are.')).toBeVisible({ timeout: 15_000 });

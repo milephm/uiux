@@ -10,7 +10,7 @@ export function RadioPill({ name, checked, onChange, children }: {
 }) {
   return (
     <label className={PILL}>
-      <input type="radio" name={name} className="absolute inset-0 size-full cursor-pointer opacity-0" checked={checked} onChange={onChange} />
+      <input type="radio" name={name} className="absolute -inset-0.5 cursor-pointer opacity-0" checked={checked} onChange={onChange} />
       {checked && <Check size={16} aria-hidden="true" data-testid="selected-mark" />}
       {children}
     </label>
@@ -21,7 +21,7 @@ export function RadioPill({ name, checked, onChange, children }: {
 export function CheckPill({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: ReactNode }) {
   return (
     <label className={PILL}>
-      <input type="checkbox" className="absolute inset-0 size-full cursor-pointer opacity-0" checked={checked} onChange={onChange} />
+      <input type="checkbox" className="absolute -inset-0.5 cursor-pointer opacity-0" checked={checked} onChange={onChange} />
       {checked && <Check size={16} aria-hidden="true" />}
       {children}
     </label>
