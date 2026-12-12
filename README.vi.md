@@ -28,7 +28,7 @@ StreetBite có ba phần dùng chung một máy chủ, nên mọi điện thoạ
 - Đặt **Safety Profile** (chế độ ăn và dị ứng). Mỗi món có một nhãn: *Fits you* (hợp), *Ask first* (hỏi trước) hoặc *Not for you* (không hợp), luôn kèm lý do.
 - Tìm quán bằng ô tìm kiếm và bộ lọc: đang mở, hợp chế độ ăn, giá, loại món, khoảng cách. Quán được xếp theo thứ tự công bằng, đổi mỗi ngày; không xếp hạng, không quảng cáo quán nào.
 - Gọi món, rồi đưa chủ quán xem **thẻ tiếng Việt cỡ lớn** có sẵn lời dặn về chế độ ăn. Thẻ câu hỏi hỏi chủ quán từng thành phần một.
-- **Nghe** cách đọc tên món hoặc cả đơn bằng tiếng Việt.
+- **Nghe** cách đọc tên món hoặc cả đơn bằng tiếng Việt, và mở **Câu hay dùng** (gọi món, chỉnh món, ăn kiêng và dị ứng, trả tiền, chào hỏi) từ thẻ gọi món hoặc màn Hướng dẫn: chữ Việt cỡ lớn để đưa người bán xem, có nút Nghe, dùng được cả khi offline nếu đã mở danh sách lúc có mạng.
 - Xem quán trên **bản đồ**, có đường đi bộ từ chỗ khách đang đứng. Bản đồ của khu vực có thể **lưu về máy để dùng offline**.
 - Báo thông tin sai và đăng ký tour ẩm thực đi bộ của hội.
 - Dùng **khi mất mạng** với dữ liệu tải lần cuối. Có thể cài ra màn hình chính.
@@ -232,8 +232,9 @@ Trạng thái mở cửa, bộ lọc **Open now** và bữa ăn hiện ở trang
 - Bản đồ offline chỉ phủ vùng ghi trong `docs/map-data.md`. Ngoài vùng đó, bản đồ cần tile của OpenStreetMap và cần mạng.
 - Đường đi bộ cần mạng. Khi offline, app hiện đường gần nhất đã lưu tới mỗi quán nếu khách ở gần điểm xuất phát cũ; nếu không thì vẽ đường thẳng.
 - Góp ý và đặt tour cần mạng; nút gửi sẽ chờ đến khi có mạng.
+- Ghi chú gõ tự do cho đầu bếp chỉ dịch được khi có mạng; 11 ghi chú có sẵn và các câu hay dùng đã được dịch trước.
 - Phát âm dùng một địa chỉ không chính thức của Google Translate, có thể thay đổi. Nếu lỗi, app dùng giọng tiếng Việt của điện thoại, nếu máy có.
-- Ngày mùng 1 và rằm lấy theo lịch âm có sẵn trong trình duyệt, có thể lệch một ngày khi trăng non rơi gần nửa đêm.
+- Ngày mùng 1 và rằm lấy theo bảng ngày trăng non (11/2025–12/2029, `app/src/domain/lunar.ts`); sau 2029 app dùng lịch âm của trình duyệt, có thể lệch một ngày khi trăng non rơi gần nửa đêm, nên cần bổ sung bảng.
 - Zalo và SMS là giả lập. Tài khoản nhân viên chưa có phân quyền hay chức năng quên mật khẩu.
 - Dịch vụ bản đồ, chỉ đường và giọng đọc là dịch vụ công cộng miễn phí, chỉ dành cho lượng dùng nhỏ; đủ cho đồ án môn học.
 

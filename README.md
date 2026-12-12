@@ -28,7 +28,7 @@ StreetBite has three parts that share one server, so every phone sees the same d
 - Set a **Safety Profile** (diet and allergies). Every dish gets a label: *Fits you*, *Ask first* or *Not for you*, always with its reason.
 - Find stalls by search and filters: open now, fits my diet, price, kind of food, distance. Stalls are listed in a fair order that changes every day; nothing is ranked or promoted.
 - Build an order and show the vendor a **large Vietnamese card** with the diet warning written in. A diet-question card asks the vendor about one ingredient at a time.
-- **Listen** to the Vietnamese name of a dish or the whole order.
+- **Listen** to the Vietnamese name of a dish or the whole order, and open **Useful phrases** (ordering, changing a dish, diet and allergies, paying, greeting) from the card or the guide: large Vietnamese to show the vendor, with a Listen button that also works offline once the list was opened online.
 - See stalls on a **map** with a walking route from where the visitor is. The map of the area can be **saved for offline use**.
 - Report wrong information and request a place on the association's walking food tour.
 - Use the app **offline** with the last data it loaded. It can be installed on the home screen.
@@ -239,8 +239,9 @@ Opening status, the **Open now** filter and the meal named on Home depend on the
 - The offline map covers only the area in `docs/map-data.md`. Outside it, the map needs OpenStreetMap's tile server online.
 - Walking routes need a connection. Offline, the last route to each stall is shown if the visitor is close to where it started; otherwise a straight line.
 - Reports and tour requests sent offline wait on the phone (at most 10) and go out when it is back online.
+- A note typed freely for the cook is translated online only; the 11 ready-made notes and the phrases are translated in advance.
 - The pronunciation uses an unofficial Google Translate address that may change. If it fails, the phone's Vietnamese voice is used, if it has one.
-- Lunar 1st/15th days come from the browser's Chinese calendar, which can be a day off near a new moon.
+- Lunar 1st/15th days come from a table of new-moon dates (Nov 2025–Dec 2029, `app/src/domain/lunar.ts`); after 2029 the browser's Chinese calendar answers, which can be a day off near a new moon, so the table needs extending.
 - Zalo and SMS are built but off until a real Official Account and SMS gateway are connected (see Deploy). Until then they are played at `/admin/zalo`. E-mail is never sent.
 - The tile, routing and speech services are free public services meant for light use, enough for a course project.
 
