@@ -86,6 +86,12 @@ export function customNoteLine(note: CustomNote | undefined): string | undefined
   return vi !== '' ? `Ghi chú: ${vi}` : `Khách ghi (chưa dịch): ${text}`;
 }
 
+/** The order as one short sentence to read aloud: "Cho em 1 Bánh rán đường, 1 Bánh rán mật". It leaves out the vendor's address term. */
+export function spokenOrder(card: Pick<OrderCard, 'greeting' | 'items'>): string {
+  const ask = card.greeting.replace(/^.*? ơi, /, '').replace(/:$/, '');
+  return `${capitalise(ask)} ${card.items.map((i) => i.text.replace(' × ', ' ')).join(', ')}`;
+}
+
 export interface OrderCard {
   greeting: string;
   items: { text: string; note?: string }[];

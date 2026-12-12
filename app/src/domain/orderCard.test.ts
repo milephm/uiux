@@ -2,7 +2,7 @@ import { FIXTURES } from '../fixtures';
 import { FIXTURE_DISHES as DISHES } from '../fixtures/dishes';
 import { fixtureDish as dishById, fixtureStall as stallById } from '../fixtures/lookup';
 import { PRESETS, SUBSTANCES } from './substances';
-import { allergyWarnings, buildOrderCard, buildDietQuestions, customNoteLine, dietLine, orderTotal, readAddress, selfTerm } from './orderCard';
+import { allergyWarnings, buildOrderCard, buildDietQuestions, customNoteLine, dietLine, orderTotal, readAddress, selfTerm, spokenOrder } from './orderCard';
 
 test('card for an older vendor, with an allergy', () => {
   const card = buildOrderCard(stallById('s07')!, [{ dishId: 'bun-cha', qty: 2, optionIds: ['khong-hanh'] }], DISHES,
@@ -13,6 +13,13 @@ test('card for an older vendor, with an allergy', () => {
   expect(card.dietLine).toBeUndefined();
   expect(card.thanks).toBe('Cháu cảm ơn cô ạ');
   expect(card.english).toBe("Excuse me, I'd like 2 Bún chả (no spring onion). I'm allergic to peanuts. Thank you.");
+});
+
+test('the spoken order starts at "Cho em" and has no address term, whoever the vendor is', () => {
+  const lines = [{ dishId: 'bun-cha', qty: 2, optionIds: [] }];
+  expect(spokenOrder(buildOrderCard(stallById('s07')!, lines, DISHES, { avoid: [], allergies: [] }))).toBe('Cho cháu 2 Bún chả');
+  expect(spokenOrder(buildOrderCard(stallById('s02')!, lines, DISHES, { avoid: [], allergies: [] }, [], 'anh_chi'))).toBe('Cho em 2 Bún chả');
+  expect(spokenOrder({ greeting: 'Anh/chị ơi, cho em:', items: [{ text: '1 × Bánh rán đường' }, { text: '1 × Bánh rán mật' }] })).toBe('Cho em 1 Bánh rán đường, 1 Bánh rán mật');
 });
 
 test('card for a younger vendor, vegetarian, several lines', () => {

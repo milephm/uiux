@@ -47,6 +47,12 @@ test('a dish name is fetched from Google once, sent as long-lived audio and kept
   expect(fetchMock).toHaveBeenCalledTimes(1); // answered from the cache
 });
 
+test('"Anh/chị" in the order sentence is read as two words, not refused', async () => {
+  const res = await call(env, 'GET', q('Anh/chị ơi, cho em 1 Bánh rán đường, 1 Bánh rán mật'));
+  expect(res.status).toBe(200);
+  expect(new URL(String(fetchMock.mock.calls[0][0])).searchParams.get('q')).toBe('Anh chị ơi, cho em 1 Bánh rán đường, 1 Bánh rán mật');
+});
+
 test.each([
   ['nothing', ''],
   ['more than 100 characters', 'a'.repeat(101)],

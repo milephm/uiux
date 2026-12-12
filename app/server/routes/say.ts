@@ -9,12 +9,13 @@ const WINDOW_SEC = 600;
 const YEAR_SEC = 31_536_000;
 const GOOGLE = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=';
 // Letters (any script, with accents), digits, spaces and the few marks a dish name or a polite phrase uses.
-// No slashes, colons, dots or "@", so a web address cannot get through.
+// No colons, dots or "@" (a slash becomes a space), so a web address cannot get through.
 const ALLOWED = /^[\p{L}\p{M}\p{N} ,'!?()&×-]+$/u;
 
 /** The text to speak, or an error message when it is not acceptable. */
 export function sayText(raw: string | undefined): { text: string } | { error: string } {
-  const text = (raw ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  // "Anh/chị" is read as two words; a slash alone cannot make a web address (dots, colons and "http" still fail below).
+  const text = (raw ?? '').normalize('NFC').replace(/\//g, ' ').replace(/\s+/g, ' ').trim();
   if (text.length === 0) return { error: 'Say what to read aloud.' };
   if (text.length > MAX_SAY) return { error: `The text must be at most ${String(MAX_SAY)} characters.` };
   if (!ALLOWED.test(text) || /www|http/i.test(text)) return { error: 'The text has characters that cannot be read aloud.' };
