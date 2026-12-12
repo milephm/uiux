@@ -211,7 +211,7 @@ Replies (`{t}` = `HH:mm`):
 | correction | `Cảm ơn. Hội sẽ kiểm tra trước khi sửa.` |
 | unknown | `Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ, 4 = Còn ít.` |
 
-A correction (`Sửa: …`) is stored with source `vendor` (older rows say `regular`), tied to the dish whose name it contains (the longest whole name, else the one dish sharing most words; none when unclear) and given a category (diet words first, then price, then hours; dish names are removed first so "cà phê trứng" is not an egg question). An SMS reply (FR-30, simulated) is the same text without diacritics.
+A correction (`Sửa: …`) is stored with source `vendor` (older rows say `regular`), tied to the dish whose name it contains (the longest whole name, else the one dish sharing most words; none when unclear) and given a category (diet words first, then price, then hours; dish names are removed first so "cà phê trứng" is not an egg question). An SMS reply (FR-30, simulated or through the real gateway) is the same text without diacritics.
 
 **Vendor's own edits (FR-36).** On `/vendor` a vendor sets a dish's price as `50` or `50-65` (thousand đồng, 1–2000, low ≤ high; `confirmedOn` becomes today and `source` "Chủ quán tự sửa") and the usual hours (`HH:MM`, opening before the usual end). Both go live at once and are logged as approved vendor corrections (`resolved_by` = `chủ quán`). Ingredient, diet and any other change is a pending vendor correction, tied to the dish the vendor picked or named.
 

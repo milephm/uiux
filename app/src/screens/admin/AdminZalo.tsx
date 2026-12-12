@@ -8,6 +8,8 @@ import { useAdmin, useAdminNow } from '../../state/admin';
 import { Button } from '../../ui/Button';
 import { AdminShell } from './AdminShell';
 
+/** A sender id the real Zalo or SMS webhook gave (see server/routes/hooks.ts). */
+const isRealSender = (recipient: string): boolean => recipient.startsWith('zalo:') || recipient.startsWith('sms:');
 const GENERIC_ERROR = 'Chưa gửi được. Thử lại sau.';
 const QUICK = [
   { key: '1', caption: 'Mở hàng' },
@@ -52,7 +54,18 @@ export default function AdminZalo() {
   ].sort((a, b) => a.at.localeCompare(b.at));
   // Texts and e-mails to visitors and to vendors who asked to be listed: simulated, nothing is really sent.
   const toPeople = (overview?.outbox ?? [])
-    .filter((m) => (m.channel === 'sms' && !m.recipient.startsWith('sms-sim-')) || m.channel === 'email')
+    .filter((m) => (m.channel === 'sms' && !m.recipient.startsWith('sms-sim-') && !isRealSender(m.recipient)) || m.channel === 'email')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  // The real channels (Zalo OA, SMS gateway; off until their secrets are set): every reply the service sent, newest
+  // first, with what the vendor wrote when it was a message for a stall (a sender not yet linked has no stall). The
+  // reply's id starts with its message's.
+  const realThreads = (overview?.threads ?? []).filter((m) => m.channel === 'zalo' || m.channel === 'sms');
+  const real = (overview?.outbox ?? [])
+    .filter((m) => isRealSender(m.recipient))
+    .map((o) => {
+      const said = realThreads.find((m) => o.id.startsWith(`${m.id}>`));
+      return { ...o, said, stall: said && stalls.find((s) => s.id === said.stallId) };
+    })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   // Keep the newest reply in view inside the thread, so the field below never moves off screen.
@@ -150,6 +163,26 @@ export default function AdminZalo() {
               <li key={m.id} className="outline-sun flex flex-col rounded-xl border border-border bg-card px-3 py-2 text-base leading-6">
                 <span className="text-sm font-bold text-muted-foreground">{`${m.channel === 'sms' ? 'SMS' : 'Email'} tới ${m.recipient}`}</span>
                 <span className="[overflow-wrap:anywhere]">{m.text}</span>
+                <span className="text-sm text-muted-foreground">{vnTime(new Date(m.createdAt))}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="flex flex-col gap-3" aria-labelledby="zalo-real">
+        <h2 id="zalo-real">Tin thật qua Zalo OA và SMS</h2>
+        {real.length === 0 ? (
+          <p>Chưa có tin thật nào. Khi Hội cấu hình Zalo OA và cổng SMS, chủ quán nhắn thật sẽ hiện ở đây.</p>
+        ) : (
+          <ul className="m-0 grid list-none gap-3 p-0 min-[900px]:grid-cols-2">
+            {real.map((m) => (
+              <li key={m.id} className="outline-sun flex flex-col gap-1 rounded-xl border border-border bg-card px-3 py-2 text-base leading-6">
+                <span className="text-sm font-bold text-muted-foreground">
+                  {`${m.channel === 'sms' ? 'SMS' : 'Zalo'} ${m.recipient.slice(m.recipient.indexOf(':') + 1)}`}
+                  {m.stall && ` · quán #${m.stall.number} ${m.stall.name}`}
+                </span>
+                {m.said && <span className="[overflow-wrap:anywhere]">{`Chủ quán: ${m.said.text}`}</span>}
+                <span className="[overflow-wrap:anywhere]">{`Trả lời: ${m.text}`}</span>
                 <span className="text-sm text-muted-foreground">{vnTime(new Date(m.createdAt))}</span>
               </li>
             ))}

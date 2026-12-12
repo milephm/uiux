@@ -7,7 +7,7 @@ import { notifyAssociation, sendZaloReply } from './zalo';
 // H7: a stall cooks a fixed amount each morning and quietly keeps portions for its regulars. Before a tour
 // group is confirmed, the association asks every stop whether it can serve the group; the vendor answers
 // "có" or "không" (a button on /vendor, or a reply by Zalo or SMS). Confirming or declining tells the stops
-// and the visitor. Every message is simulated: it is written to the outbox and nothing leaves the server.
+// and the visitor. Every message is written to the outbox; server/dispatch.ts sends it once the real channels are set.
 
 /** The Zalo id of a stall's vendor in the stand-in. */
 export const vendorRecipient = (stallId: string): string => 'zalo-sim-' + stallId;

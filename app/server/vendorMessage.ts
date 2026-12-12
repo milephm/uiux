@@ -14,7 +14,7 @@ export const MAX_MESSAGE_CHARS = 500;
  */
 export async function handleVendorMessage(
   db: D1Database,
-  input: { stallId: string; text: string; channel: ThreadMessage['channel'] },
+  input: { stallId: string; text: string; channel: ThreadMessage['channel']; /** A channel's own message id, so a repeat is refused. */ id?: string },
 ): Promise<{ reply: string; message: ThreadMessage }> {
   const text = input.text.trim();
   if (text === '') fail(400, 'invalid', 'Tin nhắn đang trống.');
@@ -26,7 +26,7 @@ export async function handleVendorMessage(
   // "Có"/"Không" answers the stall's oldest open question about a tour group (H7); without one, the usual reply.
   const answered = parsed.kind === 'tour_answer' ? await answerCheck(db, input.stallId, parsed.yes, now) : null;
   const reply = answered?.reply ?? replyFor(parsed, now);
-  const message: ThreadMessage = { id: crypto.randomUUID(), stallId: input.stallId, channel: input.channel, text, reply, at };
+  const message: ThreadMessage = { id: input.id ?? crypto.randomUUID(), stallId: input.stallId, channel: input.channel, text, reply, at };
 
   const writes = [
     db

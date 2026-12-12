@@ -31,6 +31,9 @@ const errorText = (e: unknown): string => (e instanceof ApiFailure && e.code !==
 
 type Phase = 'loading' | 'out' | 'in';
 
+/** Where a message came from, when not this page: the vendor may also text from Zalo or a basic phone. */
+const VIA: Partial<Record<ThreadMessage['channel'], string>> = { zalo: ' · qua Zalo', zalo_sim: ' · qua Zalo', sms: ' · qua SMS', sms_sim: ' · qua SMS' };
+
 export default function VendorPage() {
   const online = useOnline();
   const [params] = useSearchParams();
@@ -265,11 +268,18 @@ export default function VendorPage() {
         <>
         <VendorEdits me={me} disabled={cannotSend} reload={() => load('in')} />
         <h2 className="text-lg font-extrabold">Tin nhắn với Hội</h2>
+        {(me.channels ?? []).length > 0 && (
+          <p className="text-base">
+            {`Nhắn từ ${me.channels?.map((ch) => (ch === 'zalo' ? 'Zalo của Hội' : 'tổng đài SMS của Hội')).join(' hoặc ') ?? ''} cũng được. Lần đầu, nhắn `}
+            <strong>{`MA ${String(me.stall.number)} <mã PIN>`}</strong>
+            {' để gắn số của bạn với quán.'}
+          </p>
+        )}
         <div role="log" aria-label="Tin nhắn trao đổi">
           <ul className="outline-sun m-0 flex max-h-[30vh] min-h-24 list-none flex-col gap-2 overflow-y-auto rounded-[1.5rem] bg-band p-3" ref={threadRef}>
             {thread.map((m) => (
               <li key={m.id} className="flex flex-col gap-2">
-                <p className="outline-sun flex max-w-[90%] flex-col rounded-[1.25rem] px-4 py-2 text-lg leading-6 self-end bg-ok-tint"><span>{m.text}</span><span className="text-sm text-muted-foreground">{vnTime(new Date(m.at))}</span></p>
+                <p className="outline-sun flex max-w-[90%] flex-col rounded-[1.25rem] px-4 py-2 text-lg leading-6 self-end bg-ok-tint"><span>{m.text}</span><span className="text-sm text-muted-foreground">{vnTime(new Date(m.at)) + (VIA[m.channel] ?? '')}</span></p>
                 <p className="outline-sun flex max-w-[90%] flex-col rounded-[1.25rem] px-4 py-2 text-lg leading-6 self-start bg-card"><span>{m.reply}</span><span className="text-sm text-muted-foreground">{vnTime(new Date(m.at))}</span></p>
               </li>
             ))}

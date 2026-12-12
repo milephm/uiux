@@ -1,9 +1,10 @@
 # 02 — Backend (`app/server/`, `app/functions/`, `app/migrations/`)
 
-Runtime: Cloudflare Pages Function. `functions/api/[[route]].ts` → `handle(app)`; `public/_routes.json` limits code to `/api/*`. Bindings (`server/env.ts`): `DB: D1Database`, `SEED: 'demo' | 'fixtures'` (`wrangler.toml` sets `demo`; e2e passes `fixtures`).
+Runtime: Cloudflare Pages Function. `functions/api/[[route]].ts` → `handle(app)`; `public/_routes.json` limits code to `/api/*`. Bindings (`server/env.ts`): `DB: D1Database`, `SEED: 'demo' | 'fixtures'` (`wrangler.toml` sets `demo`; e2e passes `fixtures`), and the optional channel secrets (see "Env / secrets").
 
 ## Global behaviour (`server/app.ts`)
-- Every non-GET/HEAD: `Origin` header must equal the request origin (else 403 `forbidden_origin`) and `Content-Type: application/json` (except `POST /api/admin/photos`, raw image).
+- Every non-GET/HEAD: `Origin` header must equal the request origin (else 403 `forbidden_origin`) and `Content-Type: application/json` (except `POST /api/admin/photos`, raw image). `/api/hooks/*` skip both: Zalo's and the gateway's servers send no Origin; each hook checks its own signature or secret.
+- `dispatchOutbox` (`dispatch.ts`) runs after every non-GET once `ZALO_OA_ACCESS_TOKEN` or `SMS_GATEWAY_URL`+`SMS_GATEWAY_TOKEN` is set: it sends the outbox rows **written during that request** (rowid above the max read before it), via `waitUntil`. `destinations(row, linked, associationUserId)`: `association` → `ZALO_ASSOCIATION_USER_ID`; `zalo-sim-<stall>`/`sms-sim-<stall>` → the stall's linked `zalo:`/`sms:` senders; `zalo:<id>`/`sms:<phone>` → that sender; another `sms` recipient → the phone if it reads as one; ids `sim:…` (replies to the admin simulator) and e-mail → nowhere. A failed send is logged; the row stays as the record. With no channel set it does nothing, not even a read.
 - Responses default `Cache-Control: no-store`. Errors → `{ error: { code, message, fields? } }` (`ApiErrorBody` in `src/shared/api.ts`). Throw with `fail(status, code, message, fields?)` from `server/http.ts`; `readBody(c, msg)` parses JSON object.
 - Unknown → 404 `not_found`.
 
@@ -34,6 +35,8 @@ Runtime: Cloudflare Pages Function. `functions/api/[[route]].ts` → `handle(app
 | `PUT /api/admin/demo-clock` | admin | set/clear shared demo clock (ISO or null) | admin.ts |
 | `POST /api/admin/reset` | **manager**, body `{confirm:'RESET'}` | `seedDatabase` (keeps accounts, PINs, uploads, audit log) | admin.ts |
 | `POST /api/admin/stalls`, `PUT /admin/stalls/:id`, `POST /admin/dishes`, `PUT /admin/dishes/:id` | admin | validated create/update; update needs `expectedUpdatedAt` (409 on conflict); may `resolvesCorrectionId` | adminEdit.ts |
+| `POST /api/hooks/zalo` | `X-ZEvent-Signature` = `mac=`sha256(app id + raw body + timestamp + OA secret), `app_id`, ±15 min | 404 until `ZALO_APP_ID`+`ZALO_OA_SECRET`; handles `user_send_text` only. Sender `zalo:<user id>`: `MA <số quán> <PIN>` links it (`checkVendorPin`, same lock-out); unknown → `LINK_HELP`; linked → `handleVendorMessage` with channel `zalo` and id `zalo:<msg_id>` (a repeat is ignored). Reply to the outbox, id `<message id>>…` | hooks.ts |
+| `POST /api/hooks/sms` | `Authorization: Bearer <SMS_WEBHOOK_SECRET>` | 404 until the secret; `{from,text,id?}`, `from` → `+84…` (`normalisePhone`); same as Zalo with sender `sms:+84…`, channel `sms`; reply without diacritics, returned and queued to `sms:+84…` | hooks.ts |
 | `GET /api/admin/audit` | admin | latest 200 `audit_log` rows, newest first | accounts.ts |
 | `POST /api/admin/account/password` | admin | `{current,next}` own password (`passwordProblem`); a wrong current counts as a sign-in try; ends the account's other sessions | accounts.ts |
 | `POST /api/admin/accounts`, `…/:username/password`, `…/:username/unlock`, `PUT …/:username/role`, `POST …/:username/remove` | **manager** | add (`{username,role}` → one-time `password`), new one-time password (ends its sessions), unlock, role, remove; never on yourself for password/remove; 409 when it would leave no manager | accounts.ts |
@@ -50,7 +53,7 @@ Client counterpart for every row: `src/api/client.ts` (named helpers like `vendo
 - `0004_card_views`: `card_views(day,stall_id,count)`.
 - `0005_tour_checks`: `tour_checks(id,booking_id,stall_id,asked_at,answer NULL|0|1,answered_at)` — the association's question to each stop about one group.
 - `0006_roles_audit`: `admins.role` (`manager`/`staff`, default staff; `hoi` → manager) and `audit_log(id,at,username,action,target,detail)`; `seedDatabase` keeps both.
-- `corrections.source`: `visitor`, `vendor` (messages, change form, own price/hours edits logged as `approved` with `resolved_by='chủ quán'`), `regular` (old rows only). `messages.channel`: `web`, `zalo_sim`, `sms_sim`. `outbox.channel`: `zalo`, `sms`, `email`.
+- `corrections.source`: `visitor`, `vendor` (messages, change form, own price/hours edits logged as `approved` with `resolved_by='chủ quán'`), `regular` (old rows only). `messages.channel`: `web`, `zalo_sim`, `sms_sim`, `zalo`, `sms` (the last two from the real hooks). `zalo_senders.sender_id`: `zalo-sim-<stall>` (the stand-in; re-made by the seed), `zalo:<id>`, `sms:+84…` (real; kept by the seed, removed by a new PIN for the stall). `outbox.channel`: `zalo`, `sms`, `email`.
 - `settings` keys: `data_version`, `demo_now`, `entrance` (lat/lng JSON), `tour` (JSON), `usd_rate`.
 - New migration = new numbered file; update README's list and `migrations.test.ts` if it enumerates.
 
@@ -69,7 +72,8 @@ Any write that changes what visitors see must `bumpVersion(db)` (inside the same
 ## Other server modules
 - `vendorMessage.ts` + `src/domain/status.ts` (`parseStatusMessage`, `replyFor`) — the only place vendor text becomes a status.
 - `vendorMessage.ts` also has `dishesOf` and `vendorChange` (a pending vendor correction with `guessDish`/`guessCategory` from `domain/vendorEdit.ts`).
-- `zalo.ts` — simulated Zalo OA: `simulatedEvent`, `receiveZaloEvent`, `sendZaloReply`, `notifyAssociation` (queues to `outbox`; run inside the batch of the write it announces); simulated SMS: `receiveSms`, `smsRecipient`.
+- `zalo.ts` — simulated Zalo OA: `simulatedEvent`, `receiveZaloEvent`, `sendZaloReply`, `notifyAssociation` (queues to `outbox`; run inside the batch of the write it announces); simulated SMS: `receiveSms`, `smsRecipient`. Simulator replies have ids `sim:…`, so `dispatch.ts` never sends them. `stallForSender` is shared with the real hooks.
+- `src/domain/senderLink.ts` — `parseLink` ("MA 5 482913", "mã 5 482913"), `LINK_HELP`, `linkedReply`, `normalisePhone` (`0912…`/`84912…` → `+84912…`).
 - `tourChecks.ts` — tour groups and stalls (review note A1): `askStops`, `answerCheck`, `openChecksFor`, `noticesFor`, `decisionNotices`, `notifyContact`, `vendorRecipient`.
 - `tourSeats.ts` — `seatsTaken(db, fromDate)`: people per date in pending + confirmed requests.
 - `photoStore.ts` — `PhotoStore` interface; swap `photoStoreOf` to move to R2; URLs stay `/api/photos/<id>`.
@@ -78,4 +82,5 @@ Any write that changes what visitors see must `bumpVersion(db)` (inside the same
 - `testing.ts` — `makeTestEnv({seed})` (local D1 via wrangler/miniflare), `call(env,method,path,{...})` (adds Origin/JSON), `signInVendor/Admin`. Use these in every `server/*.test.ts`.
 
 ## Env / secrets
-`.env` (repo root, git-ignored) holds `SB_ADMIN_PASSWORD[_LAN|_MINH|_THU]` and `SB_PIN_STALL_01…12` for the live site. No `.dev.vars`. Deploy: see README "Deploy" (`wrangler pages deploy dist --project-name streetbite --branch main`; migrations with `--remote`).
+`.env` (repo root, git-ignored) holds `SB_ADMIN_PASSWORD[_LAN|_MINH|_THU]` and `SB_PIN_STALL_01…12` for the live site. No `.dev.vars`.
+Real channels (Pages secrets, `wrangler pages secret put`; none set today, so the hooks answer 404 and nothing is sent): `ZALO_APP_ID`, `ZALO_OA_SECRET` (webhook check), `ZALO_OA_ACCESS_TOKEN` (sending; expires, renew it), `ZALO_ASSOCIATION_USER_ID` ("Zalo của Hội"), `SMS_WEBHOOK_SECRET`, `SMS_GATEWAY_URL`, `SMS_GATEWAY_TOKEN`. Steps in README "Deploy". `GET /api/vendor/me` returns `channels` (which are on) so `/vendor` shows how to link. Deploy: see README "Deploy" (`wrangler pages deploy dist --project-name streetbite --branch main`; migrations with `--remote`).

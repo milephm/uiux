@@ -41,7 +41,7 @@ StreetBite has three parts that share one server, so every phone sees the same d
 - Edit stalls and dishes, including photos (upload from the phone or computer).
 - Approve or reject visitors' reports, tour requests and stall registrations.
 - Make vendor PINs, set the shared demo clock and reset the demo data.
-- See the simulated Zalo channel at `/admin/zalo`. There is no real Zalo or SMS connection.
+- Play a vendor's Zalo or SMS at `/admin/zalo`, and see the real ones once the channels are connected (below).
 
 ## Signing in
 
@@ -165,6 +165,12 @@ The site is the Cloudflare Pages project `streetbite`. Production (`https://stre
 4. Apply the migrations with `--remote`, set the passwords and deploy.
 5. Make a PIN for each stall in the back office.
 
+**Connecting the real Zalo and SMS channels** (built, off until these secrets are set; nothing changes for the demo):
+1. Zalo: create a Zalo Official Account for the association and an app at developers.zalo.me. Set the webhook URL to `https://<site>/api/hooks/zalo` and turn on the `user_send_text` event.
+2. Store the secrets in Pages, one by one: `npx wrangler pages secret put ZALO_APP_ID --project-name streetbite`, then `ZALO_OA_SECRET` (the OA secret key, which checks each call), `ZALO_OA_ACCESS_TOKEN` (needed to send replies; Zalo's tokens expire, so renew it) and `ZALO_ASSOCIATION_USER_ID` (the association's own Zalo id as a follower of the OA, for "Zalo của Hội").
+3. SMS: choose a gateway with a Vietnamese number that can forward incoming texts to a URL. Point it at `https://<site>/api/hooks/sms`, sending `Authorization: Bearer <SMS_WEBHOOK_SECRET>` and the JSON `{ "from": "<phone>", "text": "<message>", "id": "<its message id>" }`. Store `SMS_WEBHOOK_SECRET`, `SMS_GATEWAY_URL` (where the service posts `{ to, text }`) and `SMS_GATEWAY_TOKEN`. Most gateways need a small adapter for these shapes.
+4. Redeploy. Each vendor links their Zalo account or phone once by sending `MA <số quán> <mã PIN>`. After that, their messages change their stall, and the association's questions and tour notices reach them. A new PIN in the back office unlinks them. Texts to visitors go out through the gateway too; e-mail is still only written to the outbox.
+
 **Keep these as they are:**
 - Do not add a `404.html`: Pages serves `index.html` for any path, so the app's own routes work.
 - `app/public/_headers` makes browsers check `sw.js` and the manifest on every visit, so phones pick up a new build the next time they open the app online.
@@ -235,7 +241,7 @@ Opening status, the **Open now** filter and the meal named on Home depend on the
 - Reports and tour requests sent offline wait on the phone (at most 10) and go out when it is back online.
 - The pronunciation uses an unofficial Google Translate address that may change. If it fails, the phone's Vietnamese voice is used, if it has one.
 - Lunar 1st/15th days come from the browser's Chinese calendar, which can be a day off near a new moon.
-- Zalo and SMS are simulated.
+- Zalo and SMS are built but off until a real Official Account and SMS gateway are connected (see Deploy). Until then they are played at `/admin/zalo`. E-mail is never sent.
 - The tile, routing and speech services are free public services meant for light use, enough for a course project.
 
 ## Other documents

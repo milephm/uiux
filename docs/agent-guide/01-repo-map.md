@@ -47,14 +47,17 @@ dist/, .wrangler/, node_modules/, test-results/   generated — never read
 | `routes/admin.ts` | admin login/logout/me/overview, ask vendor, resolve correction/booking, ask the tour's stalls, save the tour, zalo/sms-sim, demo-clock, reset |
 | `routes/adminEdit.ts` | create/update stall & dish (validated, optimistic concurrency), PIN generation |
 | `routes/registrations.ts` | public vendor registration, admin approve/reject |
+| `routes/accounts.ts` | the audit log, own password, accounts and roles (manager only) |
+| `routes/hooks.ts` | real Zalo OA and SMS gateway webhooks (off until their secrets are set); linking a sender with `MA <số quán> <PIN>` |
 | `routes/photos.ts` | upload (admin) + serve `/api/photos/:id` |
 | `routes/translate.ts` | `GET /translate` visitor's cook note → Vietnamese (cached, rate-limited) |
 | `routes/say.ts` | `GET /say` text-to-speech proxy (Google Translate TTS, cached, rate-limited) |
 | `auth.ts` `password.ts` | sessions (cookie `__Host-sb_admin` / `__Host-sb_vendor`, sha256 token hash in D1), PBKDF-style hashing (WebCrypto only), lock-outs |
 | `db.ts` `snapshot.ts` `seed.ts` `settings.ts` `clock.ts` `cardViews.ts` `demoStatus.ts` | row↔domain mapping (`updateOf` dates standing demo reports), snapshot builder, seeding, settings (tour, usd rate), demo clock, daily card-view counter, the 9 demo places with a standing "open" report (`DEMO_OPENED`, `standingAt`) |
-| `vendorMessage.ts` `zalo.ts` | vendor message handling (shared by web + simulated Zalo and SMS), vendor changes for review, outbox |
+| `vendorMessage.ts` `zalo.ts` | vendor message handling (shared by web, the Zalo/SMS stand-in and the real hooks), vendor changes for review, outbox |
+| `dispatch.ts` `audit.ts` | sends what a request queued in the outbox through the real channels once set (middleware); the back-office audit row |
 | `tourChecks.ts` `tourSeats.ts` | asking each tour stop about a group, answers, decision notices to stops and requester, vendor notices; people per date |
-| `rateLimit.ts` `http.ts` `env.ts` `photoStore.ts` `testing.ts` | limits, `ApiError`/`fail`/`readBody`, `Env {DB, SEED}`, photo storage interface (D1 now, R2 later), test harness (`makeTestEnv`, `call`, `signInVendor/Admin`) |
+| `rateLimit.ts` `http.ts` `env.ts` `photoStore.ts` `testing.ts` | limits, `ApiError`/`fail`/`readBody`, `Env {DB, SEED, optional ZALO_*/SMS_* secrets}`, photo storage interface (D1 now, R2 later), test harness (`makeTestEnv`, `call`, `signInVendor/Admin`) |
 | `*.test.ts` | server tests on a real local D1 (miniflare) |
 
 ### `app/src/` (client; ~12k lines incl. tests; details in 03-frontend.md)

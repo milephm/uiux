@@ -28,6 +28,9 @@
 | R12 | A-Zalo | Each reply appeared twice in the simulated thread: once as the reply and once as an outbox row. | H-8 | 1 | Outbox rows that repeat a reply are left out. | Fixed (commit 5a00f1a) |
 | R13 | Radio pills, address cards | The tappable area of the pill was only the drawn pill, under 44 px on some; the address cards had a small native radio. | H-7 (NFR-02) | 2 | The whole pill and the whole card are the target, at least 44 px. | Fixed (commit 5a00f1a) |
 | R14 | V4 add button | A long label ("Add 2 more to order") was kept on one line and cut at Larger. | H-8 | 1 | The label wraps, balanced. | Fixed (commit 5a00f1a) |
+| R16 | V4 dish facts | Every demo dish said its facts came from published recipes, and there was no way for the vendor to say "this is right": the warning could never go away, so visitors learn to ignore it (H5). | H-1, H-5 | 3 | On VD1, "Khách đang thấy món có gì" lists each dish's facts with **Đúng** / **Sai, báo Hội**; a confirmed dish says "Confirmed by the stall on …" and drops the recipe warning. | Fixed |
+| R17 | A7 accounts | Every back-office account could do everything, including reset the live data, and no one could see who changed what (H-5 error prevention, H-9 recovery). A forgotten password needed a developer. | H-5, H-9 | 3 | Roles (Quản lý / Nhân viên): reset, the tour and accounts need a manager; "Nhật ký thay đổi" lists every change; a manager gives a one-time password; everyone changes their own. | Fixed |
+| R18 | VD1, A6 channels | A vendor's Zalo or SMS message and the vendor page looked the same in the thread, and the vendor had no way to learn how to use their own phone. | H-1, H-10 | 2 | "· qua Zalo" / "· qua SMS" after the time; once a channel is on, VD1 says to send **MA <số quán> <mã PIN>** once; A6 lists the real messages apart from texts to visitors. | Fixed |
 | R15 | V5 order | A dish option ("less chili") and the order note "Less spicy" ask the same thing in two places. | H-4 | 1 | Not changed: the option belongs to one dish, the note to the whole order; merging them needs a decision on the data model. | Open |
 
 ## 3. Cognitive walkthrough: what changed in the steps
@@ -35,7 +38,8 @@
 - **S3, at the stall.** Step "the vendor answers": before, the vendor had no answer for "I can't leave the fish sauce out" (R1). Now each possible answer has its button and each gives the visitor a next step.
 - **S7, diet question.** Step "the vendor answers": "not sure" is now an answer, and it is treated as unsafe (R2), which matches the safety rule of FR-13.
 - **S8, tour request.** Step "choose a date": the month removes the doubt at a month boundary (R3). Step "send": offline the visitor no longer has to remember to come back (R8).
-- **Vendor's day.** Step "change my hours": the times are readable at once (R6).
+- **Vendor's day.** Step "change my hours": the times are readable at once (R6). Step "check what visitors read": the facts are on the same page, with one tap to confirm or to report a mistake (R16).
+- **Association's day.** Step "a staff member resets by mistake": now only a manager can, and the log shows who did what (R17).
 
 ## 4. Limits
 

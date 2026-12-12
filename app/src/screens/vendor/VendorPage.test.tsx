@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { fixtureStall } from '../../fixtures/lookup';
@@ -84,6 +84,40 @@ test('free text is sent from the field and the field is cleared', async () => {
   expect(await screen.findByText(/Đã ghi: HẾT HÀNG lúc/)).toBeInTheDocument();
   expect(lastBody('POST /api/vendor/messages')).toEqual({ text: 'hết rồi ạ' });
   expect(screen.getByLabelText('Soạn tin nhắn')).toHaveValue('');
+});
+
+test('a message the vendor texted from Zalo or a basic phone is marked as such in the thread', async () => {
+  const user = userEvent.setup();
+  const at = NOW;
+  mockApi('GET /api/vendor/me', 200, me([
+    { id: 'zalo:m1', stallId: 's05', channel: 'zalo', text: 'tin-zalo', reply: 'r1', at },
+    { id: 'sms:g1', stallId: 's05', channel: 'sms', text: 'tin-sms', reply: 'r2', at },
+    { id: 'w1', stallId: 's05', channel: 'web', text: 'tin-web', reply: 'r3', at },
+  ]));
+  renderApp('/vendor');
+  await openMessages(user);
+  const log = within(await screen.findByRole('log', { name: 'Tin nhắn trao đổi' }));
+  expect(log.getByText('tin-zalo').nextSibling).toHaveTextContent(/^07:40 · qua Zalo$/);
+  expect(log.getByText('tin-sms').nextSibling).toHaveTextContent(/^07:40 · qua SMS$/);
+  expect(log.getByText('tin-web').nextSibling).toHaveTextContent(/^07:40$/);
+});
+
+test('once the association connects Zalo or SMS, the page says how to link them; not before', async () => {
+  const user = userEvent.setup();
+  mockApi('GET /api/vendor/me', 200, { ...me(), channels: ['zalo', 'sms'] });
+  renderApp('/vendor');
+  await openMessages(user);
+  expect(await screen.findByText(/^Nhắn từ Zalo của Hội hoặc tổng đài SMS của Hội cũng được/)).toBeInTheDocument();
+  expect(screen.getByText('MA 5 <mã PIN>')).toBeInTheDocument();
+});
+
+test('the demo, with no real channel, has no linking line', async () => {
+  const user = userEvent.setup();
+  mockApi('GET /api/vendor/me', 200, { ...me(), channels: [] });
+  renderApp('/vendor');
+  await openMessages(user);
+  await screen.findByRole('log', { name: 'Tin nhắn trao đổi' });
+  expect(screen.queryByText(/mã PIN>/)).not.toBeInTheDocument();
 });
 
 test('a 401 while sending returns to the sign-in form and keeps the typed text', async () => {

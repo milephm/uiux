@@ -14,11 +14,13 @@ export interface Snapshot {
   /** Dong per dollar. Absent from an old cached snapshot. */
   usdRate?: number;
 }
-export interface ThreadMessage { id: string; stallId: string; channel: 'web' | 'zalo_sim' | 'sms_sim'; text: string; reply: string; at: string }
+export interface ThreadMessage { id: string; stallId: string; channel: 'web' | 'zalo_sim' | 'sms_sim' | 'zalo' | 'sms'; text: string; reply: string; at: string }
 export interface VendorMe {
   stall: Stall; thread: ThreadMessage[]; latest: StatusUpdate | null; serverNow: string; demoNow: string | null;
   /** Questions about tour groups waiting for this stall's answer; absent from an older server. */
   checks?: VendorCheck[];
+  /** The real channels the association has connected (Phase 4), so the page can say how to link them. */
+  channels?: ('zalo' | 'sms')[];
   /** Messages from the association to this stall, newest first; absent from an older server. */
   notices?: VendorNotice[];
   /** The stall's dishes, for the vendor's own price edits; absent from an older server. */

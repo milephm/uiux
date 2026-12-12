@@ -239,6 +239,11 @@ adminEditRoutes.post('/admin/stalls/:id/pin', async (c) => {
   const pin = randomPin();
   await setPin(db, id, pin);
   // Whoever signed in with the old PIN is signed out. The PIN itself is never logged.
-  await db.batch([endVendorSessions(db, id), audit(db, username, 'stall.pin', id)]);
+  // A phone or Zalo account linked with the old PIN must link again (the stand-in sender stays).
+  await db.batch([
+    endVendorSessions(db, id),
+    db.prepare("DELETE FROM zalo_senders WHERE stall_id = ? AND (sender_id LIKE 'zalo:%' OR sender_id LIKE 'sms:%')").bind(id),
+    audit(db, username, 'stall.pin', id),
+  ]);
   return c.json({ pin });
 });

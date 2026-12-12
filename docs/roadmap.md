@@ -1,15 +1,15 @@
 # StreetBite — Roadmap: prototype to MVP
 
-Version 0.6 · 2026-12-10: added the "Redesign v2" pass of 9 Dec (PR #3) below. Version 0.5 · 2026-12-08: the app's ten screens were brought to the Figma design "StreetBite – Thiết kế mới" in two stages (plans `superpowers/plans/2026-12-08-figma-alignment-data.md` and `…-screens.md`): the data first (busy hours, areas, a configured tour, a dollar rate, order notes and tip, an anonymous count of order-card views, an admin dashboard), then the screens. Version 0.4 · 2026-11-28. Version 0.2 (22 Nov 2026) planned phases 3–5 after the usability test; the course presentation brought the MVP forward. Version 0.3 (24 Nov 2026) recorded what the MVP does and what is still left; this version brings it in line with the code as of 24 Nov 2026 (27 places, filters, routes from the visitor's location) and treats the stalls' opt-in and photo permissions as given, since this is a course project. The MVP was merged into `main` and moved to `https://streetbite.pages.dev` on 24 Nov 2026.
+Version 0.7 · 2026-12-12: the UI/UX review fixes, vendor-confirmed dish facts, roles and an audit log, and the real Zalo and SMS channels (built, waiting for the association's accounts); every phase is now done in the code, and what is left needs people or accounts outside it. Version 0.6 · 2026-12-10: added the "Redesign v2" pass of 9 Dec (PR #3) below. Version 0.5 · 2026-12-08: the app's ten screens were brought to the Figma design "StreetBite – Thiết kế mới" in two stages (plans `superpowers/plans/2026-12-08-figma-alignment-data.md` and `…-screens.md`): the data first (busy hours, areas, a configured tour, a dollar rate, order notes and tip, an anonymous count of order-card views, an admin dashboard), then the screens. Version 0.4 · 2026-11-28. Version 0.2 (22 Nov 2026) planned phases 3–5 after the usability test; the course presentation brought the MVP forward. Version 0.3 (24 Nov 2026) recorded what the MVP does and what is still left; this version brings it in line with the code as of 24 Nov 2026 (27 places, filters, routes from the visitor's location) and treats the stalls' opt-in and photo permissions as given, since this is a course project. The MVP was merged into `main` and moved to `https://streetbite.pages.dev` on 24 Nov 2026.
 
 | Phase | Outcome | Plan |
 |---|---|---|
 | **0. Requirements** | The five documents in `requirements/` | Done |
 | **1. Working prototype** | Installable web app, 8 seeded stalls, every prototype-phase requirement, vendor channel and back office simulated on the device | Done: `superpowers/plans/2026-11-22-streetbite-prototype.md`, tag `prototype-v1`, still served at `https://cabdfc66.streetbite.pages.dev` |
-| **2. Usability test** | Test protocol for S1–S10 against the targets in the Usability Requirements Document; 5 visitors, 2 vendors, 1 association member; findings and a fix list | Kit written for the MVP in `usability-test/` (rewritten 28 Nov 2026; plans 6 visitors, 3 vendors and 1–2 association participants); not yet dry-run or run |
+| **2. Usability test** | Test protocol for S1–S10 against the targets in the Usability Requirements Document; 5 visitors, 2 vendors, 1 association member; findings and a fix list | Kit written for the MVP in `usability-test/` (rewritten 28 Nov 2026; plans 6 visitors, 3 vendors and 1–2 association participants). An expert review (heuristic evaluation and cognitive walkthrough, `usability-test/07-heuristic-evaluation.md`) was done and fixed on 12 Dec 2026; the sessions with real participants are not run yet |
 | **3. MVP backend** | Shared database and API; association sign-in; data editing (FR-43, FR-44) | Done in the MVP (see below) |
-| **4. Real vendor channel** | Vendors report from their own phone (FR-34); tour requests reach the association's Zalo (FR-45) | Partly done, partly mocked (see below) |
-| **5. District rollout** | All 30 stalls with vendor-confirmed data and opt-in (FR-35); offline map and routes (FR-24, done); pronunciation audio (FR-25, done) | Mostly done (see below) |
+| **4. Real vendor channel** | Vendors report from their own phone (FR-34); tour requests reach the association's Zalo (FR-45) | Done in the code, off until the association connects a Zalo Official Account and an SMS gateway (see below) |
+| **5. District rollout** | All 30 stalls with vendor-confirmed data and opt-in (FR-35); offline map and routes (FR-24, done); pronunciation audio (FR-25, done) | Done in the code; the stalls' own confirmation is field work (see below) |
 
 The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It runs on Cloudflare Pages with a D1 database at `https://streetbite.pages.dev`.
 
@@ -40,47 +40,28 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 
 - A vendor changes their own prices and hours on `/vendor` (live at once, logged for the association); ingredient and diet changes go to the association first (FR-36).
 
-**Mocked**
+- The real channels, built and off until their secrets are set (README "Deploy"): `/api/hooks/zalo` checks Zalo's signature and the event's age; `/api/hooks/sms` takes an SMS gateway's forwarded text. A vendor links a Zalo account or a phone once by sending `MA <số quán> <mã PIN>` (FR-34: the registered number), then their messages work like the vendor page's, and a repeat delivery is ignored. Replies go out through Zalo's OA API and the gateway; so do the association's questions about tour groups, the decision notices, texts to visitors and "Zalo của Hội" (FR-45, `server/dispatch.ts`). `/admin/zalo` lists the real messages; `/vendor` says how to link once a channel is on.
 
-- SMS, the target channel for basic phones (FR-30). `/admin/zalo` plays a basic phone's SMS next to Zalo; replies go without diacritics. Texts and e-mails to visitors (tour decisions) and to registering vendors are outbox rows too.
-- Zalo. `/admin/zalo` plays a vendor's Zalo message through the same adapter a real Official Account would use, and shows "Zalo của Hội", the messages the service would send to the association, such as a new tour request (FR-45).
+**Simulated (for the demo and the course)**
 
-**Left**
+- `/admin/zalo` still plays a vendor's Zalo message or a basic phone's SMS (replies without diacritics), through the same handler as the real channels. Its replies are never sent out.
 
-- A real Zalo Official Account: a public webhook that checks Zalo's signature, and sending replies through Zalo's API. Nothing else in the code has to move.
-- An SMS gateway, and registered phone numbers instead of PINs.
+**Left (outside the code)**
+
+- The association needs its own Zalo Official Account and app (id, secret key, access token, its own Zalo id) and an SMS gateway with a Vietnamese number that forwards texts; most gateways need a small adapter for the `{from, text, id}` shape. Zalo's access token expires and has to be renewed. E-mail to visitors has no provider: it stays in the outbox.
+- Try both channels with two or three real vendors before telling everyone, since a basic phone's SMS costs the vendor money.
 
 ## Phase 5: district rollout
 
 **Done**
 
-- A real map (Leaflet; our vector tiles of Hà Nội, OpenStreetMap tiles outside them) on Explore and the stall page, with keyboard-usable pins, and a walking route from a public routing server. The route always starts where the visitor is; it is drawn by itself when the browser already allows location, otherwise on request. With location off there is no route.
-- Offline map (FR-24): our own vector map of the area (`docs/map-data.md`, about 8 MB), saved once on request from Settings or Explore → Map and read from the phone afterwards; the last route to each stall is kept. Outside the area the map uses OpenStreetMap tiles when online.
-- Opt-in workflow (FR-35), simple: `/vendor/register` collects the request, the back office approves (an unlisted stall is created for the association to complete) or rejects it. Follow-up calls and paperwork are not tracked.
-- Opt-in (FR-35) and permission for the photos: for the course project the 27 places are treated as having opted in and allowed their photos from beFood and their own websites (`docs/demo-data/README.md`, "Photos").
+- A stall asks to be listed at `/vendor/register`; the association approves it into an unlisted draft and lists it when its data is ready, with the vendor's consent to be shown and to photos (FR-35).
+- A vendor confirms what visitors read about each dish on `/vendor` ("Khách đang thấy món có gì": **Đúng** or **Sai, báo Hội**). A confirmed dish says "Confirmed by the stall on …"; one still taken from published recipes keeps the visitor's "ask the vendor" advice. Changing the facts in the back office clears the vendor's confirmation.
+- The offline map and routes (FR-24) and the pronunciation audio (FR-25).
 
-- Vendor confirmation of dish facts (12 Dec 2026): on `/vendor` the owner sees what visitors are told is in each dish and taps **Đúng** or **Sai, báo Hội**; a confirmed demo dish loses "From published recipes" and reads as confirmed; an association edit of the ingredients asks for a new confirmation.
-- Pronunciation audio (FR-25): a "Listen" button on the dish page and the order page plays the Vietnamese name with Google Translate's text-to-speech, through our own `/api/say` proxy (cached, rate limited); offline it uses the sounds already played, then the phone's own Vietnamese voice.
+**Left (outside the code)**
 
-**Left**
-
-- Vendor-confirmed data for all 30 stalls. The demo dishes are marked confirmed (28 Nov 2026) only for the course project: their ingredients come from published recipes and the shop's own descriptions, and the vendors' confirmation is treated as obtained, not collected. Confirming the ingredients with each vendor (the flow above, with each real owner) comes before any public launch.
-
-## The redesign (24 Nov 2026)
-
-The interface was rebuilt on Tailwind CSS and shadcn/ui as a photo-first food-ordering app, with dark mode, stalls grouped by whether they are open, short status lines and a back office that is a table with a sidebar on a wide screen and cards on a phone. It added no feature by itself. Design: `superpowers/specs/2026-11-24-streetbite-redesign-design.md`; plan: `superpowers/plans/2026-11-24-streetbite-redesign.md`; the look and the components: `requirements/05-design-system.md`.
-
-## After the redesign (24 Nov 2026)
-
-- Filters moved into one sheet (open now, fits my diet, price, kind of food, distance, order of the list); the filter bar keeps only the Filters button and a chip per filter that is on. Each stall has a kind of food (`foodKind`), set in the back office.
-- 15 more places with photos: 10 around Bách Khoa and 5 in other districts.
-- Walking routes start from the visitor's location only; the Hoàn Kiếm Lake starting point is gone.
-
-## Figma alignment and Redesign v2 (8–9 Dec 2026)
-
-- PR #2 brought the ten screens to the Figma design (plans `superpowers/plans/2026-12-08-figma-alignment-*.md`): busy hours, areas, one configured tour, a dollar estimate, order notes and tip, an anonymous count of order-card views and an admin dashboard.
-- PR #3 ("Redesign v2"): chili-red buttons in four looks, a red tab bar with its own icons, a dark "View order" bar, a lighter vendor card with "Cháu ăn chay"; Home starts on "Open now" and "Fits my diet"; the menu's + is there for every dish; Settings lets the visitor choose how the card addresses the vendor (match the stall, cô/chú · cháu, anh/chị · em, bạn · mình); nine demo places read "Open · updated 07:xx" every day from a standing report; more dish photos from Wikimedia Commons. Screens: `requirements/03` v0.5; look: `requirements/05` v0.4.
-- The usability-test kit was written before both; its README lists what to decide before the pilot.
+- Visit the stalls: each vendor agrees to be listed, gets a PIN and confirms their dishes. The 27 demo places were filled in from public sources for the course project; their owners have not confirmed them.
 
 ## UI/UX review fixes (12 Dec 2026, branch `uiux-note-fixes`)
 
@@ -89,7 +70,7 @@ From the review notes (`uiux note.pdf`):
 - Vendors (B4, B5, D10): SMS simulated next to Zalo; vendors edit their own prices and hours; their corrections are recorded as the vendor's, tied to a dish.
 - Visitors (A2, C6, C8, D9, UI notes): the "Ăn gì?" guide tip; why a group size is allowed; full days; the price per person and the total; a notice when a request is decided; demo dishes say their facts come from published recipes; a fixed demo location; the address choice "tôi" with English explanations; a typed note for the cook with a Vietnamese translation; any tip; the tour hero text no longer under the photos.
 - Expert review on top of the notes (heuristic evaluation and cognitive walkthrough, `usability-test/07-heuristic-evaluation.md`): a third vendor answer **Không làm được** on the order card and **Không chắc** on the diet card (both end in "not safe"); the month on the tour's date chips; "1,800k (about $69)"; the walking-route result under the map and an "Update the route" button; one time field per row on the vendor's hours; admin tour fields no longer stretched; a tab bar that fits "Trang chủ"; reports and tour requests kept offline.
-- Not done: a real SMS gateway (still Phase 4). The details behind notes A1 and A2 were not heard in our own interview; check them in a follow-up interview before treating them as user evidence.
+- The real Zalo and SMS channels came after this (Phase 4 above), waiting for the association's accounts. The details behind notes A1 and A2 were not heard in our own interview; check them in a follow-up interview before treating them as user evidence.
 
 ## Known limits
 

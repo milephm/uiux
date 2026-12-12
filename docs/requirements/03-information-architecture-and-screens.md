@@ -34,7 +34,7 @@ StreetBite
     ├── A3b Tour editor                     /admin/tour
     ├── A4  Stall editor                    /admin/stalls/:stallId, /admin/stalls/new
     ├── A5  Dish editor                     /admin/dishes/:dishId, /admin/dishes/new?stall=:stallId
-    ├── A6  Zalo, SMS (simulated)           /admin/zalo
+    ├── A6  Zalo, SMS (simulated + real)    /admin/zalo
     ├── A7  Demo tools                      /admin/tools
     └── A8  Stall registrations             /admin/registrations
 ```
@@ -186,7 +186,7 @@ Top to bottom:
 
 ### VD1 Vendor page — FR-30 to FR-34, FR-36, FR-37, FR-42
 - Signed out: stall number, 6-digit PIN, **Vào**; "Chưa có mã? Hỏi Hội."; "Chưa có quán trên StreetBite? Đăng ký" (to VD2). Five wrong PINs lock that stall's sign-in for 15 minutes.
-- Signed in: "#5 Cơm chay Chị Mai" with **Thoát**; "Khách đang thấy:" with the line visitors see; today's thread (vendor messages and replies); quick-send keys 1 Mở bán · 2 Hết hàng · 3 Nghỉ hôm nay · 4 Còn ít (each with its own colour, icon and word).
+- Signed in: "#5 Cơm chay Chị Mai" with **Thoát**; "Khách đang thấy:" with the line visitors see; today's thread (vendor messages and replies; a message texted from Zalo or SMS shows "· qua Zalo" / "· qua SMS" after its time; once the association has connected a real channel, a line above the thread says "Nhắn từ Zalo của Hội hoặc tổng đài SMS của Hội cũng được. Lần đầu, nhắn **MA 5 <mã PIN>** để gắn số của bạn với quán."); quick-send keys 1 Mở bán · 2 Hết hàng · 3 Nghỉ hôm nay · 4 Còn ít (each with its own colour, icon and word).
 - A question from the association about a tour group ("Đoàn 4 khách, ngày 26/11 … tiếp được mà vẫn đủ phần cho khách quen không ạ?") with large **Có** / **Không** buttons and "Không chắc thì bấm Không"; the reply shows after a tap. "Tin từ Hội": the last three messages the association sent this stall (decisions on groups, the registration).
 - **Sửa giá, giờ bán, món** opens: "Giá món" (one box per dish, `50` or `50-65` nghìn, **Lưu**: live at once), "Giờ bán" (opening and usual end, **Lưu giờ bán**: live at once), "Thành phần, món chay, dị ứng" (dish picker, text, **Gửi Hội duyệt**, and the list "Đang chờ Hội duyệt"), then the message thread and the free-text field. Between "Giờ bán" and the change form, "Khách đang thấy món có gì": per dish its ingredients and what it contains, may contain and can leave out, "Quán đã xác nhận ngày …" or "Quán chưa xác nhận", and **Đúng** (**Vẫn đúng** once confirmed) / **Sai, báo Hội** (picks the dish in the change form and puts the cursor there). The card that opens all this says how many dishes are not confirmed yet.
 - Replaces the prototype's SIM1 message simulator (`/sim/vendor`).
@@ -208,7 +208,7 @@ Top to bottom:
 
 ### A3 Tour requests — FR-42
 - The places held per date (pending and confirmed people against the tour's places per day), and a link **Sửa tour** (A3b).
-- Pending first. Each item: date, slot, group size, contact, diet note. **Hỏi các quán** sends each stop of the tour a question (to its Zalo and VD1); the item then shows each stop's answer (Tiếp được / Không tiếp được / Chờ trả lời). Actions: Xác nhận / Từ chối; the decision is sent to the stops and to the requester (SMS or e-mail, simulated).
+- Pending first. Each item: date, slot, group size, contact, diet note. **Hỏi các quán** sends each stop of the tour a question (to its Zalo and VD1); the item then shows each stop's answer (Tiếp được / Không tiếp được / Chờ trả lời). Actions: Xác nhận / Từ chối; the decision is sent to the stops and to the requester (SMS or e-mail; sent for real once the channels are connected, e-mail only recorded).
 
 ### A3b Tour editor — FR-46
 - Title (Vietnamese, English), guide, start time, hours, smallest and largest group ("1 = khách đi một mình cũng đặt được"), places per day, price and "Mỗi người" / "Cả nhóm", weekdays, days ahead, and the stops (pick a stall, a note in both languages, move up or down, remove). **Lưu** checks everything and visitors see the new tour at once.
@@ -220,10 +220,11 @@ Top to bottom:
 ### A5 Dish editor — FR-43
 - Every dish field: names, the photo group as in A4 (without the logo box), price range with its date and source, spice, ingredients, contains / may contain / removable, options, availability, confirmation dates, how to eat, listed. **Lưu**.
 
-### A6 Zalo, SMS (simulated) — FR-30, FR-34, FR-45
+### A6 Zalo, SMS (simulated, and the real channels) — FR-30, FR-34, FR-45
 - "Chủ quán nhắn Hội": "Chủ quán nhắn bằng" Zalo (điện thoại thông minh) · SMS (điện thoại cơ bản), a stall picker (a mock sender per stall), the thread of that channel, keys 1 · 2 · 3 · 4 and a free-text field, and "Khách đang thấy:". With SMS a line says the real service would use an SMS short number and that replies go without diacritics.
 - "Tin gửi khách và người đăng ký": the texts and e-mails the service would send to visitors (tour decisions) and to registering vendors (approved or rejected).
-- "Zalo của Hội": the messages the service would send to the association's Zalo account, such as "Yêu cầu tour mới: 26/11, 08:30, 4 người — Alex".
+- "Tin thật qua Zalo OA và SMS": each reply the service sent through the real channels, newest first: "Zalo <id>" or "SMS +84…", the stall when the sender is linked, "Chủ quán: …" (what the vendor wrote) and "Trả lời: …". Empty until the channels are connected: "Chưa có tin thật nào. Khi Hội cấu hình Zalo OA và cổng SMS, chủ quán nhắn thật sẽ hiện ở đây."
+- "Zalo của Hội": the messages the service sends to the association's Zalo account, such as "Yêu cầu tour mới: 26/11, 08:30, 4 người — Alex" (sent for real once the OA and the association's Zalo id are set).
 
 ### A7 Demo tools
 - The shared demo clock (Vietnam time) with **Đặt giờ** and **Dùng giờ thật**, and **Đặt lại dữ liệu mẫu** after a confirmation (it also clears registrations).
@@ -237,7 +238,7 @@ Top to bottom:
 
 ### A8 Stall registrations — FR-35
 - Menu entry "Đăng ký quán (n)" with the number pending. Pending first (oldest first), then decided (newest first). Each item: stall, owner, phone, address, kind of food, hours, photo permission, time.
-- **Duyệt** creates a stall with the next free number, `listed: false` (the position on the map is a stand-in until the association sets it), the details copied, and opens A4. **Từ chối** asks for an optional reason. A decided item shows who decided and when. A new registration also posts a message to "Zalo của Hội" (A6); approving or rejecting it texts the vendor (FR-47, simulated).
+- **Duyệt** creates a stall with the next free number, `listed: false` (the position on the map is a stand-in until the association sets it), the details copied, and opens A4. **Từ chối** asks for an optional reason. A decided item shows who decided and when. A new registration also posts a message to "Zalo của Hội" (A6); approving or rejecting it texts the vendor (FR-47; sent once the SMS gateway is connected).
 
 ## 4. Storyboard (S1 → S3, Sarah)
 

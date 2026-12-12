@@ -132,7 +132,10 @@ vendorRoutes.get('/vendor/me', async (c) => {
   const [thread, checks, notices, dishes, pending] = await Promise.all([
     threadOf(db, stallId, now), openChecksFor(db, stallId), noticesFor(db, stallId), vendorDishes(db, stallId), pendingOf(db, stallId),
   ]);
-  const me: VendorMe = { stall, thread, latest, serverNow: now.toISOString(), demoNow, checks, notices, dishes, pending };
+  const channels: VendorMe['channels'] = [
+    ...(c.env.ZALO_APP_ID && c.env.ZALO_OA_SECRET ? ['zalo' as const] : []), ...(c.env.SMS_WEBHOOK_SECRET ? ['sms' as const] : []),
+  ];
+  const me: VendorMe = { stall, thread, latest, serverNow: now.toISOString(), demoNow, checks, notices, dishes, pending, channels };
   return c.json(me);
 });
 

@@ -8,7 +8,7 @@ import { DEMO_OPENED, STANDING_REPORT } from './demoStatus';
 import type { Env } from './env';
 
 const ENTRANCE = JSON.stringify({ lat: 21.0318, lng: 105.8523 });
-const EMPTIED = ['rate_limits', 'stalls', 'dishes', 'status_updates', 'messages', 'corrections', 'bookings', 'registrations', 'outbox', 'zalo_senders', 'card_views', 'tour_checks'];
+const EMPTIED = ['rate_limits', 'stalls', 'dishes', 'status_updates', 'messages', 'corrections', 'bookings', 'registrations', 'outbox', 'card_views', 'tour_checks'];
 
 /** `SEED = 'demo'` seeds the 27 real demo places; `'fixtures'` the fictional test stalls. */
 export function datasetFor(env: Env): Dataset {
@@ -20,6 +20,8 @@ export async function seedDatabase(db: D1Database, data: Dataset): Promise<void>
   const setting = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
   await db.batch([
     ...EMPTIED.map((t) => db.prepare(`DELETE FROM ${t}`)),
+    // The stand-in's senders go; a vendor's real Zalo account or phone stays linked, like the PINs (Phase 4).
+    db.prepare("DELETE FROM zalo_senders WHERE sender_id NOT LIKE 'zalo:%' AND sender_id NOT LIKE 'sms:%'"),
     ...data.stalls.map((s) =>
       db.prepare('INSERT INTO stalls (id, number, doc, updated_at) VALUES (?, ?, ?, ?)').bind(s.id, s.number, JSON.stringify(s), now),
     ),
