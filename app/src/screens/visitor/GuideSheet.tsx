@@ -4,6 +4,7 @@ import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
 import { useGuideSheet } from '../../state/guideSheet';
 import { useSettings } from '../../state/stores';
+import { Phrasebook } from '../../ui/Phrasebook';
 import { Sheet } from '../../ui/Sheet';
 
 /** In English text, a quoted phrase is Vietnamese speech: mark it so screen readers pronounce it right. */
@@ -56,6 +57,10 @@ export default function GuideSheet() {
         <ul className={TIPS}>
           {GUIDE.goodGuest.map((tip) => <li key={tip.en}>{withVi(tip[lang], lang)}</li>)}
         </ul>
+      </section>
+      <section aria-labelledby="guide-phrases">
+        <h3 id="guide-phrases" className={HEADING}>{tr('phrases.title')}</h3>
+        <Phrasebook headingLevel={4} />
       </section>
     </Sheet>
   );

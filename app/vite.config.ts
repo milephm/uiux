@@ -44,7 +44,7 @@ export default defineConfig({
           handler: 'CacheFirst',
           options: {
             cacheName: 'say',
-            expiration: { maxEntries: 60, maxAgeSeconds: 2592000 },
+            expiration: { maxEntries: 120, maxAgeSeconds: 2592000 },
             cacheableResponse: { statuses: [200] },
           },
         }, {

@@ -217,3 +217,10 @@ test('the new notes for the cook print in Vietnamese', () => {
   const card = buildOrderCard(stallById('s07')!, order, DISHES, { avoid: [], allergies: [] }, ['no_onion', 'sauce_aside']);
   expect(card.noteLine).toBe('Không hành, nước chấm để riêng ạ.');
 });
+
+test('the drink and portion notes print in Vietnamese, ready for the card with no connection', () => {
+  const order = [{ dishId: 'bun-cha', qty: 1, optionIds: [] }];
+  const card = buildOrderCard(stallById('s07')!, order, DISHES, { avoid: [], allergies: [] }, ['extra_lime', 'small_portion', 'no_ice', 'less_sugar']);
+  expect(card.noteLine).toBe('Thêm chanh, phần nhỏ thôi, không đá, ít đường ạ.');
+  expect(card.english).toContain('Note: extra lime, small portion, no ice, less sugar.');
+});

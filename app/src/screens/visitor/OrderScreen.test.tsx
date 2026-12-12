@@ -8,7 +8,7 @@ import { FIXTURES } from '../../fixtures';
 import { resetAllStores } from '../../state/reset';
 import { useOrder, useProfile, useSettings } from '../../state/stores';
 import { formatPrice } from '../../ui/format';
-import { renderApp, seedCatalog, stubFetch } from '../../test-utils';
+import { renderApp, seedCatalog, setOnline, stubFetch } from '../../test-utils';
 
 beforeEach(() => {
   localStorage.clear();
@@ -55,6 +55,25 @@ describe('the order page (Figma: Order)', () => {
     await userEvent.type(screen.getByLabelText('Anything else? Write it in English or Vietnamese'), 'No ice');
     await userEvent.click(screen.getByRole('button', { name: 'Translate to Vietnamese' }));
     expect(await screen.findByText('Could not translate now. The card will show your words as you wrote them.')).toBeInTheDocument();
+  });
+  test('offline, a typed note says it is not translated and points to the ready-made notes', async () => {
+    setOnline(false);
+    renderApp('/order');
+    await userEvent.type(screen.getByLabelText('Anything else? Write it in English or Vietnamese'), 'Extra pickles');
+    expect(screen.getByText('No connection, so this is not translated. For a card in Vietnamese, choose a ready-made note above.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Translate to Vietnamese' })).toBeNull();
+    setOnline(true);
+  });
+  test('the ready-made notes include the drink and portion ones, and "no herbs" clears "extra herbs"', async () => {
+    renderApp('/order');
+    const group = screen.getByRole('group', { name: 'Note for the cook' });
+    for (const name of ['Extra herbs', 'Extra lime', 'Small portion', 'No ice', 'Less sugar']) {
+      expect(within(group).getByRole('button', { name })).toBeInTheDocument();
+    }
+    await userEvent.click(within(group).getByRole('button', { name: 'Extra herbs' }));
+    await userEvent.click(within(group).getByRole('button', { name: 'No herbs' }));
+    expect(within(group).getByRole('button', { name: 'Extra herbs' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(group).getByRole('button', { name: 'No herbs' })).toHaveAttribute('aria-pressed', 'true');
   });
   test('the summary counts the dishes and has no tip', () => {
     renderApp('/order');
