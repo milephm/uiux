@@ -95,6 +95,9 @@ export const answerTourCheck = (id: string, answer: 'yes' | 'no'): Promise<{ rep
 export const askStalls = (bookingId: string): Promise<unknown> => api<unknown>('POST', `/api/admin/bookings/${bookingId}/ask-stalls`, {});
 export const vendorLogout = (): Promise<unknown> => api<unknown>('POST', '/api/vendor/logout', {});
 /** The vendor's own price for a dish, in thousand đồng; live at once (note B5). */
+/** The vendor says the ingredients visitors see for this dish are right (Phase 5: vendor-confirmed data). */
+export const confirmVendorDish = (dishId: string): Promise<{ dish: VendorDish }> =>
+  api<{ dish: VendorDish }>('POST', `/api/vendor/dishes/${encodeURIComponent(dishId)}/confirm`, {});
 export const setVendorPrice = (dishId: string, price: { min: number; max: number }): Promise<{ dish: VendorDish }> =>
   api<{ dish: VendorDish }>('PUT', `/api/vendor/dishes/${encodeURIComponent(dishId)}/price`, price);
 export const setVendorHours = (opens: string, usuallyEndsBy: string): Promise<{ stall: Stall }> =>

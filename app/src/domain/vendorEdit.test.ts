@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest';
 import { fixtureDish, fixtureDishesOfStall, fixtureStall } from '../fixtures/lookup';
-import { guessCategory, guessDish, hoursChangeText, parsePriceInput, priceChangeText, VENDOR_PRICE_SOURCE, vendorHoursEdit, vendorPriceEdit } from './vendorEdit';
+import {
+  confirmText, guessCategory, guessDish, hoursChangeText, parsePriceInput, priceChangeText, sameFacts, VENDOR_PRICE_SOURCE, vendorConfirm, vendorHoursEdit,
+  vendorPriceEdit, withoutStaleStallConfirmation,
+} from './vendorEdit';
 
 const pho = fixtureDish('pho-bo')!;
 const s01 = fixtureStall('s01')!;
@@ -59,4 +62,30 @@ test.each([
   ['', null], ['năm mươi', null], ['50.5', null], ['50-', null],
 ] as const)('the price box reads "%s"', (text, want) => {
   expect(parsePriceInput(text)).toEqual(want);
+});
+
+test('a vendor confirms a dish: their date and the stall\'s own mark move to today, the association\'s check stays', () => {
+  const r = vendorConfirm(pho, '2026-12-12');
+  expect(r.ok && [r.value.vendorConfirmedOn, r.value.stallConfirmedOn, r.value.associationVerifiedOn]).toEqual(['2026-12-12', '2026-12-12', pho.associationVerifiedOn]);
+  expect(confirmText(pho)).toBe('Chủ quán xác nhận thành phần Phở bò là đúng');
+});
+
+test('the stall\'s confirmation holds only for the facts it confirmed', () => {
+  const confirmed = { ...pho, stallConfirmedOn: '2026-12-12' };
+  // Another price or name keeps it.
+  const renamed = { ...confirmed, nameVi: 'Phở bò tái', price: { ...pho.price, min: 60, max: 60 } };
+  expect(sameFacts(confirmed, renamed)).toBe(true);
+  expect(withoutStaleStallConfirmation(confirmed, renamed).stallConfirmedOn).toBe('2026-12-12');
+  // A new ingredient, a new "may contain" or another day of sale drops it.
+  for (const changed of [
+    { ...confirmed, ingredients: [...pho.ingredients, { vi: 'tôm', en: 'shrimp' }] },
+    { ...confirmed, mayContain: [...pho.mayContain, 'shellfish' as const] },
+    { ...confirmed, availability: 'on_request' as const },
+  ]) {
+    expect(sameFacts(confirmed, changed)).toBe(false);
+    expect(withoutStaleStallConfirmation(confirmed, changed)).not.toHaveProperty('stallConfirmedOn');
+  }
+  // A new dish has nothing confirmed yet.
+  expect(withoutStaleStallConfirmation(undefined, confirmed)).not.toHaveProperty('stallConfirmedOn');
+  expect(withoutStaleStallConfirmation(undefined, pho)).toBe(pho);
 });

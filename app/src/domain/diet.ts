@@ -1,4 +1,4 @@
-import type { Dish, Profile, Substance } from './types';
+import type { Dish, Profile, Stall, Substance } from './types';
 import { inOrder } from './substances';
 import { isChayDay } from './lunar';
 
@@ -23,6 +23,14 @@ export function others(profile: Profile): string[] {
 
 export function isProfileEmpty(profile: Profile): boolean {
   return avoided(profile).length === 0 && others(profile).length === 0;
+}
+
+/**
+ * The dish's facts come from published recipes, not from the stall: a demo place whose owner has not confirmed
+ * this dish on `/vendor` yet. The dish page says so and sends an allergic visitor to ask.
+ */
+export function factsFromRecipe(stall: Pick<Stall, 'demo'> | undefined, dish: Pick<Dish, 'stallConfirmedOn'>): boolean {
+  return stall?.demo === true && dish.stallConfirmedOn === undefined;
 }
 
 /** Both the vendor and the association have confirmed the dish's contents. */

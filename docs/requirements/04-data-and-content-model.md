@@ -58,6 +58,7 @@ interface Dish {
   availability: 'daily' | 'lunar_1_15' | 'on_request';
   vendorConfirmedOn?: string;
   associationVerifiedOn?: string;
+  stallConfirmedOn?: string;      // the owner confirmed these facts on /vendor; dropped when the association changes ingredients, may contain, removable or availability
   howToEat: Bilingual[];
   facts?: { fishSauce?: Bilingual; broth?: Bilingual; spiceNote?: Bilingual }; // the Dish page tiles; each falls back on the fields above
 }

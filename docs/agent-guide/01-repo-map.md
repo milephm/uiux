@@ -63,7 +63,7 @@ dist/, .wrangler/, node_modules/, test-results/   generated — never read
 | `main.tsx`, `App.tsx` | bootstrap (`main.tsx` renders `DeviceFrame` instead of the app on a wide window); global effects (lang, dark, sun, text size, `--bottom-space`), onboarding redirect, FirstLoad gate, layout (phone column vs wide) |
 | `routes.tsx` | route table + `bottomBarFor`, `showsOrderBar`, `isWideArea`, `normalizePath` |
 | `screens/visitor/` | Welcome, ProfileStep, FirstLoad, LanguageSwitch, Home, Explore, StallPage, DishPage, SavedPage, OrderPage, VendorCardPage, DietCardPage, TourPage, TourRequestPage, SettingsPage, GuideSheet/Redirect, NotFound + sheets (AddWarning, ReplaceOrder, Report) + hooks (`useAddToOrder`, `share.ts`) |
-| `screens/vendor/` | VendorPage (login + status keys 1–4 + tour questions + notices + message thread), VendorEdits (own prices/hours, changes for review), VendorRegister |
+| `screens/vendor/` | VendorPage (login + status keys 1–4 + tour questions + notices + message thread), VendorEdits (own prices/hours, confirm each dish's facts, changes for review), VendorRegister |
 | `screens/admin/` | AdminShell/Guard/Login, Overview, Stalls, StallEdit, DishEdit, Corrections, Bookings, Tour (tour editor), Registrations, Zalo (Zalo + SMS), Tools + form helpers (`correctionSource` labels, `fields`, `EditParts`, `PhotoFields`, `useSave`, `useWide`, `resizePhoto`, `fieldErrors`, `pendingFirst`, `adminFormat`) |
 | `domain/` | pure rules (diet, status, catalog filters, order card, booking, tour, geo, time, validate…) + `types.ts` entities |
 | `state/` | zustand stores + sync (`catalog`, `sync`, `stores`, `useFilters`, `location`, `routes`, `offlineMap`, `admin`, `bookingSync`, `bookingNotices`, `outbox`, hooks `useNow/useOnline/…`) |

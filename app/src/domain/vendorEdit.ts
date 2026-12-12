@@ -37,6 +37,33 @@ export function vendorHoursEdit(stall: Stall, input: unknown): Validated<Stall> 
   return next;
 }
 
+/**
+ * The vendor says the ingredients visitors see are right (Phase 5: vendor-confirmed data). Both the vendor's
+ * confirmation date and the stall's own mark move to `today`; the association's check stays as it was, since the
+ * facts it checked did not change.
+ */
+export function vendorConfirm(dish: Dish, today: string): Validated<Dish> {
+  return validateDish({ ...dish, vendorConfirmedOn: today, stallConfirmedOn: today });
+}
+
+export const confirmText = (dish: Dish): string => `Chủ quán xác nhận thành phần ${dish.nameVi} là đúng`;
+
+/** Whether two versions of a dish say the same about what is in it. */
+export function sameFacts(a: Dish, b: Dish): boolean {
+  const key = (d: Dish) => JSON.stringify([d.ingredients, d.contains, d.mayContain, d.removable, d.availability]);
+  return key(a) === key(b);
+}
+
+/**
+ * The dish as the association saves it: the stall's own confirmation stays only while the facts are the ones the
+ * stall confirmed. Changed facts need the stall to confirm them again.
+ */
+export function withoutStaleStallConfirmation(previous: Dish | undefined, next: Dish): Dish {
+  if (next.stallConfirmedOn === undefined || (previous !== undefined && sameFacts(previous, next))) return next;
+  const { stallConfirmedOn: _dropped, ...rest } = next;
+  return rest;
+}
+
 /** One line for the association's log: what changed, from what to what. */
 export function priceChangeText(dish: Dish, next: Dish): string {
   const show = (p: Dish['price']) => (p.min === p.max ? `${String(p.min)}k` : `${String(p.min)}–${String(p.max)}k`);

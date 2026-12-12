@@ -2,10 +2,11 @@ import { Hono, type Context } from 'hono';
 import type { Stall } from '../../src/domain/types';
 import type { Validated } from '../../src/domain/validate';
 import { validateDish, validateStall } from '../../src/domain/validate';
+import { withoutStaleStallConfirmation } from '../../src/domain/vendorEdit';
 import type { AdminDish, AdminStall } from '../../src/shared/api';
 import { endVendorSessions, requireAdmin, setPin } from '../auth';
 import { serviceNow } from '../clock';
-import { bumpVersion, dishSlug } from '../db';
+import { bumpVersion, dishSlug, rowToDish } from '../db';
 import type { Env } from '../env';
 import { fail, readBody as readBodyOf } from '../http';
 import { ensureSeeded } from '../seed';
@@ -173,7 +174,8 @@ adminEditRoutes.post('/admin/dishes', async (c) => {
   await ensureSeeded(c.env);
   const db = c.env.DB;
   const body = await readBody(c);
-  const draft = valid(validateDish(withId(body.dish, 'new')));
+  // A new dish has not been confirmed by its stall yet, whatever the form says.
+  const draft = withoutStaleStallConfirmation(undefined, valid(validateDish(withId(body.dish, 'new'))));
   const stall = await db.prepare('SELECT 1 AS ok FROM stalls WHERE id = ?').bind(draft.stallId).first();
   if (!stall) invalid('stallId', UNKNOWN_STALL);
   const base = dishSlug(draft.nameVi);
@@ -199,9 +201,10 @@ adminEditRoutes.put('/admin/dishes/:id', async (c) => {
   const id = c.req.param('id');
   const body = await readBody(c);
   const { expectedUpdatedAt, correctionId } = saveFields(body);
-  const row = await db.prepare('SELECT stall_id, updated_at FROM dishes WHERE id = ?').bind(id).first<{ stall_id: string; updated_at: string }>();
+  const row = await db.prepare('SELECT stall_id, doc, updated_at FROM dishes WHERE id = ?').bind(id).first<{ stall_id: string; doc: string; updated_at: string }>();
   if (!row) fail(404, 'not_found', NO_DISH);
-  const dish = valid(validateDish(withId(body.dish, id)));
+  // The stall's own confirmation holds only for the facts it confirmed: changed ingredients need it again.
+  const dish = withoutStaleStallConfirmation(rowToDish(row), valid(validateDish(withId(body.dish, id))));
   if (dish.stallId !== row.stall_id) invalid('stallId', MOVED_DISH);
   if (row.updated_at !== expectedUpdatedAt) fail(409, 'conflict', EDITED_MEANWHILE);
   const correction = correctionId === null ? null : { id: correctionId, open: openCorrection(correctionId, row.stall_id, id) };

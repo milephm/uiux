@@ -184,6 +184,7 @@ export default function VendorPage() {
   const shown = displayStatus(me.stall, latest ?? undefined, now);
   const line = statusLine('vi', shown);
   const cannotSend = !online || busy;
+  const unconfirmed = (me.dishes ?? []).filter((d) => d.facts && d.facts.stallConfirmedOn === undefined).length;
   return (
     <main className={SHELL} lang="vi">
       <header className="pop-swoosh outline-sun -mx-4 -mt-4 flex flex-col gap-4 rounded-b-[2rem] px-5 pt-5 pb-6">
@@ -257,6 +258,7 @@ export default function VendorPage() {
         <span className="flex min-w-0 flex-col">
           <strong className="text-lg leading-6 font-extrabold">Sửa giá, giờ bán, món</strong>
           <span className="text-sm text-muted-foreground">Giá và giờ: khách thấy ngay. Thành phần: Hội duyệt trước.</span>
+          {unconfirmed > 0 && <span className="text-sm font-bold">{`${String(unconfirmed)} món chưa xác nhận thành phần`}</span>}
         </span>
       </button>
       {messages && (

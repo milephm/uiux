@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono';
 import type { Dish, StatusUpdate } from '../../src/domain/types';
 import { vnDate, vnMinutes } from '../../src/domain/time';
 import type { Validated } from '../../src/domain/validate';
-import { hoursChangeText, priceChangeText, vendorHoursEdit, vendorPriceEdit } from '../../src/domain/vendorEdit';
+import { confirmText, hoursChangeText, priceChangeText, vendorConfirm, vendorHoursEdit, vendorPriceEdit } from '../../src/domain/vendorEdit';
 import type { ThreadMessage, VendorDish, VendorMe, VendorPending } from '../../src/shared/api';
 import { checkVendorPin, createSession, endSession, requireVendor, VENDOR_SIGN_IN_AGAIN } from '../auth';
 import { getDemoNow, serviceNow } from '../clock';
@@ -62,7 +62,17 @@ async function threadOf(db: D1Database, stallId: string, now: Date): Promise<Thr
 
 async function vendorDishes(db: D1Database, stallId: string): Promise<VendorDish[]> {
   const rows = await db.prepare('SELECT doc FROM dishes WHERE stall_id = ? ORDER BY rowid').bind(stallId).all<{ doc: string }>();
-  return rows.results.map(rowToDish).map((d) => ({ id: d.id, nameVi: d.nameVi, price: { min: d.price.min, max: d.price.max } }));
+  return rows.results.map(rowToDish).map((d) => vendorDish(d));
+}
+
+function vendorDish(d: Dish): VendorDish {
+  return {
+    id: d.id, nameVi: d.nameVi, price: { min: d.price.min, max: d.price.max },
+    facts: {
+      ingredients: d.ingredients.map((i) => i.vi), contains: d.contains, mayContain: d.mayContain, removable: d.removable,
+      ...(d.stallConfirmedOn !== undefined ? { stallConfirmedOn: d.stallConfirmedOn } : {}),
+    },
+  };
 }
 
 async function pendingOf(db: D1Database, stallId: string): Promise<VendorPending[]> {
@@ -85,7 +95,7 @@ function stamp(previous: string | null): string {
 }
 
 /** The change the vendor made alone, logged as already approved so the association sees it in its list. */
-function logged(db: D1Database, stallId: string, dishId: string | null, text: string, category: 'price' | 'hours', at: string) {
+function logged(db: D1Database, stallId: string, dishId: string | null, text: string, category: 'price' | 'hours' | 'ingredients', at: string) {
   return db
     .prepare(
       `INSERT INTO corrections (id, stall_id, dish_id, text, category, source, status, created_at, resolved_at, resolved_by)
@@ -166,7 +176,30 @@ vendorRoutes.put('/vendor/dishes/:id/price', async (c) => {
     bumpVersion(db),
   ]);
   if (update.meta.changes === 0) fail(409, 'conflict', EDITED_MEANWHILE);
-  return c.json({ dish: { id: next.id, nameVi: next.nameVi, price: { min: next.price.min, max: next.price.max } } satisfies VendorDish });
+  return c.json({ dish: vendorDish(next) });
+});
+
+/**
+ * The vendor says the ingredients visitors see for this dish are right (Phase 5). Live at once and logged for the
+ * association like a price edit; anything wrong goes through `/vendor/changes` instead.
+ */
+vendorRoutes.post('/vendor/dishes/:id/confirm', async (c) => {
+  const { stallId } = await requireVendor(c);
+  await readBody(c);
+  const db = c.env.DB;
+  const row = await db.prepare('SELECT doc, updated_at FROM dishes WHERE id = ? AND stall_id = ?').bind(c.req.param('id'), stallId).first<{ doc: string; updated_at: string | null }>();
+  if (!row) fail(404, 'not_found', 'Quán không có món này.');
+  const dish = rowToDish(row);
+  const now = await serviceNow(db);
+  const next = validOr400(vendorConfirm(dish, vnDate(now)));
+  const [update] = await db.batch([
+    db.prepare('UPDATE dishes SET doc = ?, updated_at = ? WHERE id = ? AND stall_id = ? AND updated_at IS ?')
+      .bind(JSON.stringify(next), stamp(row.updated_at), dish.id, stallId, row.updated_at),
+    logged(db, stallId, dish.id, confirmText(dish), 'ingredients', now.toISOString()),
+    bumpVersion(db),
+  ]);
+  if (update.meta.changes === 0) fail(409, 'conflict', EDITED_MEANWHILE);
+  return c.json({ dish: vendorDish(next) });
 });
 
 /** The vendor changes the stall's usual hours (note B5): live at once, logged for the association. */

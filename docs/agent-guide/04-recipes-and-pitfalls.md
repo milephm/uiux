@@ -33,7 +33,7 @@
 - `npm run dev` (Vite, :5173) has no API → visitor app stalls at "Could not load the stalls". Use `npm run build` + `npx wrangler pages dev dist` (:8788); rebuild after each change.
 - Sessions, lock-outs and rate limits use real time; statuses and the UI use the **demo clock** (`serviceNow`/`useNow`) — don't mix them.
 - `app/scripts/*.ts`, `e2e/setup.ts` and `server/password.ts` run directly in Node: no enums/namespaces/parameter properties, imports end in `.ts`, no path alias.
-- Demo places' facts come from published recipes, not from the stalls: `ConfirmBadge fromRecipe` and `DemoLine` say so, and an allergic visitor is always sent to ask the vendor there. Keep the `demo` flag behaviour.
+- Demo places' facts come from published recipes, not from the stalls: `ConfirmBadge fromRecipe` and `DemoLine` say so, and an allergic visitor is always sent to ask the vendor there, until the owner confirms the dish on `/vendor` (`factsFromRecipe(stall, dish)` in `domain/diet.ts`: `demo && !stallConfirmedOn`). Use that helper, not `stall.demo`, for anything about a dish's facts.
 - The visitor app starts "near me" and routes from Hoàn Kiếm Lake by default (`demoLocation`); screen tests that need the real browser position call `useSettings.getState().setDemoLocation(false)` in `beforeEach`.
 - SMS, Zalo and e-mail are simulated: they are rows in `outbox`; nothing leaves the server. Say so in demos (FR-30: SMS is the target channel).
 - Vendor card/diet card text must never be truncated; touch targets ≥ 44 px; colour never the only signal (icons + words).

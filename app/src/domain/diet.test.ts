@@ -1,6 +1,6 @@
 import { fixtureDish as dishById } from '../fixtures/lookup';
 import { PRESETS } from './substances';
-import { dietFit, isProfileEmpty, isSoldToday } from './diet';
+import { dietFit, factsFromRecipe, isProfileEmpty, isSoldToday } from './diet';
 import { lunarDay, isChayDay } from './lunar';
 
 const veg = { preset: 'vegetarian' as const, avoid: PRESETS.vegetarian, allergies: [] };
@@ -63,4 +63,11 @@ test('something typed in under "Other" never changes the label; it comes back as
     .toEqual({ fit: 'ask_first', reason: 'may_contain', substances: ['meat'], others: ['cilantro'] });
   expect(dietFit(dish('pho-bo'), { ...veg, otherAvoid: ['MSG'] }).fit).toBe('not_for_you');
   expect(dietFit(dish('com-chay'), { avoid: [], allergies: [], otherAvoid: ['  '] })).toEqual({ fit: 'fits', substances: [] });
+});
+
+test('a demo place\'s facts come from published recipes until its owner confirms the dish', () => {
+  expect(factsFromRecipe({ demo: true }, {})).toBe(true);
+  expect(factsFromRecipe({ demo: true }, { stallConfirmedOn: '2026-12-12' })).toBe(false);
+  expect(factsFromRecipe({ demo: false }, {})).toBe(false);
+  expect(factsFromRecipe(undefined, {})).toBe(false);
 });

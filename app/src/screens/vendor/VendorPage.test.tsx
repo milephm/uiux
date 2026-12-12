@@ -220,6 +220,31 @@ describe('the vendor page (Figma: Vendor)', () => {
     expect(put.mock.calls.filter(([, init]) => init?.method === 'PUT')).toHaveLength(1);
   });
 
+  test('the vendor sees what visitors are told is in each dish, confirms it, or reports it wrong with the dish picked', async () => {
+    const user = userEvent.setup();
+    const facts = { ingredients: ['bánh phở', 'đậu phụ'], contains: ['soy' as const], mayContain: [], removable: [] };
+    const dishes = [{ id: 'pho-chay', nameVi: 'Phở chay', price: { min: 40, max: 40 }, facts }];
+    mockApi('GET /api/vendor/me', 200, { ...me(), dishes, pending: [] });
+    renderApp('/vendor');
+    expect(await screen.findByText('1 món chưa xác nhận thành phần')).toBeInTheDocument();
+    await openMessages(user);
+    const row = screen.getByRole('listitem', { name: 'Phở chay' });
+    expect(row).toHaveTextContent('Nguyên liệubánh phở, đậu phụ');
+    expect(row).toHaveTextContent('Có thể cókhông có');
+    expect(row).toHaveTextContent('Quán chưa xác nhận');
+    await user.click(screen.getByRole('button', { name: 'Sai, báo Hội' }));
+    expect(screen.getByLabelText('Món')).toHaveValue('pho-chay');
+    expect(screen.getByLabelText('Cần sửa gì')).toHaveFocus();
+    const confirmed = { ...dishes[0], facts: { ...facts, stallConfirmedOn: '2026-11-23' } };
+    mockApi('POST /api/vendor/dishes/pho-chay/confirm', 200, { dish: confirmed });
+    mockApi('GET /api/vendor/me', 200, { ...me(), dishes: [confirmed], pending: [] });
+    await user.click(screen.getByRole('button', { name: 'Đúng' }));
+    expect(await screen.findByText('Đã xác nhận: Phở chay. Khách thấy “quán đã xác nhận”.')).toBeInTheDocument();
+    expect(await screen.findByText('Quán đã xác nhận ngày 23/11/2026')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Vẫn đúng' })).toBeInTheDocument();
+    expect(screen.queryByText(/món chưa xác nhận thành phần/)).toBeNull();
+  });
+
   test('an ingredient change goes to the association with the dish picked, and is listed as waiting', async () => {
     const user = userEvent.setup();
     const dishes = [{ id: 'pho-chay', nameVi: 'Phở chay', price: { min: 40, max: 40 } }];

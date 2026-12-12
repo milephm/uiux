@@ -394,6 +394,25 @@ describe('demo places', () => {
     expect(screen.getByRole('link', { name: /Ask the vendor/i })).toBeInTheDocument();
   });
 
+  test('once the owner confirms a demo dish on /vendor, it reads as confirmed and the recipe lines go', () => {
+    const d01 = DEMO.dishes.filter((d) => d.stallId === 'd01').map((d) => d.id);
+    const confirmedOne = { ...DEMO, dishes: DEMO.dishes.map((d) => (d.id === 'd01-bun-cha-ta' ? { ...d, stallConfirmedOn: '2026-11-23' } : d)) };
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: confirmedOne });
+    const dish = renderApp('/dish/d01-bun-cha-ta');
+    expect(screen.getByText('Confirmed by vendor · verified by association')).toBeInTheDocument();
+    expect(screen.queryByText('From published recipes · not confirmed by this stall')).toBeNull();
+    expect(screen.queryByText(DEMO_LINE)).toBeNull();
+    dish.unmount();
+    // The stall keeps its line while any of its dishes still follows the recipe.
+    const stall = renderApp('/stall/d01');
+    expect(screen.queryByText(DEMO_LINE) !== null).toBe(d01.length > 1);
+    stall.unmount();
+    const all = { ...DEMO, dishes: DEMO.dishes.map((d) => (d.stallId === 'd01' ? { ...d, stallConfirmedOn: '2026-11-23' } : d)) };
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: all });
+    renderApp('/stall/d01');
+    expect(screen.queryByText(DEMO_LINE)).toBeNull();
+  });
+
   test('the demo line is in Vietnamese when the language is Vietnamese', () => {
     useSettings.getState().setLang('vi');
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO_UNCONFIRMED });

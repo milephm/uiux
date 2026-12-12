@@ -9,6 +9,7 @@ import type { Stall } from '../../domain/types';
 import { patternSentence } from '../../domain/status';
 import { isConfirmationOld, vnTime } from '../../domain/time';
 import { useT } from '../../i18n';
+import { factsFromRecipe } from '../../domain/diet';
 import { useDishesOfStall, useStall } from '../../state/catalog';
 import { fetchWalkRoute, useRoutes } from '../../state/routes';
 import type { WalkRoute } from '../../state/routes';
@@ -202,7 +203,8 @@ function StallDetail({ stall }: { stall: Stall }) {
               ))}
             </ul>
             {isConfirmationOld(stall.dataConfirmedOn, now) && <p className={HINT}>{tr('stall.confirmedOld', { date: formatDate(lang, stall.dataConfirmedOn) })}</p>}
-            {stall.demo && <DemoLine />}
+            {/* Until the owner confirms every dish on /vendor, a demo place says its facts follow the usual recipe. */}
+            {dishes.some((d) => factsFromRecipe(stall, d)) && <DemoLine />}
           </div>
         </section>
 

@@ -15,7 +15,7 @@
 | `/saved`, `/order`, `/order/card`, `/diet-card/:dishId` | `SavedPage`, `OrderPage`, `VendorCardPage`, `DietCardPage` | cards are large Vietnamese text, no clamping |
 | `/tour`, `/tour/requests/:requestId` | `TourPage`, `TourRequestPage` | booking form + status polling |
 | `/settings`, `/guide` | `SettingsPage`, `GuideRedirect` (opens `GuideSheet` on Home) | |
-| `/vendor`, `/vendor/register` | vendor `VendorPage` (+ `VendorEdits`: own prices/hours, changes for review), `VendorRegister` | |
+| `/vendor`, `/vendor/register` | vendor `VendorPage` (+ `VendorEdits`: own prices/hours, "Khách đang thấy món có gì" with Đúng / Sai, báo Hội, changes for review), `VendorRegister` | |
 | `/admin/login`; guarded: `/admin`, `/stalls`, `/corrections`, `/bookings`, `/registrations`, `/stalls/new|:id`, `/dishes/new|:id`, `/tour`, `/zalo`, `/tools` | admin `*` wrapped in `AdminGuard` | `AdminGuard` polls overview every 10 s |
 | `*` | `NotFound` | |
 Helpers: `TAB_PATHS = ['/','/explore','/order','/tour','/saved']`; `bottomBarFor(path, onboarded, cameFrom)`; `showsOrderBar(path)`; `isWideArea(path)`; `normalizePath`. Add a route = add to `screens` map + decide bottom bar/order bar/wide behaviour here.

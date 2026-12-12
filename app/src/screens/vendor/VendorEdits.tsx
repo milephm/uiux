@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Clock, ShieldCheck, Tag } from 'lucide-react';
-import { ApiFailure, sendVendorChange, setVendorHours, setVendorPrice } from '../../api/client';
+import { CircleCheck, ClipboardCheck, Clock, ShieldCheck, Tag } from 'lucide-react';
+import { ApiFailure, confirmVendorDish, sendVendorChange, setVendorHours, setVendorPrice } from '../../api/client';
+import { SUBSTANCES } from '../../domain/substances';
+import type { Substance } from '../../domain/types';
 import { parsePriceInput, priceInputText } from '../../domain/vendorEdit';
 import { vnTime } from '../../domain/time';
 import type { VendorDish, VendorMe } from '../../shared/api';
@@ -67,6 +69,61 @@ function PriceRow({ dish, disabled, onSaved }: { dish: VendorDish; disabled: boo
   );
 }
 
+const viList = (list: Substance[]): string => list.map((s) => SUBSTANCES[s].vi).join(', ');
+const dmy = (ymd: string): string => ymd.split('-').reverse().join('/');
+
+/** What visitors are told is in one dish, and the vendor's two answers: it is right, or something is wrong. */
+function FactsRow({ dish, disabled, onConfirmed, onWrong }: {
+  dish: VendorDish; disabled: boolean; onConfirmed: (text: string) => Promise<void>; onWrong: (dishId: string) => void;
+}) {
+  const [said, setSaid] = useState<Said>(null);
+  const [busy, setBusy] = useState(false);
+  const facts = dish.facts;
+  if (!facts) return null;
+  const lines: [string, string][] = [
+    ['Nguyên liệu', facts.ingredients.join(', ')],
+    ['Có', viList(facts.contains)],
+    ['Có thể có', viList(facts.mayContain)],
+    ['Bỏ ra được', viList(facts.removable)],
+  ];
+  const confirm = async () => {
+    setBusy(true);
+    setSaid(null);
+    try {
+      const res = await confirmVendorDish(dish.id);
+      await onConfirmed(`Đã xác nhận: ${res.dish.nameVi}. Khách thấy “quán đã xác nhận”.`);
+    } catch (err) {
+      setSaid({ ok: false, text: errorText(err) });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const head = `facts-${dish.id}`;
+  return (
+    <li aria-labelledby={head} className="flex flex-col gap-2 rounded-[1rem] bg-card p-3">
+      <h3 id={head} className="text-lg font-extrabold">{dish.nameVi}</h3>
+      <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-base leading-6">
+        {lines.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="font-bold">{k}</dt>
+            <dd className="m-0">{v === '' ? 'không có' : v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className={`flex items-center gap-1.5 text-base font-bold ${facts.stallConfirmedOn ? 'text-ok' : 'text-muted-foreground'}`}>
+        {facts.stallConfirmedOn
+          ? <><CircleCheck size={18} aria-hidden="true" />{`Quán đã xác nhận ngày ${dmy(facts.stallConfirmedOn)}`}</>
+          : 'Quán chưa xác nhận'}
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        <Button disabled={disabled || busy} onClick={() => { void confirm(); }}>{facts.stallConfirmedOn ? 'Vẫn đúng' : 'Đúng'}</Button>
+        <Button variant="secondary" disabled={disabled} onClick={() => onWrong(dish.id)}>Sai, báo Hội</Button>
+      </div>
+      <Note said={said} />
+    </li>
+  );
+}
+
 export function VendorEdits({ me, disabled, reload }: { me: VendorMe; disabled: boolean; reload: () => Promise<void> }) {
   const dishes = me.dishes ?? [];
   const [saved, setSaved] = useState<string | null>(null);
@@ -77,11 +134,23 @@ export function VendorEdits({ me, disabled, reload }: { me: VendorMe; disabled: 
   const [change, setChange] = useState('');
   const [changeSaid, setChangeSaid] = useState<Said>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmed, setConfirmed] = useState<string | null>(null);
+  const changeBox = useRef<HTMLTextAreaElement>(null);
   const dishName = (id?: string) => dishes.find((d) => d.id === id)?.nameVi;
 
   const priceSaved = async (text: string) => {
     setSaved(text);
     await reload();
+  };
+  const factsConfirmed = async (text: string) => {
+    setConfirmed(text);
+    await reload();
+  };
+  // "Sai, báo Hội": the change form, with the dish already chosen.
+  const reportWrong = (id: string) => {
+    setDishId(id);
+    setChangeSaid(null);
+    changeBox.current?.focus(); // the browser scrolls it into view
   };
 
   const saveHours = async (e: FormEvent) => {
@@ -146,6 +215,17 @@ export function VendorEdits({ me, disabled, reload }: { me: VendorMe; disabled: 
         <Note said={hoursSaid} />
       </form>
 
+      {dishes.some((d) => d.facts) && (
+        <section aria-labelledby="edit-facts" className="outline-sun flex flex-col gap-3 rounded-[1.5rem] bg-band p-4">
+          <h2 id="edit-facts" className="flex items-center gap-2 text-xl font-black"><ClipboardCheck size={22} aria-hidden="true" />Khách đang thấy món có gì</h2>
+          <p className="-mt-2 text-base">Khách ăn chay và khách dị ứng dựa vào đây. Đúng thì bấm Đúng; sai thì bấm Sai, báo Hội.</p>
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            {dishes.map((d) => <FactsRow key={d.id} dish={d} disabled={disabled} onConfirmed={factsConfirmed} onWrong={reportWrong} />)}
+          </ul>
+          {confirmed !== null && <p role="status" className="rounded-xl bg-ok-tint p-3 text-base leading-6 font-bold">{confirmed}</p>}
+        </section>
+      )}
+
       <form aria-labelledby="edit-change" className="outline-sun flex flex-col gap-3 rounded-[1.5rem] bg-band p-4" onSubmit={(e) => { void sendChange(e); }}>
         <h2 id="edit-change" className="flex items-center gap-2 text-xl font-black"><ShieldCheck size={22} aria-hidden="true" />Thành phần, món chay, dị ứng</h2>
         <p className="-mt-2 text-base">Khách dị ứng dựa vào thông tin này, nên Hội kiểm tra trước rồi mới sửa.</p>
@@ -158,7 +238,7 @@ export function VendorEdits({ me, disabled, reload }: { me: VendorMe; disabled: 
           </label>
         )}
         <label className="flex flex-col gap-1 text-base font-bold">Cần sửa gì
-          <textarea className={`${BOX} min-h-24 py-2 text-lg font-normal`} maxLength={LIMIT} value={change}
+          <textarea ref={changeBox} className={`${BOX} min-h-24 py-2 text-lg font-normal`} maxLength={LIMIT} value={change}
             placeholder="Ví dụ: nước dùng giờ có thêm tôm" onChange={(e) => { setChange(e.target.value); setChangeSaid(null); }} />
         </label>
         <Button type="submit" disabled={disabled || busy || change.trim() === ''}>Gửi Hội duyệt</Button>

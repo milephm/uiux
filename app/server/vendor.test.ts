@@ -423,7 +423,7 @@ describe('the vendor edits the stall alone (note B5)', () => {
     const before = await version();
     const res = await call(env, 'PUT', '/api/vendor/dishes/pho-chay/price', { cookie, body: { min: 45, max: 50 } });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ dish: { id: 'pho-chay', nameVi: 'Phở chay', price: { min: 45, max: 50 } } });
+    expect(await res.json()).toMatchObject({ dish: { id: 'pho-chay', nameVi: 'Phở chay', price: { min: 45, max: 50 } } });
     const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
     expect(snap.version).toBe(before + 1);
     expect(snap.dishes.find((d) => d.id === 'pho-chay')?.price).toEqual({ min: 45, max: 50, confirmedOn: '2026-11-23', source: 'Chủ quán tự sửa' });
@@ -439,6 +439,30 @@ describe('the vendor edits the stall alone (note B5)', () => {
     expect((await errorOf(bad)).message).toBe('Giá cao nhất phải không nhỏ hơn giá thấp nhất.');
     expect(await count('SELECT COUNT(*) AS n FROM corrections')).toBe(0);
     expect((await call(env, 'PUT', '/api/vendor/dishes/pho-chay/price', { body: { min: 45 } })).status).toBe(401);
+  });
+
+  test('a vendor confirms what a dish contains: live at once, logged for the association, shown in "me"', async () => {
+    await ensureSeeded(env);
+    await env.DB.batch([setDemoNowStmt(env.DB, '2026-11-23T01:00:00.000Z')]);
+    const cookie = await signInVendor(env, 's05');
+    let me: VendorMe = await (await call(env, 'GET', '/api/vendor/me', { cookie })).json();
+    const before = me.dishes?.find((d) => d.id === 'pho-chay')?.facts;
+    expect(before?.stallConfirmedOn).toBeUndefined();
+    expect(before?.ingredients.length).toBeGreaterThan(0);
+    const version0 = await version();
+    const res = await call(env, 'POST', '/api/vendor/dishes/pho-chay/confirm', { cookie, body: {} });
+    expect(res.status).toBe(200);
+    const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
+    expect(snap.version).toBe(version0 + 1);
+    const dish = snap.dishes.find((d) => d.id === 'pho-chay');
+    expect(dish && [dish.vendorConfirmedOn, dish.stallConfirmedOn]).toEqual(['2026-11-23', '2026-11-23']);
+    const log = await env.DB.prepare('SELECT dish_id, category, source, status, text FROM corrections').all();
+    expect(log.results).toEqual([{ dish_id: 'pho-chay', category: 'ingredients', source: 'vendor', status: 'approved', text: 'Chủ quán xác nhận thành phần Phở chay là đúng' }]);
+    me = await (await call(env, 'GET', '/api/vendor/me', { cookie })).json();
+    expect(me.dishes?.find((d) => d.id === 'pho-chay')?.facts?.stallConfirmedOn).toBe('2026-11-23');
+    // Only the stall's own dishes, and only when signed in.
+    expect((await call(env, 'POST', '/api/vendor/dishes/pho-bo/confirm', { cookie, body: {} })).status).toBe(404);
+    expect((await call(env, 'POST', '/api/vendor/dishes/pho-chay/confirm', { body: {} })).status).toBe(401);
   });
 
   test('new hours go live at once; ending before opening is refused', async () => {

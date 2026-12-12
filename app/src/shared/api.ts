@@ -1,6 +1,6 @@
 import type { Dashboard } from '../domain/dashboard';
 import type { TourConfig } from '../domain/tour';
-import type { BookingRequest, Correction, Dish, FoodKind, Stall, StatusUpdate } from '../domain/types';
+import type { BookingRequest, Correction, Dish, FoodKind, Stall, StatusUpdate, Substance } from '../domain/types';
 
 export interface Snapshot {
   version: number; serverNow: string; demoNow: string | null;
@@ -25,7 +25,11 @@ export interface VendorMe {
   /** The vendor's changes still waiting for the association (ingredients, diet, anything not price or hours). */
   pending?: VendorPending[];
 }
-export interface VendorDish { id: string; nameVi: string; price: { min: number; max: number } }
+export interface VendorDish {
+  id: string; nameVi: string; price: { min: number; max: number };
+  /** What visitors are told is in the dish, for the vendor to confirm; absent from an older server. */
+  facts?: { ingredients: string[]; contains: Substance[]; mayContain: Substance[]; removable: Substance[]; stallConfirmedOn?: string };
+}
 export interface VendorPending { id: string; dishId?: string; text: string; createdAt: string }
 export type AdminStall = Stall & { updatedAt: string; hasPin: boolean };
 export type AdminDish = Dish & { updatedAt: string };

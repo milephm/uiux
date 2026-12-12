@@ -92,6 +92,11 @@ export interface Dish {
   availability: 'daily' | 'lunar_1_15' | 'on_request';
   vendorConfirmedOn?: string;
   associationVerifiedOn?: string;
+  /**
+   * The day the stall's owner confirmed these ingredients themselves on `/vendor`. On a demo place the facts came
+   * from published recipes until then; an association edit of the facts clears it (`withoutStaleStallConfirmation`).
+   */
+  stallConfirmedOn?: string;
   howToEat: Bilingual[];
   facts?: DishFacts;
   listed: boolean;

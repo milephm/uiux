@@ -58,11 +58,12 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 - Opt-in workflow (FR-35), simple: `/vendor/register` collects the request, the back office approves (an unlisted stall is created for the association to complete) or rejects it. Follow-up calls and paperwork are not tracked.
 - Opt-in (FR-35) and permission for the photos: for the course project the 27 places are treated as having opted in and allowed their photos from beFood and their own websites (`docs/demo-data/README.md`, "Photos").
 
+- Vendor confirmation of dish facts (12 Dec 2026): on `/vendor` the owner sees what visitors are told is in each dish and taps **Đúng** or **Sai, báo Hội**; a confirmed demo dish loses "From published recipes" and reads as confirmed; an association edit of the ingredients asks for a new confirmation.
 - Pronunciation audio (FR-25): a "Listen" button on the dish page and the order page plays the Vietnamese name with Google Translate's text-to-speech, through our own `/api/say` proxy (cached, rate limited); offline it uses the sounds already played, then the phone's own Vietnamese voice.
 
 **Left**
 
-- Vendor-confirmed data for all 30 stalls. The demo dishes are marked confirmed (28 Nov 2026) only for the course project: their ingredients come from published recipes and the shop's own descriptions, and the vendors' confirmation is treated as obtained, not collected. Confirming the ingredients with each vendor comes before any public launch.
+- Vendor-confirmed data for all 30 stalls. The demo dishes are marked confirmed (28 Nov 2026) only for the course project: their ingredients come from published recipes and the shop's own descriptions, and the vendors' confirmation is treated as obtained, not collected. Confirming the ingredients with each vendor (the flow above, with each real owner) comes before any public launch.
 
 ## The redesign (24 Nov 2026)
 
