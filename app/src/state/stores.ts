@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { StoreApi } from 'zustand';
-import { CUSTOM_NOTE_MAX, ORDER_NOTES, type CustomNote, type OrderNote } from '../domain/orderCard';
+import { CUSTOM_NOTE_MAX, OPPOSITE_NOTE, ORDER_NOTES, type CustomNote, type OrderNote } from '../domain/orderCard';
 import type { Dish, OrderLine, Profile } from '../domain/types';
 import type { Lang } from '../i18n';
 import { readJson, writeJson } from './storage';
@@ -175,7 +175,9 @@ export const useOrder = create<OrderData & OrderActions>()((set, get) => ({
         : [...l.optionIds, optionId],
     })),
   })),
-  toggleNote: (note) => set((s) => ({ notes: ORDER_NOTES.filter((n) => (n === note ? !s.notes.includes(n) : s.notes.includes(n))) })),
+  toggleNote: (note) => set((s) => ({
+    notes: ORDER_NOTES.filter((n) => (n === note ? !s.notes.includes(n) : n !== OPPOSITE_NOTE[note] && s.notes.includes(n))),
+  })),
   setCustomText: (text) => set((s) => (s.custom.text === text ? s : { custom: { text: text.slice(0, CUSTOM_NOTE_MAX) } })),
   setCustomVi: (forText, vi) => set((s) => (s.custom.text === forText ? { custom: { text: forText, vi } } : s)),
   clear: () => set(emptyOrder),

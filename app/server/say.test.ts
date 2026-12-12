@@ -80,3 +80,9 @@ test('one address may fetch 60 new phrases in 10 minutes, then gets a 429; phras
   expect((await call(env, 'GET', q('món 3'), { ip: '9.9.9.9' })).status).toBe(200);
   expect((await call(env, 'GET', q('món mới'), { ip: '8.8.8.8' })).status).toBe(200);
 });
+
+test('the server can read every phrase of the phrasebook aloud exactly as written', async () => {
+  const { PHRASES, PHRASE_GROUPS } = await import('../src/data/phrases');
+  const { sayText } = await import('./routes/say');
+  for (const p of PHRASE_GROUPS.flatMap((g) => PHRASES[g])) expect(sayText(p.vi), p.vi).toEqual({ text: p.vi });
+});

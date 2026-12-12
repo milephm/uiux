@@ -38,17 +38,29 @@ export function dietLine(self: string, avoid: Substance[], typed: string[] = [])
 }
 
 /** What a visitor can ask of the cook for the whole order. */
-export type OrderNote = 'less_spicy' | 'no_herbs' | 'no_onion' | 'no_msg' | 'sauce_aside' | 'take_away';
-/** The notes in the order they are printed on the card. */
-export const ORDER_NOTES: readonly OrderNote[] = ['less_spicy', 'no_herbs', 'no_onion', 'no_msg', 'sauce_aside', 'take_away'];
+export type OrderNote =
+  | 'less_spicy' | 'no_herbs' | 'extra_herbs' | 'no_onion' | 'no_msg' | 'sauce_aside' | 'extra_lime'
+  | 'small_portion' | 'no_ice' | 'less_sugar' | 'take_away';
+/** The notes in the order they are printed on the card. They are translated in advance, so they work with no connection. */
+export const ORDER_NOTES: readonly OrderNote[] = [
+  'less_spicy', 'no_herbs', 'extra_herbs', 'no_onion', 'no_msg', 'sauce_aside', 'extra_lime',
+  'small_portion', 'no_ice', 'less_sugar', 'take_away',
+];
 export const NOTE_TEXT: Record<OrderNote, { vi: string; en: string }> = {
   less_spicy: { vi: 'ít cay', en: 'less spicy' },
   no_herbs: { vi: 'không rau thơm', en: 'no herbs' },
+  extra_herbs: { vi: 'thêm rau thơm', en: 'extra herbs' },
   no_onion: { vi: 'không hành', en: 'no spring onion' },
   no_msg: { vi: 'không mì chính', en: 'no MSG' },
   sauce_aside: { vi: 'nước chấm để riêng', en: 'sauce on the side' },
+  extra_lime: { vi: 'thêm chanh', en: 'extra lime' },
+  small_portion: { vi: 'phần nhỏ thôi', en: 'small portion' },
+  no_ice: { vi: 'không đá', en: 'no ice' },
+  less_sugar: { vi: 'ít đường', en: 'less sugar' },
   take_away: { vi: 'mang đi', en: 'take away' },
 };
+/** Notes that say the opposite of each other: choosing one clears the other. */
+export const OPPOSITE_NOTE: Partial<Record<OrderNote, OrderNote>> = { no_herbs: 'extra_herbs', extra_herbs: 'no_herbs' };
 
 /** The longest note a visitor may type for the cook. */
 export const CUSTOM_NOTE_MAX = 120;

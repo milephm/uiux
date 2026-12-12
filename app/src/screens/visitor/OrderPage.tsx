@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Banknote, CalendarX, Plus } from 'lucide-react';
+import { ArrowRight, Banknote, CalendarX, MessageCircle, Plus } from 'lucide-react';
 import { isSoldToday } from '../../domain/diet';
 import { CUSTOM_NOTE_MAX, ORDER_NOTES, buildOrderCard, orderTotal, readableOrder } from '../../domain/orderCard';
 import { toUsd } from '../../domain/stallFacts';
@@ -16,6 +16,7 @@ import { Chip } from '../../ui/Chip';
 import { DishArt } from '../../ui/DishArt';
 import { FitBadge } from '../../ui/FitBadge';
 import { NotOpenBanner } from '../../ui/NotOpenBanner';
+import { Phrasebook } from '../../ui/Phrasebook';
 import { formatPrice } from '../../ui/format';
 import { Photo } from '../../ui/Photo';
 import { ScreenHeader } from '../../ui/ScreenHeader';
@@ -70,7 +71,7 @@ function CustomNoteField() {
           </>
         )}
         {text !== '' && custom.vi === undefined && state !== 'busy' && (
-          <p className="text-muted-foreground">{tr(state === 'failed' ? 'order.custom.failed' : 'order.custom.untranslated')}</p>
+          <p className="text-muted-foreground">{tr(!online ? 'order.custom.offline' : state === 'failed' ? 'order.custom.failed' : 'order.custom.untranslated')}</p>
         )}
       </div>
       {text !== '' && custom.vi === undefined && online && (
@@ -98,6 +99,7 @@ export default function OrderPage() {
   const rate = useUsdRate();
   const now = useNow();
   const [confirmClear, setConfirmClear] = useState(false);
+  const [phrasesOpen, setPhrasesOpen] = useState(false);
   const dishes = useDishes();
   const stall = useStall(stallId ?? '');
   const profile = useProfile((s) => s.profile);
@@ -184,6 +186,9 @@ export default function OrderPage() {
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           {spoken && <SayButton text={spoken} name={tr('say.orderName')} label={tr('say.order')} />}
+          <Button variant="secondary" size="sm" onClick={() => setPhrasesOpen(true)}>
+            <MessageCircle size={18} aria-hidden="true" />{tr('phrases.title')}
+          </Button>
           <Button variant="link" onClick={() => setConfirmClear(true)}>{tr('order.clear')}</Button>
         </div>
 
@@ -225,6 +230,10 @@ export default function OrderPage() {
           <span className="-mr-3 ml-auto grid size-10 place-items-center rounded-full bg-pop text-pop-foreground" aria-hidden="true"><ArrowRight size={20} strokeWidth={2.8} /></span>
         </ButtonLink>
       </div>
+
+      <Sheet open={phrasesOpen} onClose={() => setPhrasesOpen(false)} title={tr('phrases.title')}>
+        <Phrasebook />
+      </Sheet>
 
       <Sheet open={confirmClear} onClose={() => setConfirmClear(false)} title={tr('order.clear.title')}>
         <p>{tr('order.clear.body')}</p>

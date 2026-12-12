@@ -74,7 +74,8 @@ From the review notes (`uiux note.pdf`):
 
 ## Known limits
 
-- Lunar 1st/15th days come from the browser's built-in Chinese calendar, which can be a day off when a new moon falls near midnight (it places Tết 2027 on 7 Feb instead of 6 Feb). A table of dates checked by the association would fix it.
+- Lunar 1st/15th days come from a table of new-moon dates in Vietnam time (Nov 2025–Dec 2029, `domain/lunar.ts`), computed with Meeus' algorithm and matching Tết 2026–2028. After 2029 the browser's Chinese calendar answers, which can be a day off near midnight (it places Tết 2027 on 7 Feb instead of 6 Feb): extend the table, and have the association check the dates.
+- A note typed freely for the cook is translated by a service and needs a connection. The 11 ready-made notes and the "Useful phrases" are translated in advance and work offline (the phrases' recordings are kept once the list has been opened online).
 - The routing server is a public service for light use and outside our control. If it is down, the app falls back to a straight-line distance. Only the last route to each stall is kept offline.
 - The offline map covers the box in `docs/map-data.md` only. Outside it, and while the map is not saved and the phone is offline, the map needs OpenStreetMap's tile server; if that is unreachable the map shows pins on a plain background. A new map build is a new download: phones keep the old copy until the visitor removes it and saves again.
 

@@ -122,6 +122,15 @@ describe('order notes', () => {
     o.toggleNote('take_away');
     expect(useOrder.getState().notes).toEqual(['less_spicy']);
   });
+  test('"no herbs" and "extra herbs" say the opposite, so choosing one clears the other', () => {
+    const o = useOrder.getState();
+    o.add(dish);
+    o.toggleNote('no_herbs');
+    o.toggleNote('extra_herbs');
+    expect(useOrder.getState().notes).toEqual(['extra_herbs']);
+    o.toggleNote('no_herbs');
+    expect(useOrder.getState().notes).toEqual(['no_herbs']);
+  });
   test('a typed note keeps its translation only while the text is the same', () => {
     const o = useOrder.getState();
     o.add(dish);
