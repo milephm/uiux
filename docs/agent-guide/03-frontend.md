@@ -24,7 +24,7 @@ Helpers: `TAB_PATHS = ['/','/explore','/order','/tour','/saved']`; `bottomBarFor
 ## State (`state/`, zustand; persisted via `storage.ts` `readJson/writeJson`)
 | Store / hook | Holds | localStorage key |
 |---|---|---|
-| `useSettings` (`stores.ts`) | `lang textSize sunMode onboarded appearance address demoLocation` (`address`: how the order card addresses the vendor, `auto`/`co_chu`/`anh_chi`/`toi`, old `ban` read as `toi`; `demoLocation`: start "near me" and routes at `DEMO_HERE` in `state/location.ts`, default on) | `streetbite.v2.settings` |
+| `useSettings` (`stores.ts`) | `lang textSize sunMode onboarded appearance demoLocation` (an old saved `address` key is dropped; `demoLocation`: start "near me" and routes at `DEMO_HERE` in `state/location.ts`, default on) | `streetbite.v2.settings` |
 | `useProfile` | Safety Profile (`avoid`, `allergies`, `preset`, typed others) | `streetbite.v1.profile` |
 | `useSaved` | saved stall ids | `streetbite.v1.saved` |
 | `useOrder` | one-stall order: `stallId, lines[], notes[], custom {text, vi?}`; `setCustomText`, `setCustomVi(forText, vi)`; `count()` | `streetbite.v1.order` |
@@ -49,7 +49,7 @@ Helpers: `TAB_PATHS = ['/','/explore','/order','/tour','/saved']`; `bottomBarFor
 | `diet.ts` | `dietFit(dish, profile)` → `{fit: fits|ask_first|not_for_you, reason: contains|removable|may_contain|unconfirmed}`; `isConfirmed`, `isSoldToday` (lunar-day availability), `avoided`, `others` |
 | `status.ts` | `parseStatusMessage` (vendor text → open/few_left/sold_out/closed, tour_answer yes/no, correction, unknown), `replyFor`, `displayStatus(stall, update, now)` → state, `statusLine`, `shortStatusLine`, `patternSentence`, `latestUpdate` |
 | `catalog.ts` | search (`searchDishes`, diacritic-folded), `rotateStalls` (daily fair order), `Filters`/`NO_FILTERS`, `filterDishes/Stalls`, `orderStalls`, `sortForNow`, `splitByOpen`, price caps `[30,50,100]`k, distances `[500,1000]`m, photo pickers `stallPhoto/platePhoto/heroDish` |
-| `orderCard.ts` | `buildOrderCard(stall, lines, dishes, profile, notes, address, custom?)` (Vietnamese card: greeting, items, allergy panels, `dietHeading` "Cháu ăn chay", diet line, note line, `customLine` for the typed note, question, English mirror), `addressTerms`/`ADDRESSES`/`readAddress` (Settings override of `selfTerm` cháu/em/tôi), `buildDietQuestions`, `allergyWarnings`, `dietLine`, `orderTotal`, `ORDER_NOTES`/`NOTE_TEXT` (6 notes), `CUSTOM_NOTE_MAX`, `customNoteLine` |
+| `orderCard.ts` | `buildOrderCard(stall, lines, dishes, profile, notes, custom?)` (Vietnamese card: greeting, items, allergy panels, `dietHeading` "Cháu ăn chay", diet line, note line, `customLine` for the typed note, question, English mirror), `addressTerms` (the stall's own term, `selfTerm` cháu/em), `buildDietQuestions`, `allergyWarnings`, `dietLine`, `orderTotal`, `ORDER_NOTES`/`NOTE_TEXT` (6 notes), `CUSTOM_NOTE_MAX`, `customNoteLine` |
 | `orderWarnings.ts` | warnings before adding a dish (doesn't fit / not sold today / few left / stall sold out or closed) |
 | `vendorEdit.ts` | what a vendor may change alone: `vendorPriceEdit`, `vendorHoursEdit`, `parsePriceInput`/`priceInputText`, change texts for the log; `guessDish`, `guessCategory` for free-text changes |
 | `booking.ts`, `tour.ts` | `calendarDay`, `validContact`; `TourConfig`/`DEFAULT_TOUR` (08:30, 1–8 people, 8 places a day, 900k per person), `tourDates`, `seatsPerDay`, `seatsLeft`, `tourTotal`, `validateTourBooking` (incl. `err.full`) |

@@ -42,7 +42,7 @@ function useKept(text: string, asked: boolean): boolean {
  * Plays `text` in Vietnamese: the recording from our server (kept by the service worker for next time), or, when that
  * cannot be reached, the phone's own Vietnamese voice. A second tap stops it. `name` is what the screen reader hears.
  */
-export function SayButton({ text, name, label, className }: { text: string; name: string; label?: string; className?: string }) {
+export function SayButton({ text, name, label, stopLabel, className }: { text: string; name: string; label?: string; stopLabel?: string; className?: string }) {
   const tr = useT();
   const online = useOnline();
   const ownVoice = useOwnVoice();
@@ -114,7 +114,7 @@ export function SayButton({ text, name, label, className }: { text: string; name
         onClick={() => { if (active) stop(); else void start(); }}
         className={className}>
         {active ? <Square size={16} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
-        {active ? tr('say.stop') : word}
+        {active ? (stopLabel ?? tr('say.stop')) : word}
       </Button>
       {unavailable && <span className="text-xs text-muted-foreground">{tr('say.offline')}</span>}
       {failed && <span role="status" className="text-xs text-muted-foreground">{tr('say.failed')}</span>}

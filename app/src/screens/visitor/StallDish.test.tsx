@@ -354,9 +354,13 @@ test('C12: starting offline shows no Maps link', () => {
 });
 
 const DEMO_LINE = 'Ingredients follow the usual recipe · not yet confirmed by this stall';
+/** The demo places before any stall confirmed a dish: every dish still follows the published recipe. */
+const DEMO_RECIPES = {
+  ...DEMO, dishes: DEMO.dishes.map(({ stallConfirmedOn: _confirmed, ...d }) => d),
+};
 /** The demo places as they were before their dishes were confirmed. */
 const DEMO_UNCONFIRMED = {
-  ...DEMO, dishes: DEMO.dishes.map((d) => ({ ...d, vendorConfirmedOn: undefined, associationVerifiedOn: undefined })),
+  ...DEMO_RECIPES, dishes: DEMO_RECIPES.dishes.map((d) => ({ ...d, vendorConfirmedOn: undefined, associationVerifiedOn: undefined })),
 };
 
 describe('demo places', () => {
@@ -368,7 +372,7 @@ describe('demo places', () => {
     expect(screen.queryByText(DEMO_LINE)).toBeNull();
     fixtureDish.unmount();
 
-    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO_RECIPES });
     const stall = renderApp('/stall/d01');
     expect(screen.getByRole('heading', { name: 'Bún Chả Ta' })).toBeInTheDocument();
     expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
@@ -387,8 +391,21 @@ describe('demo places', () => {
     expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
   });
 
-  test('on a demo place, a dish that fits an allergic visitor still offers to ask the vendor', () => {
+  test('in the demo data, half of the dishes of each stall count as confirmed by the stall and half follow the recipe', () => {
+    const perStall = DEMO.stalls.map((st) => DEMO.dishes.filter((d) => d.stallId === st.id));
+    for (const dishes of perStall) {
+      expect(dishes.filter((d) => d.stallConfirmedOn !== undefined)).toHaveLength(Math.ceil(dishes.length / 2));
+    }
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    const confirmed = renderApp('/dish/d01-bun-cha-ta');
+    expect(screen.getByText('Confirmed by vendor · verified by association')).toBeInTheDocument();
+    confirmed.unmount();
+    renderApp('/dish/d01-bun-nem-ta');
+    expect(screen.getByText('From published recipes · not confirmed by this stall')).toBeInTheDocument();
+  });
+
+  test('on a demo place, a dish that fits an allergic visitor still offers to ask the vendor', () => {
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO_RECIPES });
     useProfile.getState().setProfile({ avoid: [], allergies: ['shellfish'] });
     renderApp('/dish/d01-bun-cha-ta');
     expect(screen.getByRole('link', { name: /Ask the vendor/i })).toBeInTheDocument();
@@ -657,7 +674,7 @@ describe('dish page (redesign)', () => {
 
   test('a confirmed demo dish is "Fits you" when it holds nothing the visitor avoids, and "Not for you" when it does', () => {
     useProfile.getState().setProfile({ avoid: ['peanut'], allergies: ['peanut'] });
-    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO_RECIPES });
     const fits = renderApp('/dish/d01-bun-cha-ta');
     expect(screen.getByText('Fits you')).toBeInTheDocument();
     expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();

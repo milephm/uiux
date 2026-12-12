@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { StoreApi } from 'zustand';
-import { CUSTOM_NOTE_MAX, ORDER_NOTES, readAddress, type Address, type CustomNote, type OrderNote } from '../domain/orderCard';
+import { CUSTOM_NOTE_MAX, ORDER_NOTES, type CustomNote, type OrderNote } from '../domain/orderCard';
 import type { Dish, OrderLine, Profile } from '../domain/types';
 import type { Lang } from '../i18n';
 import { readJson, writeJson } from './storage';
@@ -30,7 +30,7 @@ const arrayOf = <T>(guard: (v: unknown) => v is T) =>
 export type TextSize = 'normal' | 'large' | 'larger';
 export type Appearance = 'system' | 'light' | 'dark';
 export interface SettingsData {
-  lang: Lang; textSize: TextSize; sunMode: boolean; onboarded: boolean; appearance: Appearance; address: Address;
+  lang: Lang; textSize: TextSize; sunMode: boolean; onboarded: boolean; appearance: Appearance;
   /** Distances and walking routes start at the demo point (Hoàn Kiếm Lake) instead of the phone's real place. */
   demoLocation: boolean;
 }
@@ -40,29 +40,28 @@ interface SettingsActions {
   setSunMode(on: boolean): void;
   setOnboarded(done: boolean): void;
   setAppearance(appearance: Appearance): void;
-  setAddress(address: Address): void;
   setDemoLocation(on: boolean): void;
 }
 
 export const defaultSettings: SettingsData = {
-  lang: 'en', textSize: 'normal', sunMode: false, onboarded: false, appearance: 'system', address: 'auto', demoLocation: true,
+  lang: 'en', textSize: 'normal', sunMode: false, onboarded: false, appearance: 'system', demoLocation: true,
 };
 /** Settings as stored; the later fields are absent on a phone that saved them before they existed. */
-type StoredSettings = Omit<SettingsData, 'appearance' | 'address' | 'demoLocation'>
-  & { appearance?: Appearance; address?: unknown; demoLocation?: boolean };
+type StoredSettings = Omit<SettingsData, 'appearance' | 'demoLocation'>
+  & { appearance?: Appearance; demoLocation?: boolean };
 const isStoredSettings = (v: unknown): v is StoredSettings =>
   isRec(v) && oneOf(v.lang, ['en', 'vi']) && oneOf(v.textSize, ['normal', 'large', 'larger'])
   && typeof v.sunMode === 'boolean' && typeof v.onboarded === 'boolean'
   && (v.appearance === undefined || oneOf(v.appearance, ['system', 'light', 'dark']))
-  && (v.address === undefined || readAddress(v.address) !== undefined)
   && (v.demoLocation === undefined || typeof v.demoLocation === 'boolean');
 
 /** The saved settings, or the defaults. A field saved before it existed starts on its default. */
 export function readSettingsFromStorage(): SettingsData {
   const stored: StoredSettings = readJson(KEY.settings, defaultSettings, isStoredSettings);
+  // Only the known fields are kept: a key a phone saved with an older version (the old "address") is dropped.
   return {
-    ...stored, appearance: stored.appearance ?? 'system', address: readAddress(stored.address) ?? 'auto',
-    demoLocation: stored.demoLocation ?? true,
+    lang: stored.lang, textSize: stored.textSize, sunMode: stored.sunMode, onboarded: stored.onboarded,
+    appearance: stored.appearance ?? 'system', demoLocation: stored.demoLocation ?? true,
   };
 }
 
@@ -73,7 +72,6 @@ export const useSettings = create<SettingsData & SettingsActions>()((set) => ({
   setSunMode: (sunMode) => set({ sunMode }),
   setOnboarded: (onboarded) => set({ onboarded }),
   setAppearance: (appearance) => set({ appearance }),
-  setAddress: (address) => set({ address }),
   setDemoLocation: (demoLocation) => set({ demoLocation }),
 }));
 
@@ -201,7 +199,7 @@ function persist<S>(store: StoreApi<S>, writes: Array<[string, (s: S) => unknown
 }
 
 persist(useSettings, [[KEY.settings, (s): SettingsData => ({
-  lang: s.lang, textSize: s.textSize, sunMode: s.sunMode, onboarded: s.onboarded, appearance: s.appearance, address: s.address,
+  lang: s.lang, textSize: s.textSize, sunMode: s.sunMode, onboarded: s.onboarded, appearance: s.appearance,
   demoLocation: s.demoLocation,
 })]]);
 persist(useProfile, [[KEY.profile, (s) => s.profile]]);

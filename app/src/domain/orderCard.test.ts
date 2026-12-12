@@ -2,7 +2,7 @@ import { FIXTURES } from '../fixtures';
 import { FIXTURE_DISHES as DISHES } from '../fixtures/dishes';
 import { fixtureDish as dishById, fixtureStall as stallById } from '../fixtures/lookup';
 import { PRESETS, SUBSTANCES } from './substances';
-import { allergyWarnings, buildOrderCard, buildDietQuestions, customNoteLine, dietLine, orderTotal, readAddress, selfTerm, spokenOrder } from './orderCard';
+import { allergyWarnings, buildOrderCard, buildDietQuestions, customNoteLine, dietLine, orderTotal, readableOrder, selfTerm, spokenOrder } from './orderCard';
 
 test('card for an older vendor, with an allergy', () => {
   const card = buildOrderCard(stallById('s07')!, [{ dishId: 'bun-cha', qty: 2, optionIds: ['khong-hanh'] }], DISHES,
@@ -15,10 +15,16 @@ test('card for an older vendor, with an allergy', () => {
   expect(card.english).toBe("Excuse me, I'd like 2 Bún chả (no spring onion). I'm allergic to peanuts. Thank you.");
 });
 
+test('an order is read aloud only when the sentence is not empty and fits the 100 characters the server reads', () => {
+  const card = { greeting: 'Cô ơi, cho cháu:', items: [{ text: '1 × Bún chả' }] };
+  expect(readableOrder(card)).toBe('Cho cháu 1 Bún chả');
+  expect(readableOrder({ ...card, items: [{ text: `1 × ${'Bún chả '.repeat(20)}` }] })).toBeUndefined();
+});
+
 test('the spoken order starts at "Cho em" and has no address term, whoever the vendor is', () => {
   const lines = [{ dishId: 'bun-cha', qty: 2, optionIds: [] }];
   expect(spokenOrder(buildOrderCard(stallById('s07')!, lines, DISHES, { avoid: [], allergies: [] }))).toBe('Cho cháu 2 Bún chả');
-  expect(spokenOrder(buildOrderCard(stallById('s02')!, lines, DISHES, { avoid: [], allergies: [] }, [], 'anh_chi'))).toBe('Cho em 2 Bún chả');
+  expect(spokenOrder(buildOrderCard(stallById('s02')!, lines, DISHES, { avoid: [], allergies: [] }))).toBe('Cho em 2 Bún chả');
   expect(spokenOrder({ greeting: 'Anh/chị ơi, cho em:', items: [{ text: '1 × Bánh rán đường' }, { text: '1 × Bánh rán mật' }] })).toBe('Cho em 1 Bánh rán đường, 1 Bánh rán mật');
 });
 
@@ -179,17 +185,6 @@ test('the question asks the vendor, by their own address term, whether they can 
   expect(buildOrderCard(stallById('s02')!, lines, DISHES, { avoid: [], allergies: [] }).question).toBe('Anh có làm được không ạ?');
 });
 
-test('the address the visitor picked replaces the stall\'s own term, on the card and in the questions', () => {
-  const order = [{ dishId: 'bun-cha', qty: 1, optionIds: [] }];
-  const neutral = buildOrderCard(stallById('s07')!, order, DISHES, { avoid: [], allergies: ['peanut'] }, [], 'toi');
-  expect(neutral.greeting).toBe('Cô ơi, cho tôi:');
-  expect(neutral.question).toBe('Cô có làm được không ạ?');
-  expect(neutral.thanks).toBe('Cảm ơn cô ạ');
-  expect(neutral.warnings[0]?.title).toBe('TÔI BỊ DỊ ỨNG LẠC (ĐẬU PHỘNG)');
-  expect(buildOrderCard(stallById('s07')!, order, DISHES, { avoid: [], allergies: [] }, [], 'anh_chi').greeting).toBe('Anh/chị ơi, cho em:');
-  expect(buildOrderCard(stallById('s07')!, order, DISHES, { avoid: [], allergies: [] }).greeting).toBe('Cô ơi, cho cháu:');
-});
-
 test('a vegetarian or vegan profile gets a short heading above the list of what is avoided', () => {
   const order = [{ dishId: 'banh-mi-chay', qty: 1, optionIds: [] }];
   const veg = buildOrderCard(stallById('s02')!, order, DISHES, { preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });
@@ -198,16 +193,10 @@ test('a vegetarian or vegan profile gets a short heading above the list of what 
   expect(buildOrderCard(stallById('s02')!, order, DISHES, { avoid: ['pork'], allergies: [] }).dietHeading).toBeUndefined();
 });
 
-test('a saved "bạn · mình" choice from an older version reads as "tôi"; anything unknown is refused', () => {
-  expect(readAddress('ban')).toBe('toi');
-  expect(readAddress('co_chu')).toBe('co_chu');
-  expect(readAddress('mày')).toBeUndefined();
-});
-
 describe('a note the visitor typed for the cook', () => {
   const order = [{ dishId: 'bun-cha', qty: 1, optionIds: [] }];
   const build = (custom?: { text: string; vi?: string }) =>
-    buildOrderCard(stallById('s07')!, order, DISHES, { avoid: [], allergies: [] }, [], 'auto', custom);
+    buildOrderCard(stallById('s07')!, order, DISHES, { avoid: [], allergies: [] }, [], custom);
 
   test('shows its Vietnamese translation, and the English words in the visitor\'s mirror', () => {
     const card = build({ text: 'Extra lime please', vi: 'Cho thêm chanh' });

@@ -17,6 +17,11 @@ beforeEach(() => {
 });
 
 describe('the order card (Figma: Order card)', () => {
+  test('the card has a button that reads the order aloud, in Vietnamese', () => {
+    renderApp('/order/card');
+    const area = screen.getByTestId('vendor-area');
+    expect(within(area).getByRole('button', { name: 'Listen to your order in Vietnamese' })).toHaveTextContent('Nghe câu gọi món');
+  });
   test('the dark bar has Done, "Turn phone to vendor" and Flip', () => {
     renderApp('/order/card');
     const bar = screen.getByTestId('turn-bar');

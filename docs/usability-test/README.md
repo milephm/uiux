@@ -57,7 +57,7 @@ The screens were reworked after this kit was written. Labels in `01`–`03` were
 | Nine places (#3, #4, #6, #8, #9, #10, #13, #14, #17) carry a standing "open" report dated 06:45–07:40 of each day, put back by **Đặt lại dữ liệu mẫu** | At 10:40 they read "Open · updated 07:xx", not "Usually open now". #1, #2, #7 and #21 are unaffected; E-S9 still works (#6 then reads "Open · updated 10:40") |
 | On a laptop window ≥ 700px wide the app is shown in a phone frame (add `?frame=off` to the address to turn it off) | Association laptops use `/admin`, which is never framed; a visitor page opened on a laptop shows the frame |
 | The menu's round **+** is there for every dish; for a "Not for you" dish it asks "Add this dish anyway?" | E-WARN can start from the menu as well as the dish page |
-| The order card has a Settings choice "How your order card addresses the vendor" (default: match the stall) and shows "Em ăn chay" above the diet line for a vegetarian profile | Card 1–3 checks: expect the extra line; keep the default address |
+| The order card shows "Em ăn chay" above the diet line for a vegetarian profile | Card 1–3 checks: expect the extra line |
 | The order page has "Note for the cook" chips; its button is **Show card to the vendor** | S3 paths updated; the notes are not scored |
 
 ## Team decisions

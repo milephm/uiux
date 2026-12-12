@@ -11,7 +11,6 @@ import { useOfflineReady } from '../../state/useOfflineReady';
 import { useOutbox } from '../../state/outbox';
 import { OutboxRow } from './OutboxRow';
 import { RadioPill } from '../../ui/RadioPill';
-import { ADDRESSES } from '../../domain/orderCard';
 import { Button } from '../../ui/Button';
 import { formatDate } from '../../ui/format';
 import { ScreenHeader } from '../../ui/ScreenHeader';
@@ -27,7 +26,7 @@ export default function SettingsPage() {
   const tr = useT();
   const offlineReady = useOfflineReady();
   const navigate = useNavigate();
-  const { lang, textSize, sunMode, appearance, address, demoLocation, setTextSize, setSunMode, setAppearance, setAddress, setDemoLocation } = useSettings();
+  const { lang, textSize, sunMode, appearance, demoLocation, setTextSize, setSunMode, setAppearance, setDemoLocation } = useSettings();
   const resetLocation = useFilters((s) => s.forgetLocation);
   const stalls = useListedStalls();
   const dataDate = stalls.map((s) => s.dataConfirmedOn).sort().at(-1) ?? '';
@@ -77,27 +76,6 @@ export default function SettingsPage() {
           ))}
         </div>
         {sunMode && <p className="mt-2 text-sm text-muted-foreground">{tr('settings.appearance.sun')}</p>}
-      </fieldset>
-      <fieldset className="m-0 min-w-0 border-0 p-0">
-        <legend className="mb-1 p-0 text-lg leading-6 font-extrabold tracking-tight">{tr('settings.address')}</legend>
-        <p className="mb-2 text-sm text-muted-foreground">{tr('settings.address.hint')}</p>
-        {/* Each choice says in the visitor's language who it suits: the Vietnamese words alone mean nothing to a newcomer. */}
-        <div className="flex flex-col gap-2">
-          {ADDRESSES.map((a) => (
-            <label key={a} className="outline-sun relative flex min-h-11 cursor-pointer items-start gap-3 rounded-[1.25rem] border-2 border-border bg-card p-3 has-checked:border-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
-              {/* The real radio lies invisibly over the whole card, so the tap target is the card; the circle shows the choice. */}
-              <input type="radio" name="address" checked={address === a} onChange={() => setAddress(a)}
-                aria-describedby={`address-${a}-en`} className="absolute -inset-0.5 cursor-pointer opacity-0" />
-              <span aria-hidden="true" className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 ${address === a ? 'border-ink' : 'border-muted-foreground'}`}>
-                {address === a && <span className="size-2.5 rounded-full bg-ink" />}
-              </span>
-              <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="font-bold" lang={a === 'auto' ? undefined : 'vi'}>{tr(`settings.address.${a}` as TKey)}</span>
-                <span id={`address-${a}-en`} className="text-sm text-muted-foreground">{tr(`settings.address.${a}.en` as TKey)}</span>
-              </span>
-            </label>
-          ))}
-        </div>
       </fieldset>
       <div className="flex items-center justify-between gap-3">
         <div>

@@ -100,10 +100,10 @@ Phase: **P** = prototype, **M** = MVP only. For the M rows, the phase column als
 | FR-06 | Stall list follows a fair rotating order that changes daily; the visitor may switch to "nearest first". | P | UR12, X2 |
 | FR-07 | Dish card: photo, Vietnamese name, how to say it, English description, ingredients without quantities, broth base, fish sauce, allergens, spice level, price range with confirmation date. | P | UR3, UR4, S2, P3, P7 |
 | FR-08 | Each dish gets one of three fit labels against the profile — *Fits you*, *Ask first*, *Not for you* — always as text plus icon. Unconfirmed information can never be *Fits you*. | P | UR5, S2, P8 |
-| FR-09 | "Confirmed by vendor · verified by association" badge with date, only when both happened; unconfirmed items are visibly marked. Facts of demo places taken from published recipes say "From published recipes · not confirmed by this stall", and an allergic visitor is always told to ask the vendor there, until the stall's owner confirms that dish on `/vendor` (FR-36). | P | UR5, UR9, P8 |
+| FR-09 | "Confirmed by vendor · verified by association" badge with date, only when both happened; unconfirmed items are visibly marked. Facts of demo places taken from published recipes (in the demo data, half of each stall's dishes; the other half count as confirmed by the stall) say "From published recipes · not confirmed by this stall", and an allergic visitor is always told to ask the vendor there, until the stall's owner confirms that dish on `/vendor` (FR-36). | P | UR5, UR9, P8 |
 | FR-10 | Dishes sold only on lunar 1st/15th say so, and show whether today is such a day. | P | UR5, P4 |
 | FR-11 | Build an order from one stall: quantity plus the options that stall already offers (e.g. less chili, no spring onion). | P | UR6, S3 |
-| FR-12 | "Show to vendor" card: full screen, large Vietnamese text, correct form of address (by age, or the neutral "tôi"; each choice explained in English), allergy/diet warning added automatically, the visitor's own note in Vietnamese (typed in any language and translated when online; marked "not translated" otherwise), English mirror for the visitor, flip-180° button. Works offline. | P | UR6, S3, P7 |
+| FR-12 | "Show to vendor" card: full screen, large Vietnamese text, correct form of address (the stall's own term for the vendor, "cháu" or "em" for the visitor), allergy/diet warning added automatically, the visitor's own note in Vietnamese (typed in any language and translated when online; marked "not translated" otherwise), English mirror for the visitor, flip-180° button. Works offline. | P | UR6, S3, P7 |
 | FR-13 | Diet question card: asks the vendor in Vietnamese whether a dish contains the things the visitor avoids, with large Có / Không areas the vendor can point at. | P | UR6, P4 |
 | FR-14 | Stall routine and eating tips per dish and in one Guide screen: sit and say the dish name, taste first, herbs and sauces, tissues may cost extra, ask before filming, do not ask to change the recipe, do not linger at busy times; a short "Ăn gì?" is the normal friendly question, not rudeness. | P | UR7, S4, P6, P12 |
 | FR-15 | Stall page lists known extra charges (e.g. tissues) and "cash only". | P | UR4, P3 |
@@ -176,7 +176,7 @@ These are our calls. Each needs the association's agreement before the MVP.
 6. The prototype is a web app installed to the home screen, not a store app.
 7. Vendors change price and hours alone; ingredients and diet wait for the association, because allergic visitors rely on them.
 8. SMS replies to vendors are sent without diacritics so every basic phone shows them and each part holds 160 characters.
-9. Tour requests need at least one person; a visitor alone may book. The "Ăn gì?" tip and the neutral "tôi" address are offered, not imposed: the card still uses cháu/em by age unless the visitor picks "tôi".
+9. Tour requests need at least one person; a visitor alone may book.
 
 ## 9. What changes from the STREETBITE first draft
 

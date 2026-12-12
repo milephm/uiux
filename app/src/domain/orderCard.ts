@@ -10,28 +10,9 @@ export function selfTerm(ownerTerm: OwnerTerm): 'cháu' | 'em' {
   return ownerTerm === 'anh' || ownerTerm === 'chị' || ownerTerm === 'anh/chị' ? 'em' : 'cháu';
 }
 
-/**
- * How the visitor talks to the vendor on the cards (Settings). `auto` follows each stall's own term (doc 04 §6);
- * `toi` keeps the stall's term for the vendor but says "tôi" for the visitor: neutral, right at any age.
- */
-export type Address = 'auto' | 'toi' | 'co_chu' | 'anh_chi';
-export const ADDRESSES: readonly Address[] = ['auto', 'toi', 'co_chu', 'anh_chi'];
-const FIXED: Record<Exclude<Address, 'auto' | 'toi'>, { term: string; self: string }> = {
-  co_chu: { term: 'cô/chú', self: 'cháu' },
-  anh_chi: { term: 'anh/chị', self: 'em' },
-};
-
-/** A saved choice from an older version: "bạn · mình" was replaced by "tôi", which is polite to an older vendor too. */
-export function readAddress(v: unknown): Address | undefined {
-  if (v === 'ban') return 'toi';
-  return (ADDRESSES as readonly unknown[]).includes(v) ? (v as Address) : undefined;
-}
-
-/** What the visitor calls the vendor and themselves on a card. */
-export function addressTerms(ownerTerm: OwnerTerm, address: Address = 'auto'): { term: string; self: string } {
-  if (address === 'auto') return { term: ownerTerm, self: selfTerm(ownerTerm) };
-  if (address === 'toi') return { term: ownerTerm, self: 'tôi' };
-  return FIXED[address];
+/** What the visitor calls the vendor and themselves on a card: the stall's own term, and "cháu" or "em" as a younger guest. */
+export function addressTerms(ownerTerm: OwnerTerm): { term: string; self: string } {
+  return { term: ownerTerm, self: selfTerm(ownerTerm) };
 }
 
 /** "a", "a hoặc b", "a, b hoặc c" (or with `conj`, e.g. "và" for the can-omit question, or English "or"/"and"). */
@@ -92,6 +73,15 @@ export function spokenOrder(card: Pick<OrderCard, 'greeting' | 'items'>): string
   return `${capitalise(ask)} ${card.items.map((i) => i.text.replace(' × ', ' ')).join(', ')}`;
 }
 
+/** The longest sentence the server reads aloud (`/api/say`). */
+const SAY_MAX = 100;
+
+/** `spokenOrder` when it is short enough for the server to read; undefined for an empty or longer order. */
+export function readableOrder(card: Pick<OrderCard, 'greeting' | 'items'>): string | undefined {
+  const sentence = spokenOrder(card);
+  return sentence.length > 0 && sentence.length <= SAY_MAX ? sentence : undefined;
+}
+
 export interface OrderCard {
   greeting: string;
   items: { text: string; note?: string }[];
@@ -110,10 +100,9 @@ export interface OrderCard {
 }
 
 export function buildOrderCard(
-  stall: Stall, lines: OrderLine[], dishes: Dish[], profile: Profile, notes: OrderNote[] = [], address: Address = 'auto',
-  custom?: CustomNote,
+  stall: Stall, lines: OrderLine[], dishes: Dish[], profile: Profile, notes: OrderNote[] = [], custom?: CustomNote,
 ): OrderCard {
-  const { term, self } = addressTerms(stall.ownerTerm, address);
+  const { term, self } = addressTerms(stall.ownerTerm);
   const resolved = lines.flatMap((line) => {
     const dish = dishes.find((d) => d.id === line.dishId);
     if (!dish) return [];
@@ -164,8 +153,7 @@ export function buildOrderCard(
     ...(noteLine !== undefined ? { noteLine } : {}),
     ...(customLine !== undefined ? { customLine } : {}),
     question: `${capitalise(term)} có làm được không ạ?`,
-    // "Tôi cảm ơn" sounds stiff; with "tôi" the thanks leaves the self out.
-    thanks: self === 'tôi' ? `Cảm ơn ${term} ạ` : `${capitalise(self)} cảm ơn ${term} ạ`,
+    thanks: `${capitalise(self)} cảm ơn ${term} ạ`,
     english,
   };
 }
@@ -183,10 +171,10 @@ export interface DietQuestion {
  * everything avoided); then "can it be made without Y?" for what the stall can leave out and was not
  * already asked about.
  */
-export function buildDietQuestions(stall: Stall, dish: Dish, profile: Profile, address: Address = 'auto'): DietQuestion[] {
+export function buildDietQuestions(stall: Stall, dish: Dish, profile: Profile): DietQuestion[] {
   if (dietFit(dish, profile).fit === 'not_for_you') return [];
   const mine = avoided(profile);
-  const term = capitalise(addressTerms(stall.ownerTerm, address).term);
+  const term = capitalise(addressTerms(stall.ownerTerm).term);
   const contains = isConfirmed(dish) ? mine.filter((s) => dish.mayContain.includes(s)) : mine;
   const canOmit = mine.filter((s) => dish.removable.includes(s) && !contains.includes(s));
   // What the visitor typed in is always asked about, as they wrote it.

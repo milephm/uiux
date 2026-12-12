@@ -1739,6 +1739,19 @@ const photoOf = (id: string) => {
 };
 const withPhoto = <T extends { id: string }>(x: T): T => { const photo = photoOf(x.id); return photo ? { ...x, photo } : x; };
 
+/**
+ * For the demo, every other dish of a stall (the first, the third, ...) counts as confirmed by the stall itself on
+ * CONFIRMED; the rest still say "From published recipes", so both badges show in a walk-through.
+ */
+const withStallConfirmation = (dishes: Dish[]): Dish[] => {
+  const seen = new Map<string, number>();
+  return dishes.map((d) => {
+    const n = seen.get(d.stallId) ?? 0;
+    seen.set(d.stallId, n + 1);
+    return n % 2 === 0 ? { ...d, stallConfirmedOn: CONFIRMED } : d;
+  });
+};
+
 /** The Old Quarter tour: four places open by the time it reaches them. It starts at 08:30, after the breakfast rush (H7). */
 const DEMO_TOUR: TourConfig = {
   ...DEFAULT_TOUR,
@@ -1750,4 +1763,4 @@ const DEMO_TOUR: TourConfig = {
   ],
 };
 
-export const DEMO: Dataset = { stalls: DEMO_STALLS.map(withPhoto), dishes: DEMO_DISHES.map(withPhoto), tour: DEMO_TOUR };
+export const DEMO: Dataset = { stalls: DEMO_STALLS.map(withPhoto), dishes: withStallConfirmation(DEMO_DISHES).map(withPhoto), tour: DEMO_TOUR };

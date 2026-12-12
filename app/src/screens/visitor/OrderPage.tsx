@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Banknote, CalendarX, Plus } from 'lucide-react';
 import { isSoldToday } from '../../domain/diet';
-import { CUSTOM_NOTE_MAX, ORDER_NOTES, buildOrderCard, orderTotal, spokenOrder } from '../../domain/orderCard';
+import { CUSTOM_NOTE_MAX, ORDER_NOTES, buildOrderCard, orderTotal, readableOrder } from '../../domain/orderCard';
 import { toUsd } from '../../domain/stallFacts';
 import { useT } from '../../i18n';
 import { sendCardView, translateNote } from '../../api/client';
@@ -101,16 +101,14 @@ export default function OrderPage() {
   const dishes = useDishes();
   const stall = useStall(stallId ?? '');
   const profile = useProfile((s) => s.profile);
-  const address = useSettings((s) => s.address);
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const total = orderTotal(lines, dishes);
   // Counting the view is a courtesy to the association: it never holds up the card, and a failure is ignored.
   const showCard = () => { if (stallId !== null) void sendCardView(stallId).catch(() => undefined); };
 
-  // What the vendor is asked, read aloud: "Cho em" and the dishes, without the address term (the server reads at most 100 characters).
-  const card = stall && lines.length > 0 ? buildOrderCard(stall, lines, dishes, profile, [], address) : undefined;
-  const sentence = card ? spokenOrder(card) : '';
-  const spoken = sentence.length > 0 && sentence.length <= 100 ? sentence : undefined;
+  // What the vendor is asked, read aloud: "Cho em" and the dishes, without the address term.
+  const card = stall && lines.length > 0 ? buildOrderCard(stall, lines, dishes, profile) : undefined;
+  const spoken = card ? readableOrder(card) : undefined;
 
   if (lines.length === 0) {
     return (

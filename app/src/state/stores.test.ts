@@ -101,7 +101,7 @@ test('resetAllStores also clears the back-office state and the whole tour-reques
 test('keeps settings saved before appearance existed and starts on system', () => {
   localStorage.setItem('streetbite.v2.settings',
     JSON.stringify({ lang: 'vi', textSize: 'large', sunMode: true, onboarded: true }));
-  expect(readSettingsFromStorage()).toEqual({ lang: 'vi', textSize: 'large', sunMode: true, onboarded: true, appearance: 'system', address: 'auto', demoLocation: true });
+  expect(readSettingsFromStorage()).toEqual({ lang: 'vi', textSize: 'large', sunMode: true, onboarded: true, appearance: 'system', demoLocation: true });
 });
 
 test('falls back to the defaults when appearance is not a known value', () => {

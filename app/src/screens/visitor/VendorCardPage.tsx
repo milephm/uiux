@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Ban, Check, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { buildOrderCard } from '../../domain/orderCard';
+import { buildOrderCard, readableOrder } from '../../domain/orderCard';
 import { useT } from '../../i18n';
 import { useDishes, useStall } from '../../state/catalog';
 import { useGuideSheet } from '../../state/guideSheet';
-import { useOrder, useProfile, useSettings } from '../../state/stores';
+import { useOrder, useProfile } from '../../state/stores';
 import { Button } from '../../ui/Button';
+import { SayButton } from '../../ui/SayButton';
 import { CardTopBar, TurnBar, VendorCard, VendorWarning } from '../../ui/VendorCard';
 import type { CardTone } from '../../ui/VendorCard';
 import { EmptyOrder } from './OrderPage';
@@ -28,7 +29,6 @@ export default function VendorCardPage() {
   const lines = useOrder((s) => s.lines);
   const notes = useOrder((s) => s.notes);
   const custom = useOrder((s) => s.custom);
-  const address = useSettings((s) => s.address);
   const profile = useProfile((s) => s.profile);
   const [flipped, setFlipped] = useState(false);
   const [answer, setAnswer] = useState<Answer>(null);
@@ -55,10 +55,11 @@ export default function VendorCardPage() {
       </main>
     );
   }
-  const card = buildOrderCard(stall, lines, dishes, profile, notes, address, custom);
+  const card = buildOrderCard(stall, lines, dishes, profile, notes, custom);
   // "Hết món" alone cannot say "I have it, but not like that": the card offers it whenever it asks for something.
   // The chosen answer is outlined, the others fade, so both people see which one was tapped.
   const picked = (a: Exclude<Answer, null>) => (answer === null ? '' : answer === a ? 'ring-4 ring-paper-ink' : 'opacity-40');
+  const spoken = readableOrder(card);
   const asksSomething = card.warnings.length > 0 || Boolean(card.dietLine || card.noteLine || card.customLine);
 
   return (
@@ -104,6 +105,10 @@ export default function VendorCardPage() {
             </div>
           ))}
         </div>
+        {spoken && (
+          <SayButton text={spoken} name={tr('say.orderName')} label="Nghe câu gọi món" stopLabel="Dừng"
+            className="self-start border-2 border-paper-ink text-base" />
+        )}
         {(card.dietLine || card.noteLine || card.customLine) && (
           <div className="flex flex-col gap-1.5 border-t-2 border-paper-ink pt-4">
             {card.dietHeading && <p className="text-2xl leading-8 font-black">{card.dietHeading}</p>}
