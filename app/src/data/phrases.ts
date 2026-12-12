@@ -10,7 +10,6 @@ export type PhraseGroup = 'ordering' | 'changes' | 'diet' | 'paying' | 'manners'
 export const PHRASES: Record<PhraseGroup, Phrase[]> = {
   ordering: [
     { vi: 'Cho một phần này ạ', en: 'One of this, please (point at it)' },
-    { vi: 'Cho hai bát phở bò ạ', en: 'Two bowls of beef phở, please' },
     { vi: 'Món này có gì vậy ạ?', en: 'What is in this dish?' },
     { vi: 'Món nào bán chạy nhất ạ?', en: 'Which dish sells best?' },
     { vi: 'Cho một phần nhỏ thôi ạ', en: 'A small portion, please' },

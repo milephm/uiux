@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Ban, Check, X } from 'lucide-react';
+import { Ban, Check, MessageCircle, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { buildOrderCard, readableOrder } from '../../domain/orderCard';
 import { useT } from '../../i18n';
@@ -7,7 +7,9 @@ import { useDishes, useStall } from '../../state/catalog';
 import { useGuideSheet } from '../../state/guideSheet';
 import { useOrder, useProfile } from '../../state/stores';
 import { Button } from '../../ui/Button';
+import { Phrasebook } from '../../ui/Phrasebook';
 import { SayButton } from '../../ui/SayButton';
+import { Sheet } from '../../ui/Sheet';
 import { CardTopBar, TurnBar, VendorCard, VendorWarning } from '../../ui/VendorCard';
 import type { CardTone } from '../../ui/VendorCard';
 import { EmptyOrder } from './OrderPage';
@@ -32,6 +34,7 @@ export default function VendorCardPage() {
   const profile = useProfile((s) => s.profile);
   const [flipped, setFlipped] = useState(false);
   const [answer, setAnswer] = useState<Answer>(null);
+  const [phrasesOpen, setPhrasesOpen] = useState(false);
   const dishes = useDishes();
   const stall = useStall(stallId ?? '');
   const clear = useOrder((s) => s.clear);
@@ -134,6 +137,12 @@ export default function VendorCardPage() {
         <p className="text-xs font-bold text-muted-foreground uppercase">{tr('card.forYou')}</p>
         <p>{card.english}</p>
       </section>
+      <Button variant="secondary" onClick={() => setPhrasesOpen(true)}>
+        <MessageCircle size={20} aria-hidden="true" />{tr('phrases.title')}
+      </Button>
+      <Sheet open={phrasesOpen} onClose={() => setPhrasesOpen(false)} title={tr('phrases.title')}>
+        <Phrasebook />
+      </Sheet>
       <p className="outline-sun rounded-[1.25rem] bg-band p-3.5 text-sm">{tr('welcome.disclaimer')}</p>
     </main>
   );

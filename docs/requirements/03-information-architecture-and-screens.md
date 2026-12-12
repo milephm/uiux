@@ -129,8 +129,8 @@ Top to bottom:
 - Lines: the dish with its round photo, its price, a quantity stepper (0–9; 0 removes the line), its fit label, "Not sold today" for a lunar-day dish on another day, and the option chips offered by that stall.
 - "Add more from this stall" (→ the menu on V3).
 - Adding a dish from another stall asks: "Start a new order at {stall}? Your current order will be cleared."
-- **Listen to your order** (FR-25): plays the greeting and the dishes in Vietnamese, to practise before going to the stall; absent when the sentence is longer than 100 characters. Beside it **Clear order** (a text button), which asks "Clear your order?" first.
-- "Note for the cook": chips Less spicy · No herbs · No spring onion · No MSG · Sauce on the side · Take away; they are printed on the card (doc 04 §6). Below them a field for the visitor's own words (up to 120 characters, any language): **Translate to Vietnamese** (also on leaving the field, online) shows the Vietnamese the vendor will read; offline it is printed as typed under "not translated". A line says the text is sent to a translation service.
+- **Clear order** (a text button, right-aligned), which asks "Clear your order?" first. V5 is where the visitor settles the order, so it has no Listen button and no phrases; both are on V6, the card they show.
+- "Note for the cook": chips Less spicy · No herbs · Extra herbs · No spring onion · No MSG · Sauce on the side · Extra lime · Small portion · No ice · Less sugar · Take away (translated in advance, so they work offline; "No herbs" and "Extra herbs" clear each other); they are printed on the card (doc 04 §6). Below them a field for the visitor's own words (up to 120 characters, any language): **Translate to Vietnamese** (also on leaving the field, online) shows the Vietnamese the vendor will read; offline it is printed as typed under "not translated", with a line pointing to the ready-made chips above. A line says the text is sent to a translation service.
 - Summary card: "{n} dishes" with the price range, and "Total, cash" as a range with an estimate in dollars at the configured rate.
 - A yellow panel "No app at the stall": "Show your phone. The card is in big Vietnamese." (with "…with your allergies at the top." when there are allergies).
 - Pinned above the bottom bar: **Show card to the vendor**, which opens V6 and counts one anonymous card view for the stall.
@@ -139,11 +139,12 @@ Top to bottom:
 ### V6 Show-to-vendor card — FR-12
 - Dark top bar (small, English): close, "Turn phone to vendor" and Flip.
 - Vendor area (Vietnamese, large; doc 04 §6): the allergy panels first, then the greeting, the lines with their option notes, a ruled block with "Cháu ăn chay" (vegetarian or vegan), the diet line, the note line and the typed note, then the question "{Term} có làm được không ạ?". The form of address follows V12.
-- **Nghe câu gọi món** (FR-25), under the lines: reads the same short sentence as V5 ("Cho em …") aloud, so the vendor can hear it; absent when the sentence is longer than 100 characters.
+- **Nghe câu gọi món** (FR-25), under the lines: reads the short sentence "Cho em …" aloud, so the vendor can hear it; absent when the sentence is longer than 100 characters.
 - Vendor answer buttons: **Có** (green) and **Hết món** (outlined), and, when the card asks for something (an allergy or diet line, a note for the cook), a third **Không làm được** across the width; before an answer the visitor reads "For you: their answer will show here in English." Tapping one shows the visitor an English explanation and the next step. After **Có**: "The vendor says: yes, we can make it", "Take a seat. You pay the vendor when you have eaten.", **Done · clear my order** (empties the order and returns to V1) and a button "How to eat at a stall" that opens V11 over the card (the order and the card are untouched). After **Hết món**: "The vendor says: sold out", a line that one gone dish can be taken off the order, **Order from this stall again** (→ V5, the order is kept) and "Find another dish" (→ V2, which clears the order; nothing is cleared before the visitor taps it). After **Không làm được**: "The vendor says: they cannot make it this way", a line that they have the dish but not as the card asks (with an allergy, do not eat it), **Change my order** (→ V5, the order is kept) and "Find another dish" (→ V2, which clears the order).
 - The whole page is light in every mode, dark included.
 - Visitor area (small, "For you · English"): the same order as a sentence.
 - Flip 180° rotates only the vendor area.
+- Below the visitor area, a **Useful phrases** button (FR-14a) opens a sheet over the card: the phrases of V11, large, with Listen buttons. It is outside the vendor area, so the vendor does not see it. Opening it online keeps the recordings on the phone.
 - Disclaimer at the bottom.
 
 ### V7 Diet question card — FR-13
@@ -168,7 +169,7 @@ Top to bottom:
 
 ### V11 Guide — FR-14
 - A bottom sheet titled "How to eat at a stall" with a Close button, opened from V1 (the "How to eat at a stall" row) and from V6 (after **Có**).
-- "At the stall" steps (ordered diagram; one step says a short "Ăn gì?" is the normal friendly question, not rudeness), then tips grouped as: Ordering · Eating · Paying · Being a good guest. In the visitor's language; quoted Vietnamese phrases inside English text are marked as Vietnamese for screen readers.
+- "At the stall" steps (ordered diagram; one step says a short "Ăn gì?" is the normal friendly question, not rudeness), then tips grouped as: Ordering · Eating · Paying · Being a good guest, then **Useful phrases** (FR-14a): groups When you order · Changing a dish · Diet and allergies · Prices and paying · Being friendly, each phrase in large Vietnamese with its English meaning (English interface only) and a Listen button. In the visitor's language; quoted Vietnamese phrases inside English text are marked as Vietnamese for screen readers.
 - Long content scrolls inside the sheet; the title and Close stay in view.
 - Close, Escape or a tap outside closes it; the screen below is unchanged and focus returns to the opener.
 

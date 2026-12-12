@@ -64,15 +64,21 @@ describe('useful phrases in the guide', () => {
   });
 });
 
-describe('useful phrases on the order page', () => {
+describe('useful phrases on the card', () => {
   beforeEach(() => { useOrder.getState().add(dishById('bun-cha')!, 1); });
 
-  test('a button opens them in a dialog', async () => {
+  test('a button under the card opens them in a dialog', async () => {
     stubFetch().mockResolvedValue(new Response('', { status: 200 }));
-    renderApp('/order');
+    renderApp('/order/card');
     expect(screen.queryByRole('dialog')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Useful phrases' }));
     const d = screen.getByRole('dialog', { name: 'Useful phrases' });
     expect(within(d).getByText('Tôi ăn chay ạ')).toBeInTheDocument();
+  });
+
+  test('the order page, where the visitor settles the order, has neither the phrases nor the listen button', () => {
+    renderApp('/order');
+    expect(screen.queryByRole('button', { name: 'Useful phrases' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Listen/ })).toBeNull();
   });
 });

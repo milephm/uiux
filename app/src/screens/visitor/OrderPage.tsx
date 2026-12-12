@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Banknote, CalendarX, MessageCircle, Plus } from 'lucide-react';
+import { ArrowRight, Banknote, CalendarX, Plus } from 'lucide-react';
 import { isSoldToday } from '../../domain/diet';
-import { CUSTOM_NOTE_MAX, ORDER_NOTES, buildOrderCard, orderTotal, readableOrder } from '../../domain/orderCard';
+import { CUSTOM_NOTE_MAX, ORDER_NOTES, orderTotal } from '../../domain/orderCard';
 import { toUsd } from '../../domain/stallFacts';
 import { useT } from '../../i18n';
 import { sendCardView, translateNote } from '../../api/client';
@@ -16,11 +16,9 @@ import { Chip } from '../../ui/Chip';
 import { DishArt } from '../../ui/DishArt';
 import { FitBadge } from '../../ui/FitBadge';
 import { NotOpenBanner } from '../../ui/NotOpenBanner';
-import { Phrasebook } from '../../ui/Phrasebook';
 import { formatPrice } from '../../ui/format';
 import { Photo } from '../../ui/Photo';
 import { ScreenHeader } from '../../ui/ScreenHeader';
-import { SayButton } from '../../ui/SayButton';
 import { Sheet } from '../../ui/Sheet';
 import { Stepper } from '../../ui/Stepper';
 
@@ -99,7 +97,6 @@ export default function OrderPage() {
   const rate = useUsdRate();
   const now = useNow();
   const [confirmClear, setConfirmClear] = useState(false);
-  const [phrasesOpen, setPhrasesOpen] = useState(false);
   const dishes = useDishes();
   const stall = useStall(stallId ?? '');
   const profile = useProfile((s) => s.profile);
@@ -107,10 +104,6 @@ export default function OrderPage() {
   const total = orderTotal(lines, dishes);
   // Counting the view is a courtesy to the association: it never holds up the card, and a failure is ignored.
   const showCard = () => { if (stallId !== null) void sendCardView(stallId).catch(() => undefined); };
-
-  // What the vendor is asked, read aloud: "Cho em" and the dishes, without the address term.
-  const card = stall && lines.length > 0 ? buildOrderCard(stall, lines, dishes, profile) : undefined;
-  const spoken = card ? readableOrder(card) : undefined;
 
   if (lines.length === 0) {
     return (
@@ -184,11 +177,7 @@ export default function OrderPage() {
             <Plus size={18} aria-hidden="true" />{tr('order.addMore')}
           </Link>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {spoken && <SayButton text={spoken} name={tr('say.orderName')} label={tr('say.order')} />}
-          <Button variant="secondary" size="sm" onClick={() => setPhrasesOpen(true)}>
-            <MessageCircle size={18} aria-hidden="true" />{tr('phrases.title')}
-          </Button>
+        <div className="flex justify-end">
           <Button variant="link" onClick={() => setConfirmClear(true)}>{tr('order.clear')}</Button>
         </div>
 
@@ -230,10 +219,6 @@ export default function OrderPage() {
           <span className="-mr-3 ml-auto grid size-10 place-items-center rounded-full bg-pop text-pop-foreground" aria-hidden="true"><ArrowRight size={20} strokeWidth={2.8} /></span>
         </ButtonLink>
       </div>
-
-      <Sheet open={phrasesOpen} onClose={() => setPhrasesOpen(false)} title={tr('phrases.title')}>
-        <Phrasebook />
-      </Sheet>
 
       <Sheet open={confirmClear} onClose={() => setConfirmClear(false)} title={tr('order.clear.title')}>
         <p>{tr('order.clear.body')}</p>
