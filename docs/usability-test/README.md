@@ -12,6 +12,7 @@ Everything needed to plan, run and report the team's formative usability test (H
 | `04-vendor-keyword-card.md` | The printable Vietnamese keyword card (1 / 2 / 3, replies, corrections with "Sửa: …") and the one-minute spoken explanation |
 | `05-report-template.md` | The report skeleton in the L12 s34 structure, with result tables, SUS formula, findings table and chart suggestions |
 | `06-dry-run-report.md` | Expert review of the **prototype** version of the kit (history). The MVP kit has not been dry-run |
+| `07-heuristic-evaluation.md` | Expert review of the MVP (12 Dec 2026): Nielsen's heuristics and a cognitive walkthrough, findings with severity and the fix made. An inspection, not a test with users |
 | `results-template.csv` | One row per participant × task (101 rows, pre-filled with codes, order, demo clock, limits and targets). `position` counts rows within the session, so S6 and S3b are positions 7 and 8 here, although plan §5.2 numbers them as one block (7) |
 | `sus-template.csv` | One row per SUS respondent. The score formula is in `05-report-template.md` §3.4 |
 

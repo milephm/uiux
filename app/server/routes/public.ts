@@ -1,17 +1,18 @@
 import { Hono, type Context } from 'hono';
-import { DIET_NOTE_MAX, validateBooking, type BookingInput } from '../../src/domain/booking';
+import { DIET_NOTE_MAX, type BookingInput } from '../../src/domain/booking';
 import { vnDate } from '../../src/domain/time';
 import { validateTourBooking } from '../../src/domain/tour';
 import type { BookingRequest } from '../../src/domain/types';
 import { countCardView } from '../cardViews';
 import { serviceNow } from '../clock';
-import { rowToBooking, type BookingRow } from '../db';
+import { bumpVersion, rowToBooking, type BookingRow } from '../db';
 import type { Env } from '../env';
 import { fail, readBody } from '../http';
 import { clientKey, hitLimit } from '../rateLimit';
 import { ensureSeeded } from '../seed';
 import { readTour } from '../settings';
 import { buildSnapshot } from '../snapshot';
+import { seatsTaken } from '../tourSeats';
 import { notifyAssociation } from '../zalo';
 
 type C = Context<{ Bindings: Env }>;
@@ -112,9 +113,11 @@ publicRoutes.post('/bookings', async (c) => {
   await ensureSeeded(c.env);
   const now = await serviceNow(db);
   const input = { date, slot, groupSize, contactName: contactName.trim(), contact: contact.trim(), dietNote: dietNote.trim() } as BookingInput;
-  // Either the old form's rules or the configured tour's rules; the message is the old form's first error.
-  const legacy = Object.values(validateBooking(input, now));
-  if (legacy.length > 0 && Object.keys(validateTourBooking(input, now, await readTour(db))).length > 0) fail(400, 'invalid', legacy[0]!);
+  // Only the configured tour's rules (the first form's 08:30/09:30 and 1–12 are gone). A full date is a 409.
+  const errors = validateTourBooking(input, now, await readTour(db), await seatsTaken(db, vnDate(now)));
+  if (errors.date === 'err.full') fail(409, 'full', 'err.full');
+  const first = Object.values(errors)[0];
+  if (first !== undefined) fail(400, 'invalid', first);
 
   await countPublicWrite(c);
   await refuseWhenFull(db, 'bookings');
@@ -125,6 +128,8 @@ publicRoutes.post('/bookings', async (c) => {
       .prepare("INSERT INTO bookings (id, date, slot, group_size, contact_name, contact, diet_note, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)")
       .bind(booking.id, booking.date, booking.slot, booking.groupSize, booking.contactName, booking.contact, booking.dietNote, booking.createdAt),
     notifyAssociation(db, announcement, now),
+    // The date's free places changed: the snapshot must say so.
+    bumpVersion(db),
   ]);
   return c.json(booking, 201);
 });

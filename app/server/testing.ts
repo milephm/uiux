@@ -70,7 +70,7 @@ export async function signInVendor(env: Env, stallId: string, pin = '482913'): P
 export async function signInAdmin(env: Env): Promise<string> {
   const { hash, salt } = await hashSecret('test-password');
   await env.DB
-    .prepare("INSERT OR REPLACE INTO admins (username, password_hash, salt, failed_attempts, locked_until) VALUES ('hoi', ?, ?, 0, NULL)")
+    .prepare("INSERT OR REPLACE INTO admins (username, password_hash, salt, failed_attempts, locked_until, role) VALUES ('hoi', ?, ?, 0, NULL, 'manager')")
     .bind(hash, salt)
     .run();
   const res = await call(env, 'POST', '/api/admin/login', { body: { username: 'hoi', password: 'test-password' } });

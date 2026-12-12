@@ -1739,7 +1739,7 @@ const photoOf = (id: string) => {
 };
 const withPhoto = <T extends { id: string }>(x: T): T => { const photo = photoOf(x.id); return photo ? { ...x, photo } : x; };
 
-/** The Old Quarter tour: four places open by the time it reaches them (it starts at 06:30). */
+/** The Old Quarter tour: four places open by the time it reaches them. It starts at 08:30, after the breakfast rush (H7). */
 const DEMO_TOUR: TourConfig = {
   ...DEFAULT_TOUR,
   stops: [

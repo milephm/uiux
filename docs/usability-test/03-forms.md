@@ -240,7 +240,7 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 - Path: ☐ Home cards ☐ Home stall row ☐ **Filters** sheet: ☐ **Open now** ☐ **Fits my diet** ☐ other ________ ☐ **Show … stalls** ☐ search: "________" ☐ Map ☐ stall page opened
 - Status line read aloud or pointed at during the task: ☐ yes ☐ no
 - Follow-up "What told you that this place is serving right now?": ☐ the status line "Usually open now · not confirmed today" ☐ a dish label ☐ nothing in the app ☐ other: ________
-- Way-finding follow-up: ☐ address ☐ map ☐ **Directions** ☐ **Show walking route** ☐ none · Location: ☐ allowed ☐ refused ☐ not asked · Understood "Turn on location to see the walking route from where you are.": ☐ yes ☐ no ☐ not shown
+- Way-finding follow-up: ☐ address ☐ map ☐ **Directions** ☐ **Show walking route** / **Update the route** ☐ none · Location: ☐ allowed ☐ refused ☐ not asked · Understood "Turn on location to see the walking route from where you are.": ☐ yes ☐ no ☐ not shown
 - Errors: ____________ · Critical (e.g. says the "Ask first" dish is fine for a vegetarian): ☐ no ☐ yes: ____________
 - Assists (words): ____________
 - Rating "I am satisfied with how easy it was to find a place that is serving now.": __
@@ -349,8 +349,8 @@ Write times as session-clock mm:ss. Time (s) = stop − start.
 
 | Field | Correct | Shown on the "Tour request" page | Correct? |
 |---|---|---|---|
-| Date | 12 Dec 2026 | | ☐ |
-| Start time | 09:30 | | ☐ |
+| Date | 5 Dec 2026 | | ☐ |
+| Start time | 08:30 | | ☐ |
 | Group size | 6 people | | ☐ |
 | Contact name | Sam Tran | | ☐ (not scored) |
 | Contact | 0912 345 678 | | ☐ (not scored) |

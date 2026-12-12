@@ -17,7 +17,7 @@ const AVAILABILITY: readonly (readonly [Dish['availability'], string])[] = [
   ['daily', 'Hằng ngày'], ['lunar_1_15', 'Mùng 1 và rằm'], ['on_request', 'Khi khách hỏi'],
 ];
 const SPICE: readonly (readonly [`${0 | 1 | 2 | 3}`, string])[] = [['0', '0'], ['1', '1'], ['2', '2'], ['3', '3']];
-const KNOWN = ['nameVi', 'sayIt', 'desc', 'price', 'spice', 'ingredients', 'contains', 'mayContain', 'removable', 'options', 'availability', 'vendorConfirmedOn', 'associationVerifiedOn', 'howToEat', 'facts', 'listed', 'photo'];
+const KNOWN = ['nameVi', 'sayIt', 'desc', 'price', 'spice', 'ingredients', 'contains', 'mayContain', 'removable', 'options', 'availability', 'vendorConfirmedOn', 'associationVerifiedOn', 'stallConfirmedOn', 'howToEat', 'facts', 'listed', 'photo'];
 
 /** Everything the form edits; numbers stay text until saving so a half-typed value is not lost. */
 interface DishForm {
@@ -57,6 +57,8 @@ function withOptionIds(options: OrderOption[]): OrderOption[] {
 function toDoc(f: DishForm, id: string, stallId: string, previous: Dish | null): unknown {
   return {
     ...(previous?.facts !== undefined ? { facts: previous.facts } : {}),
+    // Kept as the stall set it; the server drops it when the ingredients change.
+    ...(previous?.stallConfirmedOn !== undefined ? { stallConfirmedOn: previous.stallConfirmedOn } : {}),
     id, stallId, nameVi: f.nameVi, sayIt: f.sayIt, desc: f.desc,
     price: {
       min: num(f.min), max: num(f.max), confirmedOn: f.priceDate, ...(f.source.trim() === '' ? {} : { source: f.source }),
@@ -143,6 +145,11 @@ function DishForm({ dish, stallId, onReload }: { dish: AdminDish | null; stallId
       <SelectField label="Bán khi nào" value={form.availability} options={AVAILABILITY} error={e('availability')} onChange={(v) => { set('availability', v); }} />
       <TextField label="Ngày quán xác nhận" type="date" value={form.vendorConfirmedOn} error={e('vendorConfirmedOn')} onChange={(v) => { set('vendorConfirmedOn', v); }} />
       <TextField label="Ngày Hội kiểm tra" type="date" value={form.associationVerifiedOn} error={e('associationVerifiedOn')} onChange={(v) => { set('associationVerifiedOn', v); }} />
+      <p className="text-sm text-muted-foreground">
+        {dish?.stallConfirmedOn !== undefined
+          ? `Chủ quán tự xác nhận thành phần trên điện thoại ngày ${dish.stallConfirmedOn.split('-').reverse().join('/')}. Sửa thành phần, “có thể có”, “bỏ ra được” hay ngày bán thì quán phải xác nhận lại.`
+          : 'Chủ quán chưa tự xác nhận thành phần trên trang /vendor.'}
+      </p>
       <PairList label="Cách ăn" items={form.howToEat} errors={errors} path="howToEat" order={['en', 'vi']} make={() => ({ en: '', vi: '' })} onChange={(v) => { set('howToEat', v); }} />
       <PhotoFields value={form.photo} errors={errors} allowLogo={false} today={today} onChange={(v) => { set('photo', v); }} />
       <CheckField label="Đang hiển thị cho khách" checked={form.listed} onChange={(v) => { set('listed', v); }} />

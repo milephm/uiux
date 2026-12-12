@@ -1,4 +1,4 @@
-import { Clock, Moon, UtensilsCrossed } from 'lucide-react';
+import { Clock, Hourglass, Moon, UtensilsCrossed } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { notOpenBanner } from '../domain/notOpenBanner';
 import type { NotOpenBanner as Banner } from '../domain/notOpenBanner';
@@ -14,6 +14,7 @@ const ICON: Record<Banner['title'], LucideIcon> = {
   'stall.banner.maySoldOut.title': Clock,
   'stall.banner.notYet.title': Clock,
   'stall.banner.notNow.title': Moon,
+  'stall.banner.fewLeft.title': Hourglass,
 };
 
 /** A calm amber banner for a stall that is not open: an icon and words, nothing when it is open or usually open. */

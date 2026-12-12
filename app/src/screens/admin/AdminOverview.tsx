@@ -6,6 +6,7 @@ import { platePhoto } from '../../domain/catalog';
 import { vnDate, vnMinutes, vnTime } from '../../domain/time';
 import type { Dashboard } from '../../domain/dashboard';
 import type { AdminOverview as Overview } from '../../shared/api';
+import { SOURCE_LABEL } from './correctionSource';
 import { useAdmin, useAdminNow } from '../../state/admin';
 import { ButtonLink } from '../../ui/ButtonLink';
 import { DishArt } from '../../ui/DishArt';
@@ -18,7 +19,7 @@ const GENERIC_ERROR = 'Chưa làm được. Thử lại sau.';
 const WEEKDAY = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 const WEEKDAY_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const STATUS: Record<Dashboard['freshness'][number]['status'], string> = {
-  unconfirmed: '○ Thường mở · chưa xác nhận', open: '● Đang mở', sold_out: '● Hết hàng', closed: '● Nghỉ',
+  unconfirmed: '○ Thường mở · chưa xác nhận', open: '● Đang mở', few_left: '● Còn ít (để cho khách quen)', sold_out: '● Hết hàng', closed: '● Nghỉ',
 };
 const SHOWN = 5;
 const DIET_MAX = 60;
@@ -167,7 +168,7 @@ export default function AdminOverview() {
                 {pending.slice(0, 3).map((c) => (
                   <li key={c.id} className="rounded-[1.25rem] border-2 border-border p-4">
                     <p className="font-extrabold">{`${stall(c.stallId)?.name ?? c.stallId}: ${c.text}`}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{`${c.source === 'regular' ? 'Chủ quán gửi' : 'Du khách báo'} · ${sentText(c.createdAt, now)}`}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{`${SOURCE_LABEL[c.source]} gửi · ${sentText(c.createdAt, now)}`}</p>
                     <div className="mt-3 flex gap-2">
                       <ButtonLink to={editorOf(c)} size="sm" variant="ok">Duyệt</ButtonLink>
                       <button type="button" disabled={busy === c.id} onClick={() => { void skip(c.id); }}

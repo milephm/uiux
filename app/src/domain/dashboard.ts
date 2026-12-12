@@ -41,9 +41,10 @@ export function buildDashboard(input: {
     if (!stall.listed) continue;
     const u = latest.get(stall.id);
     const reportedToday = u !== undefined && vnDate(new Date(u.at)) === today;
-    if (u !== undefined && u.status === 'open' && input.now.getTime() - Date.parse(u.at) <= CONFIRMED_WITHIN_MS) confirmedOpen += 1;
+    const selling = u !== undefined && (u.status === 'open' || u.status === 'few_left');
+    if (selling && input.now.getTime() - Date.parse(u.at) <= CONFIRMED_WITHIN_MS) confirmedOpen += 1;
     if (!reportedToday) unconfirmed += 1;
-    else if (u.status !== 'open') closed += 1;
+    else if (!selling) closed += 1;
     freshness.push({ stallId: stall.id, status: reportedToday ? u.status : 'unconfirmed', at: u?.at ?? null });
   }
   freshness.sort((a, b) => {

@@ -1,8 +1,9 @@
 // Sets the password of a back-office account in the D1 database, creating the account if it is missing.
 //
-//   SB_ADMIN_PASSWORD=… node scripts/set-admin-password.ts local|remote [username]
+//   SB_ADMIN_PASSWORD=… node scripts/set-admin-password.ts local|remote [username] [manager|staff]
 //
-// Without a username the account is `hoi`.
+// Without a username the account is `hoi`. A new account is staff unless a role is given; an existing account keeps
+// its role unless one is given. Managers manage the other accounts from the back office (Công cụ).
 //
 // The password is read from the environment, hashed here, and only the hash and salt are sent to
 // wrangler. Neither the password nor the hash is printed. Node runs this file as is (it strips the
@@ -22,7 +23,9 @@ function stop(message: string): never {
 
 const where = process.argv[2];
 const username = process.argv[3] ?? 'hoi';
-if (where !== 'local' && where !== 'remote') stop('Usage: node scripts/set-admin-password.ts <local|remote> [username]');
+const role = process.argv[4];
+if (where !== 'local' && where !== 'remote') stop('Usage: node scripts/set-admin-password.ts <local|remote> [username] [manager|staff]');
+if (role !== undefined && role !== 'manager' && role !== 'staff') stop('The role is manager or staff.');
 // Lower case letters and digits only, so the name cannot break out of the SQL quotes.
 if (!/^[a-z][a-z0-9_]{1,31}$/.test(username)) stop('The user name is 2 to 32 characters: lower case letters, digits and _, starting with a letter.');
 
@@ -33,7 +36,8 @@ const { hash, salt } = await hashSecret(password);
 // Both are base64 (A–Z, a–z, 0–9, +, /, =), so they cannot break out of the SQL quotes.
 if (!/^[A-Za-z0-9+/=]+$/.test(hash + salt)) stop('Unexpected hash output.');
 // An existing account keeps its last sign-in; a new password lifts any lock-out.
-const sql = `INSERT INTO admins (username, password_hash, salt, failed_attempts, locked_until) VALUES ('${username}', '${hash}', '${salt}', 0, NULL) ON CONFLICT(username) DO UPDATE SET password_hash = excluded.password_hash, salt = excluded.salt, failed_attempts = 0, locked_until = NULL`;
+// The role is one of two fixed words, checked above.
+const sql = `INSERT INTO admins (username, password_hash, salt, failed_attempts, locked_until, role) VALUES ('${username}', '${hash}', '${salt}', 0, NULL, '${role ?? 'staff'}') ON CONFLICT(username) DO UPDATE SET password_hash = excluded.password_hash, salt = excluded.salt, failed_attempts = 0, locked_until = NULL${role === undefined ? '' : ', role = excluded.role'}`;
 
 // wrangler's own entry point, run by this Node: no shell, so the SQL needs no shell quoting on any platform.
 const wrangler = join(dirname(fileURLToPath(import.meta.url)), '..', 'node_modules', 'wrangler', 'bin', 'wrangler.js');

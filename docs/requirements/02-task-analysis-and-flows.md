@@ -1,6 +1,6 @@
 # StreetBite — Task Analysis and User Flows
 
-Version 0.2 · 2026-11-22. Requirement IDs (FR-xx) refer to `01-product-requirements.md`; screen IDs (V/A/SIM) refer to `03-information-architecture-and-screens.md`.
+Version 0.3 · 2026-12-12 (review notes: the vendor, not the regular, sends corrections; stalls are asked before a group; "Còn ít"). Version 0.2 · 2026-11-22. Requirement IDs (FR-xx) refer to `01-product-requirements.md`; screen IDs (V/A/SIM) refer to `03-information-architecture-and-screens.md`.
 
 ## 1. User scenarios
 
@@ -14,10 +14,10 @@ Scenarios S1–S8 and their target values are defined in the *Usability Requirem
 | S4 | Learn how to order and eat at the stall | Visitor |
 | S5 | Set the stall status with one message | Anh Phúc |
 | S6 | S1 with no network | Visitor |
-| S7 | Recover from a mistake (wrong status, wrong data, wrong filter) | Vendor, Chú Bảo, visitor |
+| S7 | Recover from a mistake (wrong status, wrong data, wrong filter) | Vendor, visitor |
 | S8 | Book the walking food tour for six people | Tour guide |
 | **S9** | Arrive at a stall with no vendor update today: Alex sees "Usually open until …" ("usually" means the stall has not confirmed today), decides to walk over anyway, and finds it sold out. He is not misled, because the app never said "open". | Alex |
-| **S10** | Chị Liên opens the back office after the rush, sees two stalls not confirmed for 40 days, approves Chú Bảo's price correction and confirms a tour request. | Chị Liên |
+| **S10** | Chị Liên opens the back office after the rush, sees two stalls not confirmed for 40 days, approves Cô Hồng's price correction (sent by message), asks the tour's stalls about a new group and confirms it once they say yes. Chú Bảo, the regular, still gets his breakfast: the tour starts after the rush. | Chị Liên |
 
 ## 2. Hierarchical task analysis
 
@@ -100,8 +100,10 @@ Plan 0: 1 before arriving; 2–5 at the stall, in order.
    3. On a day off: send "3"
    4. Read the confirmation reply
    5. (if wrong) send the right digit
+   6. When only a few portions are left for my regulars: send "4"
+   7. When the association asks about a tour group: answer "có" or "không"   [VD1 or SMS/Zalo]
 
-Plan 0: 1 or 3 once a day if I remember; 2 only if a hand is free; 4 after each.
+Plan 0: 1 or 3 once a day if I remember; 2 or 6 only if a hand is free; 4 after each; 7 when asked, after the rush.
         Doing nothing is allowed: the app falls back to my usual pattern.
 ```
 
@@ -110,8 +112,8 @@ Plan 0: 1 or 3 once a day if I remember; 2 only if a hand is free; 4 after each.
 ```
 0. Book the tour for a group
    1. Open Tour                                      [V8]
-   2. Choose date and slot
-   3. Enter group size, name, contact, diet note
+   2. Choose a date (full dates cannot be picked; the start time is fixed)
+   3. Enter group size (the form says the limits and why), name, contact, diet note
    4. Send the request
    5. Read the confirmation screen                   [V9]
    6. Later: check the request status                [V9]
@@ -125,19 +127,23 @@ Plan 0: 1 → 2 → 3 → 4 → 5; 6 when the association has answered.
 0. Run the back office
    1. Review stall freshness                         [A1]
    2. Decide each pending correction                 [A2]
-   3. Decide each tour request                       [A3]
+   3. Ask the tour's stalls about each new request   [A3 → VD1/SMS/Zalo]
+   4. Decide each tour request                       [A3]
+   5. (when needed) change the tour                  [A3b]
 
-Plan 0: any order, once a day after the rush.
+Plan 0: any order, once a day after the rush; 4 only after the stalls answered in 3.
 ```
 
-### T7 — Regular: report wrong information (S7)
+### T7 — Vendor: fix my stall's data (S7)
 
 ```
-0. Get a wrong price or dish fixed
-   1. Send "SUA <what is wrong>"                     [SIM1 in prototype; SMS/Zalo in MVP]
-   2. Read the thank-you reply
+0. Get a wrong price, hours or dish fixed
+   1. Price or hours: change them on the vendor page          [VD1]  (live at once)
+   2. Ingredients, diet, anything else: send "Sửa <what>"     [VD1, SMS/Zalo]
+      or the change form on the vendor page                  [VD1]
+   3. Read the reply
 
-Plan 0: 1 → 2. The association decides (T6 step 2).
+Plan 0: 1, or 2 → 3. For 2 the association decides (T6 step 2). The regular (Chú Bảo) is not asked to do this.
 ```
 
 ## 3. User flows
@@ -210,15 +216,20 @@ flowchart TD
   valid -- no --> err[Errors next to fields] --> V8
   valid -- yes --> V9[V9 Request: Pending]
   V9 --> A3[A3 Association list]
-  A3 -- confirm --> ok[V9: Confirmed]
-  A3 -- decline --> no[V9: Declined]
+  A3 --> ask[Ask each stop: VD1 / SMS / Zalo]
+  ask --> ans{All stops 'có'?}
+  ans -- yes --> conf[A3 confirm]
+  ans -- no --> dec[A3 decline or change the route]
+  conf --> ok[V9: Confirmed + notice; stops told]
+  dec --> no[V9: Declined + notice; stops told]
 ```
 
 ### Flow E — Correction (T7, T6)
 
 ```mermaid
 flowchart TD
-  r([Regular: 'SUA ...']) --> q[A2 Queue: Pending]
+  r([Vendor: 'Sửa ...' or change form]) --> q[A2 Queue: Pending]
+  pv([Vendor: price or hours on VD1]) --> live[Live at once; logged as approved in A2]
   v([Visitor: Report wrong info, V13]) --> q
   q -- approve --> pub[Marked approved; association edits data]
   q -- reject --> rej[Marked rejected]
@@ -234,4 +245,4 @@ flowchart TD
 | T2 2.2 | Vendor cannot read the card upside down or in glare | Flip 180°, dark text on plain bright ground, very large type (FR-12) |
 | T2 3.2 | Vendor's "yes, no meat" is ambiguous | Question names each substance; vendor points at Có / Không (FR-13) |
 | T4 1–3 | Typo, diacritics, wrong digit | Tolerant parser, help reply, latest message wins (FR-31, FR-32) |
-| T5 2–3 | Past date, group too large | Inline validation before sending (FR-19) |
+| T5 2–3 | Past date, full date, group too large or too small | Only valid dates can be picked, full ones are marked; the stepper stops at the limit and says why; inline validation before sending (FR-19) |

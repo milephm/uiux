@@ -9,6 +9,7 @@ import { reportToFrame } from './ui/phoneModels';
 import { ORDER_BAR_SPACE, OrderBar } from './ui/OrderBar';
 import FirstLoad from './screens/visitor/FirstLoad';
 import GuideSheet from './screens/visitor/GuideSheet';
+import { BookingNotice } from './ui/BookingNotice';
 import { useCatalog } from './state/catalog';
 import { useOrder, useSettings } from './state/stores';
 import { useResolvedDark } from './state/useAppearance';
@@ -81,6 +82,7 @@ export default function App() {
       {hasOrderBar && <OrderBar />}
       {bar && <BottomNav active={bar.active} />}
       <GuideSheet />
+      {!here.startsWith('/admin') && !here.startsWith('/vendor') && <BookingNotice />}
     </>
   );
 }

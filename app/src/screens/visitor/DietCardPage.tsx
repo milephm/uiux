@@ -23,10 +23,10 @@ export default function DietCardPage() {
 }
 
 type Outcome = 'safe' | 'unsafe' | null;
-type Feedback = 'contains_yes' | 'contains_no' | 'omit_yes' | 'omit_no' | null;
+type Feedback = 'contains_yes' | 'contains_no' | 'omit_yes' | 'omit_no' | 'unsure' | null;
 
 const FEEDBACK_KEY = {
-  contains_yes: 'diet.yes', contains_no: 'diet.no', omit_yes: 'diet.omitYes', omit_no: 'diet.omitNo',
+  contains_yes: 'diet.yes', contains_no: 'diet.no', omit_yes: 'diet.omitYes', omit_no: 'diet.omitNo', unsure: 'diet.unsure',
 } as const;
 
 function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
@@ -76,7 +76,13 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
   }
   const current = questions[step]!;
 
-  const answer = (yes: boolean) => {
+  const answer = (yes: boolean | 'unsure') => {
+    if (yes === 'unsure') {
+      // A vendor who is not sure is not a safe answer for an allergy or a diet.
+      setFeedback('unsure');
+      setOutcome('unsafe');
+      return;
+    }
     const contains = current.kind === 'contains';
     // "Contains: yes" and "can be left out: no" are the unsafe answers.
     const unsafe = contains ? yes : !yes;
@@ -103,6 +109,7 @@ function DietCard({ dish, stall }: { dish: Dish; stall: Stall }) {
         <div className="grid grid-cols-2 gap-3 [&>button]:min-h-22 [&>button]:text-[2.25rem] [&>button]:leading-[2.625rem] [&>button]:[overflow-wrap:anywhere] [&>button:disabled]:cursor-not-allowed [&>button:disabled]:border-2 [&>button:disabled]:border-dashed [&>button:disabled]:border-muted-foreground [&>button:disabled]:bg-band [&>button:disabled]:text-muted-foreground [&>button:disabled]:opacity-100">
           <Button variant="secondary" disabled={outcome !== null} onClick={() => answer(true)}>{current.kind === 'contains' ? 'Có' : 'Được'}</Button>
           <Button variant="secondary" disabled={outcome !== null} onClick={() => answer(false)}>{current.kind === 'contains' ? 'Không' : 'Không được'}</Button>
+          <Button variant="secondary" className="col-span-2" disabled={outcome !== null} onClick={() => answer('unsure')}>Không chắc</Button>
         </div>
       </VendorCard>
 

@@ -8,6 +8,7 @@ import { formatDate } from '../../ui/format';
 import { Sheet } from '../../ui/Sheet';
 import type { useSave } from './useSave';
 import { strayErrors } from './fieldErrors';
+import { SOURCE_LABEL } from './correctionSource';
 
 /** The "Lưu" button and what a save leaves to say: done, fields to fix, a conflict, or another failure. */
 export function SaveBar({ save, known, onReload }: { save: ReturnType<typeof useSave>; known: readonly string[]; onReload?: () => void }) {
@@ -35,7 +36,7 @@ export function CorrectionNote({ correction }: { correction: AdminCorrection }) 
     <section className="outline-sun rounded-2xl bg-danger-tint p-4" aria-label="Góp ý đang xử lý">
       <p>{correction.text}</p>
       <p className="text-sm text-muted-foreground">
-        {correction.source === 'regular' ? 'Khách quen' : 'Du khách'} · {formatDate('vi', vnDate(new Date(correction.createdAt)))}
+        {SOURCE_LABEL[correction.source]} · {formatDate('vi', vnDate(new Date(correction.createdAt)))}
       </p>
     </section>
   );

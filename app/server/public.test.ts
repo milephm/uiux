@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import type { Snapshot } from '../src/shared/api';
+import { DEFAULT_TOUR } from '../src/domain/tour';
 import { app } from './app';
 import { setDemoNowStmt } from './clock';
 import type { Env } from './env';
@@ -116,6 +118,8 @@ test('the 61st public write in an hour from one address is rate limited; another
 
 test('the limit is shared between corrections and bookings', async () => {
   await env.DB.batch([setDemoNowStmt(env.DB, '2026-11-23T03:40:00.000Z')]);
+  // Room for every request on the one date, so only the rate limit can refuse.
+  await env.DB.prepare("UPDATE settings SET value = ? WHERE key = 'tour'").bind(JSON.stringify({ ...DEFAULT_TOUR, seatsPerDay: 1000 })).run();
   for (let i = 0; i < 30; i++) await call(env, 'POST', '/api/corrections', { ip: '3.3.3.3', body: { stallId: 's01', text: 'x' } });
   for (let i = 0; i < 30; i++) expect((await call(env, 'POST', '/api/bookings', { ip: '3.3.3.3', body: GOOD_BOOKING })).status).toBe(201);
   expect((await call(env, 'POST', '/api/bookings', { ip: '3.3.3.3', body: GOOD_BOOKING })).status).toBe(429);
@@ -138,7 +142,7 @@ test('with 200 pending corrections a new one is refused with too_many_pending', 
 test('with 200 pending tour requests a new one is refused with too_many_pending', async () => {
   await env.DB.batch([setDemoNowStmt(env.DB, '2026-11-23T03:40:00.000Z')]);
   const rows = Array.from({ length: 200 }, (_, i) =>
-    env.DB.prepare("INSERT INTO bookings (id, date, slot, group_size, contact_name, contact, diet_note, status, created_at) VALUES (?, '2026-11-26', '08:30', 2, 'A', 'a@b.vn', '', 'pending', '2026-11-23T00:00:00.000Z')").bind(`b${String(i)}`));
+    env.DB.prepare("INSERT INTO bookings (id, date, slot, group_size, contact_name, contact, diet_note, status, created_at) VALUES (?, '2026-12-01', '08:30', 2, 'A', 'a@b.vn', '', 'pending', '2026-11-23T00:00:00.000Z')").bind(`b${String(i)}`));
   await env.DB.batch(rows);
   const res = await call(env, 'POST', '/api/bookings', { body: GOOD_BOOKING });
   expect(res.status).toBe(429);
@@ -180,7 +184,7 @@ test('a booking is readable by its id and by nothing else', async () => {
 });
 
 describe('bookings for the configured tour', () => {
-  const TOUR_BOOKING = { date: '2026-12-13', slot: '06:30', groupSize: 2, contactName: 'Alex', contact: 'alex@example.com', dietNote: '' };
+  const TOUR_BOOKING = { date: '2026-12-13', slot: '08:30', groupSize: 2, contactName: 'Alex', contact: 'alex@example.com', dietNote: '' };
   beforeEach(async () => {
     await env.DB.batch([setDemoNowStmt(env.DB, '2026-12-08T03:00:00.000Z')]); // a Tuesday
   });
@@ -188,20 +192,30 @@ describe('bookings for the configured tour', () => {
   test('a booking for the tour start time on an allowed date is accepted', async () => {
     const res = await call(env, 'POST', '/api/bookings', { body: TOUR_BOOKING });
     expect(res.status).toBe(201);
-    expect(await res.json()).toMatchObject({ date: '2026-12-13', slot: '06:30', groupSize: 2, status: 'pending' });
+    expect(await res.json()).toMatchObject({ date: '2026-12-13', slot: '08:30', groupSize: 2, status: 'pending' });
   });
-  test('the old 08:30 booking still works', async () => {
-    const res = await call(env, 'POST', '/api/bookings', { body: { ...TOUR_BOOKING, slot: '08:30', groupSize: 4, date: '2026-12-09' } });
-    expect(res.status).toBe(201);
+  test('the first form\'s rules are gone: 09:30, 06:30 and groups over 8 are refused', async () => {
+    for (const body of [{ ...TOUR_BOOKING, slot: '09:30' }, { ...TOUR_BOOKING, slot: '06:30' }, { ...TOUR_BOOKING, groupSize: 12 }]) {
+      expect((await call(env, 'POST', '/api/bookings', { body })).status).toBe(400);
+    }
+    expect(await count('bookings')).toBe(0);
   });
-  test('a booking at 06:30 on a Wednesday is rejected with 400', async () => {
+  test('a booking on a Wednesday is rejected with 400', async () => {
     const res = await call(env, 'POST', '/api/bookings', { body: { ...TOUR_BOOKING, date: '2026-12-09' } });
     expect(res.status).toBe(400);
   });
-  test('a booking at 06:30 for 1 person is rejected with 400', async () => {
+  test('someone alone may book', async () => {
     const res = await call(env, 'POST', '/api/bookings', { body: { ...TOUR_BOOKING, groupSize: 1 } });
-    expect(res.status).toBe(400);
-    expect(await count('bookings')).toBe(0);
+    expect(res.status).toBe(201);
+  });
+  test('a date with no places left is a 409 "full"; the snapshot shows the places taken', async () => {
+    expect((await call(env, 'POST', '/api/bookings', { body: { ...TOUR_BOOKING, groupSize: 6 } })).status).toBe(201);
+    const full = await call(env, 'POST', '/api/bookings', { body: { ...TOUR_BOOKING, groupSize: 3 } });
+    expect(full.status).toBe(409);
+    expect(await errorOf(full)).toMatchObject({ code: 'full', message: 'err.full' });
+    expect((await call(env, 'POST', '/api/bookings', { body: { ...TOUR_BOOKING, groupSize: 2 } })).status).toBe(201);
+    const snap: Snapshot = await (await call(env, 'GET', '/api/snapshot')).json();
+    expect(snap.tourTaken).toEqual({ '2026-12-13': 8 });
   });
   test('a stored old booking with slot 09:30 and 12 people still loads', async () => {
     await env.DB.prepare("INSERT INTO bookings (id, date, slot, group_size, contact_name, contact, diet_note, status, created_at) VALUES ('11111111-1111-4111-8111-111111111111', '2026-12-20', '09:30', 12, 'Old', 'old@example.com', '', 'pending', '2026-12-01T00:00:00.000Z')").run();

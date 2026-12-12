@@ -63,8 +63,10 @@ async function expectNoViolations(page: Page) {
 test('S1→S3: vegetarian finds an open dish and shows the card', async ({ page }) => {
   await onboard(page, { preset: 'Vegetarian' });
   await setDemoClock(page, CLOCK);
-  // Both filters from the filter sheet; the bar then counts them and has a chip for each.
-  await page.getByRole('button', { name: 'Filters, none on' }).click();
+  // Home may already have turned on "Fits my diet" and "Open now" (it does when a stall is open at the real hour
+  // the page loads); either way both end up on from the filter sheet, and the bar counts them with a chip for each.
+  await expect(page.getByRole('region', { name: /^Open now|^Not open now/ }).first()).toBeVisible();
+  await page.getByRole('button', { name: /^Filters, / }).click();
   const sheet = page.getByRole('dialog', { name: 'Filters' });
   await sheet.getByRole('checkbox', { name: 'Fits my diet' }).check();
   await sheet.getByRole('checkbox', { name: 'Open now' }).check();

@@ -117,6 +117,19 @@ describe('saving a dish', () => {
     expect(await dishOf('pho-bo')).toEqual(dish);
   });
 
+  test("the stall's own confirmation survives a price edit but not a change of what is in the dish", async () => {
+    await env.DB.prepare("UPDATE dishes SET doc = json_set(doc, '$.stallConfirmedOn', '2026-11-20') WHERE id = 'pho-bo'").run();
+    let before = await dishOf('pho-bo');
+    expect(before.stallConfirmedOn).toBe('2026-11-20');
+    const priced = await put('/api/admin/dishes/pho-bo', { dish: { ...strip(before), price: { ...before.price, min: 55, max: 55 } }, expectedUpdatedAt: before.updatedAt });
+    expect(((await priced.json()) as { dish: AdminDish }).dish.stallConfirmedOn).toBe('2026-11-20');
+    before = await dishOf('pho-bo');
+    const shrimp = await put('/api/admin/dishes/pho-bo', { dish: { ...strip(before), mayContain: [...before.mayContain, 'shellfish'] }, expectedUpdatedAt: before.updatedAt });
+    expect(shrimp.status).toBe(200);
+    expect(((await shrimp.json()) as { dish: AdminDish }).dish).not.toHaveProperty('stallConfirmedOn');
+    expect((await snapshot()).dishes.find((d) => d.id === 'pho-bo')).not.toHaveProperty('stallConfirmedOn');
+  });
+
   test('saving with resolvesCorrectionId approves the correction in the same step', async () => {
     await addCorrection('c1', 's01', 'pho-bo');
     const before = await dishOf('pho-bo');

@@ -169,6 +169,14 @@ describe('diet card asks two kinds of question', () => {
     expect(screen.getByText('Question 1 of 2')).toBeInTheDocument();
   });
 
+  test('Không chắc counts as not safe and ends the flow', async () => {
+    renderApp('/diet-card/banh-cuon');
+    await userEvent.click(screen.getByRole('button', { name: 'Không chắc' }));
+    expect(screen.getByRole('status')).toHaveTextContent('The vendor is not sure. For an allergy or a diet, treat this as not safe.');
+    expect(screen.getByRole('link', { name: 'Find another dish' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add to order' })).toBeNull();
+  });
+
   test('a single question shows no counter', () => {
     useProfile.getState().setProfile({ avoid: ['fish_sauce'], allergies: [] });
     renderApp('/diet-card/banh-cuon');

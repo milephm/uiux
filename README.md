@@ -41,7 +41,7 @@ StreetBite has three parts that share one server, so every phone sees the same d
 - Edit stalls and dishes, including photos (upload from the phone or computer).
 - Approve or reject visitors' reports, tour requests and stall registrations.
 - Make vendor PINs, set the shared demo clock and reset the demo data.
-- See the simulated Zalo channel at `/admin/zalo`. There is no real Zalo or SMS connection.
+- Play a vendor's Zalo or SMS at `/admin/zalo`, and see the real ones once the channels are connected (below).
 
 ## Signing in
 
@@ -50,7 +50,7 @@ StreetBite has three parts that share one server, so every phone sees the same d
 | Visitor | `/` | No account. The profile, order and saved stalls stay on the phone. |
 | Vendor | `/vendor?stall=N` (N is the stall number) | Stall number + 6-digit PIN. The association makes the PIN in the back office: open the stall → **Mã PIN cho chủ quán** → **Tạo mã PIN mới**. The PIN is shown once. A session lasts 30 days. Five wrong PINs lock that stall's sign-in for 15 minutes; a new PIN lifts the lock and signs the old session out. |
 | New vendor | `/vendor/register` | No account. The association calls back and approves the request under **Đăng ký quán**. |
-| Association staff | `/admin` | Personal accounts `hoi`, `lan`, `minh`, `thu`, all with the same rights. The back office shows who is signed in. A session lasts 12 hours. Five wrong passwords lock that account for 15 minutes. |
+| Association staff | `/admin` | Personal accounts `hoi` (manager), `lan`, `minh`, `thu` (staff). A manager also manages accounts, edits the tour and resets the demo data; every change is in **Nhật ký thay đổi**. The back office shows who is signed in. A session lasts 12 hours. Five wrong passwords lock that account for 15 minutes. |
 
 **Passwords and PINs are never in git.** For the live site they are kept in the file `.env` in the repository root, which git ignores. Ask the project owner for it.
 
@@ -79,7 +79,7 @@ On your own computer you choose the passwords yourself (see [Install and run loc
 ```
 
 - **One Cloudflare Pages project** (`app/`) serves both the React app and the API. Only `/api/*` runs code (`app/functions/api/[[route]].ts` → the Hono app in `app/server/`); everything else is a static file.
-- **Data** lives in a Cloudflare D1 database bound as `DB`. The schema is in `app/migrations/` (`0001` the tables, `0002` uploaded photos, `0003` stall registrations, `0004` order-card view counts).
+- **Data** lives in a Cloudflare D1 database bound as `DB`. The schema is in `app/migrations/` (`0001` the tables, `0002` uploaded photos, `0003` stall registrations, `0004` order-card view counts, `0005` the association's questions to tour stops, `0006` back-office roles and the audit log).
 - **Business rules** in `app/src/domain/` run unchanged in the app and on the server: diet fit, opening status, the vendor message parser, the order card, booking checks, distances and Vietnam time.
 - **Sync.** The visitor app loads a snapshot of all stalls when it opens, then again every 10 seconds and whenever it comes to the front. It keeps the last snapshot for offline use and says "Offline · showing what we knew at …" when the data is old.
 - **Offline.** A service worker (vite-plugin-pwa) keeps the app, the fonts and the small photos (about 1.7 MB in all). Large photos, played sounds, uploaded photos and the map code are kept the first time they are used. The map file (about 8 MB) is saved only when the visitor asks.
@@ -100,14 +100,14 @@ cd streetbite/app
 npm install
 npm run build                                                  # builds the app into dist/
 npx wrangler d1 migrations apply streetbite-preview --local    # creates the local database
-SB_ADMIN_PASSWORD='choose-10-or-more-characters' npm run admin:password -- local        # account hoi
-SB_ADMIN_PASSWORD='another-password' npm run admin:password -- local lan                # optional: lan, minh, thu
+SB_ADMIN_PASSWORD='choose-10-or-more-characters' npm run admin:password -- local hoi manager   # the first manager
+SB_ADMIN_PASSWORD='another-password' npm run admin:password -- local lan                # optional: lan, minh, thu (staff)
 npx wrangler pages dev dist                                    # http://localhost:8788
 ```
 
 In PowerShell, set the variable first: `$env:SB_ADMIN_PASSWORD='…'; npm run admin:password -- local`.
 
-The script hashes the password on your computer, stores only the hash, and never prints the password. It creates the account if it does not exist, and setting a password also lifts that account's lock.
+The script hashes the password on your computer, stores only the hash, and never prints the password. It creates the account if it does not exist (as staff unless the last argument is `manager`; an existing account keeps its role unless one is given), and setting a password also lifts that account's lock. After that a manager adds accounts, sets roles and gives new passwords from the back office (**Cài đặt** → **Tài khoản**), and everyone changes their own password there.
 
 Then open:
 - `http://localhost:8788` for the visitor app;
@@ -152,7 +152,7 @@ The site is the Cloudflare Pages project `streetbite`. Production (`https://stre
 4. Check that `https://streetbite.pages.dev/api/snapshot` returns the stalls, then sign in to the back office.
 5. If the demo data changed (`app/src/demo/`), apply it with **Công cụ → Đặt lại dữ liệu mẫu**.
 
-**Changing a live password:** `SB_ADMIN_PASSWORD='…' npm run admin:password -- remote [user]` (`hoi` when no user is given), then update `.env`. Sessions that are already signed in stay signed in.
+**Changing a live password:** `SB_ADMIN_PASSWORD='…' npm run admin:password -- remote [user]` (`hoi` when no user is given), then update `.env`. Sessions that are already signed in stay signed in. From the back office, **Mật khẩu của tôi** (own password) and a manager's **Đặt mật khẩu mới** sign the account out on its other devices.
 
 **Trying a change first:** deploy under another branch name, for example `--branch test`, and Pages serves it at `https://test.streetbite.pages.dev`. A preview uses the **same database** as production, so a change or reset there changes the live site too.
 
@@ -164,6 +164,12 @@ The site is the Cloudflare Pages project `streetbite`. Production (`https://stre
 3. Put the name into `DATABASE` in `scripts/set-admin-password.ts` and `e2e/setup.ts`.
 4. Apply the migrations with `--remote`, set the passwords and deploy.
 5. Make a PIN for each stall in the back office.
+
+**Connecting the real Zalo and SMS channels** (built, off until these secrets are set; nothing changes for the demo):
+1. Zalo: create a Zalo Official Account for the association and an app at developers.zalo.me. Set the webhook URL to `https://<site>/api/hooks/zalo` and turn on the `user_send_text` event.
+2. Store the secrets in Pages, one by one: `npx wrangler pages secret put ZALO_APP_ID --project-name streetbite`, then `ZALO_OA_SECRET` (the OA secret key, which checks each call), `ZALO_OA_ACCESS_TOKEN` (needed to send replies; Zalo's tokens expire, so renew it) and `ZALO_ASSOCIATION_USER_ID` (the association's own Zalo id as a follower of the OA, for "Zalo của Hội").
+3. SMS: choose a gateway with a Vietnamese number that can forward incoming texts to a URL. Point it at `https://<site>/api/hooks/sms`, sending `Authorization: Bearer <SMS_WEBHOOK_SECRET>` and the JSON `{ "from": "<phone>", "text": "<message>", "id": "<its message id>" }`. Store `SMS_WEBHOOK_SECRET`, `SMS_GATEWAY_URL` (where the service posts `{ to, text }`) and `SMS_GATEWAY_TOKEN`. Most gateways need a small adapter for these shapes.
+4. Redeploy. Each vendor links their Zalo account or phone once by sending `MA <số quán> <mã PIN>`. After that, their messages change their stall, and the association's questions and tour notices reach them. A new PIN in the back office unlinks them. Texts to visitors go out through the gateway too; e-mail is still only written to the outbox.
 
 **Keep these as they are:**
 - Do not add a `404.html`: Pages serves `index.html` for any path, so the app's own routes work.
@@ -232,10 +238,10 @@ Opening status, the **Open now** filter and the meal named on Home depend on the
 
 - The offline map covers only the area in `docs/map-data.md`. Outside it, the map needs OpenStreetMap's tile server online.
 - Walking routes need a connection. Offline, the last route to each stall is shown if the visitor is close to where it started; otherwise a straight line.
-- Reports and tour requests need a connection; the button waits for one.
+- Reports and tour requests sent offline wait on the phone (at most 10) and go out when it is back online.
 - The pronunciation uses an unofficial Google Translate address that may change. If it fails, the phone's Vietnamese voice is used, if it has one.
 - Lunar 1st/15th days come from the browser's Chinese calendar, which can be a day off near a new moon.
-- Zalo and SMS are simulated. Staff accounts have no roles or password reset.
+- Zalo and SMS are built but off until a real Official Account and SMS gateway are connected (see Deploy). Until then they are played at `/admin/zalo`. E-mail is never sent.
 - The tile, routing and speech services are free public services meant for light use, enough for a course project.
 
 ## Other documents

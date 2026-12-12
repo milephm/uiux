@@ -101,7 +101,7 @@ test('resetAllStores also clears the back-office state and the whole tour-reques
 test('keeps settings saved before appearance existed and starts on system', () => {
   localStorage.setItem('streetbite.v2.settings',
     JSON.stringify({ lang: 'vi', textSize: 'large', sunMode: true, onboarded: true }));
-  expect(readSettingsFromStorage()).toEqual({ lang: 'vi', textSize: 'large', sunMode: true, onboarded: true, appearance: 'system', address: 'auto' });
+  expect(readSettingsFromStorage()).toEqual({ lang: 'vi', textSize: 'large', sunMode: true, onboarded: true, appearance: 'system', address: 'auto', demoLocation: true });
 });
 
 test('falls back to the defaults when appearance is not a known value', () => {
@@ -122,13 +122,28 @@ describe('order notes and tip', () => {
     o.toggleNote('take_away');
     expect(useOrder.getState().notes).toEqual(['less_spicy']);
   });
-  test('setTip(10) stores 10 and setTip(7) is ignored', () => {
+  test('setTip takes any whole amount from 0 to 500 thousand, and ignores the rest', () => {
     const o = useOrder.getState();
     o.add(dish);
     o.setTip(10);
     expect(useOrder.getState().tip).toBe(10);
     o.setTip(7);
-    expect(useOrder.getState().tip).toBe(10);
+    expect(useOrder.getState().tip).toBe(7);
+    o.setTip(2.5);
+    o.setTip(-1);
+    o.setTip(501);
+    expect(useOrder.getState().tip).toBe(7);
+  });
+  test('a typed note keeps its translation only while the text is the same', () => {
+    const o = useOrder.getState();
+    o.add(dish);
+    o.setCustomText('Extra lime');
+    o.setCustomVi('Extra lime', 'Thêm chanh');
+    expect(useOrder.getState().custom).toEqual({ text: 'Extra lime', vi: 'Thêm chanh' });
+    o.setCustomVi('Something older', 'Cũ');
+    expect(useOrder.getState().custom.vi).toBe('Thêm chanh');
+    o.setCustomText('Extra lime, no ice');
+    expect(useOrder.getState().custom).toEqual({ text: 'Extra lime, no ice' });
   });
   test('clear resets notes and tip', () => {
     const o = useOrder.getState();
@@ -174,9 +189,9 @@ describe('order notes and tip', () => {
     test('an order saved before this work (lines only) loads with notes [] and tip 0', async () => {
       expect(await load({ stallId: 's01', lines: [line] })).toMatchObject({ stallId: 's01', lines: [line], notes: [], tip: 0 });
     });
-    test('an unknown note is dropped and an unknown tip becomes 0, the lines stay', async () => {
-      const state = await load({ stallId: 's01', lines: [line], notes: ['less_spicy', 'sing'], tip: 7 });
-      expect(state).toMatchObject({ stallId: 's01', lines: [line], notes: ['less_spicy'], tip: 0 });
+    test('an unknown note is dropped and an unusable tip or typed note is reset, the lines stay', async () => {
+      const state = await load({ stallId: 's01', lines: [line], notes: ['less_spicy', 'sing'], tip: 7.5, custom: { text: 42 } });
+      expect(state).toMatchObject({ stallId: 's01', lines: [line], notes: ['less_spicy'], tip: 0, custom: { text: '' } });
     });
   });
 });

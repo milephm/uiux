@@ -216,7 +216,7 @@ export function validateDish(input: unknown): Validated<Dish> {
   const ingredients = c.array(input.ingredients, 'ingredients', 30);
   const options = c.array(input.options, 'options', 12);
   const howToEat = c.array(input.howToEat, 'howToEat', 8);
-  const optionalDate = (key: 'vendorConfirmedOn' | 'associationVerifiedOn'): Partial<Dish> =>
+  const optionalDate = (key: 'vendorConfirmedOn' | 'associationVerifiedOn' | 'stallConfirmedOn'): Partial<Dish> =>
     input[key] !== undefined ? { [key]: c.date(input[key], key) } : {};
   const dish: Dish = {
     id: c.text(input.id, 'id', { max: 60, required: true }),
@@ -249,6 +249,7 @@ export function validateDish(input: unknown): Validated<Dish> {
     availability: c.oneOf(input.availability, 'availability', AVAILABILITY),
     ...optionalDate('vendorConfirmedOn'),
     ...optionalDate('associationVerifiedOn'),
+    ...optionalDate('stallConfirmedOn'),
     howToEat: howToEat.map((x, i) => c.bilingual(x, `howToEat.${i}`)),
     ...factsOf(c, input.facts),
     listed: c.bool(input.listed, 'listed'),

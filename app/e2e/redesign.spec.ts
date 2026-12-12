@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { rotateStalls, splitByOpen } from '../src/domain/catalog';
 import { FIXTURES } from '../src/fixtures';
-import { newDevice, onboard, pinFor, resetServer, setClock, signInAdmin, standInForOutsideServices } from './helpers';
+import { ORIGIN, newDevice, onboard, pinFor, realLocation, resetServer, setClock, signInAdmin, standInForOutsideServices } from './helpers';
 
 const CLOCK = '2026-11-23T08:00';
 
@@ -132,7 +132,7 @@ test.describe('accessibility in every mode', () => {
     for (const [path, heading] of [
       ['/admin', /^(Sáng|Trưa|Chiều|Tối) nay, \d+ quán$/], ['/admin/stalls', 'Quán'], ['/admin/corrections', 'Góp ý sửa thông tin'], ['/admin/bookings', 'Yêu cầu đặt tour'], ['/admin/registrations', 'Đăng ký quán'],
       ['/admin/stalls/s01', 'Quán 1 – Phở Cô Hồng'], ['/admin/dishes/pho-bo', 'Phở bò – Phở Cô Hồng'],
-      ['/admin/zalo', 'Zalo (giả lập)'], ['/admin/tools', 'Cài đặt'],
+      ['/admin/zalo', 'Zalo, SMS (giả lập)'], ['/admin/tools', 'Cài đặt'],
     ] as const) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
@@ -265,24 +265,28 @@ test.describe('the weight of a session (NFR-05: at most 2 MB)', () => {
   const LIMIT = 2_000_000;
 
   test('a first visit that opens Home, Explore, a stall, two dishes and the order stays under 2 MB', async ({ browser }) => {
-    // Without the service worker, so every byte this session needs is fetched by the page and counted here.
-    const page = await newDevice(browser, { serviceWorkers: 'block' });
+    // Without the service worker, so every byte this session needs is fetched by the page and counted here,
+    // as the browser's network layer sees it: a file the HTTP cache already holds (the hashed assets are
+    // `immutable`, see public/_headers) is not downloaded again on the next page, so it costs nothing twice.
+    // Playwright turns the HTTP cache off on a context with `route()`, so this phone stands in for the outside
+    // services by blocking them instead (map tiles are not part of the 2 MB the app itself ships).
+    const context = await browser.newContext({ baseURL: ORIGIN, viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    const page = await context.newPage();
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.setBlockedURLs', { urls: ['*tile.openstreetmap.org*', '*routing.openstreetmap.de*'] });
     let bytes = 0;
-    const pending: Promise<void>[] = [];
-    page.on('requestfinished', (request) => {
-      pending.push(request.sizes().then((s) => { bytes += s.responseBodySize + s.responseHeadersSize; }).catch(() => undefined));
-    });
+    cdp.on('Network.loadingFinished', (e) => { bytes += e.encodedDataLength; });
     await onboard(page);
     for (const path of ['/explore', '/stall/s01', '/dish/pho-bo', '/dish/pho-ga', '/order']) {
       await page.goto(path);
       await expect(page.locator('main')).toBeVisible();
       await page.waitForLoadState('networkidle');
     }
-    await Promise.all(pending);
     console.log(`SESSION ${String(bytes)} bytes`);
     expect(bytes).toBeGreaterThan(50_000);
     expect(bytes).toBeLessThanOrEqual(LIMIT);
-    await page.context().close();
+    await context.close();
   });
 
   test('what the phone keeps for offline use (the precache) is under 2 MB as well', () => {
@@ -311,7 +315,12 @@ test.describe('the fair order', () => {
       const rows = (name: RegExp) => page.getByRole('region', { name }).getByRole('link').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
       // The phone reads the shared clock within its next sync (every 10 s).
       await expect.poll(() => rows(/^Open now/), { timeout: 15_000 }).toEqual(hrefs(expected.open));
-      expect(await rows(/^Not open now/)).toEqual(hrefs(expected.rest));
+      // Home turns "Open now" on by itself when a stall is open at the real hour the test runs; that filter hides
+      // the second group, so take it off to see both.
+      const openNow = page.getByRole('button', { name: 'Remove filter: Open now' });
+      if (await openNow.count() > 0) await openNow.click();
+      await expect.poll(() => rows(/^Not open now/)).toEqual(hrefs(expected.rest));
+      expect(await rows(/^Open now/)).toEqual(hrefs(expected.open));
     });
   }
 
@@ -352,8 +361,9 @@ test('raster tiles (used outside our own map of Hà Nội) are kept in their own
 test('a walking route names where it starts and is drawn to the stall', async ({ browser }) => {
   const page = await newDevice(browser, { permissions: ['geolocation'], geolocation: { latitude: 21.0332, longitude: 105.8492 } });
   await onboard(page);
+  await realLocation(page);
   await page.goto('/stall/s05');
-  await page.getByRole('button', { name: 'Show walking route' }).click();
+  await page.getByRole('button', { name: /^(Show walking route|Update the route)$/ }).click();
   // The route starts where the visitor is, and the map says so beside the dot.
   await expect(page.locator('.stall-map__start')).toBeVisible();
   // The route may be drawn twice (on opening and on the tap); the old label fades out first.

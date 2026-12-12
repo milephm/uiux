@@ -5,8 +5,9 @@ import type { Stall } from './types';
 /** Which words the banner on a stall that is not open uses: two message keys and the times they need. */
 export interface NotOpenBanner {
   title: 'stall.banner.soldOut.title' | 'stall.banner.closed.title' | 'stall.banner.maySoldOut.title'
-    | 'stall.banner.notYet.title' | 'stall.banner.notNow.title';
-  body: 'stall.banner.reported' | 'stall.banner.maySoldOut.body' | 'stall.banner.notYet.body' | 'stall.banner.notNow.body';
+    | 'stall.banner.notYet.title' | 'stall.banner.notNow.title' | 'stall.banner.fewLeft.title';
+  body: 'stall.banner.reported' | 'stall.banner.maySoldOut.body' | 'stall.banner.notYet.body' | 'stall.banner.notNow.body'
+    | 'stall.banner.fewLeft.body';
   /** The time of the stall's update, for "The stall reported it at {t}." */
   t?: string;
   /** The usual opening time, for "Usually opens about {opens}." */
@@ -26,6 +27,8 @@ export function notOpenBanner(
     case 'open':
     case 'usually_open':
       return null;
+    case 'few_left':
+      return { title: 'stall.banner.fewLeft.title', body: 'stall.banner.fewLeft.body', t: d.updatedAt ?? '' };
     case 'sold_out':
       return { title: 'stall.banner.soldOut.title', body: 'stall.banner.reported', t: d.updatedAt ?? '' };
     case 'closed':

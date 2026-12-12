@@ -54,6 +54,12 @@ describe('the order card (Figma: Order card)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'H\u1ebft m\u00f3n' }));
     expect(screen.getByRole('status')).toHaveTextContent('The vendor says: sold out');
   });
+  test('Không làm được says the vendor cannot make it this way and offers to change the order', async () => {
+    renderApp('/order/card');
+    await userEvent.click(within(screen.getByTestId('vendor-area')).getByRole('button', { name: 'Kh\u00f4ng l\u00e0m \u0111\u01b0\u1ee3c' }));
+    expect(screen.getByRole('status')).toHaveTextContent('The vendor says: they cannot make it this way');
+    expect(screen.getByRole('link', { name: 'Change my order' })).toHaveAttribute('href', '/order');
+  });
   test('Flip turns the card upside down for the vendor and back', async () => {
     renderApp('/order/card');
     const area = screen.getByTestId('vendor-area');

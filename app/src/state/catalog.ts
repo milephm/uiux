@@ -31,7 +31,7 @@ const isDishShape = (v: unknown): boolean =>
   && isStrArray(v.contains) && isStrArray(v.mayContain) && isStrArray(v.removable);
 const isUpdate = (v: unknown): v is StatusUpdate =>
   isRec(v) && isStr(v.stallId) && isInstant(v.at)
-  && ['open', 'sold_out', 'closed'].includes(v.status as string) && ['vendor', 'association'].includes(v.source as string);
+  && ['open', 'few_left', 'sold_out', 'closed'].includes(v.status as string) && ['vendor', 'association'].includes(v.source as string);
 
 /** The shape of a snapshot: the clocks, the version, the entrance, and stalls and dishes with the fields the screens read. */
 export function isSnapshot(v: unknown): v is Snapshot {
@@ -125,6 +125,9 @@ export const useStalls = (): Stall[] => useCatalog((s) => s.snapshot?.stalls ?? 
 export const useDishes = (): Dish[] => useCatalog((s) => s.snapshot?.dishes ?? NO_DISHES);
 /** The walking tour; the default for a snapshot cached before tours were sent. */
 export const useTour = (): TourConfig => useCatalog((s) => (isTourConfig(s.snapshot?.tour) ? s.snapshot.tour : DEFAULT_TOUR));
+const NO_TAKEN: Record<string, number> = {};
+/** People asked for or confirmed on each coming tour date; none for an old snapshot. */
+export const useTourTaken = (): Record<string, number> => useCatalog((s) => s.snapshot?.tourTaken ?? NO_TAKEN);
 /** Dong per dollar for the "About $…" line. */
 export const useUsdRate = (): number => useCatalog((s) => {
   const rate = s.snapshot?.usdRate;

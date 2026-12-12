@@ -1,7 +1,9 @@
+import type { Role } from '../domain/accounts';
+import type { TourConfig } from '../domain/tour';
 import type { BookingInput } from '../domain/booking';
 import type { BookingRequest, Dish, Stall, StatusUpdate } from '../domain/types';
 import type {
-  AdminCorrection, AdminDish, AdminOverview, AdminStall, ApiErrorBody, Registration, RegistrationInput, Snapshot, ThreadMessage, VendorMe,
+  AdminCorrection, AdminDish, AuditEntry, AdminOverview, AdminStall, ApiErrorBody, Registration, RegistrationInput, Snapshot, ThreadMessage, VendorDish, VendorMe, VendorPending,
 } from '../shared/api';
 
 /** A failed API call. `code` is the server's error code, or `network` when no JSON answer came back. */
@@ -87,7 +89,23 @@ export const vendorLogin = (stallNumber: number, pin: string): Promise<{ stall: 
 export const vendorSend = (text: string): Promise<{ reply: string; message: ThreadMessage; latest: StatusUpdate | null }> =>
   api<{ reply: string; message: ThreadMessage; latest: StatusUpdate | null }>('POST', '/api/vendor/messages', { text });
 // A POST without a JSON body is refused by the server, so logout sends an empty object.
+/** The vendor's one-tap answer to the association's question about a tour group (H7). */
+export const answerTourCheck = (id: string, answer: 'yes' | 'no'): Promise<{ reply: string }> =>
+  api<{ reply: string }>('POST', `/api/vendor/tour-checks/${id}`, { answer });
+/** Asks every stop of the tour whether it can serve this group (H7). */
+export const askStalls = (bookingId: string): Promise<unknown> => api<unknown>('POST', `/api/admin/bookings/${bookingId}/ask-stalls`, {});
 export const vendorLogout = (): Promise<unknown> => api<unknown>('POST', '/api/vendor/logout', {});
+/** The vendor's own price for a dish, in thousand đồng; live at once (note B5). */
+/** The vendor says the ingredients visitors see for this dish are right (Phase 5: vendor-confirmed data). */
+export const confirmVendorDish = (dishId: string): Promise<{ dish: VendorDish }> =>
+  api<{ dish: VendorDish }>('POST', `/api/vendor/dishes/${encodeURIComponent(dishId)}/confirm`, {});
+export const setVendorPrice = (dishId: string, price: { min: number; max: number }): Promise<{ dish: VendorDish }> =>
+  api<{ dish: VendorDish }>('PUT', `/api/vendor/dishes/${encodeURIComponent(dishId)}/price`, price);
+export const setVendorHours = (opens: string, usuallyEndsBy: string): Promise<{ stall: Stall }> =>
+  api<{ stall: Stall }>('PUT', '/api/vendor/hours', { opens, usuallyEndsBy });
+/** A change the association reviews before visitors see it: ingredients, diet, anything else. */
+export const sendVendorChange = (text: string, dishId?: string): Promise<{ pending: VendorPending[] }> =>
+  api<{ pending: VendorPending[] }>('POST', '/api/vendor/changes', dishId ? { text, dishId } : { text });
 
 export interface CorrectionInput { stallId: string; dishId?: string; text: string; category?: 'price' | 'hours' | 'ingredients' | 'other' }
 export const sendCorrection = async (input: CorrectionInput): Promise<void> => {
@@ -98,6 +116,10 @@ export const sendCardView = async (stallId: string): Promise<void> => {
   const res = await send('POST', '/api/card-views', {}, { stallId });
   if (!res.ok) throw await failure(res);
 };
+/** The visitor's note for the cook in Vietnamese (FR-12); throws when offline or when the service does not answer. */
+export const translateNote = async (text: string): Promise<string> =>
+  (await api<{ vi: string }>('GET', `/api/translate?q=${encodeURIComponent(text)}`)).vi;
+
 export const sendBooking = (input: BookingInput): Promise<BookingRequest> => api<BookingRequest>('POST', '/api/bookings', input);
 /** The request with this id, or null when the server does not know it. Other failures throw `ApiFailure`. */
 export async function fetchBooking(id: string): Promise<BookingRequest | null> {
@@ -143,11 +165,26 @@ export const saveDish = async (dish: Dish, opts: SaveOptions): Promise<AdminDish
 /** A new vendor PIN for the stall; the old one stops working. The PIN is shown once. */
 export const newPin = async (stallId: string): Promise<string> =>
   (await api<{ pin: string }>('POST', `/api/admin/stalls/${encodeURIComponent(stallId)}/pin`, {})).pin;
-/** Plays a vendor's Zalo message through the stand-in. */
-export const zaloSimSend = (stallId: string, text: string): Promise<{ reply: string; message: ThreadMessage }> =>
-  api<{ reply: string; message: ThreadMessage }>('POST', '/api/admin/zalo-sim/messages', { stallId, text });
+/** Plays a vendor's Zalo message, or with `sms` a basic phone's text message, through the stand-in. */
+export const zaloSimSend = (stallId: string, text: string, channel: 'zalo' | 'sms' = 'zalo'): Promise<{ reply: string; message: ThreadMessage }> =>
+  api<{ reply: string; message: ThreadMessage }>('POST', '/api/admin/zalo-sim/messages', channel === 'sms' ? { stallId, text, channel } : { stallId, text });
 /** Sets the shared demo clock (an ISO instant), or returns every device to real time with null. */
 export const setDemoClock = (demoNow: string | null): Promise<{ demoNow: string | null }> =>
   api<{ demoNow: string | null }>('PUT', '/api/admin/demo-clock', { demoNow });
 /** Restores the sample data and clears every status, message, correction and tour request. */
+/** Replaces the walking tour the association offers (FR-19). */
+export const saveTour = (tour: TourConfig): Promise<TourConfig> => api<TourConfig>('PUT', '/api/admin/tour', { tour });
+
 export const resetDemoData = (): Promise<{ ok: true }> => api<{ ok: true }>('POST', '/api/admin/reset', { confirm: 'RESET' });
+
+// --- back-office accounts and audit log (Phase 3) ---
+export const fetchAudit = (): Promise<{ entries: AuditEntry[] }> => api<{ entries: AuditEntry[] }>('GET', '/api/admin/audit');
+export const changeOwnPassword = (current: string, next: string): Promise<unknown> => api<unknown>('POST', '/api/admin/account/password', { current, next });
+export const createAccount = (username: string, role: Role): Promise<{ username: string; role: Role; password: string }> =>
+  api<{ username: string; role: Role; password: string }>('POST', '/api/admin/accounts', { username, role });
+export const resetAccountPassword = (username: string): Promise<{ username: string; password: string }> =>
+  api<{ username: string; password: string }>('POST', `/api/admin/accounts/${encodeURIComponent(username)}/password`, {});
+export const unlockAccount = (username: string): Promise<unknown> => api<unknown>('POST', `/api/admin/accounts/${encodeURIComponent(username)}/unlock`, {});
+export const setAccountRole = (username: string, role: Role): Promise<unknown> =>
+  api<unknown>('PUT', `/api/admin/accounts/${encodeURIComponent(username)}/role`, { role });
+export const removeAccount = (username: string): Promise<unknown> => api<unknown>('POST', `/api/admin/accounts/${encodeURIComponent(username)}/remove`, {});

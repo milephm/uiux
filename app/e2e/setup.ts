@@ -28,5 +28,5 @@ rmSync(PERSIST, { recursive: true, force: true });
 wrangler(['d1', 'migrations', 'apply', DATABASE]);
 const { hash, salt } = await hashSecret(ADMIN_PASSWORD);
 wrangler(['d1', 'execute', DATABASE, '--command',
-  `INSERT OR REPLACE INTO admins (username, password_hash, salt, failed_attempts, locked_until) VALUES ('hoi', '${hash}', '${salt}', 0, NULL)`]);
+  `INSERT OR REPLACE INTO admins (username, password_hash, salt, failed_attempts, locked_until, role) VALUES ('hoi', '${hash}', '${salt}', 0, NULL, 'manager')`]);
 console.log('e2e database ready in .wrangler/e2e');

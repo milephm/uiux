@@ -25,10 +25,12 @@ describe('the order page (Figma: Order)', () => {
     expect(screen.getByRole('link', { name: 'Phở Cô Hồng' })).toHaveAttribute('href', '/stall/s01');
     expect(screen.getByText(/· pay cash at the stall$/)).toBeInTheDocument();
   });
-  test('"Note for the cook" has three chips that switch on and off and stay in the order', async () => {
+  test('"Note for the cook" has six chips that switch on and off and stay in the order', async () => {
     renderApp('/order');
     const group = screen.getByRole('group', { name: 'Note for the cook' });
-    for (const name of ['Less spicy', 'No herbs', 'Take away']) expect(within(group).getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false');
+    for (const name of ['Less spicy', 'No herbs', 'No spring onion', 'No MSG', 'Sauce on the side', 'Take away']) {
+      expect(within(group).getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false');
+    }
     await userEvent.click(within(group).getByRole('button', { name: 'Take away' }));
     await userEvent.click(within(group).getByRole('button', { name: 'Less spicy' }));
     expect(useOrder.getState().notes).toEqual(['less_spicy', 'take_away']);
@@ -36,23 +38,41 @@ describe('the order page (Figma: Order)', () => {
     await userEvent.click(within(group).getByRole('button', { name: 'Less spicy' }));
     expect(useOrder.getState().notes).toEqual(['take_away']);
   });
-  test('the summary counts the dishes, and the tip cycles 0k, 5k, 10k, 20k and back', async () => {
+  test('a typed note is translated on request and the Vietnamese shows before the card', async () => {
+    const fetchMock = stubFetch();
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ vi: 'Cho thêm chanh' }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    renderApp('/order');
+    await userEvent.type(screen.getByLabelText('Anything else? Write it in English or Vietnamese'), 'Extra lime');
+    expect(screen.getByText('Not translated yet: the card will show your words as you wrote them.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Translate to Vietnamese' }));
+    expect(await screen.findByText('Cho thêm chanh')).toBeInTheDocument();
+    expect(useOrder.getState().custom).toEqual({ text: 'Extra lime', vi: 'Cho thêm chanh' });
+    expect(String(fetchMock.mock.calls[0]![0])).toContain('/api/translate?q=Extra%20lime');
+  });
+  test('when translation fails, the visitor is told the card keeps their own words', async () => {
+    stubFetch().mockResolvedValue(new Response('{}', { status: 502 }));
+    renderApp('/order');
+    await userEvent.type(screen.getByLabelText('Anything else? Write it in English or Vietnamese'), 'No ice');
+    await userEvent.click(screen.getByRole('button', { name: 'Translate to Vietnamese' }));
+    expect(await screen.findByText('Could not translate now. The card will show your words as you wrote them.')).toBeInTheDocument();
+  });
+  test('the summary counts the dishes; the tip is a quick amount or any amount typed in', async () => {
     renderApp('/order');
     const summary = screen.getByRole('region', { name: 'Your total' });
     expect(within(summary).getByText('2 dishes')).toBeInTheDocument();
-    const tip = within(summary).getByRole('button', { name: /^Tip \(optional\)/ });
-    expect(tip).toHaveTextContent('0k');
-    for (const next of ['5k', '10k', '20k', '0k']) {
-      await userEvent.click(tip);
-      expect(tip).toHaveTextContent(next);
-    }
-    await userEvent.click(tip);
-    expect(useOrder.getState().tip).toBe(5);
+    const tip = within(summary).getByRole('group', { name: /^Tip \(optional\)/ });
+    expect(within(tip).getByRole('radio', { name: '0k' })).toBeChecked();
+    await userEvent.click(within(tip).getByRole('radio', { name: '10k' }));
+    expect(useOrder.getState().tip).toBe(10);
+    await userEvent.click(within(tip).getByRole('radio', { name: 'Other' }));
+    const amount = within(tip).getByLabelText('Tip, in thousand đồng');
+    await userEvent.type(amount, '15');
+    expect(useOrder.getState().tip).toBe(15);
   });
   test('"Total, cash" adds the tip and gives a dollar estimate', async () => {
     renderApp('/order');
     const summary = screen.getByRole('region', { name: 'Your total' });
-    await userEvent.click(within(summary).getByRole('button', { name: /^Tip \(optional\)/ }));
+    await userEvent.click(within(summary).getByRole('radio', { name: '5k' }));
     const base = orderTotal(useOrder.getState().lines, FIXTURES.dishes);
     const total = within(summary).getByText(/^Total, cash/).closest('p')!;
     expect(total).toHaveTextContent(formatPrice({ min: base.min + 5, max: base.max + 5 }));

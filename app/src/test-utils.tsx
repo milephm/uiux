@@ -1,3 +1,4 @@
+import { DEFAULT_TOUR } from './domain/tour';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
@@ -36,8 +37,11 @@ export function fixtureOverview(overrides: Partial<AdminOverview> = {}, data: Da
     serverNow: now,
     demoNow: null,
     username: 'hoi',
-    accounts: [{ username: 'hoi', lastSignIn: null, locked: false }],
+    role: 'manager',
+    accounts: [{ username: 'hoi', lastSignIn: null, locked: false, role: 'manager' }],
     registrations: [],
+    tour: DEFAULT_TOUR,
+    tourChecks: [],
     stalls: data.stalls.map((s) => ({ ...s, updatedAt, hasPin: false })),
     dishes: data.dishes.map((d) => ({ ...d, updatedAt })),
     latestUpdates: [],
@@ -60,11 +64,11 @@ export function seedCatalogRaw(overrides: Partial<Snapshot> = {}): void {
 }
 
 /** Fills the catalog with the fixtures, synced just now, with the server clock equal to the device clock. */
-export function seedCatalog(opts: { demoNow?: string; updates?: StatusUpdate[]; data?: Dataset } = {}): void {
+export function seedCatalog(opts: { demoNow?: string; updates?: StatusUpdate[]; data?: Dataset; overrides?: Partial<Snapshot> } = {}): void {
   const now = Date.now();
   const demoNow = opts.demoNow === undefined ? null : new Date(opts.demoNow).toISOString();
   const snap = fixtureSnapshot(
-    { serverNow: demoNow ?? new Date(now).toISOString(), demoNow, latestUpdates: opts.updates ?? [] },
+    { serverNow: demoNow ?? new Date(now).toISOString(), demoNow, latestUpdates: opts.updates ?? [], ...opts.overrides },
     opts.data,
   );
   useCatalog.getState().applySnapshot(snap, '"v1"', now);

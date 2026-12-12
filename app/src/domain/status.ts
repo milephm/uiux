@@ -6,10 +6,12 @@ export type ParsedMessage =
   | { kind: 'status'; status: StallStatus }
   | { kind: 'correction'; text: string }
   | { kind: 'correction_empty' }
+  /** "Có" / "Không": the vendor's answer to the association's question about a tour group. */
+  | { kind: 'tour_answer'; yes: boolean }
   | { kind: 'unknown' };
 
 export type DisplayState =
-  | 'open' | 'sold_out' | 'closed' | 'may_be_sold_out' | 'usually_open' | 'usually_closed';
+  | 'open' | 'few_left' | 'sold_out' | 'closed' | 'may_be_sold_out' | 'usually_open' | 'usually_closed';
 
 // --- vendor messages (doc 04 §4) ---
 
@@ -20,6 +22,7 @@ function normaliseKeyword(text: string): string {
 const KEYWORDS = new Map<string, StallStatus>(Object.entries({
   '1': 'open', mot: 'open', mo: 'open', 'mo hang': 'open', 'mo cua': 'open', 'mo lai': 'open',
   ban: 'open', 'dang ban': 'open', 'van ban': 'open', open: 'open',
+  '4': 'few_left', bon: 'few_left', 'con it': 'few_left', 'sap het': 'few_left', 'gan het': 'few_left', 'few left': 'few_left',
   '2': 'sold_out', hai: 'sold_out', het: 'sold_out', 'het hang': 'sold_out', 'het mon': 'sold_out',
   'da het': 'sold_out', 'da het hang': 'sold_out', 'sold out': 'sold_out',
   '3': 'closed', ba: 'closed', nghi: 'closed', 'nghi ban': 'closed', 'khong ban': 'closed',
@@ -41,6 +44,23 @@ function keywordStatus(text: string): StallStatus | undefined {
   }
 }
 
+// A vendor's answer to "can you serve this tour group?" (doc 04 §4). "Không bán" stays "closed" above.
+const ANSWERS = new Map<string, boolean>(Object.entries({
+  co: true, 'co a': true, duoc: true, 'duoc a': true, ok: true, 'tiep duoc': true, yes: true,
+  khong: false, ko: false, 'khong a': false, 'khong duoc': false, 'khong tiep duoc': false, no: false,
+}));
+
+function tourAnswer(text: string): boolean | undefined {
+  let key = normaliseKeyword(text);
+  for (;;) {
+    const yes = ANSWERS.get(key);
+    if (yes !== undefined) return yes;
+    const shorter = key.replace(LEAD, '').replace(TAIL, '');
+    if (shorter === key) return undefined;
+    key = shorter;
+  }
+}
+
 function parseCorrection(text: string): string | undefined {
   const chars = [...text.trim().normalize('NFC')];
   let folded = '';
@@ -54,6 +74,8 @@ function parseCorrection(text: string): string | undefined {
 export function parseStatusMessage(text: string): ParsedMessage {
   const status = keywordStatus(text);
   if (status) return { kind: 'status', status };
+  const yes = tourAnswer(text);
+  if (yes !== undefined) return { kind: 'tour_answer', yes };
   const correction = parseCorrection(text);
   if (correction === '') return { kind: 'correction_empty' };
   if (correction !== undefined) return { kind: 'correction', text: correction };
@@ -65,14 +87,18 @@ export function replyFor(parsed: ParsedMessage, at: Date): string {
   switch (parsed.kind) {
     case 'status':
       if (parsed.status === 'open') return `Đã ghi: MỞ HÀNG lúc ${t}. Hết hàng nhắn 2, nghỉ nhắn 3.`;
+      if (parsed.status === 'few_left') return `Đã ghi: CÒN ÍT lúc ${t}. Khách lạ được báo phần còn lại để cho khách quen. Hết hẳn nhắn 2.`;
       if (parsed.status === 'sold_out') return `Đã ghi: HẾT HÀNG lúc ${t}. Nhắn nhầm? Nhắn 1 để mở lại.`;
       return `Đã ghi: NGHỈ lúc ${t}. Nhắn nhầm? Nhắn 1 để mở lại.`;
     case 'correction':
       return 'Cảm ơn. Hội sẽ kiểm tra trước khi sửa.';
     case 'correction_empty':
       return 'Chưa có điều cần sửa. Viết ngay sau chữ Sửa, trong cùng một tin. Ví dụ: Sửa: phở bò giá 50 nghìn.';
+    case 'tour_answer':
+      // The server replies with the group it recorded the answer for; this is the reply when nothing was asked.
+      return 'Hội chưa hỏi gì đang chờ trả lời. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ, 4 = Còn ít.';
     case 'unknown':
-      return 'Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ.';
+      return 'Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ, 4 = Còn ít.';
   }
 }
 
@@ -92,6 +118,7 @@ export function displayStatus(
       if (latest.status === 'sold_out') return { state: 'sold_out', confirmed: true, updatedAt };
       if (latest.status === 'closed') return { state: 'closed', confirmed: true, updatedAt };
       if (nowMin >= endsBy) return { state: 'may_be_sold_out', confirmed: true, updatedAt };
+      if (latest.status === 'few_left') return { state: 'few_left', confirmed: true, updatedAt };
       return { state: 'open', confirmed: true, updatedAt };
     }
   }
@@ -103,6 +130,7 @@ export function displayStatus(
 
 const LINES: Record<DisplayState, Record<Lang, string>> = {
   open: { en: 'Open · updated {t}', vi: 'Đang mở · cập nhật {t}' },
+  few_left: { en: 'Few left, kept for regulars · updated {t}', vi: 'Còn ít, để cho khách quen · cập nhật {t}' },
   sold_out: { en: 'Sold out · updated {t}', vi: 'Hết hàng · cập nhật {t}' },
   closed: { en: 'Closed today · updated {t}', vi: 'Hôm nay nghỉ · cập nhật {t}' },
   may_be_sold_out: { en: 'May be sold out · opened {t}', vi: 'Có thể đã hết · mở lúc {t}' },
@@ -116,6 +144,7 @@ export function statusLine(lang: Lang, d: ReturnType<typeof displayStatus>): str
 
 const SHORT: Record<string, Record<Lang, string>> = {
   open: { en: 'Open · updated {t}', vi: 'Đang mở · cập nhật {t}' },
+  few_left: { en: 'Few left · kept for regulars', vi: 'Còn ít · để cho khách quen' },
   sold_out: { en: 'Sold out · {t}', vi: 'Hết hàng · {t}' },
   closed: { en: 'Closed today', vi: 'Hôm nay nghỉ' },
   may_be_sold_out: { en: 'May be sold out', vi: 'Có thể đã hết' },

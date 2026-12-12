@@ -48,3 +48,9 @@ test('a sold-out update from today does not count as unconfirmed', () => {
   const d = buildDashboard({ now: NOW, stalls: [stall('a')], updates: [upd('a', 'closed', '2026-12-08T01:00:00Z')], cardViewRows: [] });
   expect(d).toMatchObject({ confirmedOpen: 0, unconfirmed: 0, closed: 1 });
 });
+
+test('a stall with few portions left is still selling: confirmed open, not closed', () => {
+  const d = buildDashboard({ now: NOW, stalls: [stall('a')], updates: [upd('a', 'few_left', '2026-12-08T02:00:00Z')], cardViewRows: [] });
+  expect(d.confirmedOpen).toBe(1);
+  expect(d.closed).toBe(0);
+});

@@ -1,24 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ApiFailure, vendorLogin, vendorLogout, vendorMe, vendorSend } from '../../api/client';
+import { answerTourCheck, ApiFailure, vendorLogin, vendorLogout, vendorMe, vendorSend } from '../../api/client';
 import { displayStatus, statusLine } from '../../domain/status';
 import type { StatusUpdate } from '../../domain/types';
 import { vnTime } from '../../domain/time';
 import type { ThreadMessage, VendorMe } from '../../shared/api';
 import { useOnline } from '../../state/useOnline';
-import { Moon, Pencil, Store, UtensilsCrossed, Utensils } from 'lucide-react';
+import { Check, Hourglass, Megaphone, Moon, Pencil, Store, UsersRound, UtensilsCrossed, Utensils, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '../../ui/Button';
 import { DishArt } from '../../ui/DishArt';
 import { Photo } from '../../ui/Photo';
 import { ScreenHeader } from '../../ui/ScreenHeader';
+import { VendorEdits } from './VendorEdits';
 
 /** The three keys. Each has its own colour, icon and word, so a glance is enough, and no state relies on colour alone. */
 const QUICK: { key: string; caption: string; hint: string; icon: LucideIcon; look: string }[] = [
   { key: '1', caption: 'Mở bán', hint: 'Quán đang bán bình thường', icon: Utensils, look: 'bg-ok-solid text-ok-solid-foreground' },
   { key: '2', caption: 'Hết hàng', hint: 'Đóng sớm hôm nay', icon: UtensilsCrossed, look: 'bg-primary text-primary-foreground' },
   { key: '3', caption: 'Nghỉ hôm nay', hint: 'Không mở cả ngày', icon: Moon, look: 'bg-ink text-ink-foreground' },
+  { key: '4', caption: 'Còn ít', hint: 'Phần còn lại để cho khách quen', icon: Hourglass, look: 'bg-warn text-warn-foreground' },
 ];
 
 const FIELD = 'outline-sun min-h-14 w-full rounded-[1.25rem] border-2 border-border bg-band px-4 text-2xl font-bold tracking-wide text-foreground aria-invalid:border-primary';
@@ -28,6 +30,9 @@ const GENERIC_ERROR = 'Chưa làm được. Thử lại sau.';
 const errorText = (e: unknown): string => (e instanceof ApiFailure && e.code !== 'network' ? e.message : GENERIC_ERROR);
 
 type Phase = 'loading' | 'out' | 'in';
+
+/** Where a message came from, when not this page: the vendor may also text from Zalo or a basic phone. */
+const VIA: Partial<Record<ThreadMessage['channel'], string>> = { zalo: ' · qua Zalo', zalo_sim: ' · qua Zalo', sms: ' · qua SMS', sms_sim: ' · qua SMS' };
 
 export default function VendorPage() {
   const online = useOnline();
@@ -42,6 +47,7 @@ export default function VendorPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState(false);
+  const [answered, setAnswered] = useState<string | null>(null);
 
   const applyMe = useCallback((m: VendorMe) => {
     setMe(m);
@@ -89,6 +95,23 @@ export default function VendorPage() {
       setSent((s) => [...s, res.message]);
       if (res.latest) setLatest(res.latest);
       if (clearDraft) setDraft('');
+      await load('in');
+    } catch (err) {
+      if (err instanceof ApiFailure && err.status === 401) setPhase('out');
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // One tap answers the association's question about a tour group; the reply shows like a message's.
+  const answer = async (id: string, yes: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await answerTourCheck(id, yes ? 'yes' : 'no');
+      setAnswered(res.reply);
       await load('in');
     } catch (err) {
       if (err instanceof ApiFailure && err.status === 401) setPhase('out');
@@ -164,6 +187,7 @@ export default function VendorPage() {
   const shown = displayStatus(me.stall, latest ?? undefined, now);
   const line = statusLine('vi', shown);
   const cannotSend = !online || busy;
+  const unconfirmed = (me.dishes ?? []).filter((d) => d.facts && d.facts.stallConfirmedOn === undefined).length;
   return (
     <main className={SHELL} lang="vi">
       <header className="pop-swoosh outline-sun -mx-4 -mt-4 flex flex-col gap-4 rounded-b-[2rem] px-5 pt-5 pb-6">
@@ -201,6 +225,33 @@ export default function VendorPage() {
           );
         })}
       </div>
+      {(me.checks ?? []).map((q) => (
+        <section key={q.id} aria-labelledby={`check-${q.id}`} className="outline-sun flex flex-col gap-3 rounded-[1.75rem] bg-pop p-5 text-pop-foreground">
+          <h2 id={`check-${q.id}`} className="flex items-center gap-2 text-xl leading-7 font-black">
+            <UsersRound size={26} aria-hidden="true" />{`Đoàn ${String(q.groupSize)} khách, ngày ${q.date.slice(8, 10)}/${q.date.slice(5, 7)}`}
+          </h2>
+          <p className="text-lg leading-6 font-bold">{`Khoảng ${q.slot}. Quán tiếp được mà vẫn đủ phần cho khách quen không ạ?`}</p>
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="ok" size="lg" className="min-h-16 text-2xl" disabled={cannotSend} onClick={() => { void answer(q.id, true); }}><Check size={26} aria-hidden="true" />Có</Button>
+            <Button variant="secondary" size="lg" className="min-h-16 text-2xl" disabled={cannotSend} onClick={() => { void answer(q.id, false); }}><X size={26} aria-hidden="true" />Không</Button>
+          </div>
+          <p className="text-sm font-semibold">Không chắc thì bấm Không. Hội sẽ sắp xếp quán khác.</p>
+        </section>
+      ))}
+      {answered !== null && <p role="status" className="outline-sun rounded-[1.25rem] bg-ok-tint p-4 text-lg leading-6 font-bold">{answered}</p>}
+      {(me.notices ?? []).length > 0 && (
+        <section aria-labelledby="vendor-notices" className="flex flex-col gap-2">
+          <h2 id="vendor-notices" className="flex items-center gap-2 text-lg font-extrabold"><Megaphone size={20} aria-hidden="true" />Tin từ Hội</h2>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {(me.notices ?? []).slice(0, 3).map((n) => (
+              <li key={n.id} className="outline-sun flex flex-col rounded-[1.25rem] bg-band px-4 py-3 text-base leading-6">
+                <span>{n.text}</span>
+                <span className="text-sm text-muted-foreground">{vnTime(new Date(n.createdAt))}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {!messages && sent.length > 0 && (
         <p role="status" className="outline-sun rounded-[1.25rem] bg-ok-tint p-4 text-lg leading-6 font-bold">{sent[sent.length - 1]?.reply}</p>
       )}
@@ -208,17 +259,27 @@ export default function VendorPage() {
         className="outline-sun flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-[1.5rem] bg-band p-4 text-left text-foreground">
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-card" aria-hidden="true"><Pencil size={22} /></span>
         <span className="flex min-w-0 flex-col">
-          <strong className="text-lg leading-6 font-extrabold">Sửa giá, món</strong>
-          <span className="text-sm text-muted-foreground">{`Hội phường sẽ duyệt giúp ${me.stall.ownerTerm}`}</span>
+          <strong className="text-lg leading-6 font-extrabold">Sửa giá, giờ bán, món</strong>
+          <span className="text-sm text-muted-foreground">Giá và giờ: khách thấy ngay. Thành phần: Hội duyệt trước.</span>
+          {unconfirmed > 0 && <span className="text-sm font-bold">{`${String(unconfirmed)} món chưa xác nhận thành phần`}</span>}
         </span>
       </button>
       {messages && (
         <>
+        <VendorEdits me={me} disabled={cannotSend} reload={() => load('in')} />
+        <h2 className="text-lg font-extrabold">Tin nhắn với Hội</h2>
+        {(me.channels ?? []).length > 0 && (
+          <p className="text-base">
+            {`Nhắn từ ${me.channels?.map((ch) => (ch === 'zalo' ? 'Zalo của Hội' : 'tổng đài SMS của Hội')).join(' hoặc ') ?? ''} cũng được. Lần đầu, nhắn `}
+            <strong>{`MA ${String(me.stall.number)} <mã PIN>`}</strong>
+            {' để gắn số của bạn với quán.'}
+          </p>
+        )}
         <div role="log" aria-label="Tin nhắn trao đổi">
           <ul className="outline-sun m-0 flex max-h-[30vh] min-h-24 list-none flex-col gap-2 overflow-y-auto rounded-[1.5rem] bg-band p-3" ref={threadRef}>
             {thread.map((m) => (
               <li key={m.id} className="flex flex-col gap-2">
-                <p className="outline-sun flex max-w-[90%] flex-col rounded-[1.25rem] px-4 py-2 text-lg leading-6 self-end bg-ok-tint"><span>{m.text}</span><span className="text-sm text-muted-foreground">{vnTime(new Date(m.at))}</span></p>
+                <p className="outline-sun flex max-w-[90%] flex-col rounded-[1.25rem] px-4 py-2 text-lg leading-6 self-end bg-ok-tint"><span>{m.text}</span><span className="text-sm text-muted-foreground">{vnTime(new Date(m.at)) + (VIA[m.channel] ?? '')}</span></p>
                 <p className="outline-sun flex max-w-[90%] flex-col rounded-[1.25rem] px-4 py-2 text-lg leading-6 self-start bg-card"><span>{m.reply}</span><span className="text-sm text-muted-foreground">{vnTime(new Date(m.at))}</span></p>
               </li>
             ))}

@@ -16,6 +16,7 @@ const WEST = { lat: 21.0348, lng: 105.845 };
 beforeEach(() => {
   localStorage.clear();
   resetAllStores();
+  useSettings.getState().setDemoLocation(false); // these tests use the phone's real location; the demo point has tests of its own
   useFilters.getState().clear(); // these tests start with no filter on; Home's own starting filters have a test of their own
   useSettings.getState().setOnboarded(true);
   seedCatalog({ demoNow: DEMO });

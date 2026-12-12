@@ -69,3 +69,8 @@ test('several reasons come in order', () => {
     { kind: 'sold_out', at: '07:40' },
   ]);
 });
+
+test('few left warns before ordering, with the time it was reported (H7)', () => {
+  expect(orderWarnings(dishById('pho-bo')!, stallById('s01')!, none, update('s01', 'few_left', '2026-11-23T00:40:00Z'), MORNING))
+    .toEqual([{ kind: 'few_left', at: '07:40' }]);
+});

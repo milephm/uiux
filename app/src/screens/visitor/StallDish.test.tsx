@@ -6,8 +6,9 @@ import { FIXTURES } from '../../fixtures';
 import { FIXTURE_DISHES as DISHES } from '../../fixtures/dishes';
 import { PRESETS } from '../../domain/substances';
 import { useOrder, useProfile, useSaved, useSettings } from '../../state/stores';
+import { flushOutbox, useOutbox } from '../../state/outbox';
 import { resetAllStores } from '../../state/reset';
-import { lastBody, mockApi, renderApp, seedCatalog, setOnline, statusUpdate } from '../../test-utils';
+import { lastBody, mockApi, renderApp, seedCatalog, setOnline, statusUpdate, stubFetch } from '../../test-utils';
 
 beforeEach(() => {
   localStorage.clear();
@@ -182,18 +183,34 @@ test('a report about a dish carries the dish and defaults to Price', async () =>
   expect(lastBody('POST /api/corrections')).toEqual({ stallId: 's01', dishId: 'pho-bo', text: '60k', category: 'price' });
 });
 
-test('offline, Send is disabled and the connection line shows; what was typed is kept', async () => {
+test('offline, Send still works: the report is kept on the phone and goes out when the phone is back online', async () => {
   const fetchMock = mockApi('POST /api/corrections', 201, { id: 'c1' });
   renderApp('/stall/s01');
   await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
   await userEvent.type(screen.getByRole('textbox'), 'Closed on Mondays');
-  expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
   act(() => { setOnline(false); });
-  expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
-  expect(screen.getByText('This needs a connection. What you typed is kept.')).toBeInTheDocument();
-  expect(screen.getByRole('textbox')).toHaveValue('Closed on Mondays');
-  const posts = fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST');
-  expect(posts).toHaveLength(0);
+  expect(screen.getByText(/^You are offline\. You can still send/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+  expect(screen.getByText('Saved on this phone. The report is sent by itself when you are back online.')).toHaveAttribute('role', 'status');
+  const posts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST');
+  expect(posts()).toHaveLength(0);
+  expect(useOutbox.getState().items).toHaveLength(1);
+  act(() => { setOnline(true); });
+  await act(async () => { await flushOutbox(); });
+  expect(posts()).toHaveLength(1);
+  expect(lastBody('POST /api/corrections')).toEqual({ stallId: 's01', text: 'Closed on Mondays', category: 'price' });
+  expect(useOutbox.getState().items).toEqual([]);
+});
+
+test('a report that cannot reach the server is kept on the phone, not lost', async () => {
+  stubFetch().mockRejectedValue(new TypeError('offline'));
+  renderApp('/stall/s01');
+  await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
+  await userEvent.type(screen.getByRole('textbox'), 'Closed on Mondays');
+  await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+  expect(await screen.findByText('Saved on this phone. The report is sent by itself when you are back online.')).toBeInTheDocument();
+  expect(useOutbox.getState().items.map((x) => x.kind)).toEqual(['correction']);
+  vi.unstubAllGlobals();
 });
 
 test('a 429 shows "Too many requests from this phone. Try again in an hour." and keeps the text', async () => {
@@ -343,7 +360,7 @@ const DEMO_UNCONFIRMED = {
 };
 
 describe('demo places', () => {
-  test('the line about unconfirmed ingredients shows only for a demo dish that is not confirmed', () => {
+  test('a demo place always says its facts come from recipes; it never claims the stall confirmed them', () => {
     const fixture = renderApp('/stall/s01');
     expect(screen.queryByText(DEMO_LINE)).toBeNull();
     fixture.unmount();
@@ -354,12 +371,13 @@ describe('demo places', () => {
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     const stall = renderApp('/stall/d01');
     expect(screen.getByRole('heading', { name: 'Bún Chả Ta' })).toBeInTheDocument();
-    expect(screen.queryByText(DEMO_LINE)).toBeNull();
+    expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
     stall.unmount();
-    const confirmed = renderApp('/dish/d01-bun-cha-ta');
-    expect(screen.queryByText(DEMO_LINE)).toBeNull();
-    expect(screen.getByText('Confirmed by vendor · verified by association')).toBeInTheDocument();
-    confirmed.unmount();
+    const recipe = renderApp('/dish/d01-bun-cha-ta');
+    expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
+    expect(screen.getByText('From published recipes · not confirmed by this stall')).toBeInTheDocument();
+    expect(screen.queryByText('Confirmed by vendor · verified by association')).toBeNull();
+    recipe.unmount();
 
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO_UNCONFIRMED });
     const dishPage = renderApp('/dish/d01-bun-cha-ta');
@@ -367,6 +385,32 @@ describe('demo places', () => {
     dishPage.unmount();
     renderApp('/stall/d01');
     expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
+  });
+
+  test('on a demo place, a dish that fits an allergic visitor still offers to ask the vendor', () => {
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
+    useProfile.getState().setProfile({ avoid: [], allergies: ['shellfish'] });
+    renderApp('/dish/d01-bun-cha-ta');
+    expect(screen.getByRole('link', { name: /Ask the vendor/i })).toBeInTheDocument();
+  });
+
+  test('once the owner confirms a demo dish on /vendor, it reads as confirmed and the recipe lines go', () => {
+    const d01 = DEMO.dishes.filter((d) => d.stallId === 'd01').map((d) => d.id);
+    const confirmedOne = { ...DEMO, dishes: DEMO.dishes.map((d) => (d.id === 'd01-bun-cha-ta' ? { ...d, stallConfirmedOn: '2026-11-23' } : d)) };
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: confirmedOne });
+    const dish = renderApp('/dish/d01-bun-cha-ta');
+    expect(screen.getByText('Confirmed by vendor · verified by association')).toBeInTheDocument();
+    expect(screen.queryByText('From published recipes · not confirmed by this stall')).toBeNull();
+    expect(screen.queryByText(DEMO_LINE)).toBeNull();
+    dish.unmount();
+    // The stall keeps its line while any of its dishes still follows the recipe.
+    const stall = renderApp('/stall/d01');
+    expect(screen.queryByText(DEMO_LINE) !== null).toBe(d01.length > 1);
+    stall.unmount();
+    const all = { ...DEMO, dishes: DEMO.dishes.map((d) => (d.stallId === 'd01' ? { ...d, stallConfirmedOn: '2026-11-23' } : d)) };
+    seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: all });
+    renderApp('/stall/d01');
+    expect(screen.queryByText(DEMO_LINE)).toBeNull();
   });
 
   test('the demo line is in Vietnamese when the language is Vietnamese', () => {
@@ -616,7 +660,7 @@ describe('dish page (redesign)', () => {
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     const fits = renderApp('/dish/d01-bun-cha-ta');
     expect(screen.getByText('Fits you')).toBeInTheDocument();
-    expect(screen.queryByText(DEMO_LINE)).toBeNull();
+    expect(screen.getByText(DEMO_LINE)).toBeInTheDocument();
     fits.unmount();
     renderApp('/dish/d05-bun-bo-nam-bo');
     expect(screen.queryByText('Fits you')).toBeNull();
@@ -669,6 +713,7 @@ describe('plain wording about unconfirmed data', () => {
     useProfile.getState().setProfile({ preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });
     renderApp('/dish/d04-bun-cha'); // contains meat: the reason is "Contains …"
     const panel = screen.getByRole('region', { name: 'Does it fit you' });
-    expect(within(panel).getByText('Not confirmed yet')).toBeInTheDocument();
+    // A demo place: not confirmed, and the panel says where the facts come from instead.
+    expect(within(panel).getByText('From published recipes · not confirmed by this stall')).toBeInTheDocument();
   });
 });

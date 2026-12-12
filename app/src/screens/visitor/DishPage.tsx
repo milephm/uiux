@@ -3,7 +3,7 @@ import { SayButton } from '../../ui/SayButton';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, Flag } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { dietFit, isConfirmed, isProfileEmpty, isSoldToday } from '../../domain/diet';
+import { dietFit, factsFromRecipe, isConfirmed, isProfileEmpty, isSoldToday } from '../../domain/diet';
 import { toUsd } from '../../domain/stallFacts';
 import { SUBSTANCES, inOrder } from '../../domain/substances';
 import type { Dish } from '../../domain/types';
@@ -91,6 +91,9 @@ function DishDetail({ dish }: { dish: Dish }) {
   const { start: onAdd, sheets, kept } = useAddToOrder(dish, () => { setAdded(true); setQty(1); }, qty);
   const inOrderQty = useOrder((s) => s.lines.find((l) => l.dishId === dish.id)?.qty ?? 0);
   const confirmed = isConfirmed(dish);
+  // On a place whose facts come from recipes, an allergic visitor is always offered the question card.
+  const hasAllergy = profile.allergies.length > 0 || (profile.otherAllergies ?? []).length > 0;
+  const fromRecipe = factsFromRecipe(stall, dish);
   const mayContain = inOrder(dish.mayContain).map((s) => SUBSTANCES[s][lang]).join(', ');
   // The first clause of the description, as written (it may open with a place name): what the dish is, in a few words.
   const what = dish.desc[lang].split(/[,.;]/)[0]?.trim() ?? '';
@@ -125,9 +128,9 @@ function DishDetail({ dish }: { dish: Dish }) {
               <Link to="/welcome/profile" className="font-bold text-foreground underline underline-offset-4">{tr('diet.setProfile')}</Link>
             </p>
           )}
-          {(confirmed || verdict?.reason !== 'unconfirmed') && <ConfirmBadge dish={dish} />}
+          {(confirmed || verdict?.reason !== 'unconfirmed') && <ConfirmBadge dish={dish} fromRecipe={fromRecipe} />}
           {dish.availability === 'on_request' && <p className="text-sm">{tr('dish.onRequest')}</p>}
-          {(fit === 'ask_first' || (fit === 'fits' && (verdict?.others?.length ?? 0) > 0)) && <ButtonLink to={`/diet-card/${dish.id}`} variant="secondary" size="sm">{tr('dish.askVendor')}</ButtonLink>}
+          {(fit === 'ask_first' || (fit === 'fits' && ((verdict?.others?.length ?? 0) > 0 || (fromRecipe && hasAllergy)))) && <ButtonLink to={`/diet-card/${dish.id}`} variant="secondary" size="sm">{tr('dish.askVendor')}</ButtonLink>}
           {fit === 'not_for_you' && <ButtonLink to="/welcome/profile" variant="secondary" size="sm">{tr('dish.changeProfile')}</ButtonLink>}
         </section>
 
@@ -176,7 +179,7 @@ function DishDetail({ dish }: { dish: Dish }) {
           )}
         </Accordion>
 
-        {stall?.demo && !confirmed && <DemoLine />}
+        {fromRecipe && <DemoLine />}
         <Button variant="link" onClick={() => setReporting(true)}>
           <Flag size={18} aria-hidden="true" />{tr('stall.report')}
         </Button>
@@ -201,7 +204,8 @@ function DishDetail({ dish }: { dish: Dish }) {
           <div className="flex items-center gap-3">
             <Stepper value={qty} min={1} max={MAX_QTY} onChange={setQty} label={tr('dish.quantity')} />
             <Button size="lg" className="min-w-0 flex-1 justify-between gap-2 pl-4" onClick={onAdd}>
-              <span className="whitespace-nowrap">{tr('dish.add')} · {formatPrice({ min: dish.price.min * qty, max: dish.price.max * qty })}</span>
+              {/* May wrap onto two lines on a narrow phone or at a large text size, rather than push the arrow off screen. */}
+              <span className="min-w-0 text-left leading-5 [text-wrap:balance]">{tr('dish.add')} · {formatPrice({ min: dish.price.min * qty, max: dish.price.max * qty })}</span>
               <span className="-mr-4 ml-auto grid size-10 shrink-0 place-items-center rounded-full bg-pop text-pop-foreground" aria-hidden="true"><ArrowRight size={20} strokeWidth={2.8} /></span>
             </Button>
           </div>

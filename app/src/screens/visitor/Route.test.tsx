@@ -39,6 +39,7 @@ const refuse = () => { geo.getCurrentPosition.mockImplementation((_ok: PositionC
 beforeEach(() => {
   localStorage.clear();
   resetAllStores();
+  useSettings.getState().setDemoLocation(false); // these tests use the phone's real location; the demo point has tests of its own
   useSettings.getState().setOnboarded(true);
   seedCatalog({ demoNow: '2026-11-23T01:00:00Z' });
   geo = { getCurrentPosition: vi.fn() };
@@ -250,7 +251,8 @@ describe('automatic route', () => {
     expect(query).toHaveBeenCalledWith({ name: 'geolocation' });
     expect(geo.getCurrentPosition).toHaveBeenCalledTimes(1);
     expect(routingCalls()).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Show walking route' })).toBeInTheDocument();
+    // Once a route is drawn, the button says it draws it again from here.
+    expect(screen.getByRole('button', { name: 'Update the route' })).toBeInTheDocument();
     expect(screen.getByText('Your location is sent to a routing service to draw the route. The route is kept on this phone.')).toBeInTheDocument();
   });
 
@@ -331,5 +333,27 @@ describe('automatic route', () => {
     renderApp('/stall/s05');
     expect(await screen.findByText('Turn on location to see the walking route from where you are.')).toBeInTheDocument();
     expect(routingCalls()).toEqual([]);
+  });
+});
+
+describe('the demo location (Settings, on by default)', () => {
+  beforeEach(() => { useSettings.getState().setDemoLocation(true); });
+
+  test('the route is drawn from Hoàn Kiếm Lake on opening, without asking the phone where it is', async () => {
+    renderApp('/stall/s05');
+    expect(await screen.findByText('Demo location: routes start at Hoàn Kiếm Lake. Change it in Settings.')).toBeInTheDocument();
+    expect(await screen.findByText(/about 8 min on foot/)).toBeInTheDocument();
+    expect(geo.getCurrentPosition).not.toHaveBeenCalled();
+    expect(routingCalls()).toHaveLength(1);
+    expect(routingCalls()[0]).toContain(`${String(105.8523)},${String(21.0318)};`);
+  });
+
+  test('Nearest sorts from the lake straight away, with no location prompt', async () => {
+    renderApp('/explore');
+    await userEvent.click(screen.getByRole('button', { name: /Filters/ }));
+    await userEvent.click(within(screen.getByRole('group', { name: 'Order of the list' })).getByRole('radio', { name: 'Nearest' }));
+    expect(screen.getByRole('radio', { name: 'Nearest' })).toBeChecked();
+    expect(geo.getCurrentPosition).not.toHaveBeenCalled();
+    expect(screen.queryByText('Finding your location…')).toBeNull();
   });
 });

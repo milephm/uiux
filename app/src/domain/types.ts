@@ -7,7 +7,11 @@ export type Substance =
   | 'egg' | 'dairy' | 'peanut' | 'tree_nut' | 'gluten' | 'soy' | 'sesame';
 
 export type OwnerTerm = 'cô' | 'chú' | 'bác' | 'bà' | 'anh' | 'chị' | 'anh/chị';
-export type StallStatus = 'open' | 'sold_out' | 'closed';
+/**
+ * What a vendor reports. `few_left`: still selling, but the rest is kept for regulars, so visitors and groups
+ * should go elsewhere for now (H7).
+ */
+export type StallStatus = 'open' | 'few_left' | 'sold_out' | 'closed';
 
 export type StallArt = 'bowl' | 'baguette' | 'glass' | 'plate';
 /** What a stall mostly sells, for the "Kind of food" filter. Not the same thing as its drawing (`art`). */
@@ -88,6 +92,11 @@ export interface Dish {
   availability: 'daily' | 'lunar_1_15' | 'on_request';
   vendorConfirmedOn?: string;
   associationVerifiedOn?: string;
+  /**
+   * The day the stall's owner confirmed these ingredients themselves on `/vendor`. On a demo place the facts came
+   * from published recipes until then; an association edit of the facts clears it (`withoutStaleStallConfirmation`).
+   */
+  stallConfirmedOn?: string;
   howToEat: Bilingual[];
   facts?: DishFacts;
   listed: boolean;
@@ -110,7 +119,9 @@ export interface StatusUpdate { stallId: string; status: StallStatus; at: string
 export interface OrderLine { dishId: string; qty: number; optionIds: string[] }
 export interface Correction {
   id: string; stallId: string; dishId?: string; text: string; category?: 'price' | 'hours' | 'ingredients' | 'other';
-  source: 'regular' | 'visitor'; status: 'pending' | 'approved' | 'rejected'; createdAt: string;
+  /** `vendor`: the stall's owner (a "Sửa:" message, a change form, or a price or hours edit, logged as approved).
+   *  `regular`: kept only for reports saved before vendors had their own source. */
+  source: 'vendor' | 'visitor' | 'regular'; status: 'pending' | 'approved' | 'rejected'; createdAt: string;
 }
 export interface BookingRequest {
   /** `slot` is '08:30' or '09:30' on a request made with the old form, the tour's start time on a newer one. */

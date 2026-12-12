@@ -57,9 +57,11 @@ On the line "Nhắn đến", print the association's real number in the MVP. For
 | 1, một, mở, mo, mở hàng, mở cửa, mở lại, bán, đang bán, vẫn bán, open | Đã ghi: MỞ HÀNG lúc {giờ}. Hết hàng nhắn 2, nghỉ nhắn 3. |
 | 2, hai, hết, het, hết hàng, hết món, đã hết, sold out | Đã ghi: HẾT HÀNG lúc {giờ}. Nhắn nhầm? Nhắn 1 để mở lại. |
 | 3, ba, nghỉ, nghi, nghỉ bán, không bán, đóng, đóng cửa, closed | Đã ghi: NGHỈ lúc {giờ}. Nhắn nhầm? Nhắn 1 để mở lại. |
-| Sửa: … / sua … (with text after the keyword) | Cảm ơn. Hội sẽ kiểm tra trước khi sửa. |
+| 4, bốn, còn ít, sắp hết, gần hết, few left (added 12 Dec 2026; not on the printed card, so the pilot does not test it) | Đã ghi: CÒN ÍT lúc {giờ}. Khách lạ được báo phần còn lại để cho khách quen. Hết hẳn nhắn 2. |
+| có, được, ok / không, không được (only while the association's question about a tour group is open) | The answer is recorded and the reply thanks the vendor; with no open question: "Hội chưa hỏi gì…" |
+| Sửa: … / sua … (with text after the keyword; recorded as the vendor's, tied to the dish it names) | Cảm ơn. Hội sẽ kiểm tra trước khi sửa. |
 | "Sửa" or "Sửa:" with nothing after it | Chưa có điều cần sửa. Viết ngay sau chữ Sửa, trong cùng một tin. Ví dụ: Sửa: phở bò giá 50 nghìn. |
-| Anything else | Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ. |
+| Anything else | Chưa hiểu tin nhắn, trạng thái chưa đổi. Nhắn 1 = Mở hàng, 2 = Hết hàng, 3 = Nghỉ, 4 = Còn ít. |
 | An empty message | No reply; nothing is sent |
 
 Messages are matched in any letter case, with or without diacritics, and with stray spaces or punctuation at either end (doc 04 §4). The words "nhắn", "số", "quán" and "hôm nay" in front, and "rồi", "hôm nay", "ạ", "nhé" at the end, are ignored: "nhắn số 1", "hết rồi" and "hôm nay nghỉ" are accepted. A longer sentence is not: "hôm nay hết hàng sớm vì đông khách" gets the "Chưa hiểu tin nhắn" reply.
