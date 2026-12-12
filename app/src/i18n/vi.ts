@@ -432,6 +432,8 @@ export const vi: Record<keyof typeof en, string> = {
   'card.cannot.next': 'Quán có món, nhưng không làm được như thẻ ghi. Bạn đổi ghi chú hoặc thử quán khác. Nếu dị ứng, đừng ăn món này.',
   'card.cannot.change': 'Sửa đơn của tôi',
   'card.soldOut': 'Chủ quán trả lời: hết món',
+  'card.soldOut.next': 'Nếu chỉ hết một món, bỏ món đó khỏi đơn và giữ phần còn lại. Nếu tìm chỗ khác, đơn của bạn sẽ được xóa.',
+  'card.soldOut.again': 'Gọi lại ở quán này',
   'card.yes.next': 'Mời bạn ngồi. Ăn xong bạn trả tiền cho chủ quán.',
   'card.done': 'Xong · xoá đơn',
   'route.start.demo': 'Điểm xuất phát mẫu: Hồ Hoàn Kiếm',

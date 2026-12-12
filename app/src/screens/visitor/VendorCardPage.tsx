@@ -77,12 +77,18 @@ export default function VendorCardPage() {
               <Button variant="secondary" onClick={() => useGuideSheet.getState().setOpen(true)}>{tr('home.guide')}</Button>
             </div>
           )}
-          {answer === 'soldOut' && <ButtonLink to="/explore" variant="secondary">{tr('card.findAnother')}</ButtonLink>}
+          {answer === 'soldOut' && (
+            <div className="flex flex-col gap-2">
+              <p className="font-bold">{tr('card.soldOut.next')}</p>
+              <ButtonLink to="/order" variant="secondary">{tr('card.soldOut.again')}</ButtonLink>
+              <ButtonLink to="/explore" variant="secondary" onClick={() => clear()}>{tr('card.findAnother')}</ButtonLink>
+            </div>
+          )}
           {answer === 'cannot' && (
             <div className="flex flex-col gap-2">
               <p className="font-bold">{tr('card.cannot.next')}</p>
               <ButtonLink to="/order" variant="secondary">{tr('card.cannot.change')}</ButtonLink>
-              <ButtonLink to="/explore" variant="secondary">{tr('card.findAnother')}</ButtonLink>
+              <ButtonLink to="/explore" variant="secondary" onClick={() => clear()}>{tr('card.findAnother')}</ButtonLink>
             </div>
           )}
         </div>

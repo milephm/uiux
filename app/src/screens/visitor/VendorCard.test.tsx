@@ -82,6 +82,21 @@ describe('the order card (Figma: Order card)', () => {
     expect(vibrate).toHaveBeenCalledTimes(1);
     Reflect.deleteProperty(navigator, 'vibrate');
   });
+  test('Hết món keeps the order for this stall, and looking elsewhere clears it', async () => {
+    renderApp('/order/card');
+    await userEvent.click(screen.getByRole('button', { name: 'Hết món' }));
+    expect(screen.getByRole('link', { name: 'Order from this stall again' })).toHaveAttribute('href', '/order');
+    expect(useOrder.getState().lines).toHaveLength(1);
+    await userEvent.click(screen.getByRole('link', { name: 'Find another dish' }));
+    expect(useOrder.getState()).toMatchObject({ stallId: null, lines: [], notes: [] });
+  });
+  test('Không làm được: Change my order keeps the order, Find another dish clears it', async () => {
+    renderApp('/order/card');
+    await userEvent.click(within(screen.getByTestId('vendor-area')).getByRole('button', { name: 'Không làm được' }));
+    expect(useOrder.getState().lines).toHaveLength(1);
+    await userEvent.click(screen.getByRole('link', { name: 'Find another dish' }));
+    expect(useOrder.getState()).toMatchObject({ stallId: null, lines: [] });
+  });
   test('Flip turns the card upside down for the vendor and back', async () => {
     renderApp('/order/card');
     const area = screen.getByTestId('vendor-area');
