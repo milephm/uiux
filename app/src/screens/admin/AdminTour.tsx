@@ -94,13 +94,13 @@ export default function AdminTour() {
       <FieldGroup legend="Tour">
         <TextField label="Tên tour (tiếng Việt)" value={f.titleVi} onChange={(v) => set({ titleVi: v })} />
         <TextField label="Tên tour (tiếng Anh)" value={f.titleEn} onChange={(v) => set({ titleEn: v })} />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 items-start gap-3">
           <SelectField label="Người dẫn xưng" value={f.guideTerm} options={TERMS} onChange={(v) => set({ guideTerm: v })} />
           <TextField label="Tên người dẫn" value={f.guideName} onChange={(v) => set({ guideName: v })} />
         </div>
       </FieldGroup>
       <FieldGroup legend="Giờ và số người">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 items-start gap-3">
           <TextField label="Giờ bắt đầu" type="time" value={f.startTime} onChange={(v) => set({ startTime: v })}
             hint="Nên sau giờ khách quen ăn sáng (6–8 giờ)." />
           <TextField label="Số giờ" inputMode="numeric" value={f.hours} onChange={(v) => set({ hours: v })} />
@@ -111,7 +111,7 @@ export default function AdminTour() {
           hint="Hết chỗ thì ngày đó hiện “Hết chỗ” cho khách. Yêu cầu chờ duyệt cũng giữ chỗ; từ chối thì trả chỗ." />
       </FieldGroup>
       <FieldGroup legend="Giá">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 items-start gap-3">
           <TextField label="Giá (nghìn đồng)" inputMode="numeric" value={f.price} onChange={(v) => set({ price: v })} />
           <SelectField label="Tính giá" value={f.pricePer} options={[['person', 'Mỗi người'], ['group', 'Cả nhóm']] as const} onChange={(v) => set({ pricePer: v })} />
         </div>
@@ -140,7 +140,7 @@ export default function AdminTour() {
                 <Button variant="ghost" size="icon" aria-label={`Đưa điểm ${String(i + 1)} xuống`} disabled={i === f.stops.length - 1} onClick={() => move(i, 1)}><ArrowDown size={20} aria-hidden="true" /></Button>
                 <Button variant="ghost" size="icon" aria-label={`Bỏ điểm ${String(i + 1)}`} onClick={() => set({ stops: f.stops.filter((_, j) => j !== i) })}><Trash2 size={20} aria-hidden="true" /></Button>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 items-start gap-3">
                 <TextField label="Ghi chú (tiếng Việt)" value={stop.note.vi} onChange={(v) => setStop(i, { ...stop, note: { ...stop.note, vi: v } })} />
                 <TextField label="Ghi chú (tiếng Anh)" value={stop.note.en} onChange={(v) => setStop(i, { ...stop, note: { ...stop.note, en: v } })} />
               </div>

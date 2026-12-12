@@ -251,7 +251,8 @@ describe('automatic route', () => {
     expect(query).toHaveBeenCalledWith({ name: 'geolocation' });
     expect(geo.getCurrentPosition).toHaveBeenCalledTimes(1);
     expect(routingCalls()).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Show walking route' })).toBeInTheDocument();
+    // Once a route is drawn, the button says it draws it again from here.
+    expect(screen.getByRole('button', { name: 'Update the route' })).toBeInTheDocument();
     expect(screen.getByText('Your location is sent to a routing service to draw the route. The route is kept on this phone.')).toBeInTheDocument();
   });
 

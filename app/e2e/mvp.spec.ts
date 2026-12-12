@@ -218,7 +218,7 @@ test.describe('the real map', () => {
     await onboard(visitor);
     await realLocation(visitor);
     await visitor.goto('/stall/s01');
-    await visitor.getByRole('button', { name: 'Show walking route' }).click();
+    await visitor.getByRole('button', { name: /^(Show walking route|Update the route)$/ }).click();
     await expect(visitor.getByText(`about 400 m · about ${String(ROUTE.minutes)} min on foot`)).toBeVisible();
     await expect(visitor.locator('path.stall-map__route:not(.stall-map__route--door)')).toHaveCount(1);
     await expect(visitor.locator('.stall-map__start')).toBeVisible();
@@ -241,7 +241,7 @@ test.describe('the real map', () => {
     await onboard(visitor);
     await realLocation(visitor);
     await visitor.goto('/stall/s01');
-    await visitor.getByRole('button', { name: 'Show walking route' }).click();
+    await visitor.getByRole('button', { name: /^(Show walking route|Update the route)$/ }).click();
     await expect(visitor.getByText('Turn on location to see the walking route from where you are.')).toBeVisible({ timeout: 15_000 });
     await expect(visitor.getByText('min on foot', { exact: false })).toHaveCount(0);
     await expect(visitor.locator('path.stall-map__route')).toHaveCount(0);

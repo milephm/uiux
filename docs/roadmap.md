@@ -22,13 +22,13 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 - Back-office sign-in with several accounts of the same rights and no roles: `hoi`, `lan`, `minh`, `thu` (FR-44). Five wrong passwords lock that account for 15 minutes; a session lasts 12 hours. The frame shows who is signed in and decisions record the user name; Công cụ lists the accounts.
 - Stall and dish editors with every field, the confirmation dates, "listed" and the map picker (FR-43). Approving a report means editing the data ("Sửa và duyệt").
 - Uploading a photo from the back office ("Tải ảnh lên" in the "Ảnh" group). The browser shrinks it to a thumb and a large image and the server keeps both in D1 (table `uploads`); moving them to R2 later only means a new `PhotoStore` in `app/server/photoStore.ts`.
+- Sending a report or a tour request while offline: it is kept on the phone, shown with its state ("Waiting for a connection", or why the server refused it) on the tour page and in Settings, and sent by itself when the phone is back online.
 - A shared demo clock and "reset the demo data" in the back office, so the presentation can run at any hour.
 - 27 real places in Hà Nội as demo data (12 in the Old Quarter, 10 around Bách Khoa, 5 in other districts), with menus and prices from the shops' own pages, beFood and the press, and the ingredients of every dish taken from the shop's own description and published recipes (`docs/demo-data/recipes.json`), marked confirmed on 28 Nov 2026 for the course project.
 
 **Left**
 
 - Roles, password reset from the back office, an audit trail beyond "who resolved it and when".
-- Sending a report or a tour request while offline (today the button waits for a connection).
 
 ## Phase 4: real vendor channel
 
@@ -86,6 +86,7 @@ From the review notes (`uiux note.pdf`):
 - Tour and regulars (A1, A3): one tour at 08:30 after the breakfast rush, 1–8 people, 8 places a day, 900k per person with the total shown; the association edits it at `/admin/tour`; it asks every stop before confirming ("Hỏi các quán"; vendors answer Có/Không by tap or message); the decision goes to the stops and the requester. A fourth vendor status "Còn ít" (key 4) keeps the last portions for regulars. The regular is no longer cast as a data editor.
 - Vendors (B4, B5, D10): SMS simulated next to Zalo; vendors edit their own prices and hours; their corrections are recorded as the vendor's, tied to a dish.
 - Visitors (A2, C6, C8, D9, UI notes): the "Ăn gì?" guide tip; why a group size is allowed; full days; the price per person and the total; a notice when a request is decided; demo dishes say their facts come from published recipes; a fixed demo location; the address choice "tôi" with English explanations; a typed note for the cook with a Vietnamese translation; any tip; the tour hero text no longer under the photos.
+- Expert review on top of the notes (heuristic evaluation and cognitive walkthrough, `usability-test/07-heuristic-evaluation.md`): a third vendor answer **Không làm được** on the order card and **Không chắc** on the diet card (both end in "not safe"); the month on the tour's date chips; "1,800k (about $69)"; the walking-route result under the map and an "Update the route" button; one time field per row on the vendor's hours; admin tour fields no longer stretched; a tab bar that fits "Trang chủ"; reports and tour requests kept offline.
 - Not done: a real SMS gateway (still Phase 4). The details behind notes A1 and A2 were not heard in our own interview; check them in a follow-up interview before treating them as user evidence.
 
 ## Known limits

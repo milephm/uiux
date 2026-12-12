@@ -8,6 +8,8 @@ import { syncOnce } from '../../state/sync';
 import type { Appearance, TextSize } from '../../state/stores';
 import { useFilters, useListedStalls } from '../../state/useFilters';
 import { useOfflineReady } from '../../state/useOfflineReady';
+import { useOutbox } from '../../state/outbox';
+import { OutboxRow } from './OutboxRow';
 import { RadioPill } from '../../ui/RadioPill';
 import { ADDRESSES } from '../../domain/orderCard';
 import { Button } from '../../ui/Button';
@@ -30,6 +32,7 @@ export default function SettingsPage() {
   const stalls = useListedStalls();
   const dataDate = stalls.map((s) => s.dataConfirmedOn).sort().at(-1) ?? '';
   const [confirming, setConfirming] = useState(false);
+  const outbox = useOutbox((s) => s.items);
 
   // Clears everything on this phone, the catalog included, then loads the catalog again.
   const reset = () => {
@@ -109,6 +112,15 @@ export default function SettingsPage() {
         </button>
       </div>
       <ButtonLink to="/welcome/profile" variant="secondary">{tr('settings.profile')}</ButtonLink>
+
+      {outbox.length > 0 && (
+        <section aria-labelledby="outbox-title">
+          <h2 id="outbox-title" className="mb-2 text-lg leading-6 font-extrabold tracking-tight">{tr('outbox.title')}</h2>
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            {outbox.map((item) => <li key={item.id}><OutboxRow item={item} /></li>)}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="offline-title">
         <h2 id="offline-title" className="mb-2 text-lg leading-6 font-extrabold tracking-tight">{tr('settings.offline')}</h2>

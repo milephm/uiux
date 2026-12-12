@@ -6,6 +6,7 @@ import { DEMO } from '../../demo/places';
 import { useCatalog } from '../../state/catalog';
 import { useMyBookings, useProfile, useSettings } from '../../state/stores';
 import { useTourDraft } from '../../state/useTourDraft';
+import { flushOutbox, useOutbox } from '../../state/outbox';
 import { resetAllStores } from '../../state/reset';
 import { fixtureSnapshot, lastBody, mockApi, renderApp, seedCatalog, setOnline } from '../../test-utils';
 
@@ -137,7 +138,7 @@ describe('the tour page (Figma: Tour)', () => {
     renderApp('/tour');
     const group = screen.getByRole('radiogroup', { name: 'Request a date' });
     const chips = within(group).getAllByRole('radio');
-    expect(chips.map((c) => c.getAttribute('aria-label'))).toEqual(['Thu 26', 'Sat 28', 'Sun 29', 'Tue 1']);
+    expect(chips.map((c) => c.getAttribute('aria-label'))).toEqual(['Thu 26 Nov', 'Sat 28 Nov', 'Sun 29 Nov', 'Tue 1 Dec']);
     expect(chips[0]).toHaveAttribute('aria-checked', 'true');
     await userEvent.click(chips[2]!);
     expect(chips[2]).toHaveAttribute('aria-checked', 'true');
@@ -157,15 +158,15 @@ describe('the tour page (Figma: Tour)', () => {
   test('the price says it is per person and the button shows the total for the group', () => {
     renderApp('/tour');
     expect(screen.getByText('900k per person')).toBeInTheDocument();
-    expect(screen.getByText(/Total 1800k, paid in cash to the guide on the day\./)).toBeInTheDocument();
-    expect(screen.getByRole('button', SEND)).toHaveTextContent('Send request \u00b7 1800k');
+    expect(screen.getByText(/Total 1,800k \(about \$69\), paid in cash to the guide on the day\./)).toBeInTheDocument();
+    expect(screen.getByRole('button', SEND)).toHaveTextContent('Send request \u00b7 1,800k');
     expect(screen.getByText('No payment now. Ms. Hoa replies within a day. Your diet profile goes with the request.')).toBeInTheDocument();
   });
   test('a full date is marked and cannot be chosen; a nearly full one says how many places are left', async () => {
     seedCatalog({ demoNow: NOW, overrides: { tourTaken: { '2026-11-26': 8, '2026-11-28': 5 } } });
     renderApp('/tour');
     const chips = within(screen.getByRole('radiogroup', { name: 'Request a date' })).getAllByRole('radio');
-    expect(chips.map((c) => c.getAttribute('aria-label'))).toEqual(['Thu 26, Full', 'Sat 28, 3 left', 'Sun 29', 'Tue 1']);
+    expect(chips.map((c) => c.getAttribute('aria-label'))).toEqual(['Thu 26 Nov, Full', 'Sat 28 Nov, 3 left', 'Sun 29 Nov', 'Tue 1 Dec']);
     expect(chips[0]).toHaveAttribute('aria-disabled', 'true');
     expect(chips[1]).toHaveAttribute('aria-checked', 'true'); // the first open date
     await userEvent.click(chips[0]!);
@@ -216,18 +217,39 @@ describe('the tour page (Figma: Tour)', () => {
     expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(0);
     expect(useMyBookings.getState().ids).toEqual([]);
   });
-  test('offline, the button is disabled, the connection line shows and the draft survives leaving the page', async () => {
-    mockApi('POST /api/bookings', 201, booking());
-    const first = renderApp('/tour');
+  test('offline, the request is kept on the phone, shows under My requests, and is sent when the phone is back online', async () => {
+    const fetchMock = mockApi('POST /api/bookings', 201, booking({ id: 'b9' }));
+    mockApi('GET /api/bookings/b9', 200, booking({ id: 'b9' }));
+    renderApp('/tour');
     await fillContact();
     await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Request a date' })).getAllByRole('radio')[1]!);
     act(() => { setOnline(false); });
-    expect(screen.getByRole('button', SEND)).toBeDisabled();
-    expect(screen.getByText('This needs a connection. What you typed is kept.')).toBeInTheDocument();
-    first.unmount();
+    expect(screen.getByText(/^You are offline\. You can still send/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', SEND));
+    expect(screen.getByText(/^Saved on this phone\. The request is sent by itself/)).toHaveAttribute('role', 'status');
+    const posts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST');
+    expect(posts()).toHaveLength(0);
+    const mine = screen.getByRole('region', { name: 'My requests' });
+    expect(within(mine).getByText(/^Tour request · /)).toBeInTheDocument();
+    expect(within(mine).getByText('Waiting for a connection')).toBeInTheDocument();
+    expect(screen.getByLabelText('Contact name')).toHaveValue(''); // the draft went into the saved request
+    act(() => { setOnline(true); });
+    await act(async () => { await flushOutbox(); });
+    expect(posts()).toHaveLength(1);
+    expect(lastBody('POST /api/bookings')).toMatchObject({ date: '2026-11-28', contactName: 'Linh' });
+    expect(useMyBookings.getState().ids).toEqual(['b9']);
+    expect(useOutbox.getState().items).toEqual([]);
+  });
+  test('a saved request whose date filled up meanwhile says so, and can be removed', async () => {
+    mockApi('POST /api/bookings', 409, { error: { code: 'full', message: 'err.full' } });
+    useOutbox.getState().add({ kind: 'booking', input: { date: '2026-11-28', slot: '08:30', groupSize: 2, contactName: 'Linh', contact: 'l@x.vn', dietNote: '' } });
+    await flushOutbox();
     renderApp('/tour');
-    expect(screen.getByLabelText('Contact name')).toHaveValue('Linh');
-    expect(within(screen.getByRole('radiogroup', { name: 'Request a date' })).getAllByRole('radio')[1]).toHaveAttribute('aria-checked', 'true');
+    const mine = screen.getByRole('region', { name: 'My requests' });
+    expect(within(mine).getByText('Not sent: this date is now full. Remove it and choose another date.')).toBeInTheDocument();
+    await userEvent.click(within(mine).getByRole('button', { name: 'Remove' }));
+    expect(screen.queryByRole('region', { name: 'My requests' })).toBeNull();
+    expect(useOutbox.getState().items).toEqual([]);
   });
   test('a 429 shows the too-many line and keeps the draft', async () => {
     mockApi('POST /api/bookings', 429, { error: { code: 'too_many_pending', message: 'Too many' } });

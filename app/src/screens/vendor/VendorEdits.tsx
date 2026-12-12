@@ -133,7 +133,8 @@ export function VendorEdits({ me, disabled, reload }: { me: VendorMe; disabled: 
       <form aria-labelledby="edit-hours" className="outline-sun flex flex-col gap-3 rounded-[1.5rem] bg-band p-4" onSubmit={(e) => { void saveHours(e); }}>
         <h2 id="edit-hours" className="flex items-center gap-2 text-xl font-black"><Clock size={22} aria-hidden="true" />Giờ bán</h2>
         <p className="-mt-2 text-base">Sửa là khách thấy ngay.</p>
-        <div className="grid grid-cols-2 gap-3">
+        {/* One field per row on a phone: a 12-hour clock ("10:30 AM") does not fit in half the width at this size. */}
+        <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
           <label className="flex flex-col gap-1 text-base font-bold">Mở lúc
             <input type="time" className={BOX} value={opens} onChange={(e) => { setOpens(e.target.value); setHoursSaid(null); }} />
           </label>

@@ -212,15 +212,7 @@ function StallDetail({ stall }: { stall: Stall }) {
             <LazyStallMap stalls={[stall]} selectedId={stall.id} onSelect={noop}
               route={view?.kind === 'route' ? view.route.line : undefined}
               routeStartLabel={view?.kind === 'route' ? tr(demoLocation ? 'route.start.demo' : 'route.start.here') : undefined} />
-            {!online && <p className={HINT}>{tr('map.offline')}</p>}
-            <Button variant="secondary" disabled={busy} aria-busy={busy} onClick={() => { void showRoute(); }}>{tr('route.show')}</Button>
-            {online && (
-              <a href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-ink px-4 text-sm font-extrabold text-ink-foreground no-underline">
-                <Navigation size={16} aria-hidden="true" />{tr('stall.directions')}
-              </a>
-            )}
-            <p className={HINT}>{tr(demoLocation ? 'route.demo' : 'route.privacy')}</p>
+            {/* The distance and minutes sit right under the map that draws them. */}
             <div role="status" className="flex flex-col gap-1 empty:hidden">
               {view?.kind === 'route' && (
                 <p className="font-semibold">{tr('route.result', { d: formatDistanceIn(lang, view.route.distanceM), m: view.route.minutes })}</p>
@@ -231,6 +223,17 @@ function StallDetail({ stall }: { stall: Stall }) {
                 <p className={HINT}>{tr('route.saved', { t: vnTime(new Date(view.route.fetchedAt)) })}</p>
               )}
             </div>
+            {!online && <p className={HINT}>{tr('map.offline')}</p>}
+            <Button variant="secondary" disabled={busy} aria-busy={busy} onClick={() => { void showRoute(); }}>
+              {tr(view?.kind === 'route' || view?.kind === 'line' ? 'route.update' : 'route.show')}
+            </Button>
+            {online && (
+              <a href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`}
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-ink px-4 text-sm font-extrabold text-ink-foreground no-underline">
+                <Navigation size={16} aria-hidden="true" />{tr('stall.directions')}
+              </a>
+            )}
+            <p className={HINT}>{tr(demoLocation ? 'route.demo' : 'route.privacy')}</p>
           </div>
         </section>
 

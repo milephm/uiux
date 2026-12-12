@@ -6,8 +6,9 @@ import { FIXTURES } from '../../fixtures';
 import { FIXTURE_DISHES as DISHES } from '../../fixtures/dishes';
 import { PRESETS } from '../../domain/substances';
 import { useOrder, useProfile, useSaved, useSettings } from '../../state/stores';
+import { flushOutbox, useOutbox } from '../../state/outbox';
 import { resetAllStores } from '../../state/reset';
-import { lastBody, mockApi, renderApp, seedCatalog, setOnline, statusUpdate } from '../../test-utils';
+import { lastBody, mockApi, renderApp, seedCatalog, setOnline, statusUpdate, stubFetch } from '../../test-utils';
 
 beforeEach(() => {
   localStorage.clear();
@@ -182,18 +183,34 @@ test('a report about a dish carries the dish and defaults to Price', async () =>
   expect(lastBody('POST /api/corrections')).toEqual({ stallId: 's01', dishId: 'pho-bo', text: '60k', category: 'price' });
 });
 
-test('offline, Send is disabled and the connection line shows; what was typed is kept', async () => {
+test('offline, Send still works: the report is kept on the phone and goes out when the phone is back online', async () => {
   const fetchMock = mockApi('POST /api/corrections', 201, { id: 'c1' });
   renderApp('/stall/s01');
   await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
   await userEvent.type(screen.getByRole('textbox'), 'Closed on Mondays');
-  expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
   act(() => { setOnline(false); });
-  expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
-  expect(screen.getByText('This needs a connection. What you typed is kept.')).toBeInTheDocument();
-  expect(screen.getByRole('textbox')).toHaveValue('Closed on Mondays');
-  const posts = fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST');
-  expect(posts).toHaveLength(0);
+  expect(screen.getByText(/^You are offline\. You can still send/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+  expect(screen.getByText('Saved on this phone. The report is sent by itself when you are back online.')).toHaveAttribute('role', 'status');
+  const posts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST');
+  expect(posts()).toHaveLength(0);
+  expect(useOutbox.getState().items).toHaveLength(1);
+  act(() => { setOnline(true); });
+  await act(async () => { await flushOutbox(); });
+  expect(posts()).toHaveLength(1);
+  expect(lastBody('POST /api/corrections')).toEqual({ stallId: 's01', text: 'Closed on Mondays', category: 'price' });
+  expect(useOutbox.getState().items).toEqual([]);
+});
+
+test('a report that cannot reach the server is kept on the phone, not lost', async () => {
+  stubFetch().mockRejectedValue(new TypeError('offline'));
+  renderApp('/stall/s01');
+  await userEvent.click(screen.getByRole('button', { name: 'Report wrong information' }));
+  await userEvent.type(screen.getByRole('textbox'), 'Closed on Mondays');
+  await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+  expect(await screen.findByText('Saved on this phone. The report is sent by itself when you are back online.')).toBeInTheDocument();
+  expect(useOutbox.getState().items.map((x) => x.kind)).toEqual(['correction']);
+  vi.unstubAllGlobals();
 });
 
 test('a 429 shows "Too many requests from this phone. Try again in an hour." and keeps the text', async () => {

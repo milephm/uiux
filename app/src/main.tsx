@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import './styles/theme.css';
 import App from './App';
+import { startOutbox } from './state/outbox';
 import { startSync } from './state/sync';
 import DeviceFrame from './ui/DeviceFrame';
 import { shouldFrame } from './ui/phoneModels';
@@ -19,6 +20,7 @@ if (shouldFrame({
   root.render(<StrictMode><DeviceFrame /></StrictMode>);
 } else {
   startSync();
+  startOutbox();
   root.render(
     <StrictMode>
       <BrowserRouter>

@@ -118,7 +118,7 @@ export default function Home() {
           <h1 className="flex items-center gap-1 text-[0.8125rem] leading-5 font-bold text-muted-foreground">
             <MapPin size={15} className="shrink-0 text-primary" strokeWidth={2.6} aria-hidden="true" />{place}
           </h1>
-          <p className="mt-0.5 text-[1.75rem] leading-[1.1] font-black tracking-tight">{tr(`home.greet.${mealOf(now)}` as TKey)}</p>
+          <p className="mt-0.5 text-[1.75rem] leading-[1.1] font-black tracking-tight hyphens-auto [overflow-wrap:anywhere]">{tr(`home.greet.${mealOf(now)}` as TKey)}</p>
         </div>
         <div className="flex shrink-0 items-start gap-1.5">
           <Link to="/welcome/profile" className="flex max-w-20 flex-col items-center gap-0.5 text-center no-underline">

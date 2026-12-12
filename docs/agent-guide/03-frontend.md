@@ -35,6 +35,7 @@ Helpers: `TAB_PATHS = ['/','/explore','/order','/tour','/saved']`; `bottomBarFor
 | `useFilters` (`useFilters.ts`) | filters, order (`fair`/`nearest`), location request, `defaulted`/`applyDefaults` (Home's starting filters); hooks `useFilteredDishes/Stalls`, `useOrderedStalls`, `useDistances`, `useSortedForNow`, `useListedStalls/Dishes`, `useActiveFilters` | memory |
 | `useAdmin` (`admin.ts`) | admin session/overview, `useAdminNow` | memory |
 | `useBookingCache`/`useBookingSync` | polled status of my bookings | memory |
+| `useOutbox` (`outbox.ts`) | reports (`correction`) and tour requests (`booking`) saved while offline, at most 10 (`domain/outbox.ts`); `flushOutbox()` sends them oldest first, `startOutbox()` (from `main.tsx`) on start, on `online` and every 30 s while visible; a refused one keeps a `stopped` reason (`full`/`tooMany`/`refused`) until the visitor removes it (`OutboxRow`, shown on V8 and in V12 "Waiting to send") | `streetbite.v1.outbox` |
 | `useTourDraft`, `useGuideSheet`, `useNow`, `useOnline`, `useOfflineReady`, `useAppearance` | small UI/time/network hooks | memory |
 | `location.ts` | `DEMO_HERE`, `usesDemoLocation()`, `currentPosition()` (demo point or the browser's position); `useFilters.locate`/`forgetLocation` use it | — |
 | `reset.ts: resetAllStores()` | clears everything (Settings "reset") | |

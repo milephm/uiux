@@ -40,6 +40,9 @@
 - Don't add a `404.html`; keep `public/_headers` (SW freshness).
 - `dist/`, `.wrangler/`, `test-results/`, `node_modules/`, `e2e/screenshots/`, `public/photos/` are noise: exclude them from searches (`rg` respects `.gitignore` for the first three; pass `-g '!app/public/photos' -g '!app/e2e/screenshots'`).
 - `.env` holds live secrets — never print or commit it.
+- Home turns on "Open now" and "Fits my diet" once per session when a stall is open at the hour the page loads (`applyDefaults`). An e2e test that needs both groups or a given filter count must not assume either state: take the chip off, or open the sheet and `check()`.
+- Playwright turns the HTTP cache off on any context with `route()` (`newDevice` stands in for OSM that way). The NFR-05 session test uses its own context and blocks the outside hosts over CDP instead, so the immutable `/assets/*` are not counted once per page.
+- A report or tour request sent offline (or when `fetch` fails with `network`) goes to `state/outbox.ts` and is sent by `startOutbox()`; a test that sends offline should expect a saved item, not a disabled button. `resetAllStores()` empties it.
 
 ## Search tips (cheap)
 - Find a screen by route: `routes.tsx`. Find who uses a store: `rg "useOrder\b" app/src -l`. Find an endpoint's client: `rg "'/api/<path>" app/src/api/client.ts`.

@@ -66,7 +66,7 @@ dist/, .wrangler/, node_modules/, test-results/   generated — never read
 | `screens/vendor/` | VendorPage (login + status keys 1–4 + tour questions + notices + message thread), VendorEdits (own prices/hours, changes for review), VendorRegister |
 | `screens/admin/` | AdminShell/Guard/Login, Overview, Stalls, StallEdit, DishEdit, Corrections, Bookings, Tour (tour editor), Registrations, Zalo (Zalo + SMS), Tools + form helpers (`correctionSource` labels, `fields`, `EditParts`, `PhotoFields`, `useSave`, `useWide`, `resizePhoto`, `fieldErrors`, `pendingFirst`, `adminFormat`) |
 | `domain/` | pure rules (diet, status, catalog filters, order card, booking, tour, geo, time, validate…) + `types.ts` entities |
-| `state/` | zustand stores + sync (`catalog`, `sync`, `stores`, `useFilters`, `location`, `routes`, `offlineMap`, `admin`, `bookingSync`, `bookingNotices`, hooks `useNow/useOnline/…`) |
+| `state/` | zustand stores + sync (`catalog`, `sync`, `stores`, `useFilters`, `location`, `routes`, `offlineMap`, `admin`, `bookingSync`, `bookingNotices`, `outbox`, hooks `useNow/useOnline/…`) |
 | `api/client.ts` | typed `fetch` wrappers for every endpoint (`api()` + named helpers) |
 | `shared/api.ts` | request/response types used by BOTH client and server |
 | `ui/` | StreetBite components (Photo, StallRow, DishCard/Tile, HeroDish, Sheet, FilterBar, VendorCard, StallMap, OfflineMap, SayButton, BottomNav + `NavIcons`, OrderBar…) + `format.ts`, `statusLook.ts`, `stallPins.ts`; `DeviceFrame.tsx` + `phoneModels.ts` (phone frame on wide screens); `__mocks__/StallMap.tsx` |

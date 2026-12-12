@@ -144,7 +144,7 @@ The rating line is always:
 
   > Show me how you would find your way there.
 
-  Let them look at the stall page: the address, **Directions**, the map, **Show walking route**. If the phone asks for location, the choice is theirs. If they tap **Directions**, it opens Maps in the same tab: say "Thank you, you can stop there." and tap the browser's Back. If location is off, the page says "Turn on location to see the walking route from where you are." and draws nothing; the observer records whether they understood. A route from far away is normal. Not scored.
+  Let them look at the stall page: the address, **Directions**, the map, **Show walking route** (**Update the route** once a route is drawn). If the phone asks for location, the choice is theirs. If they tap **Directions**, it opens Maps in the same tab: say "Thank you, you can stop there." and tap the browser's Back. If location is off, the page says "Turn on location to see the walking route from where you are." and draws nothing; the observer records whether they understood. A route from far away is normal. Not scored.
 - **Rating statement:** "I am satisfied with how easy it was to find a place that is serving now."
 
 #### S2 — Check a dish (Order A: 3rd task; Order B: 4th)
@@ -261,7 +261,7 @@ The rating line is always:
 > Now imagine you are a tour guide. Your group of six visitors would like the guided food walk that the stall owners' association runs, on Saturday 5 December, at the usual start time. Ask for a place on it, using the name and phone number on this card. Tell me when you have finished.
 
 *Moderator notes:*
-- **Correct path:** **Tour** (bottom bar), or the **Walking food tour** card on Home → the date chip **Sat 5** → **Increase group size** four times (2 → 6) → **Contact name** "Sam Tran" → **Phone or email** "0912 345 678" → **Send request**.
+- **Correct path:** **Tour** (bottom bar), or the **Walking food tour** card on Home → the date chip **Sat 5 Dec** → **Increase group size** four times (2 → 6) → **Contact name** "Sam Tran" → **Phone or email** "0912 345 678" → **Send request**.
 - **Expected screen:** **Tour request** with **Pending**, "The association will confirm by phone or email.", 5 Dec 2026, 08:30, 6 people, Sam Tran, "0912 345 678".
 - **Possible validation messages:** "Choose a date from tomorrow up to 60 days ahead.", "Choose a start time.", "Tell us who to ask for.", "Enter a phone number or email." The participant fixes them. Not an assist.
 - **Stop the clock:** when the **Tour request** page appears. **Limit:** 5 min.
@@ -657,7 +657,7 @@ L is a laptop with the back office (`/admin`), signed in by the team before the 
 1. Do section 0 on L: reset, then the clock **30 Nov 2026, 10:40**.
 2. **Stage a vendor's correction.** On L open **Cài đặt → Zalo, SMS (giả lập)**. Under **Chủ quán nhắn Hội** choose stall **#1** (Bún Chả Ta), type "Sửa: giá bún chả Ta bây giờ là 90 nghìn" in the field and tap **Gửi**. The reply reads "Cảm ơn. Hội sẽ kiểm tra trước khi sửa."
 3. **Stage a visitor's report.** On the staging phone (V or T1, English): clear the data, **Skip for now** on the welcome screen, search "che", open a dish of **#7 Chè Hương Hải** → **Report wrong information** → **Hours** → type "The stall was closed at 20:00 last night" → **Send** → "Thank you. The association checks reports before changing anything." Close the sheet.
-4. **Stage a tour request, only if the participant will not do S8g.** On the staging phone: **Tour** → the date chip **Sat 5** → **Increase group size** until 6 → **Contact name** "Sam Tran" → **Phone or email** "0912 345 678" → **Diet notes (optional)** "2 người ăn chay" → **Send request** → "Pending". Leave the staging phone on this request page: it is the guide's view for E-S10c (phone V2).
+4. **Stage a tour request, only if the participant will not do S8g.** On the staging phone: **Tour** → the date chip **Sat 5 Dec** → **Increase group size** until 6 → **Contact name** "Sam Tran" → **Phone or email** "0912 345 678" → **Diet notes (optional)** "2 người ăn chay" → **Send request** → "Pending". Leave the staging phone on this request page: it is the guide's view for E-S10c (phone V2).
 5. On L open **Tổng quan** (`/admin`). Check: the menu shows **Góp ý (2)** and, if you staged a request, **Tour (1)**; on **Zalo, SMS (giả lập)** under **Zalo của Hội** the message "Yêu cầu tour mới: …" is there.
 6. Close any other tab of the app on L.
 
@@ -694,7 +694,7 @@ L is a laptop with the back office (`/admin`), signed in by the team before the 
 *EN: Suppose you are a tour guide. Your group of six wants the association's guided food walk on Saturday 5 December, at the usual start time. Book a place using the name and phone on this card. Tell me when you're done.*
 
 *Moderator notes:*
-- **Path:** **Tour** → the date chip **Thứ 7 · 5** → **+** ×4 (the buttons are named "Tăng số người") → **Tên người liên hệ** → **Điện thoại hoặc email** → **Gửi yêu cầu**.
+- **Path:** **Tour** → the date chip **Thứ 7 · 5 · Tháng 12** → **+** ×4 (the buttons are named "Tăng số người") → **Tên người liên hệ** → **Điện thoại hoặc email** → **Gửi yêu cầu**.
 - **Stop the clock** when the page shows "Chờ xác nhận" with the request's date, time and group size. **Limit:** 5 min.
 - **Possible validation messages:** "Chọn một ngày tour có chạy.", "Chọn số người trong giới hạn của tour.", "Nhập tên người liên hệ.", "Nhập số điện thoại hoặc email." The participant fixes them. Not an assist.
 - **Never say**, apart from the task text: "tour", "gửi yêu cầu", "số người".

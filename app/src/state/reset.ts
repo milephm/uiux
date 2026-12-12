@@ -6,6 +6,7 @@ import { useBookingTold } from './bookingNotices';
 import { useBookingCache } from './bookingSync';
 import { useCatalog } from './catalog';
 import { useGuideSheet } from './guideSheet';
+import { useOutbox } from './outbox';
 import { useRoutes } from './routes';
 import { useFilters } from './useFilters';
 import { useTourDraft } from './useTourDraft';
@@ -25,4 +26,5 @@ export function resetAllStores(): void {
   useCatalog.getState().clear();
   useRoutes.setState({ byStall: {} });
   useGuideSheet.getState().setOpen(false);
+  useOutbox.setState({ items: [] });
 }

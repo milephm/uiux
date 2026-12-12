@@ -12,11 +12,14 @@ import { useT } from '../../i18n';
 import type { TKey } from '../../i18n';
 import { ApiFailure, sendBooking } from '../../api/client';
 import { useBookingCache, useBookingSync } from '../../state/bookingSync';
-import { useDishes, useStalls, useTour, useTourTaken } from '../../state/catalog';
+import { toUsd } from '../../domain/stallFacts';
+import { useDishes, useStalls, useTour, useTourTaken, useUsdRate } from '../../state/catalog';
 import { useMyBookings, useProfile, useSettings } from '../../state/stores';
 import { useNow } from '../../state/useNow';
 import { useOnline } from '../../state/useOnline';
 import { useTourDraft } from '../../state/useTourDraft';
+import { useOutbox } from '../../state/outbox';
+import { OutboxRow } from './OutboxRow';
 import { DishArt } from '../../ui/DishArt';
 import { formatDate, peopleKey } from '../../ui/format';
 import { Photo } from '../../ui/Photo';
@@ -61,6 +64,7 @@ export default function TourPage() {
   const now = useNow();
   const online = useOnline();
   const tour = useTour();
+  const rate = useUsdRate();
   const taken = useTourTaken();
   const stalls = useStalls();
   const profile = useProfile((s) => s.profile);
@@ -69,6 +73,8 @@ export default function TourPage() {
   useBookingSync(ids);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<TKey | null>(null);
+  const [queued, setQueued] = useState(false);
+  const outbox = useOutbox((s) => s.items);
   const formRef = useRef<HTMLFormElement>(null);
 
   const dates = tourDates(tour, now);
@@ -102,10 +108,19 @@ export default function TourPage() {
     const found = validateTourBooking({ date: chosen, slot: tour.startTime, groupSize: people, contactName, contact, dietNote: diet }, now, tour, taken);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    setBusy(true);
+    const input = { date: chosen, slot: tour.startTime, groupSize: people, contactName, contact, dietNote: diet };
+    // No connection: keep the request on the phone; it goes out by itself when the phone is back online.
+    const queue = () => {
+      if (!useOutbox.getState().add({ kind: 'booking', input })) { setFailure('outbox.full'); return; }
+      useTourDraft.getState().clear();
+      setQueued(true);
+    };
     setFailure(null);
+    setQueued(false);
+    if (!online) { queue(); return; }
+    setBusy(true);
     try {
-      const booking = await sendBooking({ date: chosen, slot: tour.startTime, groupSize: people, contactName, contact, dietNote: diet });
+      const booking = await sendBooking(input);
       useBookingCache.getState().put(booking);
       useMyBookings.getState().add(booking.id);
       useTourDraft.getState().clear();
@@ -113,6 +128,7 @@ export default function TourPage() {
     } catch (err) {
       // Someone else took the last places meanwhile: say it on the date, where the visitor can fix it.
       if (err instanceof ApiFailure && err.code === 'full') { setErrors({ date: 'err.full' }); return; }
+      if (err instanceof ApiFailure && err.code === 'network' && err.status === 0) { queue(); return; }
       const tooMany = err instanceof ApiFailure && (err.code === 'rate_limited' || err.code === 'too_many_pending');
       setFailure(tooMany ? 'send.tooMany' : 'send.failed');
     } finally {
@@ -129,12 +145,24 @@ export default function TourPage() {
   };
 
   const mine = ids.flatMap((id) => cached[id] ?? []).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const weekday = (ymd: string) => new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${ymd}T00:00:00Z`));
+  const waiting = outbox.filter((x) => x.kind === 'booking');
+  const locale = lang === 'vi' ? 'vi-VN' : 'en-US';
+  const dayFormat = (ymd: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...opts, timeZone: 'UTC' }).format(new Date(`${ymd}T00:00:00Z`));
+  const weekday = (ymd: string) => dayFormat(ymd, { weekday: 'short' });
+  // Each chip names its month too, so "Sun 29" then "Tue 1" does not read as going back in time.
+  const month = (ymd: string) => dayFormat(ymd, { month: 'short' });
+  const chipName = (ymd: string) => (lang === 'vi'
+    ? `${weekday(ymd)} ${String(Number(ymd.slice(8)))}/${String(Number(ymd.slice(5, 7)))}`
+    : `${weekday(ymd)} ${String(Number(ymd.slice(8)))} ${month(ymd)}`);
+  // "1,800k" (en) or "1.800k" (vi): grouped digits are easier to read than "1800k".
+  const thousands = (k: number) => k.toLocaleString(locale);
+  const totalText = thousands(total);
+  const totalUsd = `$${String(Math.round(toUsd(total, rate)))}`;
   const stats: { big: string; small: string }[] = [
     { big: tr('tour.stat.hours', { n: tour.hours }), small: tr('tour.stat.start', { t: tour.startTime }) },
     ...(stops.length > 0 ? [{ big: tr('tour.stat.stalls', { n: stops.length }), small: tr('tour.stat.family') }] : []),
     { big: `${String(tour.minGroup)}–${String(tour.maxGroup)}`, small: tr('tour.stat.people') },
-    { big: `${String(tour.price)}k`, small: tr(tour.pricePer === 'group' ? 'tour.stat.priceGroup' : 'tour.stat.price') },
+    { big: `${thousands(tour.price)}k`, small: tr(tour.pricePer === 'group' ? 'tour.stat.priceGroup' : 'tour.stat.price') },
   ];
 
   return (
@@ -187,10 +215,11 @@ export default function TourPage() {
           </section>
         )}
 
-        {mine.length > 0 && (
+        {(mine.length > 0 || waiting.length > 0) && (
           <section aria-labelledby="tour-mine">
             <h2 id="tour-mine" className="mb-2 text-lg leading-6 font-extrabold tracking-tight">{tr('tour.mine')}</h2>
             <ul className="m-0 flex list-none flex-col gap-3 p-0">
+              {waiting.map((item) => <li key={item.id}><OutboxRow item={item} /></li>)}
               {mine.map((b) => (
                 <li key={b.id}>
                   <Link className="outline-sun flex min-h-11 flex-col items-start gap-2 rounded-[1.5rem] bg-band p-4 font-medium text-foreground no-underline" to={`/tour/requests/${b.id}`}>
@@ -214,11 +243,12 @@ export default function TourPage() {
                 const note = full ? tr('tour.full') : left < tour.maxGroup ? tr('tour.left', { n: left }) : '';
                 return (
                   <button key={d} type="button" role="radio" aria-checked={chosen === d} aria-disabled={full}
-                    aria-label={[`${weekday(d)} ${String(Number(d.slice(8)))}`, note].filter(Boolean).join(', ')}
+                    aria-label={[chipName(d), note].filter(Boolean).join(', ')}
                     onClick={() => { if (!full) patch({ date: d }); }}
                     className="outline-sun flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-[1.25rem] border-2 border-border bg-card px-1 py-2 aria-checked:border-ink aria-checked:bg-pop aria-checked:text-pop-foreground aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:text-muted-foreground">
                     <span className="text-xs leading-4 font-bold" aria-hidden="true">{weekday(d)}</span>
                     <span className={`text-xl leading-6 font-black ${full ? 'line-through' : ''}`} aria-hidden="true">{Number(d.slice(8))}</span>
+                    <span className="text-xs leading-4 font-semibold" aria-hidden="true">{month(d)}</span>
                     {note !== '' && <span className="text-[0.6875rem] leading-4 font-bold" aria-hidden="true">{note}</span>}
                   </button>
                 );
@@ -254,15 +284,16 @@ export default function TourPage() {
           </div>
 
           <p className="rounded-[1.25rem] bg-band p-4 text-base leading-6">
-            <strong className="font-extrabold">{tr(tour.pricePer === 'group' ? 'tour.price.group' : 'tour.price.person', { price: tour.price })}</strong>
-            {' · '}{tr('tour.price.total', { total })}
+            <strong className="font-extrabold">{tr(tour.pricePer === 'group' ? 'tour.price.group' : 'tour.price.person', { price: thousands(tour.price) })}</strong>
+            {' · '}{tr('tour.price.total', { total: totalText, usd: totalUsd })}
           </p>
           <p className="text-sm leading-5 text-muted-foreground">{tr('tour.small', { who })}</p>
-          {!online && <p className="text-sm text-muted-foreground">{tr('net.needed')}</p>}
+          {!online && <p className="text-sm text-muted-foreground">{tr('outbox.offlineHint')}</p>}
+          {queued && <p role="status" className="text-sm font-bold">{tr('outbox.tourQueued')}</p>}
           {failure !== null && <p role="alert" className="text-sm font-bold text-primary">{tr(failure)}</p>}
-          <button type="submit" disabled={!online || busy}
+          <button type="submit" disabled={busy}
             className="outline-sun inline-flex min-h-14 w-full cursor-pointer items-center justify-between rounded-full bg-ink py-1.5 pr-1.5 pl-6 text-lg font-extrabold text-ink-foreground disabled:cursor-not-allowed disabled:opacity-40">
-            {tr('tour.send.price', { price: total })}
+            {tr('tour.send.price', { price: totalText })}
             <span className="grid size-11 place-items-center rounded-full bg-pop text-pop-foreground" aria-hidden="true"><ArrowRight size={22} strokeWidth={2.8} /></span>
           </button>
         </form>
