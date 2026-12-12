@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Banknote, CalendarX, Plus } from 'lucide-react';
 import { isSoldToday } from '../../domain/diet';
@@ -7,7 +7,7 @@ import { toUsd } from '../../domain/stallFacts';
 import { useT } from '../../i18n';
 import { sendCardView, translateNote } from '../../api/client';
 import { useDishes, useStall, useUsdRate } from '../../state/catalog';
-import { TIP_CHOICES, TIP_MAX, useOrder, useProfile, useSettings } from '../../state/stores';
+import { useOrder, useProfile, useSettings } from '../../state/stores';
 import { useOnline } from '../../state/useOnline';
 import { useNow } from '../../state/useNow';
 import { Button } from '../../ui/Button';
@@ -18,7 +18,6 @@ import { FitBadge } from '../../ui/FitBadge';
 import { NotOpenBanner } from '../../ui/NotOpenBanner';
 import { formatPrice } from '../../ui/format';
 import { Photo } from '../../ui/Photo';
-import { RadioPill } from '../../ui/RadioPill';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { SayButton } from '../../ui/SayButton';
 import { Sheet } from '../../ui/Sheet';
@@ -86,45 +85,6 @@ function CustomNoteField() {
   );
 }
 
-/** Tip: a few quick amounts, or any amount typed in thousands of đồng. */
-function TipField() {
-  const tr = useT();
-  const tip = useOrder((s) => s.tip);
-  const setTip = useOrder((s) => s.setTip);
-  const amountId = useId();
-  const [other, setOther] = useState(() => !(TIP_CHOICES as readonly number[]).includes(tip));
-  const [typed, setTyped] = useState(other ? String(tip) : '');
-
-  return (
-    <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
-      <legend className="flex w-full items-baseline justify-between gap-3 p-0 text-base font-semibold text-muted-foreground">
-        <span>{tr('order.tip')}</span>
-        <span className="rounded-full bg-card px-3 py-1 font-extrabold text-foreground">{`${String(tip)}k`}</span>
-      </legend>
-      <p className="text-sm text-muted-foreground">{tr('order.tip.hint')}</p>
-      <div className="flex flex-wrap gap-2">
-        {TIP_CHOICES.map((k) => (
-          <RadioPill key={k} name="tip" checked={!other && tip === k} onChange={() => { setOther(false); setTip(k); }}>{`${String(k)}k`}</RadioPill>
-        ))}
-        <RadioPill name="tip" checked={other} onChange={() => { setOther(true); setTip(Number(typed) || 0); }}>{tr('order.tip.other')}</RadioPill>
-      </div>
-      {other && (
-        <div className="flex items-center gap-2">
-          <label htmlFor={amountId} className="text-sm font-semibold">{tr('order.tip.amount')}</label>
-          <input id={amountId} type="number" inputMode="numeric" min={0} max={TIP_MAX} step={1} value={typed}
-            onChange={(e) => {
-              setTyped(e.target.value);
-              const k = Math.trunc(Number(e.target.value));
-              setTip(Number.isFinite(k) ? Math.min(TIP_MAX, Math.max(0, k)) : 0);
-            }}
-            className="outline-sun min-h-11 w-24 rounded-[1rem] border-2 border-border bg-card px-3 text-base font-bold text-foreground" />
-          <span className="text-sm font-semibold" aria-hidden="true">k</span>
-        </div>
-      )}
-    </fieldset>
-  );
-}
-
 export default function OrderPage() {
   const tr = useT();
   const lang = useSettings((s) => s.lang);
@@ -135,7 +95,6 @@ export default function OrderPage() {
   const clear = useOrder((s) => s.clear);
   const notes = useOrder((s) => s.notes);
   const toggleNote = useOrder((s) => s.toggleNote);
-  const tip = useOrder((s) => s.tip);
   const rate = useUsdRate();
   const now = useNow();
   const [confirmClear, setConfirmClear] = useState(false);
@@ -145,7 +104,6 @@ export default function OrderPage() {
   const address = useSettings((s) => s.address);
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const total = orderTotal(lines, dishes);
-  const withTip = { min: total.min + tip, max: total.max + tip };
   // Counting the view is a courtesy to the association: it never holds up the card, and a failure is ignored.
   const showCard = () => { if (stallId !== null) void sendCardView(stallId).catch(() => undefined); };
 
@@ -246,12 +204,11 @@ export default function OrderPage() {
             <span>{count === 1 ? tr('order.dishes.one') : tr('order.dishes', { n: count })}</span>
             <span>{formatPrice(total)}</span>
           </p>
-          <TipField />
           <p className="flex items-baseline justify-between gap-3 border-t border-border pt-3 sun:border-t-2">
             <span className="text-lg font-extrabold">{tr('order.totalCash')}</span>
             <span className="text-right">
-              <strong className="text-3xl font-black tracking-tight">{formatPrice(withTip)}</strong>
-              <span className="ml-2 text-sm font-semibold text-muted-foreground">{`≈ $${toUsd(withTip.max, rate).toFixed(2)}`}</span>
+              <strong className="text-3xl font-black tracking-tight">{formatPrice(total)}</strong>
+              <span className="ml-2 text-sm font-semibold text-muted-foreground">{`≈ $${toUsd(total.max, rate).toFixed(2)}`}</span>
             </span>
           </p>
         </section>

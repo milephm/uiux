@@ -56,26 +56,18 @@ describe('the order page (Figma: Order)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Translate to Vietnamese' }));
     expect(await screen.findByText('Could not translate now. The card will show your words as you wrote them.')).toBeInTheDocument();
   });
-  test('the summary counts the dishes; the tip is a quick amount or any amount typed in', async () => {
+  test('the summary counts the dishes and has no tip', () => {
     renderApp('/order');
     const summary = screen.getByRole('region', { name: 'Your total' });
     expect(within(summary).getByText('2 dishes')).toBeInTheDocument();
-    const tip = within(summary).getByRole('group', { name: /^Tip \(optional\)/ });
-    expect(within(tip).getByRole('radio', { name: '0k' })).toBeChecked();
-    await userEvent.click(within(tip).getByRole('radio', { name: '10k' }));
-    expect(useOrder.getState().tip).toBe(10);
-    await userEvent.click(within(tip).getByRole('radio', { name: 'Other' }));
-    const amount = within(tip).getByLabelText('Tip, in thousand đồng');
-    await userEvent.type(amount, '15');
-    expect(useOrder.getState().tip).toBe(15);
+    expect(within(summary).queryByText(/Tip/)).toBeNull();
   });
-  test('"Total, cash" adds the tip and gives a dollar estimate', async () => {
+  test('"Total, cash" is the price of the dishes with a dollar estimate', () => {
     renderApp('/order');
     const summary = screen.getByRole('region', { name: 'Your total' });
-    await userEvent.click(within(summary).getByRole('radio', { name: '5k' }));
     const base = orderTotal(useOrder.getState().lines, FIXTURES.dishes);
     const total = within(summary).getByText(/^Total, cash/).closest('p')!;
-    expect(total).toHaveTextContent(formatPrice({ min: base.min + 5, max: base.max + 5 }));
+    expect(total).toHaveTextContent(formatPrice(base));
     expect(total).toHaveTextContent(/≈ \$\d+\.\d\d/);
   });
   test('the yellow note says there is no app at the stall, and mentions allergies only when there are some', () => {

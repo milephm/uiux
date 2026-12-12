@@ -110,7 +110,7 @@ test('falls back to the defaults when appearance is not a known value', () => {
   expect(readSettingsFromStorage()).toEqual(defaultSettings);
 });
 
-describe('order notes and tip', () => {
+describe('order notes', () => {
   const dish = dishById('pho-bo')!;
 
   test('toggleNote adds then removes a note, keeping them in the order of the notes list', () => {
@@ -121,18 +121,6 @@ describe('order notes and tip', () => {
     expect(useOrder.getState().notes).toEqual(['less_spicy', 'take_away']);
     o.toggleNote('take_away');
     expect(useOrder.getState().notes).toEqual(['less_spicy']);
-  });
-  test('setTip takes any whole amount from 0 to 500 thousand, and ignores the rest', () => {
-    const o = useOrder.getState();
-    o.add(dish);
-    o.setTip(10);
-    expect(useOrder.getState().tip).toBe(10);
-    o.setTip(7);
-    expect(useOrder.getState().tip).toBe(7);
-    o.setTip(2.5);
-    o.setTip(-1);
-    o.setTip(501);
-    expect(useOrder.getState().tip).toBe(7);
   });
   test('a typed note keeps its translation only while the text is the same', () => {
     const o = useOrder.getState();
@@ -145,38 +133,34 @@ describe('order notes and tip', () => {
     o.setCustomText('Extra lime, no ice');
     expect(useOrder.getState().custom).toEqual({ text: 'Extra lime, no ice' });
   });
-  test('clear resets notes and tip', () => {
+  test('clear resets notes', () => {
     const o = useOrder.getState();
     o.add(dish);
     o.toggleNote('no_herbs');
-    o.setTip(5);
-    o.clear();
-    expect(useOrder.getState()).toMatchObject({ stallId: null, lines: [], notes: [], tip: 0 });
+        o.clear();
+    expect(useOrder.getState()).toMatchObject({ stallId: null, lines: [], notes: [] });
   });
-  test('emptying the order by quantity also clears notes and tip', () => {
+  test('emptying the order by quantity also clears notes', () => {
     const o = useOrder.getState();
     o.add(dish);
     o.toggleNote('no_herbs');
-    o.setTip(5);
-    o.setQty(dish.id, 0);
-    expect(useOrder.getState()).toMatchObject({ stallId: null, lines: [], notes: [], tip: 0 });
+        o.setQty(dish.id, 0);
+    expect(useOrder.getState()).toMatchObject({ stallId: null, lines: [], notes: [] });
   });
-  test('replaceWith (switching to another stall) starts the notes and tip afresh', () => {
+  test('replaceWith (switching to another stall) starts the notes afresh', () => {
     const o = useOrder.getState();
     o.add(dish);
     o.toggleNote('take_away');
-    o.setTip(20);
     o.replaceWith(dishById('bun-cha')!);
-    expect(useOrder.getState()).toMatchObject({ stallId: dishById('bun-cha')!.stallId, notes: [], tip: 0 });
+    expect(useOrder.getState()).toMatchObject({ stallId: dishById('bun-cha')!.stallId, notes: [] });
   });
-  test('notes and tip persist and reload', async () => {
+  test('notes persist and reload', async () => {
     const o = useOrder.getState();
     o.add(dish);
     o.toggleNote('less_spicy');
-    o.setTip(20);
     vi.resetModules();
     const mod = await import('./stores');
-    expect(mod.useOrder.getState()).toMatchObject({ stallId: dish.stallId, notes: ['less_spicy'], tip: 20 });
+    expect(mod.useOrder.getState()).toMatchObject({ stallId: dish.stallId, notes: ['less_spicy'] });
   });
   describe('an order saved by an earlier version or damaged keeps its lines', () => {
     const load = async (stored: unknown) => {
@@ -186,12 +170,12 @@ describe('order notes and tip', () => {
       return mod.useOrder.getState();
     };
     const line = { dishId: 'pho-bo', qty: 2, optionIds: [] };
-    test('an order saved before this work (lines only) loads with notes [] and tip 0', async () => {
-      expect(await load({ stallId: 's01', lines: [line] })).toMatchObject({ stallId: 's01', lines: [line], notes: [], tip: 0 });
+    test('an order saved before this work (lines only) loads with notes []', async () => {
+      expect(await load({ stallId: 's01', lines: [line] })).toMatchObject({ stallId: 's01', lines: [line], notes: [] });
     });
-    test('an unknown note is dropped and an unusable tip or typed note is reset, the lines stay', async () => {
-      const state = await load({ stallId: 's01', lines: [line], notes: ['less_spicy', 'sing'], tip: 7.5, custom: { text: 42 } });
-      expect(state).toMatchObject({ stallId: 's01', lines: [line], notes: ['less_spicy'], tip: 0, custom: { text: '' } });
+    test('an unknown note is dropped and an unusable typed note is reset, the lines stay', async () => {
+      const state = await load({ stallId: 's01', lines: [line], notes: ['less_spicy', 'sing'], custom: { text: 42 } });
+      expect(state).toMatchObject({ stallId: 's01', lines: [line], notes: ['less_spicy'], custom: { text: '' } });
     });
   });
 });

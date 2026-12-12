@@ -14,6 +14,7 @@ export const GUIDE: { atTheStall: Bilingual[]; goodGuest: Bilingual[] } = {
     { en: 'Answer just as short: the dish name is enough. Add "ạ" at the end to sound polite ("Phở bò ạ").', vi: 'Trả lời ngắn cũng được: nói tên món là đủ. Thêm "ạ" ở cuối cho lễ phép ("Phở bò ạ").' },
     { en: 'Ask before filming ("Cho em quay được không ạ?").', vi: 'Hỏi trước khi quay video ("Cho em quay được không ạ?").' },
     { en: 'Do not ask the stall to change its recipe.', vi: 'Đừng yêu cầu quán đổi cách nấu.' },
+    { en: 'No tip is expected at a street stall: pay the price and say thanks ("Cảm ơn").', vi: 'Quán vỉa hè không cần boa: trả đúng giá và nói "Cảm ơn".' },
     { en: 'Wet tissues on the table may cost a little extra.', vi: 'Khăn ướt trên bàn có thể bị tính thêm tiền.' },
   ],
 };

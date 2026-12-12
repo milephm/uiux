@@ -104,12 +104,7 @@ export const useSaved = create<{ ids: string[]; toggle(stallId: string): void; i
 // --- order ---
 
 export type { OrderNote };
-/** Quick tip choices in thousands of đồng, like prices; any other whole amount up to `TIP_MAX` can be typed. */
-export const TIP_CHOICES = [0, 5, 10, 20] as const;
-export const TIP_MAX = 500;
-const isTip = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= TIP_MAX;
-
-interface OrderData { stallId: string | null; lines: OrderLine[]; notes: OrderNote[]; tip: number; custom: CustomNote }
+interface OrderData { stallId: string | null; lines: OrderLine[]; notes: OrderNote[]; custom: CustomNote }
 interface OrderActions {
   /** Adds `qty` portions (1 when omitted), up to 9 a line. */
   add(dish: Dish, qty?: number): 'added' | 'other_stall';
@@ -118,8 +113,6 @@ interface OrderActions {
   toggleOption(dishId: string, optionId: string): void;
   /** Adds the note for the cook, or takes it off when it is already there. */
   toggleNote(note: OrderNote): void;
-  /** Sets the tip in thousands of đồng; a value that is not a whole number from 0 to `TIP_MAX` is ignored. */
-  setTip(k: number): void;
   /** The note the visitor typed for the cook; a new text drops the translation of the old one. */
   setCustomText(text: string): void;
   /** The Vietnamese translation of the typed note, kept only while the note is still `forText`. */
@@ -129,7 +122,7 @@ interface OrderActions {
 }
 
 const NO_NOTE: CustomNote = { text: '' };
-export const emptyOrder: OrderData = { stallId: null, lines: [], notes: [], tip: 0, custom: NO_NOTE };
+export const emptyOrder: OrderData = { stallId: null, lines: [], notes: [], custom: NO_NOTE };
 const isCustomNote = (v: unknown): v is CustomNote =>
   isRec(v) && isStr(v.text) && v.text.length <= CUSTOM_NOTE_MAX && (v.vi === undefined || isStr(v.vi));
 const isOrderLine = (v: unknown): v is OrderLine =>
@@ -140,14 +133,13 @@ const isOrder = (v: unknown): v is Pick<OrderData, 'stallId' | 'lines'> & Rec =>
   isRec(v) && (v.stallId === null || isStr(v.stallId)) && arrayOf(isOrderLine)(v.lines)
   && (v.stallId !== null) === (v.lines.length > 0);
 
-/** The saved order. Notes and tip are cleaned rather than refused, so a bad one never costs the lines. */
+/** The saved order. Notes are cleaned rather than refused, so a bad one never costs the lines. */
 function readOrder(): OrderData {
   const saved = readJson<(Pick<OrderData, 'stallId' | 'lines'> & Rec) | null>(KEY.order, null, isOrder);
   if (saved === null || saved.lines.length === 0) return emptyOrder;
   const savedNotes: unknown[] = Array.isArray(saved.notes) ? saved.notes : [];
-  const tip = isTip(saved.tip) ? saved.tip : 0;
   const custom = isCustomNote(saved.custom) ? saved.custom : NO_NOTE;
-  return { stallId: saved.stallId, lines: saved.lines, notes: ORDER_NOTES.filter((n) => savedNotes.includes(n)), tip, custom };
+  return { stallId: saved.stallId, lines: saved.lines, notes: ORDER_NOTES.filter((n) => savedNotes.includes(n)), custom };
 }
 
 const clampQty = (qty: number): number => Math.max(1, Math.min(MAX_QTY, Math.trunc(qty)));
@@ -167,14 +159,14 @@ export const useOrder = create<OrderData & OrderActions>()((set, get) => ({
     });
     return 'added';
   },
-  // Another stall's order starts afresh: its notes and tip do not carry over.
+  // Another stall's order starts afresh: its notes do not carry over.
   replaceWith: (dish, qty = 1) => set({ ...emptyOrder, stallId: dish.stallId, lines: [newLine(dish, qty)] }),
   setQty: (dishId, qty) => {
     const q = Math.max(0, Math.min(MAX_QTY, Math.trunc(qty)));
     const lines = get().lines
       .map((l) => (l.dishId === dishId ? { ...l, qty: q } : l))
       .filter((l) => l.qty > 0);
-    // An emptied order forgets its notes and tip too.
+    // An emptied order forgets its notes too.
     set(lines.length > 0 ? { lines } : emptyOrder);
   },
   toggleOption: (dishId, optionId) => set((s) => ({
@@ -186,7 +178,6 @@ export const useOrder = create<OrderData & OrderActions>()((set, get) => ({
     })),
   })),
   toggleNote: (note) => set((s) => ({ notes: ORDER_NOTES.filter((n) => (n === note ? !s.notes.includes(n) : s.notes.includes(n))) })),
-  setTip: (k) => { if (isTip(k)) set({ tip: k }); },
   setCustomText: (text) => set((s) => (s.custom.text === text ? s : { custom: { text: text.slice(0, CUSTOM_NOTE_MAX) } })),
   setCustomVi: (forText, vi) => set((s) => (s.custom.text === forText ? { custom: { text: forText, vi } } : s)),
   clear: () => set(emptyOrder),
@@ -216,4 +207,4 @@ persist(useSettings, [[KEY.settings, (s): SettingsData => ({
 persist(useProfile, [[KEY.profile, (s) => s.profile]]);
 persist(useSaved, [[KEY.saved, (s) => s.ids]]);
 persist(useMyBookings, [[KEY.myBookings, (s) => s.ids]]);
-persist(useOrder, [[KEY.order, (s): OrderData => ({ stallId: s.stallId, lines: s.lines, notes: s.notes, tip: s.tip, custom: s.custom })]]);
+persist(useOrder, [[KEY.order, (s): OrderData => ({ stallId: s.stallId, lines: s.lines, notes: s.notes, custom: s.custom })]]);

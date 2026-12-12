@@ -58,7 +58,7 @@ The screens were reworked after this kit was written. Labels in `01`–`03` were
 | On a laptop window ≥ 700px wide the app is shown in a phone frame (add `?frame=off` to the address to turn it off) | Association laptops use `/admin`, which is never framed; a visitor page opened on a laptop shows the frame |
 | The menu's round **+** is there for every dish; for a "Not for you" dish it asks "Add this dish anyway?" | E-WARN can start from the menu as well as the dish page |
 | The order card has a Settings choice "How your order card addresses the vendor" (default: match the stall) and shows "Em ăn chay" above the diet line for a vegetarian profile | Card 1–3 checks: expect the extra line; keep the default address |
-| The order page has "Note for the cook" chips and an optional tip; its button is **Show card to the vendor** | S3 paths updated; the notes and tip are not scored |
+| The order page has "Note for the cook" chips; its button is **Show card to the vendor** | S3 paths updated; the notes are not scored |
 
 ## Team decisions
 

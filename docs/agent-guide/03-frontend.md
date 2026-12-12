@@ -27,7 +27,7 @@ Helpers: `TAB_PATHS = ['/','/explore','/order','/tour','/saved']`; `bottomBarFor
 | `useSettings` (`stores.ts`) | `lang textSize sunMode onboarded appearance address demoLocation` (`address`: how the order card addresses the vendor, `auto`/`co_chu`/`anh_chi`/`toi`, old `ban` read as `toi`; `demoLocation`: start "near me" and routes at `DEMO_HERE` in `state/location.ts`, default on) | `streetbite.v2.settings` |
 | `useProfile` | Safety Profile (`avoid`, `allergies`, `preset`, typed others) | `streetbite.v1.profile` |
 | `useSaved` | saved stall ids | `streetbite.v1.saved` |
-| `useOrder` | one-stall order: `stallId, lines[], notes[], custom {text, vi?}, tip` (any whole number 0–`TIP_MAX` 500k); `setCustomText`, `setCustomVi(forText, vi)`; `count()` | `streetbite.v1.order` |
+| `useOrder` | one-stall order: `stallId, lines[], notes[], custom {text, vi?}`; `setCustomText`, `setCustomVi(forText, vi)`; `count()` | `streetbite.v1.order` |
 | `useMyBookings` | ids of tour requests made on this phone | `streetbite.v2.myBookings` |
 | `useBookingTold` (`bookingNotices.ts`) | requests whose decision was already shown by `BookingNotice`; `untold()` | `streetbite.v2.bookingTold` |
 | `useCatalog` (`catalog.ts`) | last `Snapshot` + `lastSyncAt` + etag; selectors `useStalls/useDishes/useStall/useDish/useDishesOfStall/useLatestUpdate(s)/useTour/useTourTaken/useUsdRate`, `getStalls/getDishes` (non-hook) | `streetbite.v2.catalog` |
