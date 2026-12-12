@@ -19,16 +19,17 @@ The MVP design is `superpowers/specs/2026-11-24-streetbite-mvp-design.md`. It ru
 
 - One server for every device: stalls, dishes, statuses, reports, tour requests and vendor messages live in a D1 database behind an API. The business rules in `app/src/domain/` run unchanged on the server.
 - The visitor app reads a snapshot from the server when it opens and every 10 seconds, keeps the last one for offline use and says "Offline · showing what we knew at …" when it is out of date.
-- Back-office sign-in with several accounts of the same rights and no roles: `hoi`, `lan`, `minh`, `thu` (FR-44). Five wrong passwords lock that account for 15 minutes; a session lasts 12 hours. The frame shows who is signed in and decisions record the user name; Công cụ lists the accounts.
+- Back-office sign-in with several accounts: `hoi`, `lan`, `minh`, `thu` (FR-44). Five wrong passwords lock that account for 15 minutes; a session lasts 12 hours. The frame shows who is signed in and decisions record the user name; Công cụ lists the accounts.
 - Stall and dish editors with every field, the confirmation dates, "listed" and the map picker (FR-43). Approving a report means editing the data ("Sửa và duyệt").
 - Uploading a photo from the back office ("Tải ảnh lên" in the "Ảnh" group). The browser shrinks it to a thumb and a large image and the server keeps both in D1 (table `uploads`); moving them to R2 later only means a new `PhotoStore` in `app/server/photoStore.ts`.
+- Roles and an audit trail (12 Dec 2026, migration 0006): a manager adds and removes accounts, sets roles, unlocks and gives one-time passwords, edits the tour and resets the demo data; staff do the daily work; everyone changes their own password. "Nhật ký thay đổi" lists every back-office change with who and when.
 - Sending a report or a tour request while offline: it is kept on the phone, shown with its state ("Waiting for a connection", or why the server refused it) on the tour page and in Settings, and sent by itself when the phone is back online.
 - A shared demo clock and "reset the demo data" in the back office, so the presentation can run at any hour.
 - 27 real places in Hà Nội as demo data (12 in the Old Quarter, 10 around Bách Khoa, 5 in other districts), with menus and prices from the shops' own pages, beFood and the press, and the ingredients of every dish taken from the shop's own description and published recipes (`docs/demo-data/recipes.json`), marked confirmed on 28 Nov 2026 for the course project.
 
 **Left**
 
-- Roles, password reset from the back office, an audit trail beyond "who resolved it and when".
+- Nothing in the code. The association should choose its own managers and set real passwords before going live.
 
 ## Phase 4: real vendor channel
 

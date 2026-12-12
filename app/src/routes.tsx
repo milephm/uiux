@@ -26,6 +26,7 @@ import AdminZalo from './screens/admin/AdminZalo';
 import AdminTools from './screens/admin/AdminTools';
 import AdminRegistrations from './screens/admin/AdminRegistrations';
 import AdminTour from './screens/admin/AdminTour';
+import AdminLog from './screens/admin/AdminLog';
 import VendorRegister from './screens/vendor/VendorRegister';
 import NotFound from './screens/visitor/NotFound';
 
@@ -66,6 +67,7 @@ const screens: Record<string, ReactElement> = {
   '/admin/dishes/:dishId': <AdminGuard><AdminDishEdit /></AdminGuard>,
   '/admin/zalo': <AdminGuard><AdminZalo /></AdminGuard>,
   '/admin/tools': <AdminGuard><AdminTools /></AdminGuard>,
+  '/admin/log': <AdminGuard><AdminLog /></AdminGuard>,
 };
 
 export const routes: AppRoute[] = [

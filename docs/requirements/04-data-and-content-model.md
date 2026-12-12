@@ -100,6 +100,7 @@ interface Photo {
 
 - `admins` gains `last_sign_in` (ISO time of the latest sign-in, null if never). Each account has its own `failed_attempts` and `locked_until`, so a lock-out affects one user name only.
 - `bookings` gains `resolved_by` (the user name that confirmed or declined; null while pending).
+- Migration `0006_roles_audit.sql`: `admins` gains `role` (`manager` or `staff`, default `staff`; `hoi` becomes `manager`). `audit_log(id, at, username, action, target, detail)`: one row per back-office change, written in the same batch as the change; `action` is one of `AUDIT_LABEL` in `app/src/domain/accounts.ts`; `at` is real time. "Đặt lại dữ liệu mẫu" keeps it, like the accounts.
 - `registrations(id, stall_name, owner_name, phone, address, food_kind, hours, allow_owner_photos, status, reject_reason, stall_id, created_at, resolved_at, resolved_by)`: `status` is `pending`, `approved` or `rejected`; `food_kind` is one of the five stall kinds; `stall_id` is set when approval created the stall. Phone numbers live only here, never in a stall document. "Đặt lại dữ liệu mẫu" deletes the rows.
 
 Data invariants: every `dish.stallId` exists; `price.min ≤ price.max`; `removable ⊆ contains`; `pork ∈ contains ⇒ meat ∈ contains`; `contains ∩ mayContain = ∅`; option ids are unique within a dish.

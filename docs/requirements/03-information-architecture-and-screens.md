@@ -196,7 +196,7 @@ Top to bottom:
 - Each error is shown under its field and linked to it. Success (`role="status"`): "Hội sẽ gọi lại trong vài ngày để xác nhận…" and a link back to VD1. At most 5 registrations an hour from one address.
 
 ### A0 Sign-in — FR-44
-- User name, password, **Đăng nhập**. Several staff accounts with the same rights (`hoi`, `lan`, `minh`, `thu`); five wrong passwords lock that account only, for 15 minutes; a session lasts 12 hours. After sign-in the frame shows "Đang đăng nhập: {name}", and the name is recorded as `resolved_by` on corrections, tour requests and registrations.
+- User name, password, **Đăng nhập**. Several staff accounts (`hoi`, `lan`, `minh`, `thu`; roles in A7); five wrong passwords lock that account only, for 15 minutes; a session lasts 12 hours. After sign-in the frame shows "Đang đăng nhập: {name}", and the name is recorded as `resolved_by` on corrections, tour requests and registrations.
 
 ### A1 Stalls overview — FR-40
 - Four summary tiles: stalls shown to visitors · open now · stalls whose data needs checking (confirmed more than 30 days ago) · items waiting (pending corrections plus pending tour requests).
@@ -227,7 +227,13 @@ Top to bottom:
 
 ### A7 Demo tools
 - The shared demo clock (Vietnam time) with **Đặt giờ** and **Dùng giờ thật**, and **Đặt lại dữ liệu mẫu** after a confirmation (it also clears registrations).
-- "Tài khoản": a read-only list of the staff accounts with the last sign-in and whether the account is locked.
+- **Đặt lại dữ liệu mẫu** is for a manager only; staff see it disabled with "Chỉ tài khoản quản lý đặt lại được."
+- "Mật khẩu của tôi": current password, new password (at least 10 characters, not containing the user name; checked as it is typed) and the new password again, **Đổi mật khẩu**; the account's other sessions end.
+- "Tài khoản": each account with its role (Quản lý / Nhân viên), the last sign-in and whether it is locked. A manager also has, on every account but their own, **Đặt mật khẩu mới** (a one-time password shown once, the account signed out everywhere), **Mở khoá** when locked, **Đổi thành quản lý / nhân viên** and **Xoá** (after a confirmation); and "Thêm tài khoản" (user name, role, **Thêm và tạo mật khẩu**). There is always at least one manager. Staff read "Quên mật khẩu? Nhờ một tài khoản quản lý đặt mật khẩu mới."
+- A link to A9.
+
+### A9 Change log ("Nhật ký thay đổi") — FR-44
+- The latest 200 back-office changes, newest first, grouped by day: time, who, what (Sửa món, Xử lý góp ý, Quyết định yêu cầu tour, Tạo mã PIN mới, Đặt lại mật khẩu, …), on what, and a short detail. A "Người làm" filter when more than one person appears. Passwords and PINs are never recorded.
 
 ### A8 Stall registrations — FR-35
 - Menu entry "Đăng ký quán (n)" with the number pending. Pending first (oldest first), then decided (newest first). Each item: stall, owner, phone, address, kind of food, hours, photo permission, time.

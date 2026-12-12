@@ -487,7 +487,7 @@ Set in the back office: **Công cụ** → **Đồng hồ trình diễn (giờ V
 | V2 (team phone, optional second view) | Observer | Stall page open on the stall being changed, to time how long a change takes to reach a visitor |
 | P (team phone) | Vendor | `/vendor?stall=N`; PIN slip |
 | C1, C2 (team phones) | Vendor cards | C1: profile Vegetarian + allergy peanuts, Cards 1 and 2. C2: profile "bone broth" only, Card 3. English interface |
-| L (team laptop) | Moderator; association participant | `/admin`, signed in by the team (not by the participant); a staff account (hoi, lan, minh or thu; the page shows "Đang đăng nhập: …"); five wrong passwords lock an account for 15 minutes |
+| L (team laptop) | Moderator; association participant | `/admin`, signed in by the team (not by the participant); a staff account (hoi, lan, minh or thu; the page shows "Đang đăng nhập: …"). The moderator's own setup (demo clock is fine for anyone, **Đặt lại dữ liệu mẫu** and tour edits) needs the manager account hoi; five wrong passwords lock an account for 15 minutes |
 | Staging phone (V or T1) | Team | Used to send the reports and tour requests staged before association sessions |
 
 The full setup taps are in `02-moderator-script.md` §1.3, §2.1 and §3.1.

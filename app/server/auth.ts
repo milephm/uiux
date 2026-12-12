@@ -1,4 +1,5 @@
 import type { Context } from 'hono';
+import { isRole, type Role } from '../src/domain/accounts';
 import type { Env } from './env';
 import { fail } from './http';
 import { hashSecret, verifySecret } from './password';
@@ -103,10 +104,40 @@ export async function requireVendor(c: Context<{ Bindings: Env }>): Promise<{ st
   return { stallId: row.stall_id };
 }
 
-export async function requireAdmin(c: Context<{ Bindings: Env }>): Promise<{ username: string }> {
+/** The signed-in back-office account and its role, read from `admins` on each request so a change counts at once. */
+export async function requireAdmin(c: Context<{ Bindings: Env }>): Promise<{ username: string; role: Role }> {
   const row = await liveSession(c, 'admin');
   if (!row?.username) fail(401, 'unauthorized', ADMIN_SIGN_IN_AGAIN);
-  return { username: row.username };
+  const account = await c.env.DB.prepare('SELECT role FROM admins WHERE username = ?').bind(row.username).first<{ role: string }>();
+  // A removed account is signed out, whatever its cookie says.
+  if (!account) fail(401, 'unauthorized', ADMIN_SIGN_IN_AGAIN);
+  return { username: row.username, role: isRole(account.role) ? account.role : 'staff' };
+}
+
+export const MANAGER_ONLY = 'Chỉ tài khoản quản lý làm được việc này.';
+
+/** Like `requireAdmin`, for what only a manager may do: accounts, the tour, resetting the demo data. */
+export async function requireManager(c: Context<{ Bindings: Env }>): Promise<{ username: string; role: Role }> {
+  const who = await requireAdmin(c);
+  if (who.role !== 'manager') fail(403, 'forbidden', MANAGER_ONLY);
+  return who;
+}
+
+/** Ends every back-office session of `username`, except the one whose token hash is `keep`. */
+export function endAdminSessions(db: D1Database, username: string, keep: string | null = null): D1PreparedStatement {
+  return db.prepare("DELETE FROM sessions WHERE kind = 'admin' AND username = ? AND token_hash IS NOT ?").bind(username, keep);
+}
+
+/** The hash of the request's own session token of `kind`, to keep that session while ending the others. */
+export async function sessionHash(request: Request, kind: SessionKind): Promise<string | null> {
+  const token = tokenOf(request, kind);
+  return token ? sha256Hex(token) : null;
+}
+
+/** Stores a new password for `username` (hashed) and lifts any lock-out. */
+export async function setAdminPassword(db: D1Database, username: string, password: string): Promise<D1PreparedStatement> {
+  const { hash, salt } = await hashSecret(password);
+  return db.prepare('UPDATE admins SET password_hash = ?, salt = ?, failed_attempts = 0, locked_until = NULL WHERE username = ?').bind(hash, salt, username);
 }
 
 /** Sets a stall's PIN (stored hashed) and lifts any lock-out. */

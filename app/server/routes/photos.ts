@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { audit } from '../audit';
 import { requireAdmin } from '../auth';
 import type { Env } from '../env';
 import { fail } from '../http';
@@ -52,6 +53,7 @@ photoRoutes.post('/admin/photos', async (c) => {
   const mime = sniff(new Uint8Array(bytes));
   if (!mime) fail(415, 'invalid', WRONG_TYPE);
   const id = await photoStoreOf(c.env).put({ kind, mime, bytes, width, height }, username);
+  await audit(c.env.DB, username, 'photo.upload', id, `${kind} ${String(width)}×${String(height)}`).run();
   return c.json({ id, url: `/api/photos/${id}`, kind, width, height }, 201);
 });
 

@@ -4,6 +4,7 @@ import type { Validated } from '../../src/domain/validate';
 import { validateDish, validateStall } from '../../src/domain/validate';
 import { withoutStaleStallConfirmation } from '../../src/domain/vendorEdit';
 import type { AdminDish, AdminStall } from '../../src/shared/api';
+import { audit } from '../audit';
 import { endVendorSessions, requireAdmin, setPin } from '../auth';
 import { serviceNow } from '../clock';
 import { bumpVersion, dishSlug, rowToDish } from '../db';
@@ -114,6 +115,7 @@ async function saveEdit(
     );
   }
   statements.push(bumpVersion(db, saved));
+  statements.push(audit(db, username, e.table === 'dishes' ? 'dish.save' : 'stall.save', e.id, e.correction ? `duyệt góp ý ${e.correction.id}` : null, saved));
   const [update] = await writeAll(db, statements, e.clash);
   if (update.meta.changes === 0) {
     // Someone else got in between the checks and the write: say which check now fails.
@@ -129,7 +131,7 @@ async function adminStall(db: D1Database, stall: Stall, updatedAt: string): Prom
 }
 
 adminEditRoutes.post('/admin/stalls', async (c) => {
-  await requireAdmin(c);
+  const { username } = await requireAdmin(c);
   await ensureSeeded(c.env);
   const db = c.env.DB;
   const body = await readBody(c);
@@ -143,6 +145,7 @@ adminEditRoutes.post('/admin/stalls', async (c) => {
     db.prepare('INSERT INTO stalls (id, number, doc, updated_at) VALUES (?, ?, ?, ?)').bind(id, stall.number, JSON.stringify(stall), at),
     db.prepare('INSERT INTO zalo_senders (sender_id, stall_id) VALUES (?, ?)').bind('zalo-sim-' + id, id),
     bumpVersion(db),
+    audit(db, username, 'stall.create', id, stall.name),
   ], NUMBER_TAKEN);
   return c.json({ stall: await adminStall(db, stall, at) }, 201);
 });
@@ -170,7 +173,7 @@ adminEditRoutes.put('/admin/stalls/:id', async (c) => {
 });
 
 adminEditRoutes.post('/admin/dishes', async (c) => {
-  await requireAdmin(c);
+  const { username } = await requireAdmin(c);
   await ensureSeeded(c.env);
   const db = c.env.DB;
   const body = await readBody(c);
@@ -189,6 +192,7 @@ adminEditRoutes.post('/admin/dishes', async (c) => {
   await writeAll(db, [
     db.prepare('INSERT INTO dishes (id, stall_id, doc, updated_at) VALUES (?, ?, ?, ?)').bind(id, dish.stallId, JSON.stringify(dish), at),
     bumpVersion(db),
+    audit(db, username, 'dish.create', id, dish.nameVi),
   ], SAME_NAME_MEANWHILE);
   const created: AdminDish = { ...dish, updatedAt: at };
   return c.json({ dish: created }, 201);
@@ -226,7 +230,7 @@ function randomPin(): string {
 }
 
 adminEditRoutes.post('/admin/stalls/:id/pin', async (c) => {
-  await requireAdmin(c);
+  const { username } = await requireAdmin(c);
   await ensureSeeded(c.env);
   const db = c.env.DB;
   const id = c.req.param('id');
@@ -234,7 +238,7 @@ adminEditRoutes.post('/admin/stalls/:id/pin', async (c) => {
   if (!stall) fail(404, 'not_found', NO_STALL);
   const pin = randomPin();
   await setPin(db, id, pin);
-  // Whoever signed in with the old PIN is signed out.
-  await endVendorSessions(db, id).run();
+  // Whoever signed in with the old PIN is signed out. The PIN itself is never logged.
+  await db.batch([endVendorSessions(db, id), audit(db, username, 'stall.pin', id)]);
   return c.json({ pin });
 });

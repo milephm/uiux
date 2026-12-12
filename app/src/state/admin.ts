@@ -150,3 +150,6 @@ export function useAdminNow(): Date {
   }, []);
   return useMemo(() => (demoNow === null ? new Date(deviceMs + offset) : new Date(demoNow)), [demoNow, deviceMs, offset]);
 }
+
+/** Whether the signed-in account is a manager (accounts, the tour, resetting the demo data). */
+export const useIsManager = (): boolean => useAdmin((s) => s.overview?.role === 'manager');

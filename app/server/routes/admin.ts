@@ -3,7 +3,9 @@ import type { BookingRequest, Correction } from '../../src/domain/types';
 import { buildDashboard } from '../../src/domain/dashboard';
 import { vnDate } from '../../src/domain/time';
 import type { AdminAccount, AdminCorrection, AdminDish, AdminOverview, AdminStall, OutboxMessage, ThreadMessage } from '../../src/shared/api';
-import { checkAdminPassword, createSession, endSession, requireAdmin } from '../auth';
+import { isRole } from '../../src/domain/accounts';
+import { audit } from '../audit';
+import { checkAdminPassword, createSession, endSession, requireAdmin, requireManager } from '../auth';
 import { cardViewRowsSince } from '../cardViews';
 import { getDemoNow, serviceNow, setDemoNowStmt } from '../clock';
 import { bumpVersion, latestUpdates, rowToBooking, rowToDish, rowToStall, type BookingRow } from '../db';
@@ -73,7 +75,7 @@ adminRoutes.post('/admin/logout', async (c) => {
 adminRoutes.get('/admin/me', async (c) => c.json(await requireAdmin(c)));
 
 adminRoutes.get('/admin/overview', async (c) => {
-  const { username } = await requireAdmin(c);
+  const { username, role } = await requireAdmin(c);
   await ensureSeeded(c.env);
   const db = c.env.DB;
   const now = await serviceNow(db);
@@ -100,8 +102,8 @@ adminRoutes.get('/admin/overview', async (c) => {
       .bind(THREAD_LIMIT)
       .all<{ id: string; stall_id: string; channel: ThreadMessage['channel']; text: string; reply: string; at: string }>(),
     getDemoNow(db),
-    db.prepare('SELECT username, last_sign_in, locked_until FROM admins ORDER BY username')
-      .all<{ username: string; last_sign_in: string | null; locked_until: string | null }>(),
+    db.prepare('SELECT username, last_sign_in, locked_until, role FROM admins ORDER BY username')
+      .all<{ username: string; last_sign_in: string | null; locked_until: string | null; role: string }>(),
     db.prepare('SELECT * FROM registrations ORDER BY created_at, rowid').all<Parameters<typeof toRegistration>[0]>(),
     cardViewRowsSince(db, vnDate(new Date(now.getTime() - (CARD_VIEW_DAYS - 1) * DAY_MS))),
     readTour(db),
@@ -111,7 +113,10 @@ adminRoutes.get('/admin/overview', async (c) => {
   const nowIso = new Date().toISOString();
   const body: AdminOverview = {
     username,
-    accounts: admins.results.map((a): AdminAccount => ({ username: a.username, lastSignIn: a.last_sign_in, locked: a.locked_until !== null && a.locked_until > nowIso })),
+    role,
+    accounts: admins.results.map((a): AdminAccount => ({
+      username: a.username, lastSignIn: a.last_sign_in, locked: a.locked_until !== null && a.locked_until > nowIso, role: isRole(a.role) ? a.role : 'staff',
+    })),
     registrations: registrations.results.map(toRegistration),
     dashboard: buildDashboard({ now, stalls: stalls.results.map(rowToStall), updates, cardViewRows }),
     serverNow: now.toISOString(),
@@ -135,7 +140,7 @@ adminRoutes.get('/admin/overview', async (c) => {
 });
 
 adminRoutes.post('/admin/stalls/:id/ask', async (c) => {
-  await requireAdmin(c);
+  const { username } = await requireAdmin(c);
   const { text } = await readBody(c);
   if (text !== undefined && typeof text !== 'string') fail(400, 'invalid', BAD_BODY);
   const message = (text ?? '').trim() || ASK_TEXT;
@@ -145,7 +150,7 @@ adminRoutes.post('/admin/stalls/:id/ask', async (c) => {
   const stallId = c.req.param('id');
   if (!(await db.prepare('SELECT 1 AS ok FROM stalls WHERE id = ?').bind(stallId).first())) fail(404, 'not_found', 'Không tìm thấy quán này.');
   const id = crypto.randomUUID();
-  await sendZaloReply(db, 'zalo-sim-' + stallId, message, await serviceNow(db), id).run();
+  await db.batch([sendZaloReply(db, 'zalo-sim-' + stallId, message, await serviceNow(db), id), audit(db, username, 'stall.ask', stallId, message)]);
   return c.json({ id }, 201);
 });
 
@@ -167,6 +172,7 @@ adminRoutes.post('/admin/corrections/:id', async (c) => {
     if (!exists) fail(404, 'not_found', 'Không tìm thấy góp ý này.');
     fail(409, 'conflict', 'Góp ý này đã được duyệt, không đổi lại được.');
   }
+  await audit(db, username, 'correction.decide', id, `${status}: ${row.text}`).run();
   return c.json(toCorrection(row));
 });
 
@@ -188,6 +194,7 @@ adminRoutes.post('/admin/bookings/:id', async (c) => {
     // A declined request frees its places on that date; the snapshot must say so.
     bumpVersion(db),
     ...notices,
+    audit(db, username, 'booking.decide', id, `${next}: ${booking.contactName}, ${booking.date}, ${String(booking.groupSize)} người`),
   ]);
   const row = updated?.results[0];
   if (!row) fail(404, 'not_found', 'Không tìm thấy yêu cầu này.');
@@ -196,7 +203,7 @@ adminRoutes.post('/admin/bookings/:id', async (c) => {
 
 /** H7: before confirming, ask every stop of the tour whether it can serve this group and still keep its regulars' portions. */
 adminRoutes.post('/admin/bookings/:id/ask-stalls', async (c) => {
-  await requireAdmin(c);
+  const { username } = await requireAdmin(c);
   const db = c.env.DB;
   const row = await db.prepare('SELECT * FROM bookings WHERE id = ?').bind(c.req.param('id')).first<BookingRow>();
   if (!row) fail(404, 'not_found', 'Không tìm thấy yêu cầu này.');
@@ -205,14 +212,14 @@ adminRoutes.post('/admin/bookings/:id/ask-stalls', async (c) => {
   const tour = await readTour(db);
   if (tour.stops.length === 0) fail(409, 'conflict', 'Tour chưa có quán nào trong lộ trình.');
   const writes = await askStops(db, booking, tour, await serviceNow(db));
-  if (writes.length > 0) await db.batch(writes);
+  if (writes.length > 0) await db.batch([...writes, audit(db, username, 'booking.askStalls', booking.id)]);
   const checks = await db.prepare('SELECT * FROM tour_checks WHERE booking_id = ? ORDER BY asked_at, rowid').bind(booking.id).all<CheckRow>();
   return c.json({ checks: checks.results.map(toCheck) });
 });
 
 /** The walking tour the association offers (FR-19): its time, group limits, places per day, price, days and stops. */
 adminRoutes.put('/admin/tour', async (c) => {
-  await requireAdmin(c);
+  const { username } = await requireManager(c);
   const { tour } = await readBody(c);
   if (!isTourConfig(tour)) fail(400, 'invalid', 'Thông tin tour chưa đúng. Kiểm tra giờ, số người, giá và các ngày.');
   const db = c.env.DB;
@@ -229,6 +236,7 @@ adminRoutes.put('/admin/tour', async (c) => {
   await db.batch([
     db.prepare("INSERT INTO settings (key, value) VALUES ('tour', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(t)),
     bumpVersion(db),
+    audit(db, username, 'tour.save', null, `${t.startTime}, ${String(t.minGroup)}–${String(t.maxGroup)} người, ${String(t.price)}k`),
   ]);
   return c.json(t);
 });
@@ -247,7 +255,7 @@ adminRoutes.post('/admin/zalo-sim/messages', async (c) => {
 
 // Demo tools. The clock is shared by every device; the reset keeps the admins, sessions and PINs.
 adminRoutes.put('/admin/demo-clock', async (c) => {
-  await requireAdmin(c);
+  const { username } = await requireAdmin(c);
   const { demoNow } = await readBody(c);
   let iso: string | null = null;
   if (demoNow !== null) {
@@ -257,14 +265,15 @@ adminRoutes.put('/admin/demo-clock', async (c) => {
   }
   const db = c.env.DB;
   await ensureSeeded(c.env);
-  await db.batch([setDemoNowStmt(db, iso), bumpVersion(db)]);
+  await db.batch([setDemoNowStmt(db, iso), bumpVersion(db), audit(db, username, 'demo.clock', null, iso ?? 'giờ thật')]);
   return c.json({ demoNow: iso });
 });
 
 adminRoutes.post('/admin/reset', async (c) => {
-  await requireAdmin(c);
+  const { username } = await requireManager(c);
   const { confirm } = await readBody(c);
   if (confirm !== 'RESET') fail(400, 'invalid', 'Cần xác nhận để đặt lại dữ liệu mẫu.');
   await seedDatabase(c.env.DB, datasetFor(c.env));
+  await audit(c.env.DB, username, 'demo.reset', null).run();
   return c.json({ ok: true });
 });

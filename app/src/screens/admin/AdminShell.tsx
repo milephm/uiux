@@ -21,7 +21,7 @@ function NavLinks({ wide }: { wide: boolean }) {
     { to: '/admin/stalls', label: 'Quán', active: at('/admin/stalls', '/admin/dishes'), waiting: stalls },
     { to: '/admin/corrections', label: 'Góp ý', active: at('/admin/corrections'), waiting: corrections },
     { to: '/admin/bookings', label: 'Tour', active: at('/admin/bookings', '/admin/tour'), waiting: bookings },
-    { to: '/admin/tools', label: 'Cài đặt', active: at('/admin/tools', '/admin/registrations', '/admin/zalo'), ...(registrations > 0 ? { waiting: registrations } : {}) },
+    { to: '/admin/tools', label: 'Cài đặt', active: at('/admin/tools', '/admin/registrations', '/admin/zalo', '/admin/log'), ...(registrations > 0 ? { waiting: registrations } : {}) },
   ];
   return (
     <nav aria-label="Hội" className={wide ? 'flex flex-col gap-0.5' : '-mx-4 flex gap-5 overflow-x-auto px-4 [scrollbar-width:none]'}>

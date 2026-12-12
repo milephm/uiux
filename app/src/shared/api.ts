@@ -1,3 +1,4 @@
+import type { AuditAction, Role } from '../domain/accounts';
 import type { Dashboard } from '../domain/dashboard';
 import type { TourConfig } from '../domain/tour';
 import type { BookingRequest, Correction, Dish, FoodKind, Stall, StatusUpdate, Substance } from '../domain/types';
@@ -45,7 +46,9 @@ export interface TourCheck { id: string; bookingId: string; stallId: string; ask
 export interface VendorCheck { id: string; date: string; slot: string; groupSize: number; askedAt: string }
 /** What the association sent this stall lately, newest first. */
 export interface VendorNotice { id: string; text: string; createdAt: string }
-export interface AdminAccount { username: string; lastSignIn: string | null; locked: boolean }
+export interface AdminAccount { username: string; lastSignIn: string | null; locked: boolean; /** Absent from an older server: staff. */ role?: Role }
+/** One change made in the back office (Phase 3 audit log). `at` is real time. */
+export interface AuditEntry { id: string; at: string; username: string; action: AuditAction | string; target: string | null; detail: string | null }
 /** A vendor's request to be listed (FR-35). `stallId` is the stall made when it was approved. */
 export interface Registration {
   id: string; stallName: string; ownerName: string; phone: string; address: string; foodKind: FoodKind; hours: string;
@@ -60,6 +63,8 @@ export interface RegistrationInput {
 export interface AdminOverview {
   /** The signed-in account. */
   username: string;
+  /** Its role; absent from an older server (treated as staff). */
+  role?: Role;
   accounts: AdminAccount[];
   registrations: Registration[];
   serverNow: string; demoNow: string | null; stalls: AdminStall[]; dishes: AdminDish[];

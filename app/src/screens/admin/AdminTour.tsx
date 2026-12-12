@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { ApiFailure, saveTour } from '../../api/client';
 import { isTourConfig, seatsPerDay, type TourConfig, type TourStop } from '../../domain/tour';
 import type { OwnerTerm } from '../../domain/types';
-import { useAdmin } from '../../state/admin';
+import { useAdmin, useIsManager } from '../../state/admin';
 import { Button } from '../../ui/Button';
 import { AdminShell } from './AdminShell';
 import { CheckField, FieldGroup, SelectField, TextField } from './fields';
@@ -54,6 +54,7 @@ export default function AdminTour() {
   const allStalls = useAdmin((s) => s.overview?.stalls);
   const stalls = (allStalls ?? []).filter((x) => x.listed);
   const refresh = useAdmin((s) => s.refresh);
+  const manager = useIsManager();
   const [form, setForm] = useState<Form | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -155,8 +156,9 @@ export default function AdminTour() {
       </FieldGroup>
       {error !== null && <p role="alert" className="font-bold text-primary">{error}</p>}
       {done && <p role="status" className="font-bold text-ok">Đã lưu. Khách sẽ thấy tour mới.</p>}
+      {!manager && <p className="text-muted-foreground">Chỉ tài khoản quản lý lưu được thay đổi của tour. Bạn vẫn xem được mọi thứ ở đây.</p>}
       <div className="flex flex-wrap gap-2">
-        <Button disabled={busy} onClick={() => { void save(); }}>Lưu tour</Button>
+        <Button disabled={busy || !manager} onClick={() => { void save(); }}>Lưu tour</Button>
         {form !== null && <Button variant="secondary" disabled={busy} onClick={() => { setForm(null); setError(null); }}>Bỏ thay đổi</Button>}
       </div>
     </AdminShell>

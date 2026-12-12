@@ -1,8 +1,9 @@
+import type { Role } from '../domain/accounts';
 import type { TourConfig } from '../domain/tour';
 import type { BookingInput } from '../domain/booking';
 import type { BookingRequest, Dish, Stall, StatusUpdate } from '../domain/types';
 import type {
-  AdminCorrection, AdminDish, AdminOverview, AdminStall, ApiErrorBody, Registration, RegistrationInput, Snapshot, ThreadMessage, VendorDish, VendorMe, VendorPending,
+  AdminCorrection, AdminDish, AuditEntry, AdminOverview, AdminStall, ApiErrorBody, Registration, RegistrationInput, Snapshot, ThreadMessage, VendorDish, VendorMe, VendorPending,
 } from '../shared/api';
 
 /** A failed API call. `code` is the server's error code, or `network` when no JSON answer came back. */
@@ -175,3 +176,15 @@ export const setDemoClock = (demoNow: string | null): Promise<{ demoNow: string 
 export const saveTour = (tour: TourConfig): Promise<TourConfig> => api<TourConfig>('PUT', '/api/admin/tour', { tour });
 
 export const resetDemoData = (): Promise<{ ok: true }> => api<{ ok: true }>('POST', '/api/admin/reset', { confirm: 'RESET' });
+
+// --- back-office accounts and audit log (Phase 3) ---
+export const fetchAudit = (): Promise<{ entries: AuditEntry[] }> => api<{ entries: AuditEntry[] }>('GET', '/api/admin/audit');
+export const changeOwnPassword = (current: string, next: string): Promise<unknown> => api<unknown>('POST', '/api/admin/account/password', { current, next });
+export const createAccount = (username: string, role: Role): Promise<{ username: string; role: Role; password: string }> =>
+  api<{ username: string; role: Role; password: string }>('POST', '/api/admin/accounts', { username, role });
+export const resetAccountPassword = (username: string): Promise<{ username: string; password: string }> =>
+  api<{ username: string; password: string }>('POST', `/api/admin/accounts/${encodeURIComponent(username)}/password`, {});
+export const unlockAccount = (username: string): Promise<unknown> => api<unknown>('POST', `/api/admin/accounts/${encodeURIComponent(username)}/unlock`, {});
+export const setAccountRole = (username: string, role: Role): Promise<unknown> =>
+  api<unknown>('PUT', `/api/admin/accounts/${encodeURIComponent(username)}/role`, { role });
+export const removeAccount = (username: string): Promise<unknown> => api<unknown>('POST', `/api/admin/accounts/${encodeURIComponent(username)}/remove`, {});

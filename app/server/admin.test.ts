@@ -41,7 +41,7 @@ function login(body: unknown): Promise<Response> {
 }
 async function addAdmin(password = 'test-password'): Promise<void> {
   const { hash, salt } = await hashSecret(password);
-  await env.DB.prepare("INSERT OR REPLACE INTO admins (username, password_hash, salt, failed_attempts, locked_until) VALUES ('hoi', ?, ?, 0, NULL)")
+  await env.DB.prepare("INSERT OR REPLACE INTO admins (username, password_hash, salt, failed_attempts, locked_until, role) VALUES ('hoi', ?, ?, 0, NULL, 'manager')")
     .bind(hash, salt)
     .run();
 }
@@ -100,7 +100,7 @@ describe('sign-in', () => {
     expect(Math.abs(Date.parse(session!.expires_at) - (Date.now() + 12 * HOUR_MS))).toBeLessThan(10_000);
     const me = await call(env, 'GET', '/api/admin/me', { cookie: cookie.split(';')[0] });
     expect(me.status).toBe(200);
-    expect(await me.json()).toEqual({ username: 'hoi' });
+    expect(await me.json()).toEqual({ username: 'hoi', role: 'manager' });
 
     for (let i = 0; i < 5; i++) {
       const wrong = await login({ username: 'hoi', password: 'wrong-password' });

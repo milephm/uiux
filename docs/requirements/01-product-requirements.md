@@ -139,7 +139,7 @@ Phase: **P** = prototype, **M** = MVP only. For the M rows, the phase column als
 | FR-41 | Queue of corrections from vendors and visitors; approve or reject. Nothing from the queue is published without approval. | P | UR9, S7 |
 | FR-42 | List of tour requests with the places held per day; ask every stop of the tour whether it can serve the group (the vendor answers Có/Không with one tap or one message); confirm or decline; the stops and the requester are told the decision. | P | S8, P10, P11 |
 | FR-43 | Edit stall and dish data, including confirmation dates. | M — done | P9 |
-| FR-44 | Sign-in for association staff. | M — done: several accounts (`hoi`, `lan`, `minh`, `thu`) with the same rights and no roles; the signed-in name is shown and recorded on each decision | UR9 |
+| FR-44 | Sign-in for association staff. | M — done: several accounts (`hoi`, `lan`, `minh`, `thu`); the signed-in name is shown and recorded on each decision. Two roles (12 Dec 2026): a manager (`hoi` after migration 0006) also adds and removes accounts, sets roles, unlocks, gives a new one-time password, edits the tour and resets the demo data; staff do everything else. Everyone changes their own password. An audit log ("Nhật ký thay đổi") records every back-office change with who and when, never a password or PIN | UR9 |
 | FR-46 | Edit the tour: title, start time, group limits, places per day, price and whether it is per person or per group, weekdays, days ahead, stops. | P | P10, P11 |
 | FR-47 | When a vendor's registration is approved or rejected, the vendor is told by SMS or e-mail (simulated). | P | UR11 |
 | FR-45 | New tour requests are also pushed to the association's Zalo. | M — mocked: shown in "Zalo của Hội" at `/admin/zalo` | P10 |

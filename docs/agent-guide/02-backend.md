@@ -29,11 +29,14 @@ Runtime: Cloudflare Pages Function. `functions/api/[[route]].ts` → `handle(app
 | `POST /api/admin/stalls/:id/ask` | admin | message a vendor (simulated Zalo) | admin.ts |
 | `POST /api/admin/corrections/:id`, `/bookings/:id` | admin | resolve (reject/pending, confirm/decline); a booking decision also queues `decisionNotices` (each stop's Zalo + the requester's SMS/e-mail) and bumps the version | admin.ts |
 | `POST /api/admin/bookings/:id/ask-stalls` | admin | ask every stop of the tour about this group (`askStops`: a `tour_checks` row + a Zalo message per stop) | admin.ts |
-| `PUT /api/admin/tour` | admin | validated `TourConfig` → `settings.tour`; bumps the version | admin.ts |
+| `PUT /api/admin/tour` | **manager** | validated `TourConfig` → `settings.tour`; bumps the version | admin.ts |
 | `POST /api/admin/zalo-sim/messages` | admin | play a vendor message: `{stallId,text,channel?}`; `zalo` (default) through `receiveZaloEvent`, `sms` through `receiveSms` (reply without diacritics, outbox `sms` to `sms-sim-<stallId>`) | admin.ts |
 | `PUT /api/admin/demo-clock` | admin | set/clear shared demo clock (ISO or null) | admin.ts |
-| `POST /api/admin/reset` | admin, body `{confirm:'RESET'}` | `seedDatabase` (keeps accounts, PINs, uploads) | admin.ts |
+| `POST /api/admin/reset` | **manager**, body `{confirm:'RESET'}` | `seedDatabase` (keeps accounts, PINs, uploads, audit log) | admin.ts |
 | `POST /api/admin/stalls`, `PUT /admin/stalls/:id`, `POST /admin/dishes`, `PUT /admin/dishes/:id` | admin | validated create/update; update needs `expectedUpdatedAt` (409 on conflict); may `resolvesCorrectionId` | adminEdit.ts |
+| `GET /api/admin/audit` | admin | latest 200 `audit_log` rows, newest first | accounts.ts |
+| `POST /api/admin/account/password` | admin | `{current,next}` own password (`passwordProblem`); a wrong current counts as a sign-in try; ends the account's other sessions | accounts.ts |
+| `POST /api/admin/accounts`, `…/:username/password`, `…/:username/unlock`, `PUT …/:username/role`, `POST …/:username/remove` | **manager** | add (`{username,role}` → one-time `password`), new one-time password (ends its sessions), unlock, role, remove; never on yourself for password/remove; 409 when it would leave no manager | accounts.ts |
 | `POST /api/admin/stalls/:id/pin` | admin | generate new 6-digit PIN (shown once; lifts lock, ends old sessions) | adminEdit.ts |
 | `POST /api/admin/photos` | admin | raw image body (Content-Type image/jpeg|png|webp) + query `kind=thumb|large&width=&height=` → 201 `{id,url,kind,width,height}`; size caps per kind | photos.ts |
 | `POST /api/admin/registrations/:id/approve` `/reject` | admin | approve creates an unlisted stall draft; both text the applicant (`notifyContact`, SMS or e-mail by the contact's form) | registrations.ts |
@@ -46,6 +49,7 @@ Client counterpart for every row: `src/api/client.ts` (named helpers like `vendo
 - `0003_registrations`: `registrations(...)`.
 - `0004_card_views`: `card_views(day,stall_id,count)`.
 - `0005_tour_checks`: `tour_checks(id,booking_id,stall_id,asked_at,answer NULL|0|1,answered_at)` — the association's question to each stop about one group.
+- `0006_roles_audit`: `admins.role` (`manager`/`staff`, default staff; `hoi` → manager) and `audit_log(id,at,username,action,target,detail)`; `seedDatabase` keeps both.
 - `corrections.source`: `visitor`, `vendor` (messages, change form, own price/hours edits logged as `approved` with `resolved_by='chủ quán'`), `regular` (old rows only). `messages.channel`: `web`, `zalo_sim`, `sms_sim`. `outbox.channel`: `zalo`, `sms`, `email`.
 - `settings` keys: `data_version`, `demo_now`, `entrance` (lat/lng JSON), `tour` (JSON), `usd_rate`.
 - New migration = new numbered file; update README's list and `migrations.test.ts` if it enumerates.
@@ -59,7 +63,7 @@ Any write that changes what visitors see must `bumpVersion(db)` (inside the same
 ## Auth (`auth.ts`, `password.ts`)
 - Cookies `__Host-sb_admin` / `__Host-sb_vendor`, HttpOnly; D1 stores only `sha256(token)`. Secrets hashed with WebCrypto (`hashSecret/verifySecret`); no imports in `password.ts` so Node scripts can reuse it.
 - 5 failed attempts → locked 15 min (`MAX_FAILED_ATTEMPTS`, `LOCK_MS`). Sessions/locks/rate-limits use **real time**, never the demo clock. Service-visible times (statuses, messages) use `serviceNow()` (demo clock when set).
-- `requireVendor(c)` → `{stallId}`; `requireAdmin(c)` → `{username}`. Vietnamese user-facing error strings live in `auth.ts` constants.
+- `requireVendor(c)` → `{stallId}`; `requireAdmin(c)` → `{username, role}` (role read from `admins` on each request; a removed account gets 401); `requireManager(c)` → 403 `forbidden` for staff. Every back-office write adds `audit(db, username, action, target, detail)` (`server/audit.ts`) to its batch; never put a password or PIN in `detail`. Vietnamese user-facing error strings live in `auth.ts` constants.
 - Create/change admin password: `npm run admin:password -- local|remote [user]` with env `SB_ADMIN_PASSWORD`.
 
 ## Other server modules
