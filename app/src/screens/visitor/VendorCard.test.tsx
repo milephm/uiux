@@ -60,6 +60,28 @@ describe('the order card (Figma: Order card)', () => {
     expect(screen.getByRole('status')).toHaveTextContent('The vendor says: they cannot make it this way');
     expect(screen.getByRole('link', { name: 'Change my order' })).toHaveAttribute('href', '/order');
   });
+  test('the answer is a banner above the card, the tapped button is marked and the card takes its colour', async () => {
+    renderApp('/order/card');
+    const area = screen.getByTestId('vendor-area');
+    await userEvent.click(within(area).getByRole('button', { name: 'Không làm được' }));
+    const banner = screen.getByRole('status');
+    expect(banner.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(banner.className).toContain('bg-chili');
+    expect(area.className).toContain('ring-chili');
+    expect(within(area).getByRole('button', { name: 'Không làm được' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(area).getByRole('button', { name: 'Có' })).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(within(area).getByRole('button', { name: 'Có' }));
+    expect(screen.getByRole('status').className).toContain('bg-ok-solid');
+    expect(area.className).toContain('ring-ok-solid');
+  });
+  test('an answer buzzes the phone once it can', async () => {
+    const vibrate = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    renderApp('/order/card');
+    await userEvent.click(screen.getByRole('button', { name: 'Có' }));
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    Reflect.deleteProperty(navigator, 'vibrate');
+  });
   test('Flip turns the card upside down for the vendor and back', async () => {
     renderApp('/order/card');
     const area = screen.getByTestId('vendor-area');

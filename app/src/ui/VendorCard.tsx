@@ -7,10 +7,13 @@ import { useT } from '../i18n';
  * The part of V6/V7 the vendor reads: Vietnamese only, no photo, rotates 180° when flipped.
  * Its page carries `paper` (theme.css), so the card and everything around it is light in every mode.
  */
-export function VendorCard({ flipped, children }: { flipped: boolean; children: ReactNode }) {
+export type CardTone = 'ok' | 'warn' | 'danger';
+const TONE_RING: Record<CardTone, string> = { ok: 'ring-ok-solid', warn: 'ring-warn', danger: 'ring-chili' };
+
+export function VendorCard({ flipped, tone, children }: { flipped: boolean; tone?: CardTone; children: ReactNode }) {
   return (
     <div data-testid="vendor-area" lang="vi"
-      className={`flex flex-col gap-5 bg-paper px-1 py-2 text-paper-ink transition-transform duration-400 [overflow-wrap:anywhere] motion-reduce:transition-none${flipped ? ' flipped rotate-180' : ''}`}>
+      className={`flex flex-col gap-5 bg-paper px-1 py-2 text-paper-ink transition-transform${tone ? ` rounded-[1.5rem] ring-4 ring-offset-4 ring-offset-paper ${TONE_RING[tone]}` : ''} duration-400 [overflow-wrap:anywhere] motion-reduce:transition-none${flipped ? ' flipped rotate-180' : ''}`}>
       {children}
     </div>
   );
