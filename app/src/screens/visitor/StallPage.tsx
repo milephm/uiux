@@ -21,7 +21,7 @@ import { BusyChart } from '../../ui/BusyChart';
 import { Button } from '../../ui/Button';
 import { DemoLine } from '../../ui/DemoLine';
 import { DishArt } from '../../ui/DishArt';
-import { formatDate, formatDayMonth, formatDistanceIn } from '../../ui/format';
+import { formatDate, formatDayMonth, formatDistanceIn, formatVnd } from '../../ui/format';
 import { LazyStallMap } from '../../ui/LazyStallMap';
 import { MenuRow } from '../../ui/MenuRow';
 import { Photo } from '../../ui/Photo';
@@ -145,7 +145,7 @@ function StallDetail({ stall }: { stall: Stall }) {
           )}
           {typical !== null && (
             <span className="rounded-full bg-card px-3 py-1.5 text-xs font-extrabold text-foreground">
-              {tr(stall.cashOnly ? 'stall.pill.cash' : 'stall.pill.price', { p: typical })}
+              {tr(stall.cashOnly ? 'stall.pill.cash' : 'stall.pill.price', { p: formatVnd(typical) })}
             </span>
           )}
         </div>

@@ -67,7 +67,7 @@ describe('the dish page (Figma: Dish)', () => {
   test('the price shows a dollar estimate from the snapshot’s rate, next to where the price came from', () => {
     seedCatalog({ demoNow: AT_8, data: demoWith(DISH, { price: { min: 40, max: 45, confirmedOn: '2026-11-24', source: 'beFood' } }) });
     renderApp(`/dish/${DISH}`);
-    expect(screen.getByText('40–45k')).toBeInTheDocument();
+    expect(screen.getByText('40,000–45,000₫')).toBeInTheDocument();
     expect(screen.getByText(/^About \$1\.73 · Price from beFood/)).toBeInTheDocument();
   });
 

@@ -21,7 +21,7 @@ import { useTourDraft } from '../../state/useTourDraft';
 import { useOutbox } from '../../state/outbox';
 import { OutboxRow } from './OutboxRow';
 import { DishArt } from '../../ui/DishArt';
-import { formatDate, peopleKey } from '../../ui/format';
+import { formatDate, formatVnd, peopleKey } from '../../ui/format';
 import { Photo } from '../../ui/Photo';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Stepper } from '../../ui/Stepper';
@@ -154,15 +154,15 @@ export default function TourPage() {
   const chipName = (ymd: string) => (lang === 'vi'
     ? `${weekday(ymd)} ${String(Number(ymd.slice(8)))}/${String(Number(ymd.slice(5, 7)))}`
     : `${weekday(ymd)} ${String(Number(ymd.slice(8)))} ${month(ymd)}`);
-  // "1,800k" (en) or "1.800k" (vi): grouped digits are easier to read than "1800k".
-  const thousands = (k: number) => k.toLocaleString(locale);
+  // "1,800,000₫" (en) or "1.800.000₫" (vi): grouped digits are easier to read than "1800000".
+  const thousands = (k: number) => formatVnd(k, locale);
   const totalText = thousands(total);
   const totalUsd = `$${String(Math.round(toUsd(total, rate)))}`;
   const stats: { big: string; small: string }[] = [
     { big: tr('tour.stat.hours', { n: tour.hours }), small: tr('tour.stat.start', { t: tour.startTime }) },
     ...(stops.length > 0 ? [{ big: tr('tour.stat.stalls', { n: stops.length }), small: tr('tour.stat.family') }] : []),
     { big: `${String(tour.minGroup)}–${String(tour.maxGroup)}`, small: tr('tour.stat.people') },
-    { big: `${thousands(tour.price)}k`, small: tr(tour.pricePer === 'group' ? 'tour.stat.priceGroup' : 'tour.stat.price') },
+    { big: thousands(tour.price), small: tr(tour.pricePer === 'group' ? 'tour.stat.priceGroup' : 'tour.stat.price') },
   ];
 
   return (

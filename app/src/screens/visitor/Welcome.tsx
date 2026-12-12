@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import { useDishes } from '../../state/catalog';
 import { useListedStalls } from '../../state/useFilters';
 import { useSettings } from '../../state/stores';
+import { formatVnd } from '../../ui/format';
 
 /** A photo this wide is sharp on a plate 16 rem across, on any phone. */
 const MIN_HERO_WIDTH = 640;
@@ -59,7 +60,7 @@ export default function Welcome() {
           </span>
           {dish !== undefined && (
             <span aria-hidden="true" className="absolute right-[-1.5rem] bottom-6 z-20 rotate-[8deg] rounded-full bg-ink px-3.5 py-1.5 text-sm font-extrabold text-ink-foreground sun:hidden">
-              {tr('welcome.from', { price: dish.price.min })}
+              {tr('welcome.from', { price: formatVnd(dish.price.min) })}
             </span>
           )}
         </div>

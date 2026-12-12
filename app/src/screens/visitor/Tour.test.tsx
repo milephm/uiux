@@ -116,7 +116,7 @@ describe('the tour page (Figma: Tour)', () => {
   test('the stats card gives the hours, the start, the stalls and the group size from the tour', () => {
     seedDemoTour();
     renderApp('/tour');
-    for (const text of ['3 hours', '08:30 start', '4 stalls', 'all family-run', '1\u20138', 'people', '900k', 'per person']) expect(screen.getByText(text)).toBeInTheDocument();
+    for (const text of ['3 hours', '08:30 start', '4 stalls', 'all family-run', '1\u20138', 'people', '900,000₫', 'per person']) expect(screen.getByText(text)).toBeInTheDocument();
   });
   test('the route lists the stops in order with their notes, and is left out when the tour has none', () => {
     seedDemoTour();
@@ -157,9 +157,9 @@ describe('the tour page (Figma: Tour)', () => {
   });
   test('the price says it is per person and the button shows the total for the group', () => {
     renderApp('/tour');
-    expect(screen.getByText('900k per person')).toBeInTheDocument();
-    expect(screen.getByText(/Total 1,800k \(about \$69\), paid in cash to the guide on the day\./)).toBeInTheDocument();
-    expect(screen.getByRole('button', SEND)).toHaveTextContent('Send request \u00b7 1,800k');
+    expect(screen.getByText('900,000₫ per person')).toBeInTheDocument();
+    expect(screen.getByText(/Total 1,800,000₫ \(about \$69\), paid in cash to the guide on the day\./)).toBeInTheDocument();
+    expect(screen.getByRole('button', SEND)).toHaveTextContent('Send request \u00b7 1,800,000₫');
     expect(screen.getByText('No payment now. Ms. Hoa replies within a day. Your diet profile goes with the request.')).toBeInTheDocument();
   });
   test('a full date is marked and cannot be chosen; a nearly full one says how many places are left', async () => {

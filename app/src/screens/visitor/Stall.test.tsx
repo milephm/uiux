@@ -29,13 +29,13 @@ describe('the stall page (Figma: Stall)', () => {
     seedCatalog({ demoNow: AT_8, data: demoWith('d01', { foundedYear: 1965, cashOnly: true }) });
     renderApp('/stall/d01');
     expect(screen.getByText('Since 1965')).toBeInTheDocument();
-    expect(screen.getByText('Cash · Price range: 80k')).toBeInTheDocument();
+    expect(screen.getByText('Cash · Price range: 80,000₫')).toBeInTheDocument();
     expect(screen.queryByText('Stall #1')).toBeNull();
   });
   test('without a founding year or cash-only, the cover shows just the typical price', () => {
     renderApp('/stall/d01');
     expect(screen.queryByText(/^Since /)).toBeNull();
-    expect(screen.getByText('Price range: 80k')).toBeInTheDocument();
+    expect(screen.getByText('Price range: 80,000₫')).toBeInTheDocument();
   });
   test('the title and the line under it: the address, then the kind, and the walk only once the position is known', () => {
     renderApp('/stall/d01');
@@ -82,7 +82,7 @@ describe('the stall page (Figma: Stall)', () => {
     useProfile.getState().setProfile({ preset: 'vegetarian', avoid: PRESETS.vegetarian, allergies: [] });
     renderApp('/stall/d04');
     const row = screen.getAllByRole('link').find((a) => a.getAttribute('href') === '/dish/d04-bun-cha')!;
-    expect(within(row).getByText(/^\d+k$/)).toBeInTheDocument();
+    expect(within(row).getByText(/^[\d,]+₫$/)).toBeInTheDocument();
     expect(within(row).getByText(/Not for you/)).toBeInTheDocument();
   });
   test('the closing note asks before filming, with the owner’s name when it is set', () => {

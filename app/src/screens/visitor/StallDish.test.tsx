@@ -22,7 +22,7 @@ test('S2: the dish page answers the diet questions', () => {
   renderApp('/dish/pho-bo');
   expect(screen.getByRole('heading', { name: 'Phở bò' })).toHaveAttribute('lang', 'vi');
   expect(screen.getByRole('heading', { name: 'Phở bò' }).parentElement).toHaveTextContent('“fuh baw”');
-  expect(screen.getByText('45–55k · confirmed 12 Nov 2026')).toBeInTheDocument();
+  expect(screen.getByText('45,000–55,000₫ · confirmed 12 Nov 2026')).toBeInTheDocument();
   expect(screen.getByText('Not for you')).toBeInTheDocument();
   expect(screen.getByTestId('fact-broth')).toHaveTextContent('BrothBone broth');
   expect(screen.getByTestId('fact-fish-sauce')).toHaveTextContent('Fish sauceYes');
@@ -423,7 +423,7 @@ describe('demo places', () => {
   test('a dish with a price source shows "Price from beFood, 24 Nov 2026 · may differ at the stall"', () => {
     seedCatalog({ demoNow: '2026-11-23T01:00:00Z', data: DEMO });
     renderApp('/dish/d04-bun-cha');
-    expect(screen.getByText('70k')).toBeInTheDocument();
+    expect(screen.getByText('70,000₫')).toBeInTheDocument();
     expect(screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').endsWith('Price from beFood, 24 Nov 2026 · may differ at the stall'))).toBeInTheDocument();
     expect(screen.queryByText(/confirmed 24 Nov 2026/)).toBeNull();
   });

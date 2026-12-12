@@ -56,7 +56,7 @@ test('with nothing on, the bar is the Filters button alone: no loose toggles bes
   expect(screen.queryByRole('button', { name: 'Fits my diet' })).toBeNull();
   expect(screen.getByTestId('filter-bar').querySelectorAll('button')).toHaveLength(1);
   expect(screen.queryByRole('button', { name: /^Remove filter/ })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Under 50k' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Under 50,000₫' })).toBeNull();
 });
 
 test('a filter turned on in the sheet becomes a chip in the bar that turns it off again', async () => {
@@ -75,7 +75,7 @@ test('the bar counts the filters on and has one removable chip for each', async 
   renderApp('/');
   const sheet = await openSheet();
   await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Open now' }));
-  await userEvent.click(within(sheet).getByRole('radio', { name: 'Under 30k' }));
+  await userEvent.click(within(sheet).getByRole('radio', { name: 'Under 30,000₫' }));
   await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Bánh mì' }));
   await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Drinks and desserts' }));
   await userEvent.click(within(sheet).getByRole('button', { name: 'Close' }));
@@ -83,7 +83,7 @@ test('the bar counts the filters on and has one removable chip for each', async 
   expect(filtersButton()).toHaveAccessibleName('Filters, 4 on');
   expect(filtersButton()).toHaveTextContent('Filters · 4');
   expect(screen.getAllByRole('button', { name: /^Remove filter: / }).map((b) => b.getAttribute('aria-label'))).toEqual([
-    'Remove filter: Open now', 'Remove filter: Under 30k', 'Remove filter: Bánh mì', 'Remove filter: Drinks and desserts',
+    'Remove filter: Open now', 'Remove filter: Under 30,000₫', 'Remove filter: Bánh mì', 'Remove filter: Drinks and desserts',
   ]);
   await userEvent.click(screen.getByRole('button', { name: 'Remove filter: Bánh mì' }));
   expect(filtersButton()).toHaveAccessibleName('Filters, 3 on');
@@ -99,7 +99,7 @@ test('the sheet has a labelled group for each section, and nothing that ranks st
     expect(section(sheet, name)).toBeInTheDocument();
   }
   expect(within(section(sheet, 'Price of a dish')).getAllByRole('radio').map((r) => r.closest('label')!.textContent))
-    .toEqual(['Any', 'Under 30k', 'Under 50k', 'Under 100k']);
+    .toEqual(['Any', 'Under 30,000₫', 'Under 50,000₫', 'Under 100,000₫']);
   expect(within(section(sheet, 'Price of a dish')).getByRole('radio', { name: 'Any' })).toBeChecked();
   expect(within(section(sheet, 'Kind of food')).getAllByRole('checkbox').map((r) => r.closest('label')!.textContent))
     .toEqual(['Noodles and soups', 'Bánh mì', 'Fresh rolls', 'Porridge', 'Drinks and desserts', 'Rice, sticky rice and porridge', 'Rolls and snacks']);
@@ -138,7 +138,7 @@ test('"Clear all" turns every filter off and goes back to the fair order', async
   renderApp('/explore');
   const sheet = await openSheet();
   await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Open now' }));
-  await userEvent.click(within(sheet).getByRole('radio', { name: 'Under 50k' }));
+  await userEvent.click(within(sheet).getByRole('radio', { name: 'Under 50,000₫' }));
   await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Noodles and soups' }));
   // Open at 08:00, a noodle stall, with a dish at 50k or less: the phở stall alone (bún chả opens later).
   expect(within(sheet).getByRole('button', { name: 'Show 1 stall' })).toBeInTheDocument();
@@ -299,7 +299,7 @@ test('the filters are worded in Vietnamese', async () => {
   for (const name of ['Giờ mở cửa', 'Chế độ ăn của tôi', 'Giá một món', 'Loại món', 'Khoảng cách', 'Thứ tự danh sách']) {
     expect(within(sheet).getByRole('group', { name })).toBeInTheDocument();
   }
-  await userEvent.click(within(sheet).getByRole('radio', { name: 'Dưới 30k' }));
+  await userEvent.click(within(sheet).getByRole('radio', { name: 'Dưới 30,000₫' }));
   expect(within(sheet).getByRole('button', { name: 'Xem 4 quán' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Bỏ lọc: Dưới 30k' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Bỏ lọc: Dưới 30,000₫' })).toBeInTheDocument();
 });

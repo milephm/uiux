@@ -68,7 +68,7 @@ test('the hero shows the dish, its stall, its price, its fit and the meal of the
   expect(dish.photo!.width).toBeGreaterThanOrEqual(640);
   expect(hero).toHaveTextContent('Good right now · lunch');
   expect(within(hero).getByText(dish.nameVi)).toHaveAttribute('lang', 'vi');
-  expect(hero).toHaveTextContent(`${dish.price.min}–${dish.price.max}k`);
+  expect(hero).toHaveTextContent(`${(dish.price.min * 1000).toLocaleString("en-US")}–${(dish.price.max * 1000).toLocaleString("en-US")}₫`);
   expect(within(hero).getByText(/Fits you|Ask first|Not for you/)).toBeInTheDocument();
   expect(within(hero).getByRole('img', { name: dish.nameVi })).toBeInTheDocument();
 });

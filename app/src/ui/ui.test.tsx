@@ -104,7 +104,7 @@ test('dish card is one link with name, description, price and stall', () => {
   const link = screen.getByRole('link');
   expect(link).toHaveAttribute('href', '/dish/pho-bo');
   expect(screen.getByText('Phở bò')).toHaveAttribute('lang', 'vi');
-  expect(screen.getByText('45–55k')).toBeInTheDocument();
+  expect(screen.getByText('45,000–55,000₫')).toBeInTheDocument();
   expect(screen.getByText('Phở Cô Hồng')).toBeInTheDocument();
 });
 
@@ -364,7 +364,7 @@ describe('StallRow', () => {
     wrap(<StallRow stall={stallById('s01')!} />);
     const row = screen.getByRole('link');
     expect(row).toHaveAttribute('href', '/stall/s01');
-    expect(within(row).getByText('Beef noodle soup · 40–55k')).toBeInTheDocument();
+    expect(within(row).getByText('Beef noodle soup · 40,000–55,000₫')).toBeInTheDocument();
     expect(within(row).getByText('Usually open · until sold out')).toBeInTheDocument();
     expect(within(row).getByText('#1 · Opposite the market gate')).toBeInTheDocument();
   });
@@ -443,7 +443,7 @@ describe('MenuRow', () => {
     const link = screen.getByRole('link');
     expect(link).toHaveAttribute('href', '/dish/com-chay');
     expect(within(link).getByText('Cơm chay')).toHaveAttribute('lang', 'vi');
-    expect(within(link).getByText('30–40k')).toBeInTheDocument();
+    expect(within(link).getByText('30,000–40,000₫')).toBeInTheDocument();
     expect(within(link).getByText('Fits you')).toBeInTheDocument();
   });
 
@@ -487,7 +487,7 @@ describe('DishTile', () => {
     const link = screen.getByRole('link');
     expect(link).toHaveAttribute('href', '/dish/pho-bo');
     expect(within(link).getByRole('img', { name: 'Phở bò' })).toHaveAttribute('src', '/photos/pho-bo-thumb.webp');
-    expect(link).toHaveTextContent('Phở Cô Hồng · 45–55k');
+    expect(link).toHaveTextContent('Phở Cô Hồng · 45,000–55,000₫');
   });
 
   test('a dish without a photo shows the drawing', () => {

@@ -3,7 +3,18 @@ import type { Lang } from '../domain/types';
 import { t } from '../i18n';
 import type { TKey } from '../i18n';
 
+/** Thousands of đồng in full: 12 → "12,000₫" (the locale only changes the grouping mark). */
+export function formatVnd(thousands: number, locale = 'en-US'): string {
+  return `${(thousands * 1000).toLocaleString(locale)}₫`;
+}
+
+/** A price range in full: "12,000₫" or "35,000–50,000₫". */
 export function formatPrice(price: { min: number; max: number }): string {
+  return price.min === price.max ? formatVnd(price.min) : `${(price.min * 1000).toLocaleString('en-US')}–${formatVnd(price.max)}`;
+}
+
+/** The same range in the short form for tight spots: "12k" or "35–50k". */
+export function formatPriceShort(price: { min: number; max: number }): string {
   return price.min === price.max ? `${price.min}k` : `${price.min}–${price.max}k`;
 }
 

@@ -2,8 +2,8 @@ import { expect, test } from 'vitest';
 import { formatDate, formatPrice, formatPriceDate } from './format';
 
 test('price range and single price', () => {
-  expect(formatPrice({ min: 35, max: 40 })).toBe('35–40k');
-  expect(formatPrice({ min: 35, max: 35 })).toBe('35k');
+  expect(formatPrice({ min: 35, max: 40 })).toBe('35,000–40,000₫');
+  expect(formatPrice({ min: 35, max: 35 })).toBe('35,000₫');
 });
 
 test('dates per language', () => {

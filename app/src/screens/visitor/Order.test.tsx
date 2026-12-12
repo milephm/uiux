@@ -21,7 +21,7 @@ test('S3: build an order and show it to the vendor', async () => {
   renderApp('/order');
   await userEvent.click(screen.getByRole('button', { name: 'Increase Bún chả' }));
   await userEvent.click(screen.getByRole('button', { name: 'no spring onion' }));
-  expect(screen.getAllByText('70–80k')).toHaveLength(2); // the dishes line and the total
+  expect(screen.getAllByText('70,000–80,000₫')).toHaveLength(2); // the dishes line and the total
   await userEvent.click(screen.getByRole('link', { name: 'Show card to the vendor' }));
   expect(screen.getByText('Cô ơi, cho cháu:')).toBeInTheDocument();
   expect(screen.getByText('2 × Bún chả')).toBeInTheDocument();

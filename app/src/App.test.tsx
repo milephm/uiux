@@ -131,7 +131,7 @@ describe('the order bar', () => {
   test.each(['/', '/explore', '/stall/s01', '/saved'])('%s shows it once the order has an item, and it opens the order', (path) => {
     useOrder.getState().add(fixtureDish('bun-cha')!);
     renderApp(path);
-    expect(bar()).toHaveAccessibleName('View order, 1 item, 35–40k');
+    expect(bar()).toHaveAccessibleName('View order, 1 item, 35,000–40,000₫');
     expect(bar()).toHaveAttribute('href', '/order');
   });
 
@@ -139,7 +139,7 @@ describe('the order bar', () => {
     useOrder.getState().add(fixtureDish('bun-cha')!);
     useOrder.getState().add(fixtureDish('bun-cha')!);
     renderApp('/');
-    expect(bar()).toHaveAccessibleName('View order, 2 items, 70–80k');
+    expect(bar()).toHaveAccessibleName('View order, 2 items, 70,000–80,000₫');
   });
 
   test.each(['/', '/explore', '/stall/s01', '/saved'])('%s has none while the order is empty', (path) => {
@@ -158,7 +158,7 @@ describe('the order bar', () => {
     useSettings.getState().setLang('vi');
     useOrder.getState().add(fixtureDish('bun-cha')!);
     renderApp('/');
-    expect(screen.getByRole('link', { name: 'Xem đơn, 1 món, 35–40k' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Xem đơn, 1 món, 35,000–40,000₫' })).toBeInTheDocument();
   });
 });
 

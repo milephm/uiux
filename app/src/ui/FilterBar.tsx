@@ -12,6 +12,7 @@ import { useProfile } from '../state/stores';
 import { useActiveFilters, useFilteredStalls, useFilters, useListedStalls } from '../state/useFilters';
 import type { LocationNeed } from '../state/useFilters';
 import { Button } from './Button';
+import { formatVnd } from './format';
 import { CheckPill, RadioPill } from './RadioPill';
 import { Sheet } from './Sheet';
 
@@ -25,7 +26,7 @@ function labelOf(tr: Tr, f: ActiveFilter): string {
   switch (f.key) {
     case 'openNow': return tr('filter.open');
     case 'fitsMe': return tr('filter.fits');
-    case 'price': return tr('filter.under', { n: f.cap });
+    case 'price': return tr('filter.under', { n: formatVnd(f.cap) });
     case 'kind': return kindLabel(tr, f.kind);
     case 'distance': return distanceLabel(tr, f.m);
   }
@@ -91,7 +92,7 @@ function FilterSheetBody() {
           <RadioPill name={`${name}-price`} checked={filters.priceUnder === null} onChange={() => setPrice(null)}>{tr('filter.any')}</RadioPill>
           {PRICE_CAPS.map((cap) => (
             <RadioPill key={cap} name={`${name}-price`} checked={filters.priceUnder === cap} onChange={() => setPrice(cap)}>
-              {tr('filter.under', { n: cap })}
+              {tr('filter.under', { n: formatVnd(cap) })}
             </RadioPill>
           ))}
         </div>
