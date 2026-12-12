@@ -430,6 +430,8 @@ export const en = {
   'card.cannot.next': 'They have the dish, but not as your card asks. Change your notes, or try another stall. With an allergy, do not eat it.',
   'card.cannot.change': 'Change my order',
   'card.soldOut': 'The vendor says: sold out',
+  'card.soldOut.next': 'If only one dish is gone, take it off your order and keep the rest. If you look elsewhere, your order is cleared.',
+  'card.soldOut.again': 'Order from this stall again',
   'card.yes.next': 'Take a seat. You pay the vendor when you have eaten.',
   'card.done': 'Done · clear my order',
   'route.start.here': 'You are here',
